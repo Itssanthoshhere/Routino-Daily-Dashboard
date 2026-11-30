@@ -44,7 +44,7 @@ export function ResumeSyncStatus(props: Props) {
     };
   }, [props.account, props.checking, props.saving, props.error, props.checkedAt, props.trackerCheckedAt]);
   const status = resumeSyncStatus({ ...props, signedIn: !!props.account, online, checking: props.checking || queue.account !== props.account, pending: queue.account === props.account && queue.pending, error: props.error || (queue.account === props.account && queue.unreadable) }, now);
-  return <div className="workspace-resume-status flex w-full items-center gap-1.5 text-[10.5px] sm:hidden" role="status" aria-live="polite" aria-atomic="true">
+  return <div className="workspace-resume-status flex w-full items-center gap-1.5 text-[10.5px]" role="status" aria-live="polite" aria-atomic="true">
     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.tone === 'success' ? 'bg-emerald-600' : status.tone === 'warning' ? 'bg-amber-600' : status.tone === 'busy' ? 'animate-pulse bg-forest' : 'bg-slate-400'}`}/>
     <span className={status.tone === 'warning' ? 'text-amber-800' : 'text-muted'}>{status.label}</span>
   </div>;

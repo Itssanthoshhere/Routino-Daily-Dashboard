@@ -106,6 +106,8 @@ To add a keyword, type it and click the compact **+** button or press Enter. **S
 
 **Shared keywords** in Customize Rules lists exact keywords used in multiple categories, in priority order, using your draft rules. It preserves intentional duplicates. **Undo last rule save** in Time Audit restores the previous saved category list, colours and keywords through account sync. One previous version is retained; unchanged saves keep it, and Undo consumes it. Undo is unavailable during a sync conflict until that conflict is resolved.
 
+After **Save Rules**, a dismissible **Changes saved** message includes **Undo** when a previous version is available. Pending sync or conflicts are labelled explicitly. Undo shows **Previous rules restored**; dismissing the message leaves **Undo last rule save** available while a previous version remains.
+
 Weather uses browser location permission and Open-Meteo. If location is denied or unavailable, it shows **Weather unavailable**; it does not silently choose a city or perform an IP-location lookup.
 
 The responsive interface includes desktop/mobile navigation, accessible dialogs, print layouts, and consistent crimson hover and keyboard-focus states. Preview records are fictional.
@@ -113,6 +115,8 @@ The responsive interface includes desktop/mobile navigation, accessible dialogs,
 **Phone and iPad layouts:** Below 1280px, the compact header keeps navigation, search and Quick Capture visible; **Workspace tools** contains Undo history, Reminders, Sync Center, notifications and profile controls. The sidebar becomes a drawer, tracker navigation uses a labelled selector, and renewals/yearly journal summaries expand on demand. At 1280px and above, desktop navigation remains visible. Phone expense transactions use readable cards; tablet/desktop use the table with the same filters and pagination. Phone task actions stack below the task content, with horizontally scrollable view/filter controls. See [mobile review and verification coverage](docs/mobile-review.md) for viewport checks and remaining physical-device verification.
 
 **Return to your place:** Reopening `/dashboard` remembers the last section, tracker and vertical scroll position on this device, separately for each account. Explicit section links, anchors, setup flows and Capture/Focus shortcuts take priority. Restoration briefly retries while asynchronous content mounts and stops immediately when you touch, scroll, type or use browser history. This saves navigation metadata locally; it does not save open dialogs, unsaved forms, tracker filters or additional journal rows loaded with Show More. Storage restrictions or changed page content can limit restoration. Existing open-app resume/sync behavior remains in place.
+
+The header sync indicator appears on phone, tablet and desktop: a green dot accompanies successful workspace checks, a pulsing dot marks checking/saving, amber indicates offline or pending/error states, and grey indicates local-only or waiting status. Its text explains the current state; colour alone does not indicate status.
 
 Preferences → General offers **Accessible display** scaling (Standard, Large 112.5%, Larger 125%), reduced motion, and stronger contrast. **Customise Overview** hides/shows and reorders 16 widgets without removing their data. Display/layout settings use account sync, conflict review, export/import, and recovery.
 

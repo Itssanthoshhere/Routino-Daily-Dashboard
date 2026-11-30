@@ -93,6 +93,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
   const [categoryError, setCategoryError] = useState("");
   const [savingCategories, setSavingCategories] = useState(false);
+  const [ruleSaveNotice, setRuleSaveNotice] = useState<"saved" | "restored" | null>(null);
   const migratedAccount = useRef<string | null>(null);
   const editorBase = useRef("");
   const saveCallback = useRef(onSaveCategories);
@@ -126,6 +127,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
       saveCategories(newCats, account);
       if (onSaveCategories) await onSaveCategories(newCats, undo);
       setNewKeywordInput({});
+      setRuleSaveNotice(undo ? "restored" : "saved");
       setCategories(newCats); setEditingCategories(newCats); setShowConfigModal(false);
     } catch {
       setCategoryError("Rules are kept locally, but account sync could not be queued. Keep this page open and retry Save Rules.");
@@ -365,7 +367,14 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
-      {previousCategories && <button type="button" disabled={!categoriesReady || savingCategories || showConfigModal || categorySaveStatus === "conflict"} onClick={() => void handleSaveCategories(previousCategories, false, true)} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-forest disabled:opacity-40">Undo last rule save</button>}
+      {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">
+        <p role="status" className="text-sm text-ink">{categorySaveStatus === "conflict" ? "Changes kept locally. Resolve the sync conflict in Sync Center." : categorySaveStatus === "pending" ? "Changes saved on this device. Account sync pending." : categorySaveStatus === "saving" ? "Changes saved on this device. Syncing to your account…" : ruleSaveNotice === "restored" ? "Previous rules restored." : "Changes saved."}</p>
+        <div className="flex items-center gap-3">
+          {previousCategories && <button type="button" disabled={!categoriesReady || savingCategories || showConfigModal || categorySaveStatus === "conflict"} onClick={() => void handleSaveCategories(previousCategories, false, true)} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-forest disabled:opacity-40" aria-label="Undo last rule save">Undo</button>}
+          <button type="button" onClick={() => setRuleSaveNotice(null)} className="rounded-lg p-1 text-muted hover:text-ink" aria-label="Dismiss rule save message"><X size={16} /></button>
+        </div>
+      </div>}
+      {!ruleSaveNotice && previousCategories && <button type="button" disabled={!categoriesReady || savingCategories || showConfigModal || categorySaveStatus === "conflict"} onClick={() => void handleSaveCategories(previousCategories, false, true)} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-forest disabled:opacity-40">Undo last rule save</button>}
       {categoryError && <p role="alert" className="text-sm text-red-700">{categoryError}</p>}
 
       {/* ─── Header & Top Actions ─── */}
