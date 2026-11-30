@@ -128,6 +128,8 @@ Preferences → General offers **Accessible display** scaling (Standard, Large 1
 
 Below the release highlights, a dated product timeline follows Routino from its first repository version to the current release. Milestones summarise features and fixes by development day; these dates are not deployment timestamps.
 
+A **New** badge appears when this browser has not viewed the loaded release marker. Opening What’s new clears it, including in other tabs of the same browser. This is device-local and does not open the panel automatically. If browser storage is unavailable, the badge may return on a later visit.
+
 ## 📅 Focus scheduling and meeting notes
 
 **Find focus time** scans loaded Google, Outlook, and custom events for 15-, 25-, 30-, 45-, 60-, or 90-minute openings over the next seven days (local 08:00–20:00 by default). All-day events and overlaps block slots. Connected calendars are rechecked before booking; failed checks stop creation. Suggestions do not reserve availability, and concurrent calendar edits can still conflict.

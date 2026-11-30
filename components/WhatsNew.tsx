@@ -1,15 +1,35 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Cloud, Keyboard, Sparkles, Tags, Undo2, X } from "lucide-react";
 import { currentRelease, releaseTimeline } from "@/lib/releaseNotes";
+import { writeBrowserStorage } from "@/lib/accountStorage";
 
 const updateIcons = [Cloud, Undo2, Tags, Keyboard];
+const seenReleaseKey = "routino_seen_release_v1";
 
 export function WhatsNew() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [hasNewRelease, setHasNewRelease] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      try { setHasNewRelease(localStorage.getItem(seenReleaseKey) !== currentRelease.version); }
+      catch { setHasNewRelease(true); }
+    };
+    check();
+    const onStorage = (event: StorageEvent) => { if (event.key === seenReleaseKey || event.key === null) check(); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const openReleaseNotes = () => {
+    if (!dialog.current) return;
+    dialog.current.showModal();
+    setHasNewRelease(false);
+    try { writeBrowserStorage(seenReleaseKey, currentRelease.version); }
+    catch { /* Keep the panel usable; the badge may return after reopening the app. */ }
+  };
   return <>
-    <button type="button" className="btn-theme rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold" onClick={() => dialog.current?.showModal()}>What’s new</button>
+    <button type="button" className="btn-theme inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold" onClick={openReleaseNotes}>What’s new{hasNewRelease && <span className="rounded-full bg-[#f8eded] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-forest">New</span>}</button>
     <dialog ref={dialog} aria-labelledby="whats-new-title" aria-describedby="whats-new-description" className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-3xl border border-line bg-[#f7f7f2] p-0 text-ink shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-sm sm:w-[calc(100%-3rem)]">
       <header className="relative overflow-hidden border-b border-line bg-white px-5 pb-7 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[40px] border-[#f8eded]" />
