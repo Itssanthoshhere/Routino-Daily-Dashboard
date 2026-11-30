@@ -124,6 +124,10 @@ Click or tap outside the panel to dismiss it, or press Escape to close it and re
 
 Preferences → General offers **Accessible display** scaling (Standard, Large 112.5%, Larger 125%), reduced motion, and stronger contrast. **Customise Overview** hides/shows and reorders 16 widgets without removing their data. Display/layout settings use account sync, conflict review, export/import, and recovery.
 
+**What’s new** in the header (inside **Workspace tools** on compact screens) lists recent updates and the release marker included in the currently loaded app. It opens on demand and does not alter account data or check for newer deployments. Release entries and their marker are maintained together in `lib/releaseNotes.ts`; refresh or reopen the app after deployment to load an updated version.
+
+Below the release highlights, a dated product timeline follows Routino from its first repository version to the current release. Milestones summarise features and fixes by development day; these dates are not deployment timestamps.
+
 ## 📅 Focus scheduling and meeting notes
 
 **Find focus time** scans loaded Google, Outlook, and custom events for 15-, 25-, 30-, 45-, 60-, or 90-minute openings over the next seven days (local 08:00–20:00 by default). All-day events and overlaps block slots. Connected calendars are rechecked before booking; failed checks stop creation. Suggestions do not reserve availability, and concurrent calendar edits can still conflict.

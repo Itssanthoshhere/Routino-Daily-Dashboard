@@ -1,4 +1,5 @@
 "use client";
+import { WhatsNew } from "@/components/WhatsNew";
 import { nextTimeAuditPreference, validTimeAuditCategories, type TimeAuditPreference } from "@/lib/timeAuditPreferences";
 import { withManualTrackers, isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { writeBrowserStorage } from "@/lib/accountStorage";
@@ -2245,6 +2246,7 @@ export default function Home() {
             </button>
             <WorkspaceTools>
               <div className="workspace-header-tools flex flex-wrap items-center gap-2">
+              <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay)} onOpen={item=>{if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
               <SyncCenter openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />

@@ -1,0 +1,56 @@
+"use client";
+
+import { useRef } from "react";
+import { ArrowUpRight, Check, Cloud, Keyboard, Sparkles, Tags, Undo2, X } from "lucide-react";
+import { currentRelease, releaseTimeline } from "@/lib/releaseNotes";
+
+const updateIcons = [Cloud, Undo2, Tags, Keyboard];
+
+export function WhatsNew() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return <>
+    <button type="button" className="btn-theme rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold" onClick={() => dialog.current?.showModal()}>What’s new</button>
+    <dialog ref={dialog} aria-labelledby="whats-new-title" aria-describedby="whats-new-description" className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-3xl border border-line bg-[#f7f7f2] p-0 text-ink shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-sm sm:w-[calc(100%-3rem)]">
+      <header className="relative overflow-hidden border-b border-line bg-white px-5 pb-7 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[40px] border-[#f8eded]" />
+        <button type="button" aria-label="Close What’s new" className="btn-theme absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-muted" onClick={() => dialog.current?.close()}><X size={16} /></button>
+        <div className="relative pr-10">
+          <p className="mb-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-forest"><Sparkles size={14} /> Routino updates</p>
+          <h2 id="whats-new-title" className="text-3xl font-bold tracking-tight sm:text-4xl">A little better,<br />every day.</h2>
+          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">What’s new in your workspace: clearer sync, easier rules and a little more peace of mind.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="rounded-lg bg-forest px-2.5 py-1 font-semibold text-white">Release {currentRelease.version}</span>
+            <span className="text-muted">{currentRelease.date}</span>
+          </div>
+        </div>
+      </header>
+      <section className="px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="release-highlights-title">
+        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">In this release</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
+        <ul className="grid gap-3 sm:grid-cols-2">{currentRelease.updates.map((update, index) => {
+          const Icon = updateIcons[index] || Sparkles;
+          return <li key={update.title} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f8eded] text-forest"><Icon size={17} strokeWidth={1.7} /></span><span aria-hidden="true" className="text-[10px] font-medium text-muted">0{index + 1}</span></div>
+            <h4 className="text-sm font-bold leading-snug">{update.title}</h4>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{update.description}</p>
+          </li>;
+        })}</ul>
+        <p className="mt-4 flex items-start gap-2 px-1 text-[11px] leading-relaxed text-muted"><Check size={14} className="mt-0.5 shrink-0 text-forest" />These updates are included in the app version loaded on this device. This panel doesn’t check for newer deployments; refresh or reopen after an update.</p>
+      </section>
+      <section className="border-t border-line px-5 py-7 sm:px-8" aria-labelledby="product-timeline-title">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest">The journey so far</p>
+        <h3 id="product-timeline-title" className="mt-2 text-2xl font-bold tracking-tight">From the first day to today.</h3>
+        <p className="mt-2 text-xs leading-relaxed text-muted">Product milestones from the repository history, grouped by development day. Dates describe development, not deployment.</p>
+        <ol className="relative mt-7 ml-1 border-l border-line">{releaseTimeline.map((milestone, index) => <li key={milestone.date} className="relative pb-7 pl-6 last:pb-0">
+          <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${index === releaseTimeline.length - 1 ? "bg-forest" : "bg-[#c8b6ac]"}`} />
+          <time dateTime={milestone.date} className="text-[10px] font-semibold uppercase tracking-wider text-muted">{new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time>
+          <h4 className="mt-1 text-sm font-bold text-ink">{milestone.title}</h4>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{milestone.details}</p>
+        </li>)}</ol>
+      </section>
+      <footer className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-line bg-white px-5 py-4 sm:px-8">
+        <p className="text-[11px] text-muted">Your day, a little smoother.</p>
+        <button type="button" className="btn-theme-primary inline-flex shrink-0 items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-xs font-semibold text-white" onClick={() => dialog.current?.close()}>Back to workspace <ArrowUpRight size={14} /></button>
+      </footer>
+    </dialog>
+  </>;
+}
