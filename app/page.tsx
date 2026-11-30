@@ -33,12 +33,13 @@ import {
 import { ambientSound, AmbientSoundType } from "@/lib/ambientSound";
 import { WhatsNew } from "@/components/WhatsNew";
 import { currentRelease } from "@/lib/releaseNotes";
+import { electricityDemo } from "@/lib/electricityDemo";
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSound, setActiveSound] = useState<AmbientSoundType>("off");
   const [soundVolume, setSoundVolume] = useState<number>(35);
-  const [ebInputReading, setEbInputReading] = useState<number>(108);
+  const [ebInputReading, setEbInputReading] = useState("108");
   const [ebRoommateSplit, setEbRoommateSplit] = useState<number>(2);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -65,11 +66,8 @@ export default function LandingPage() {
   };
 
   // EB Calculator logic
-  const currentUnits = Math.max(0, ebInputReading - 100);
-  const dailyBurn = (currentUnits / 4).toFixed(1);
-  const projected30dUnits = Math.round(Number(dailyBurn) * 30);
-  const projectedTotalCost = Math.round(projected30dUnits * 1);
-  const myProjectedShare = Math.round(projectedTotalCost / ebRoommateSplit);
+  const ebEstimate = electricityDemo(ebInputReading, ebRoommateSplit);
+  const formatDemoCost = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
   return (
     <div className="min-h-screen bg-[#fcfcf9] text-[#1a2e26] selection:bg-forest/15 selection:text-forest">
@@ -596,27 +594,33 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-[12.5px] text-muted">
-                  Test the smart sub-meter calculation logic. Adjust meter reading and sharing count to preview daily burn velocity and 50/50 month-end settlement.
+                  Change the reading or sharing count to update your estimate instantly. Example baseline: 100 units four days ago, at ₹1/unit, projected over 30 days and split equally.
                 </p>
 
                 {/* Meter Reading Input */}
-                <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">
+                    <label htmlFor="demo-meter-reading" className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">
                       Current Meter Reading
                     </label>
                     <input
                       type="number"
+                      id="demo-meter-reading"
+                      min="100"
+                      step="0.01"
+                      aria-invalid={!ebEstimate}
+                      aria-describedby={!ebEstimate ? "demo-meter-error" : undefined}
                       value={ebInputReading}
-                      onChange={(e) => setEbInputReading(Number(e.target.value))}
+                      onChange={(e) => setEbInputReading(e.target.value)}
                       className="w-full h-10 rounded-xl border border-line px-3 text-[14px] font-bold text-ink focus:border-forest focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">
+                    <label htmlFor="demo-roommates" className="text-[11px] font-bold text-muted uppercase tracking-wider block mb-1">
                       Roommates Sharing
                     </label>
                     <select
+                      id="demo-roommates"
                       value={ebRoommateSplit}
                       onChange={(e) => setEbRoommateSplit(Number(e.target.value))}
                       className="w-full h-10 rounded-xl border border-line px-3 text-[13px] font-semibold text-ink focus:border-forest focus:outline-none"
@@ -630,19 +634,20 @@ export default function LandingPage() {
                 </div>
 
                 {/* Real-time Calculation Result Card */}
-                <div className="mt-4 rounded-2xl bg-[#fafbf7] border border-line p-4">
+                {!ebEstimate && <p id="demo-meter-error" role="alert" className="mt-3 text-xs text-red-700">Enter a meter reading of at least 100 units.</p>}
+                <div aria-live="polite" aria-atomic="true" className="mt-4 rounded-2xl bg-[#fafbf7] border border-line p-4">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div>
                       <span className="text-[10px] font-bold text-muted uppercase">Burn Rate</span>
-                      <p className="text-[16px] font-extrabold text-ink mt-0.5">~{dailyBurn} u/d</p>
+                      <p className="text-[16px] font-extrabold text-ink mt-0.5">{ebEstimate ? `~${ebEstimate.dailyUnits.toLocaleString("en-IN", {maximumFractionDigits: 3})} u/d` : "—"}</p>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-muted uppercase">30-Day Forecast</span>
-                      <p className="text-[16px] font-extrabold text-ink mt-0.5">₹{projectedTotalCost}</p>
+                      <p className="text-[16px] font-extrabold text-ink mt-0.5">{ebEstimate ? formatDemoCost(ebEstimate.forecastCost) : "—"}</p>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-forest uppercase">Your Share</span>
-                      <p className="text-[16px] font-extrabold text-forest mt-0.5">₹{myProjectedShare}</p>
+                      <p className="text-[16px] font-extrabold text-forest mt-0.5">{ebEstimate ? formatDemoCost(ebEstimate.share) : "—"}</p>
                     </div>
                   </div>
                 </div>
