@@ -31,6 +31,8 @@ import {
   Award,
 } from "lucide-react";
 import { ambientSound, AmbientSoundType } from "@/lib/ambientSound";
+import { WhatsNew } from "@/components/WhatsNew";
+import { currentRelease } from "@/lib/releaseNotes";
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -355,7 +357,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-[19px] font-bold text-ink">Deep Work Focus Suite & Ambient Audio</h3>
               <p className="mt-2 text-[13.5px] text-muted leading-relaxed">
-                Use preset or custom focus timers with browser-generated rain, waves, and noise. Find 25, 45, 60, or 90-minute gaps in your loaded calendars and schedule a task as a Google Calendar focus session.
+              Use preset or custom focus timers with browser-generated rain, waves, and noise. Find 15, 25, 30, 45, 60, or 90-minute gaps in your loaded calendars and schedule a task as a Google Calendar focus session.
               </p>
               <ul className="mt-4 space-y-2 text-[12.5px] text-[#3f4a41]">
                 <li className="flex items-center gap-2">
@@ -484,12 +486,25 @@ export default function LandingPage() {
             { title: "Install Routino & work offline", text: "Install from a supported browser for a dedicated app window. After the production shell is cached, open locally saved workspace records offline. Google services need a connection; queued core edits retry after authenticated reconnect." },
             { title: "Voice Quick Capture", text: "Press Q, choose Task, Note, or Scratchpad, and use the microphone button to dictate. Review and edit the transcript before saving. Browser support varies, and speech recognition may use your browser’s online speech service." },
             { title: "Tech radar & Read Later", text: "Developer quick links appear in a reading list with editing, deletion, and read-state tracking. Paste article text to estimate reading time. Read-state changes save with your account workspace." },
-            { title: "Sync Center & daily counters", text: "Check pending core workspace sections, last save, device storage, offline-shell readiness, and backup preferences from Sync Center. Habits can show daily streaks alongside elapsed-day counters that refresh at midnight." },
+            { title: "Sync you can see", text: "A small status indicator on every screen shows checking, saving, pending and offline states. Open it for workspace and tracker check times, then jump to Sync Center for pending changes, storage and recovery tools." },
+            { title: "Your time, your categories", text: "Customise Time Audit keywords and sync rules with your account. Test an event title before saving, see shared-keyword priority, and undo the last rule save when a previous version is available." },
+            { title: "Daily progress, clearly recorded", text: "Track habit streaks alongside elapsed-day counters that refresh at midnight. Keep confirmed payments, journal summaries and manual expense records visible without rewriting your spreadsheet history." },
           ].map(feature => <article key={feature.title} className="rounded-3xl border border-line bg-white p-7 shadow-card"><h3 className="text-lg font-bold text-ink">{feature.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{feature.text}</p></article>)}
         </div>
       </section>
 
       {/* ─── Section 3: Interactive Live Demos (Sound & EB Calculator) ─── */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-labelledby="landing-release-title">
+        <div className="flex flex-col gap-6 rounded-3xl border border-line bg-[#f8eded] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="max-w-xl">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest">Release {currentRelease.version} · {currentRelease.date}</p>
+            <h2 id="landing-release-title" className="mt-2 text-2xl font-bold tracking-tight text-ink">A little better, every day.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">Explore the latest improvements and follow Routino’s journey from the first dashboard to today. Search the product timeline for the features you care about.</p>
+          </div>
+          <div className="shrink-0"><WhatsNew /></div>
+        </div>
+      </section>
+
       <section id="demo-audio" className="py-16 sm:py-20 bg-[#f4f6f0] border-y border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -740,7 +755,7 @@ export default function LandingPage() {
                 <h4 className="text-[15px] font-bold text-ink">Expense & Budget Journals</h4>
               </div>
               <p className="text-[12.5px] text-muted leading-relaxed">
-                Multi-year financial ledgers (2026, 2025, 2024, PG) with monthly budget burn-down bars, color-coded spend thresholds, category breakdown pills, and CSV export.
+                Multi-year expense journals with automatic discovery of new year-labelled spreadsheet tabs, Summary-based monthly totals, separate manual records, budget indicators, category drill-down and CSV export.
               </p>
               <div className="mt-3 text-[11px] font-bold text-forest">Shortcut: 6 → Expenses Tab</div>
             </div>

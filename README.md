@@ -130,6 +130,8 @@ Below the release highlights, a dated product timeline follows Routino from its 
 
 **Search the timeline** filters milestone titles, descriptions and dates locally, ignoring case. Multiple words must all match the same milestone. The result count updates as you type; **Clear** restores every milestone. Search resets when the panel reopens and does not change the release highlights or saved account data.
 
+Matching text in milestone titles, descriptions and displayed dates is highlighted while searching. Clearing the search removes the highlights.
+
 A **New** badge appears when this browser has not viewed the loaded release marker. Opening What’s new clears it, including in other tabs of the same browser. This is device-local and does not open the panel automatically. If browser storage is unavailable, the badge may return on a later visit.
 
 ## 📅 Focus scheduling and meeting notes
