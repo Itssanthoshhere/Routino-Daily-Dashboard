@@ -10,6 +10,12 @@ const seenReleaseKey = "routino_seen_release_v1";
 
 export function WhatsNew() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [timelineSearch, setTimelineSearch] = useState("");
+  const searchTerms = timelineSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filteredTimeline = releaseTimeline.filter(milestone => {
+    const text = `${milestone.date} ${new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} ${milestone.title} ${milestone.details}`.toLowerCase();
+    return searchTerms.every(term => text.includes(term));
+  });
   const [hasNewRelease, setHasNewRelease] = useState(false);
   useEffect(() => {
     const check = () => {
@@ -24,6 +30,7 @@ export function WhatsNew() {
   const openReleaseNotes = () => {
     if (!dialog.current) return;
     dialog.current.showModal();
+    setTimelineSearch("");
     setHasNewRelease(false);
     try { writeBrowserStorage(seenReleaseKey, currentRelease.version); }
     catch { /* Keep the panel usable; the badge may return after reopening the app. */ }
@@ -60,8 +67,17 @@ export function WhatsNew() {
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest">The journey so far</p>
         <h3 id="product-timeline-title" className="mt-2 text-2xl font-bold tracking-tight">From the first day to today.</h3>
         <p className="mt-2 text-xs leading-relaxed text-muted">Product milestones from the repository history, grouped by development day. Dates describe development, not deployment.</p>
-        <ol className="relative mt-7 ml-1 border-l border-line">{releaseTimeline.map((milestone, index) => <li key={milestone.date} className="relative pb-7 pl-6 last:pb-0">
-          <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${index === releaseTimeline.length - 1 ? "bg-forest" : "bg-[#c8b6ac]"}`} />
+        <div className="mt-4">
+          <label htmlFor="timeline-search" className="mb-2 block text-xs font-semibold text-ink">Search the timeline</label>
+          <div className="flex items-center gap-2">
+            <input id="timeline-search" type="search" value={timelineSearch} onChange={event => setTimelineSearch(event.target.value)} placeholder="Try notes, backup or sync" maxLength={200} className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-muted/70 sm:text-sm focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15" />
+            {timelineSearch && <button type="button" className="btn-theme rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold" onClick={() => setTimelineSearch("")}>Clear</button>}
+          </div>
+          <p role="status" aria-live="polite" className="mt-2 text-[11px] text-muted">{filteredTimeline.length} of {releaseTimeline.length} milestones{searchTerms.length ? " match your search" : " shown"}</p>
+        </div>
+        {!filteredTimeline.length && <p className="mt-5 rounded-xl border border-dashed border-line p-4 text-sm text-muted">No matching milestones. Try a different feature or date, or clear your search.</p>}
+        <ol className="relative mt-7 ml-1 border-l border-line">{filteredTimeline.map(milestone => <li key={milestone.date} className="relative pb-7 pl-6 last:pb-0">
+          <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${milestone.date === releaseTimeline[releaseTimeline.length - 1].date ? "bg-forest" : "bg-[#c8b6ac]"}`} />
           <time dateTime={milestone.date} className="text-[10px] font-semibold uppercase tracking-wider text-muted">{new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time>
           <h4 className="mt-1 text-sm font-bold text-ink">{milestone.title}</h4>
           <p className="mt-2 text-xs leading-relaxed text-muted">{milestone.details}</p>
