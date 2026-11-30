@@ -86,6 +86,12 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
   // Category editing state in modal
   const [editingCategories, setEditingCategories] = useState<TimeAuditCategory[]>([]);
+  const [ruleSearch, setRuleSearch] = useState("");
+  const ruleSearchTerms = ruleSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visibleRuleCount = editingCategories.filter(category => {
+    const text = `${category.name} ${category.keys.join(" ")}`.toLowerCase();
+    return ruleSearchTerms.every(term => text.includes(term));
+  }).length;
   const keywordOverlaps = useMemo(() => timeAuditKeywordOverlaps(editingCategories), [editingCategories]);
   const [previewTitle, setPreviewTitle] = useState("");
   const previewMatch = useMemo(() => previewTitle.trim() ? previewCategoryMatch(previewTitle, editingCategories) : null, [previewTitle, editingCategories]);
@@ -435,6 +441,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               editorBase.current = JSON.stringify(categories);
               setCategoryError("");
               setPreviewTitle("");
+              setRuleSearch("");
               setNewKeywordInput({});
               setShowConfigModal(true);
             }}
@@ -1045,6 +1052,14 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
             <div className="flex-1 overflow-y-auto p-6 space-y-4 sidebar-scroll">
               {categoryError && <p role="alert" className="text-sm text-red-700">{categoryError}</p>}
               <p className="text-xs text-muted">Type a keyword and click + or press Enter. Save Rules also includes any keywords still typed in the fields.</p>
+              <div className="space-y-2">
+                <label htmlFor="category-rule-search" className="block text-xs font-semibold text-ink">Find a category or keyword</label>
+                <div className="flex items-center gap-2">
+                  <input id="category-rule-search" type="search" maxLength={200} value={ruleSearch} onChange={event => setRuleSearch(event.target.value)} placeholder="Search your rules…" className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-xs focus:border-forest focus:outline-none sm:text-sm" />
+                  {ruleSearch && <button type="button" onClick={() => setRuleSearch("")} className="btn-theme rounded-lg border border-line px-3 py-2 text-xs font-semibold">Clear search</button>}
+                </div>
+                <p role="status" className="text-xs text-muted">{visibleRuleCount} of {editingCategories.length} categories shown. Matching categories show all their keywords. Save Rules includes hidden categories too.</p>
+              </div>
               <section className="rounded-2xl border border-line bg-[#f5f7f1] p-4 space-y-2" aria-labelledby="keyword-preview-title">
                 <h4 id="keyword-preview-title" className="text-sm font-semibold text-ink">Test an event title</h4>
                 <label htmlFor="keyword-preview-input" className="block text-xs text-muted">Preview your current draft rules before saving.</label>
@@ -1062,6 +1077,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               {editingCategories.map((cat, idx) => (
                 <div
                   key={cat.id}
+                  hidden={!ruleSearchTerms.every(term => `${cat.name} ${cat.keys.join(" ")}`.toLowerCase().includes(term))}
                   className="rounded-2xl border border-line bg-[#fcfdfa] p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -1154,6 +1170,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
                   </div>
                 </div>
               ))}
+              {visibleRuleCount === 0 && <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">No categories or keywords match. Try another word or clear your search.</p>}
             </div>
 
             {/* Modal Footer */}

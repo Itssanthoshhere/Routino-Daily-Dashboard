@@ -106,6 +106,8 @@ To add a keyword, type it and click the compact **+** button or press Enter. **S
 
 **Shared keywords** in Customize Rules lists exact keywords used in multiple categories, in priority order, using your draft rules. It preserves intentional duplicates. **Undo last rule save** in Time Audit restores the previous saved category list, colours and keywords through account sync. One previous version is retained; unchanged saves keep it, and Undo consumes it. Undo is unavailable during a sync conflict until that conflict is resolved.
 
+**Find a category or keyword** filters Customize Rules by category names and keywords, ignoring case. Matching categories retain every keyword and their original priority; **Save Rules** includes hidden categories and pending keyword fields. **Clear search** reveals the full list. Search resets on reopening and does not count as an unsaved rule edit.
+
 After **Save Rules**, a dismissible **Changes saved** message includes **Undo** when a previous version is available. Pending sync or conflicts are labelled explicitly. Undo shows **Previous rules restored**; dismissing the message leaves **Undo last rule save** available while a previous version remains.
 
 Weather uses browser location permission and Open-Meteo. If location is denied or unavailable, it shows **Weather unavailable**; it does not silently choose a city or perform an IP-location lookup.
