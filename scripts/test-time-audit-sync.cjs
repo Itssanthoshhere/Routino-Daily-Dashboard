@@ -18,12 +18,20 @@ function load(file) {
   return m.exports;
 }
 async function main() {
-  const { appendTimeAuditKeywords, validTimeAuditCategories, nextTimeAuditPreference, timeAuditKeywordOverlaps } = load('lib/timeAuditPreferences.ts');
+  const { appendTimeAuditKeywords, summarizeTimeAuditChanges, validTimeAuditCategories, nextTimeAuditPreference, timeAuditKeywordOverlaps } = load('lib/timeAuditPreferences.ts');
   const { validWorkspacePreference } = load('lib/workspacePreferences.ts');
   const { collectionDiff } = load('lib/collectionChanges.ts');
   const api = load('app/api/user-data/route.ts');
   const categories = [{ id: 'social', name: 'Social Media', color: '#123456', keys: ['gaming', 'reels'] }, { id: 'games', name: 'Games / Gaming', color: '#abc', keys: ['gaming'] }];
   assert(validTimeAuditCategories(categories));
+  assert.equal(summarizeTimeAuditChanges(categories,categories),'No rule changes to save.');
+  const baselineBytes=JSON.stringify(categories);
+  const changedRules=categories.map(c=>c.id==='social'?{...c,name:'Social',color:'#ffffff',keys:['gaming','new term']}:c);
+  assert.equal(summarizeTimeAuditChanges(categories,changedRules),'1 keyword added · 1 keyword removed · 1 category renamed · 1 colour changed');
+  assert.equal(summarizeTimeAuditChanges(categories,appendTimeAuditKeywords(categories,{social:' REELS '})),'No rule changes to save.');
+  assert.equal(summarizeTimeAuditChanges(categories,appendTimeAuditKeywords(categories,{social:'pending',games:'second'})),'2 keywords added');
+  assert.equal(summarizeTimeAuditChanges(categories,[...categories].reverse()),'Category priority reordered');
+  assert.equal(JSON.stringify(categories),baselineBytes);
   const overlaps=timeAuditKeywordOverlaps(categories);
   assert.deepEqual(overlaps.map(row=>[row.keyword,row.categories.map(c=>c.id)]),[['gaming',['social','games']]]);
   assert.deepEqual(timeAuditKeywordOverlaps([{...categories[0],keys:[' GAMING ','gaming']},categories[1],{id:'other',name:'Other',color:'#fff',keys:['gaming']}]).map(row=>row.categories.length),[2]);

@@ -1,5 +1,31 @@
 import type { TimeAuditCategory } from "@/types/dashboard";
 export type TimeAuditPreference = { id: "time-audit"; categories: TimeAuditCategory[]; previousCategories?: TimeAuditCategory[] };
+export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: TimeAuditCategory[]) {
+  const counts = { keywordsAdded: 0, keywordsRemoved: 0, renamed: 0, coloursChanged: 0, categoriesAdded: 0, categoriesRemoved: 0 };
+  const previous = new Map(before.map(category => [category.id, category]));
+  const next = new Map(after.map(category => [category.id, category]));
+  for (const category of after) {
+    const old = previous.get(category.id);
+    if (!old) counts.categoriesAdded++;
+    else { if (old.name !== category.name) counts.renamed++; if (old.color.toLowerCase() !== category.color.toLowerCase()) counts.coloursChanged++; }
+    const keys = new Set(old?.keys || []);
+    counts.keywordsAdded += Array.from(new Set(category.keys)).filter(key => !keys.has(key)).length;
+  }
+  for (const category of before) {
+    const current = next.get(category.id);
+    if (!current) counts.categoriesRemoved++;
+    const keys = new Set(current?.keys || []);
+    counts.keywordsRemoved += Array.from(new Set(category.keys)).filter(key => !keys.has(key)).length;
+  }
+  const labels = [
+    [counts.keywordsAdded, "keyword", "added"], [counts.keywordsRemoved, "keyword", "removed"],
+    [counts.renamed, "category", "renamed"], [counts.coloursChanged, "colour", "changed"],
+    [counts.categoriesAdded, "category", "added"], [counts.categoriesRemoved, "category", "removed"],
+  ] as const;
+  const parts = labels.filter(([count]) => count > 0).map(([count, noun, verb]) => `${count} ${noun === "category" && count !== 1 ? "categories" : noun + (count === 1 ? "" : "s")} ${verb}`);
+  if (before.map(category => category.id).join("\0") !== after.map(category => category.id).join("\0") && !counts.categoriesAdded && !counts.categoriesRemoved) parts.push("Category priority reordered");
+  return parts.length ? parts.join(" · ") : "No rule changes to save.";
+}
 export function timeAuditKeywordOverlaps(categories: TimeAuditCategory[]) {
   const matches = new Map<string, TimeAuditCategory[]>();
   for (const category of categories) {

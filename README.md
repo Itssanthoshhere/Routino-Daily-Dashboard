@@ -108,6 +108,8 @@ To add a keyword, type it and click the compact **+** button or press Enter. **S
 
 **Find a category or keyword** filters Customize Rules by category names and keywords, ignoring case. Matching categories retain every keyword and their original priority; **Save Rules** includes hidden categories and pending keyword fields. **Clear search** reveals the full list. Search resets on reopening and does not count as an unsaved rule edit.
 
+**Changes to save** above the editor buttons summarises keyword additions/removals, renamed categories and colour changes against the rules loaded when the editor opened. It includes pending keyword fields and hidden categories; duplicates already in the same category do not count as additions. Preview searches do not count as rule changes.
+
 After **Save Rules**, a dismissible **Changes saved** message includes **Undo** when a previous version is available. Pending sync or conflicts are labelled explicitly. Undo shows **Previous rules restored**; dismissing the message leaves **Undo last rule save** available while a previous version remains.
 
 Weather uses browser location permission and Open-Meteo. If location is denied or unavailable, it shows **Weather unavailable**; it does not silently choose a city or perform an IP-location lookup.

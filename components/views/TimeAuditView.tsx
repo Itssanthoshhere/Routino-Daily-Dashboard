@@ -1,6 +1,6 @@
 "use client";
 import { useContext, useRef } from "react";
-import { appendTimeAuditKeywords, timeAuditKeywordOverlaps, validTimeAuditCategories } from "@/lib/timeAuditPreferences";
+import { appendTimeAuditKeywords, summarizeTimeAuditChanges, timeAuditKeywordOverlaps, validTimeAuditCategories } from "@/lib/timeAuditPreferences";
 import { AccountStorageContext } from "@/components/AccountStorage";
 
 import { useState, useMemo, useEffect } from "react";
@@ -86,6 +86,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
   // Category editing state in modal
   const [editingCategories, setEditingCategories] = useState<TimeAuditCategory[]>([]);
+  const [ruleBaseline, setRuleBaseline] = useState<TimeAuditCategory[]>([]);
   const [ruleSearch, setRuleSearch] = useState("");
   const ruleSearchTerms = ruleSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const visibleRuleCount = editingCategories.filter(category => {
@@ -96,6 +97,11 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   const [previewTitle, setPreviewTitle] = useState("");
   const previewMatch = useMemo(() => previewTitle.trim() ? previewCategoryMatch(previewTitle, editingCategories) : null, [previewTitle, editingCategories]);
   const [newKeywordInput, setNewKeywordInput] = useState<{ [catId: string]: string }>({});
+
+  const changeSummary = useMemo(() => {
+    try { return summarizeTimeAuditChanges(ruleBaseline, appendTimeAuditKeywords(editingCategories, newKeywordInput)); }
+    catch (error) { return error instanceof Error ? error.message : "Check pending keywords before saving."; }
+  }, [ruleBaseline, editingCategories, newKeywordInput]);
 
   const [categoryError, setCategoryError] = useState("");
   const [savingCategories, setSavingCategories] = useState(false);
@@ -438,6 +444,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
             type="button"
             onClick={() => {
               setEditingCategories(categories);
+              setRuleBaseline(categories);
               editorBase.current = JSON.stringify(categories);
               setCategoryError("");
               setPreviewTitle("");
@@ -1173,6 +1180,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               {visibleRuleCount === 0 && <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">No categories or keywords match. Try another word or clear your search.</p>}
             </div>
 
+            <p role="status" aria-live="polite" className="border-t border-line bg-[#f5f7f1] px-6 py-3 text-xs leading-relaxed text-ink"><strong>Changes to save: </strong>{changeSummary}</p>
             {/* Modal Footer */}
             <div className="px-6 py-3.5 border-t border-black/10 flex items-center justify-between bg-black/[0.02]">
               <button
