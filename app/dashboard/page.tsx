@@ -460,6 +460,7 @@ export default function Home() {
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const [showGoogleSetup, setShowGoogleSetup] = useState(false);
+  const [syncCenterOpenRequest, setSyncCenterOpenRequest] = useState(0);
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferencesDataToken, setPreferencesDataToken] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -2246,7 +2247,7 @@ export default function Home() {
               <div className="workspace-header-tools flex flex-wrap items-center gap-2">
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay)} onOpen={item=>{if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
-              <SyncCenter trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
+              <SyncCenter openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
               <Link
@@ -2299,6 +2300,7 @@ export default function Home() {
             </WorkspaceTools>
           </div>
           <ResumeSyncStatus
+            onOpenSyncCenter={() => setSyncCenterOpenRequest(value => value + 1)}
             account={verifiedWorkspaceAccount}
             checking={coreRefreshing || trackerWorkspace.refreshing || trackerWorkspace.status === "loading"}
             saving={isSyncing || trackerWorkspace.status === "syncing"}

@@ -11,6 +11,7 @@ type Props = {
   localOnly: boolean;
   checkedAt: number | null;
   trackerCheckedAt: number | null;
+  onOpenSyncCenter: () => void;
 };
 
 /** Report actual core/tracker refreshes; never schedule a duplicate sync or write records. */
@@ -44,8 +45,25 @@ export function ResumeSyncStatus(props: Props) {
     };
   }, [props.account, props.checking, props.saving, props.error, props.checkedAt, props.trackerCheckedAt]);
   const status = resumeSyncStatus({ ...props, signedIn: !!props.account, online, checking: props.checking || queue.account !== props.account, pending: queue.account === props.account && queue.pending, error: props.error || (queue.account === props.account && queue.unreadable) }, now);
-  return <div className="workspace-resume-status flex w-full items-center gap-1.5 text-[10.5px]" role="status" aria-live="polite" aria-atomic="true">
+  const formatCheck = (value: number | null) => value ? new Date(value).toLocaleString() : "Not checked this session";
+  return <details className="workspace-resume-status relative w-full text-[10.5px]" onToggle={event => {
+    if (!event.currentTarget.open) return;
+    setOnline(navigator.onLine);
+    setNow(Date.now());
+    setQueue({ ...pendingResumeChanges({ getItem: key => localStorage.getItem(key) }, props.account), account: props.account });
+  }}>
+    <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest" aria-label={`Sync details: ${status.label}`}>
     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.tone === 'success' ? 'bg-emerald-600' : status.tone === 'warning' ? 'bg-amber-600' : status.tone === 'busy' ? 'animate-pulse bg-forest' : 'bg-slate-400'}`}/>
-    <span className={status.tone === 'warning' ? 'text-amber-800' : 'text-muted'}>{status.label}</span>
-  </div>;
+    <span role="status" aria-live="polite" aria-atomic="true" className={status.tone === 'warning' ? 'text-amber-800' : 'text-muted'}>{status.label}</span>
+    <span aria-hidden="true" className="text-muted">⌄</span>
+    </summary>
+    <div className="absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-3rem)] space-y-2 rounded-xl border border-line bg-white p-4 text-xs text-ink shadow-xl">
+      <h3 className="font-semibold">Workspace sync</h3>
+      <p>{online ? "Online" : "Offline"} · {props.account ? "Account workspace" : "Local device only"}</p>
+      <p>Workspace last checked: {formatCheck(props.checkedAt)}</p>
+      <p>Trackers last checked: {formatCheck(props.trackerCheckedAt)}</p>
+      <p>Pending changes: {queue.account !== props.account ? "Checking…" : queue.unreadable ? "Could not read this device’s queue" : queue.pending ? "Waiting to sync — see Sync Center for details" : "None in this device’s workspace and tracker queues"}</p>
+      <button type="button" className="btn-theme rounded-lg border border-line px-3 py-2 font-semibold text-forest transition-colors" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); props.onOpenSyncCenter(); }}>Open Sync Center</button>
+    </div>
+  </details>;
 }
