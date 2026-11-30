@@ -40,6 +40,9 @@ export default function LandingPage() {
   const [activeSound, setActiveSound] = useState<AmbientSoundType>("off");
   const [soundVolume, setSoundVolume] = useState<number>(35);
   const [ebInputReading, setEbInputReading] = useState("108");
+  const [ebPreviousReading, setEbPreviousReading] = useState("100");
+  const [ebElapsedDays, setEbElapsedDays] = useState("4");
+  const [ebUnitRate, setEbUnitRate] = useState("1");
   const [ebRoommateSplit, setEbRoommateSplit] = useState<number>(2);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -66,7 +69,7 @@ export default function LandingPage() {
   };
 
   // EB Calculator logic
-  const ebEstimate = electricityDemo(ebInputReading, ebRoommateSplit);
+  const ebEstimate = electricityDemo(ebInputReading, ebRoommateSplit, ebPreviousReading, ebElapsedDays, ebUnitRate);
   const formatDemoCost = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
   return (
@@ -590,11 +593,11 @@ export default function LandingPage() {
                     <h3 className="text-[17px] font-bold text-ink">Interactive PG Electricity Estimator</h3>
                   </div>
                   <span className="rounded-full bg-[#fffbeb] border border-[#fde68a] px-2.5 py-0.5 text-[10px] font-bold text-[#b45309]">
-                    Example rate: ₹1/unit
+                    Flat-rate estimate
                   </span>
                 </div>
                 <p className="mt-2 text-[12.5px] text-muted">
-                  Change the reading or sharing count to update your estimate instantly. Example baseline: 100 units four days ago, at ₹1/unit, projected over 30 days and split equally.
+                  Try your readings, elapsed days, rate and sharing count. The 30-day forecast uses average daily consumption and an equal split; fixed charges, taxes and slab tariffs are not included. Example values are prefilled and aren’t saved.
                 </p>
 
                 {/* Meter Reading Input */}
@@ -606,7 +609,7 @@ export default function LandingPage() {
                     <input
                       type="number"
                       id="demo-meter-reading"
-                      min="100"
+                      min="0"
                       step="0.01"
                       aria-invalid={!ebEstimate}
                       aria-describedby={!ebEstimate ? "demo-meter-error" : undefined}
@@ -631,10 +634,18 @@ export default function LandingPage() {
                       <option value={4}>4 People</option>
                     </select>
                   </div>
+                  {[
+                    {id:"demo-previous-reading",label:"Previous reading",value:ebPreviousReading,setValue:setEbPreviousReading,min:"0",step:"0.01"},
+                    {id:"demo-elapsed-days",label:"Elapsed days",value:ebElapsedDays,setValue:setEbElapsedDays,min:"0.01",step:"any"},
+                    {id:"demo-unit-rate",label:"Rate (₹ per unit)",value:ebUnitRate,setValue:setEbUnitRate,min:"0",step:"0.01"},
+                  ].map(field => <div key={field.id}>
+                    <label htmlFor={field.id} className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">{field.label}</label>
+                    <input id={field.id} type="number" min={field.min} step={field.step} value={field.value} onChange={event=>field.setValue(event.target.value)} aria-describedby={!ebEstimate ? "demo-meter-error" : undefined} className="h-10 w-full rounded-xl border border-line px-3 text-[14px] font-bold text-ink focus:border-forest focus:outline-none" />
+                  </div>)}
                 </div>
 
                 {/* Real-time Calculation Result Card */}
-                {!ebEstimate && <p id="demo-meter-error" role="alert" className="mt-3 text-xs text-red-700">Enter a meter reading of at least 100 units.</p>}
+                {!ebEstimate && <p id="demo-meter-error" role="alert" className="mt-3 text-xs text-red-700">Enter all values: current reading must be at least the previous reading, elapsed days must be greater than zero, and readings and rate cannot be negative.</p>}
                 <div aria-live="polite" aria-atomic="true" className="mt-4 rounded-2xl bg-[#fafbf7] border border-line p-4">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div>
