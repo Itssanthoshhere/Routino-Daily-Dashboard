@@ -102,7 +102,7 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Keyword preview:** In **Time Audit → Customize Rules**, enter an event title under **Test an event title** to see its category and matching keyword using your current draft rules. The first matching category wins. Testing does not create events or save edits.
 
-To add a keyword, type it and click the compact **+** button or press Enter. **Save Rules** also includes text still in the keyword fields, so an unfinished entry is not silently discarded. Duplicate keywords within a category are ignored regardless of case. **Cancel** discards unsaved keyword changes.
+To add a keyword, type it and click the compact **+** button or press Enter. **Save Rules** also includes text still in the keyword fields, so an unfinished entry is not silently discarded. Duplicate keywords within a category are ignored regardless of case. Closing Customize Rules or choosing **Cancel** prompts **Keep editing** or **Discard changes** when categories, colours or keywords have unsaved edits, including text still in keyword fields. Unchanged rules close immediately; preview-only searches do not trigger the warning.
 
 **Shared keywords** in Customize Rules lists exact keywords used in multiple categories, in priority order, using your draft rules. It preserves intentional duplicates. **Undo last rule save** in Time Audit restores the previous saved category list, colours and keywords through account sync. One previous version is retained; unchanged saves keep it, and Undo consumes it. Undo is unavailable during a sync conflict until that conflict is resolved.
 

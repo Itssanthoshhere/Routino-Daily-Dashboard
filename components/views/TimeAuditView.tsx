@@ -96,6 +96,13 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   const [ruleSaveNotice, setRuleSaveNotice] = useState<"saved" | "restored" | null>(null);
   const migratedAccount = useRef<string | null>(null);
   const editorBase = useRef("");
+  const discardDialog = useRef<HTMLDialogElement>(null);
+  const requestCloseRules = () => {
+    if (savingCategories) return;
+    const changed = JSON.stringify(editingCategories) !== editorBase.current || Object.values(newKeywordInput).some(value => value.trim());
+    if (changed) discardDialog.current?.showModal();
+    else setShowConfigModal(false);
+  };
   const saveCallback = useRef(onSaveCategories);
   saveCallback.current = onSaveCategories;
   // Account data wins once loaded. Keep an open editor's unsaved draft intact.
@@ -1026,7 +1033,8 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               </div>
               <button
                 type="button"
-                onClick={() => setShowConfigModal(false)}
+                onClick={requestCloseRules}
+                aria-label="Close Customize Rules"
                 className="text-muted hover:text-ink cursor-pointer"
               >
                 <X size={17} />
@@ -1162,7 +1170,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowConfigModal(false)}
+                  onClick={requestCloseRules}
                   className="rounded-xl px-3.5 py-1.5 text-[11px] font-medium text-muted hover:bg-black/5 cursor-pointer"
                 >
                   Cancel
@@ -1180,6 +1188,15 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
           </div>
         </div>
       )}
+
+      <dialog ref={discardDialog} aria-labelledby="discard-rules-title" aria-describedby="discard-rules-description" className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-white p-5 text-ink shadow-xl backdrop:bg-black/45">
+        <h3 id="discard-rules-title" className="text-base font-bold">Discard unsaved rule changes?</h3>
+        <p id="discard-rules-description" className="mt-2 text-sm leading-relaxed text-muted">Your category edits and typed keywords haven’t been saved. Keep editing to save them, or discard this draft. Your saved rules will stay unchanged.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button type="button" autoFocus className="btn-theme rounded-xl border border-line px-3 py-2 text-xs font-semibold" onClick={() => discardDialog.current?.close()}>Keep editing</button>
+          <button type="button" className="btn-theme-primary rounded-xl bg-forest px-3 py-2 text-xs font-semibold text-white" onClick={() => { discardDialog.current?.close(); setNewKeywordInput({}); setEditingCategories(savedCategories ?? categories); setShowConfigModal(false); }}>Discard changes</button>
+        </div>
+      </dialog>
 
       {/* ─── MODAL: Google Apps Script Code ─── */}
       {showScriptModal && (
