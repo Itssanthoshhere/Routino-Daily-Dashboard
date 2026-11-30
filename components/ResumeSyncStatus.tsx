@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pendingResumeChanges, resumeSyncStatus } from "@/lib/resumeSyncStatus";
 
 type Props = {
@@ -16,6 +16,26 @@ type Props = {
 
 /** Report actual core/tracker refreshes; never schedule a duplicate sync or write records. */
 export function ResumeSyncStatus(props: Props) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      const details = detailsRef.current;
+      if (details?.open && event.target instanceof Node && !details.contains(event.target)) details.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !detailsRef.current?.open) return;
+      event.preventDefault();
+      detailsRef.current.open = false;
+      summaryRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(0);
   const [queue, setQueue] = useState({ pending: false, unreadable: false, account: undefined as string | null | undefined });
@@ -46,13 +66,13 @@ export function ResumeSyncStatus(props: Props) {
   }, [props.account, props.checking, props.saving, props.error, props.checkedAt, props.trackerCheckedAt]);
   const status = resumeSyncStatus({ ...props, signedIn: !!props.account, online, checking: props.checking || queue.account !== props.account, pending: queue.account === props.account && queue.pending, error: props.error || (queue.account === props.account && queue.unreadable) }, now);
   const formatCheck = (value: number | null) => value ? new Date(value).toLocaleString() : "Not checked this session";
-  return <details className="workspace-resume-status relative w-full text-[10.5px]" onToggle={event => {
+  return <details ref={detailsRef} className="workspace-resume-status relative w-full text-[10.5px]" onToggle={event => {
     if (!event.currentTarget.open) return;
     setOnline(navigator.onLine);
     setNow(Date.now());
     setQueue({ ...pendingResumeChanges({ getItem: key => localStorage.getItem(key) }, props.account), account: props.account });
   }}>
-    <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest" aria-label={`Sync details: ${status.label}`}>
+    <summary ref={summaryRef} className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest" aria-label={`Sync details: ${status.label}`}>
     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.tone === 'success' ? 'bg-emerald-600' : status.tone === 'warning' ? 'bg-amber-600' : status.tone === 'busy' ? 'animate-pulse bg-forest' : 'bg-slate-400'}`}/>
     <span role="status" aria-live="polite" aria-atomic="true" className={status.tone === 'warning' ? 'text-amber-800' : 'text-muted'}>{status.label}</span>
     <span aria-hidden="true" className="text-muted">⌄</span>

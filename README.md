@@ -120,6 +120,8 @@ The header sync indicator appears on phone, tablet and desktop: a green dot acco
 
 Click the sync indicator to see workspace and tracker check times, connection state and this device’s pending-change status. **Open Sync Center** opens the existing detailed sync controls. Opening the panel rereads the local queue without triggering a save or an extra sync request.
 
+Click or tap outside the panel to dismiss it, or press Escape to close it and return keyboard focus to the sync indicator. Outside clicks keep their normal action.
+
 Preferences → General offers **Accessible display** scaling (Standard, Large 112.5%, Larger 125%), reduced motion, and stronger contrast. **Customise Overview** hides/shows and reorders 16 widgets without removing their data. Display/layout settings use account sync, conflict review, export/import, and recovery.
 
 ## 📅 Focus scheduling and meeting notes
