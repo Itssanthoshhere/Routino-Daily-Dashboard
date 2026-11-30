@@ -168,3 +168,10 @@ Both previously outstanding data issues are implemented and regression-tested.
 - Save Rules reports saving, pending, synced or conflict status. Offline edits queue normally. Refresh preserves an open editor draft, and saving is blocked if newer saved rules arrived while editing.
 - Mock database regression checks save/read across devices, malformed rule rejection, cross-category keyword preservation, unrelated preferences and stale revision protection. No live account records are written by verification.
 - Review also escapes short keyword punctuation before matching, so literal terms such as `C++` or `[` cannot break categorization or act as regular expressions; isolated regressions cover these inputs.
+
+## Customize Rules follow-up — 1 December 2026
+
+- Uses dynamic viewport height, a shrinking scrollable body and non-shrinking summary/actions. Phone padding is tighter; footer actions wrap when space is limited. Compact keyword input/+ sizing stays unchanged.
+- Browser checks at 393×852 (iPhone 15 CSS size), 393×450 (reduced-height simulation) and 1024×1366 (iPad portrait): Save/Cancel remained inside the viewport, body content scrolled independently without horizontal overflow, search retained draft input, and pending keyword text updated the change summary.
+- Verified Keep editing, scrolling to the last category and explicit Discard. Temporary draft was discarded; no saved account rules were changed.
+- Reduced-height emulation does not reproduce the physical iOS keyboard or safe-area behavior. Physical iPhone/PWA keyboard verification remains necessary.

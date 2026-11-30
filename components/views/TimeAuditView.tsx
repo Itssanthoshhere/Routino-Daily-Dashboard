@@ -1029,9 +1029,9 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
       {/* ─── MODAL: Customize Category Rules & Keywords ─── */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div className="relative w-full max-w-2xl max-h-[90vh] rounded-3xl border border-line bg-white shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-150">
+          <div className="relative flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl sm:max-h-[90dvh]">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4 border-b border-black/10 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-forest/10 text-forest">
                   <Settings2 size={16} />
@@ -1056,7 +1056,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
             </div>
 
             {/* Modal Body: List of categories with editable keywords */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 sidebar-scroll">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4 sidebar-scroll">
               {categoryError && <p role="alert" className="text-sm text-red-700">{categoryError}</p>}
               <p className="text-xs text-muted">Type a keyword and click + or press Enter. Save Rules also includes any keywords still typed in the fields.</p>
               <div className="space-y-2">
@@ -1070,7 +1070,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               <section className="rounded-2xl border border-line bg-[#f5f7f1] p-4 space-y-2" aria-labelledby="keyword-preview-title">
                 <h4 id="keyword-preview-title" className="text-sm font-semibold text-ink">Test an event title</h4>
                 <label htmlFor="keyword-preview-input" className="block text-xs text-muted">Preview your current draft rules before saving.</label>
-                <input id="keyword-preview-input" type="text" value={previewTitle} onChange={event => setPreviewTitle(event.target.value)} maxLength={300} placeholder="e.g. Building Routino" className="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2 text-base text-ink focus:border-forest focus:outline-none" />
+                <input id="keyword-preview-input" type="text" value={previewTitle} onChange={event => setPreviewTitle(event.target.value)} maxLength={300} placeholder="e.g. Building Routino" className="w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2 !text-xs placeholder:text-xs text-ink focus:border-forest focus:outline-none" />
                 <div role="status" aria-live="polite" className="break-words text-xs leading-relaxed text-ink">
                   {previewMatch ? <><p>Category: <strong>{previewMatch.category.name}</strong></p><p>{previewMatch.keyword ? <>Matched keyword: <strong>{previewMatch.keyword}</strong>. The first matching category in your list wins.</> : "No keyword matched; using the fallback category."}</p></> : <p className="text-muted">Enter a title to see its category and matching keyword.</p>}
                 </div>
@@ -1180,9 +1180,9 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               {visibleRuleCount === 0 && <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">No categories or keywords match. Try another word or clear your search.</p>}
             </div>
 
-            <p role="status" aria-live="polite" className="border-t border-line bg-[#f5f7f1] px-6 py-3 text-xs leading-relaxed text-ink"><strong>Changes to save: </strong>{changeSummary}</p>
+            <p role="status" aria-live="polite" className="max-h-[18dvh] shrink-0 overflow-y-auto border-t border-line bg-[#f5f7f1] px-4 py-2 sm:px-6 sm:py-3 text-xs leading-relaxed text-ink"><strong>Changes to save: </strong>{changeSummary}</p>
             {/* Modal Footer */}
-            <div className="px-6 py-3.5 border-t border-black/10 flex items-center justify-between bg-black/[0.02]">
+            <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-3.5 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 bg-black/[0.02]">
               <button
                 type="button"
                 onClick={handleResetCategories}
