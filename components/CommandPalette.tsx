@@ -288,7 +288,7 @@ export function CommandPalette({
             aria-label="Search workspace"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tasks, notes, subscriptions, recharges, or commands…"
+            placeholder="Search workspace or commands…"
             className="command-search-input min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-muted"
           />
           <kbd className="hidden sm:inline-block rounded bg-[#f1f3ed] px-2 py-0.5 text-[10px] font-semibold text-muted">

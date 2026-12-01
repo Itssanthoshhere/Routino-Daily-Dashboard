@@ -16,7 +16,14 @@ Include the affected route or component, impact, and steps to reproduce using sy
 - Google Calendar and Gmail requests use the signed-in user's OAuth session. Drive access is metadata-only.
 - Google Calendar auto-colorization updates event colors only after the signed-in user explicitly runs it.
 - Routino task, habit, link, and preference data is stored per account in the configured database. Loading a workspace must not add demo data to or remove records from that account.
-- Notes are encrypted in the browser with Web Crypto before persistence. Losing the vault passphrase prevents decryption.
+- Protected notes are encrypted in the browser with Web Crypto before persistence; ordinary notes are not end-to-end encrypted. Losing the vault passphrase prevents decryption of protected notes.
 - The optional Sheets tracker route requires the signed-in email to match `TRACKERS_OWNER_EMAIL`, and its in-memory cache is account-scoped. The current adapter still uses Google Visualization and requires a link-readable sheet. Anyone with that spreadsheet URL may read it; do not use it for confidential information. A private OAuth Sheets adapter is not yet enabled.
 - Outlook access and refresh tokens are encrypted at rest with AES-256-GCM before storage. Configure a strong, stable Auth.js secret and restrict database access; changing the secret makes previously encrypted tokens unreadable.
 - API responses containing workspace or tracker data use `Cache-Control: private, no-store`.
+
+## Public previews and release checks
+
+- Logged-out tracker previews use fictional seed records; live spreadsheet access requires the configured owner account. Never put private records in seed files, public assets, or `NEXT_PUBLIC_*` settings.
+- Signing out does not revoke access granted at Google or Microsoft. Disconnect linked providers and revoke permissions in the provider's account settings when needed. Account-scoped browser caches remain on the device for offline use; use a trusted device.
+- Review screenshots and recordings before publishing. Removing an asset from the current tree does not remove Git history, cached copies, or older deployments.
+- See [the security and mobile review](docs/security-mobile-review.md) for the scope and remaining deployment checks.

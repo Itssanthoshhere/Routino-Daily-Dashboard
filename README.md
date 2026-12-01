@@ -59,6 +59,8 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Try the interface:** Open the [live dashboard](https://routino-daily-dashboard.vercel.app) and enter the workspace. Disconnected preview records are fictional; connected calendars, mail, and spreadsheet reports require their corresponding setup. For your own installation, follow [Run locally](#-run-locally) or [Deploy to Vercel](#-deploy-to-vercel).
 
+**Mobile polish and privacy:** Forms use compact placeholder hints while keeping normal mobile input text readable. The expanded notes editor follows the available viewport height on phones and tablets. Signing out clears the offline account selection without deleting saved records; it does not revoke provider permissions. API and authentication responses carry private, no-store cache headers. See the [security and mobile review](docs/security-mobile-review.md) for verified coverage and remaining checks.
+
 **A typical day:**
 
 1. Open **Overview** to see your schedule, priorities, and habits.

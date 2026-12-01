@@ -2603,8 +2603,8 @@ export function NotesView({
           onClick={(e) => e.stopPropagation()}
           className={`relative w-full rounded-3xl border shadow-2xl flex flex-col transition-all duration-300 overflow-hidden ${
             isModalExpanded
-              ? "max-w-[96vw] h-[94vh]"
-              : "max-w-2xl sm:max-w-3xl xl:max-w-4xl max-h-[92vh] min-h-[520px] sm:min-h-[580px]"
+              ? "max-w-[96vw] h-[calc(100dvh-1.5rem)] sm:h-[94dvh]"
+              : "max-w-2xl sm:max-w-3xl xl:max-w-4xl max-h-[calc(100dvh-1.5rem)] min-h-[min(520px,calc(100dvh-1.5rem))] sm:min-h-[min(580px,calc(100dvh-2.5rem))]"
           } ${NOTE_COLORS[editingNote.color || "default"].bg} ${
             NOTE_COLORS[editingNote.color || "default"].border
           }`}

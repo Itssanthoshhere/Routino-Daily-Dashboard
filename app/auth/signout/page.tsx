@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Command, LogOut, ArrowLeft, Shield, CalendarDays, Mail, CheckCircle2 } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { disconnectGoogle } from "@/app/actions";
+import { SignOutForm } from "@/components/SignOutForm";
 import { appConfig } from "@/lib/config";
 
 export const metadata = {
@@ -71,7 +71,7 @@ export default async function SignOutPage() {
             </div>
 
             {/* Actions Form */}
-            <form action={disconnectGoogle} className="mt-6 space-y-2.5">
+            <SignOutForm>
               <button
                 type="submit"
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#c05746] px-5 py-3 text-[13px] font-semibold text-white shadow-sm hover:bg-[#a84435] transition"
@@ -85,7 +85,7 @@ export default async function SignOutPage() {
               >
                 <ArrowLeft size={14} /> Stay in Workspace
               </Link>
-            </form>
+            </SignOutForm>
           </>
         ) : (
           <div className="mt-6 space-y-3">
@@ -101,7 +101,7 @@ export default async function SignOutPage() {
         {/* Security assurance */}
         <div className="mt-6 border-t border-line pt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted">
           <Shield size={12} className="text-[#85af83]" />
-          <span>OAuth tokens are securely destroyed upon sign-out</span>
+          <span>Sign-out ends this session. Revoke provider access in account settings.</span>
         </div>
       </div>
 
