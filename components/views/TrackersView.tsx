@@ -94,7 +94,7 @@ export type TrackersViewProps = {
   onExportTrackerDraft?: () => void;
   onJournalSubscriptions?: (subscriptions: Subscription[]) => void;
   subscriptions?: Subscription[];
-  onSubscriptionsChange?: (next: Subscription[]) => void;
+  onSubscriptionsChange?: (next: Subscription[]) => boolean | void;
   subscriptionsDisabled?: boolean;
   initialTab?: TrackersTabKey;
   tabChangeKey?: number;
