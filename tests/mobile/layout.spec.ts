@@ -103,3 +103,24 @@ test("quick capture fits a shortened viewport", async ({ page }) => {
   else await page.keyboard.press("q");
   await checkDialog(page, "Quick capture", "Close quick capture");
 });
+
+ test("workspace tool labels fit without overlapping on compact screens", async ({ page }) => {
+  await openSection(page, "overview");
+  const toggle = page.getByRole("button", {name:"Workspace tools", exact:true});
+  if (!await toggle.isVisible()) return;
+  await toggle.click();
+  const buttons = page.locator(".workspace-header-tools > button");
+  expect(await buttons.count()).toBe(5);
+  for (const button of await buttons.all()) {
+    await expect(button).toBeVisible();
+    const fit = await button.evaluate(element => ({scroll:element.scrollWidth, width:element.clientWidth, height:element.getBoundingClientRect().height}));
+    expect(fit.scroll).toBeLessThanOrEqual(fit.width+1);
+    expect(fit.height).toBeGreaterThanOrEqual(44);
+  }
+  const boxes = await Promise.all((await buttons.all()).map(button=>button.boundingBox()));
+  for (let a=0;a<boxes.length;a++) for(let b=a+1;b<boxes.length;b++) {
+    const first=boxes[a]!,second=boxes[b]!;
+    expect(first.x+first.width<=second.x+1 || second.x+second.width<=first.x+1 || first.y+first.height<=second.y+1 || second.y+second.height<=first.y+1).toBeTruthy();
+  }
+  await expectNoPageOverflow(page);
+});

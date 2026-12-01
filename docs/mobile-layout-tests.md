@@ -55,3 +55,7 @@ WebKit emulation is not a physical iPhone/iPad or the exact installed Safari rel
 `tests/mobile/subscription-renewal-decision.spec.ts` checks renewal choices in disposable guest storage across phone, iPad and desktop layouts, preserving historical payments and unrelated plans, reload persistence and explicit storage-failure feedback. It blocks external and write requests and does not verify cloud sync or provider cancellation.
 
 `tests/mobile/renewal-payment-evidence.spec.ts` uses synthetic guest records and a fully intercepted spreadsheet response. It checks journal-link previews, Cancel, explicit confirmation, preserved payment counts/data, reload persistence, storage-failure feedback and the Gmail-review shortcut across all six layouts. External and write requests remain blocked; these tests do not access Gmail or verify real account sync.
+
+`tests/mobile/backup-freshness.spec.ts` checks actual JSON downloads, Sync Center/Preferences marker parity, changed-data detection, reminder persistence and storage-failure feedback in isolated guest browsers across all six layouts. External and write requests are blocked. Download events verify browser initiation, not that a user kept a file on disk.
+
+The compact workspace-tools regression checks that all five header actions keep 44px touch targets, fit their labels and do not overlap at phone and tablet widths. Desktop controls keep their existing layout.
