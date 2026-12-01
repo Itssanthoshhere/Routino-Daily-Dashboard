@@ -21,6 +21,8 @@ The initial WebKit run caught inherited page spacing shifting the rules overlay 
 
 The suite uses isolated, anonymous browser contexts, a dedicated local server at `127.0.0.1:3198`, synthetic authentication secrets, and a fresh empty browser state. It blocks external requests and browser requests that could write records. It never signs in or saves a real workspace. The server refuses to reuse an already running instance. No production URL override is supported.
 
+`tests/mobile/subscription-budget.spec.ts` renders the real budget component with synthetic plans, per-currency limits and production CSS. It checks remaining, over-limit, near-limit and zero-limit states across the same devices, verifies no horizontal overflow, and confirms rendering does not change its input records or call Save. Every request is blocked in this fixture; it does not exercise account persistence.
+
 ## Run locally
 
 ```sh

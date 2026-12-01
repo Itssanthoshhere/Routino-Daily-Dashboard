@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useState } from "react";
-import { billingCurrencies, budgetUsage, validSubscriptionBudget, type SubscriptionBudget } from "@/lib/subscriptionPlanning";
+import { billingCurrencies, budgetUsage, subscriptionBudgetStatus, validSubscriptionBudget, type SubscriptionBudget } from "@/lib/subscriptionPlanning";
 import type { Subscription } from "@/types/subscriptions";
 const Context = createContext<{
     budgets: SubscriptionBudget[];
@@ -22,11 +22,21 @@ export function SubscriptionBudgets({ subscriptions, disabled }: {
     const [message, setMessage] = useState('');
     return <section className="rounded-2xl border border-line bg-white p-5">
     <h4 className="font-semibold">Monthly subscription budgets</h4>
-    <p className="mt-1 text-xs text-muted">Projected recurring costs, separated by currency. Bundles, one-time and unconfirmed billing cycles add no separate recurring cost. Alerts stay in this workspace.</p>
-    <div className="mt-3 grid gap-2 sm:grid-cols-2">{budgetUsage(subscriptions, budgets).filter(row => row.monthly > 0 || row.limit !== undefined).map(row => <div key={row.currency} className={`rounded-xl border p-3 text-xs ${row.limit !== undefined && row.monthly > row.limit ? 'border-amber-300 bg-amber-50' : 'border-line'}`}>
-        <strong>{formatBillingMoney(row.monthly, row.currency)} / month</strong>
-        <p className="mt-1">{row.limit === undefined ? 'No limit set' : `Limit ${formatBillingMoney(row.limit, row.currency)} · ${row.monthly > row.limit ? `${formatBillingMoney(row.monthly - row.limit, row.currency)} over budget` : row.monthly >= row.limit * .9 ? 'Near budget limit' : 'Within budget'}`}</p>
-        </div>)}</div>
+    <p className="mt-1 text-xs text-muted">Estimates from active saved plan rates, not recorded payments. Currencies stay separate; bundles, one-time and unknown billing cycles add no recurring cost. Alerts stay in this workspace.</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">{budgetUsage(subscriptions, budgets).filter(row => row.monthly > 0 || row.limit !== undefined).map(row => {
+        const usage = subscriptionBudgetStatus(row.monthly, row.limit);
+        const warning = usage.state === 'over' || usage.state === 'near' || usage.state === 'at-limit';
+        const label = usage.state === 'unset' ? 'No limit set' : usage.state === 'over' ? 'Over limit' : usage.state === 'at-limit' ? 'At limit' : usage.state === 'near' ? 'Near limit' : 'Within limit';
+        return <div key={row.currency} className={`min-w-0 rounded-xl border p-4 text-xs ${warning ? 'border-amber-300 bg-amber-50' : 'border-line bg-[#fafbf8]'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><strong>{row.currency}</strong><span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${warning ? 'bg-amber-100 text-amber-900' : 'bg-white text-muted'}`}>{label}</span></div>
+          <p className="mt-3 break-words text-lg font-bold text-ink">{usage.remaining === null ? 'Set a monthly limit' : `${formatBillingMoney(Math.abs(usage.remaining), row.currency)} ${usage.state === 'over' ? 'over budget' : 'remaining'}`}</p>
+          <p className="mt-2 text-muted">Projected {formatBillingMoney(row.monthly, row.currency)} / month{row.limit !== undefined && ` · Limit ${formatBillingMoney(row.limit, row.currency)}`}</p>
+          {row.limit !== undefined && <>
+            <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-black/5"><div className={`h-full rounded-full ${warning ? 'bg-amber-600' : 'bg-emerald-600'}`} style={{ width: `${usage.barPercent}%` }} /></div>
+            <p className="mt-2 text-muted">{usage.percent === null ? 'Zero monthly limit' : `${usage.percent}% of limit projected`}</p>
+          </>}
+        </div>;
+    })}</div>
     <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); const budget = { id: currency, monthlyLimit: Number(limit) }; if (!limit.trim() || !validSubscriptionBudget(budget)) {
         setMessage('Enter a non-negative limit with up to two decimal places.');
         return;
