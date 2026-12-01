@@ -24,7 +24,7 @@ export type Subscription = {
   bundledSince?: string;
   startDate?: string;
   lastPaidDate?: string;
-  payments?: { date: string; amount: number; journal: string; rowId: string; notes: string }[];
+  payments?: { date: string; amount: number; journal: string; rowId: string; notes: string; journalEvidence?: { journal: string; rowId: string } }[];
   id: string;
   name: string;
   amount: number;

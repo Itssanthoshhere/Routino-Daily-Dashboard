@@ -40,7 +40,7 @@ export function isSubscription(value: unknown): value is Subscription {
     const bundle = value.bundlePlan;
     if (!record(bundle) || !text(bundle.provider) || !amount(bundle.amount) || !isSubscriptionDate(bundle.startDate) || !isSubscriptionDate(bundle.endDate) || bundle.endDate < bundle.startDate || !Number.isInteger(bundle.validityDays) || Number(bundle.validityDays) <= 0) return false;
   }
-  if (value.payments !== undefined && (!Array.isArray(value.payments) || !value.payments.every(payment => record(payment) && isSubscriptionDate(payment.date) && amount(payment.amount) && text(payment.journal) && text(payment.rowId) && text(payment.notes)))) return false;
+  if (value.payments !== undefined && (!Array.isArray(value.payments) || !value.payments.every(payment => record(payment) && isSubscriptionDate(payment.date) && amount(payment.amount) && text(payment.journal) && text(payment.rowId) && text(payment.notes) && (payment.journalEvidence === undefined || (record(payment.journalEvidence) && text(payment.journalEvidence.journal) && /^20\d{2}(?:-fampay)?$/.test(payment.journalEvidence.journal) && text(payment.journalEvidence.rowId) && !!payment.journalEvidence.rowId.trim() && payment.journalEvidence.rowId.length <= 500))))) return false;
   if (value.billingHistory !== undefined && (!Array.isArray(value.billingHistory) || !value.billingHistory.every(invoice => record(invoice) && isSubscriptionDate(invoice.date) && isSubscriptionDate(invoice.periodStart) && isSubscriptionDate(invoice.periodEnd) && invoice.periodEnd >= invoice.periodStart && amount(invoice.amount) && amount(invoice.subtotal) && amount(invoice.tax) && text(invoice.source)))) return false;
   return true;
 }
