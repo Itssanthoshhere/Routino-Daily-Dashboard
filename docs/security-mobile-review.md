@@ -11,7 +11,7 @@ Targeted source review covered API authentication, owner-only spreadsheet access
 - Updated the vulnerable transitive `cross-spawn` dependency to 7.1.2. The final full npm audit reported zero known advisories at review time.
 - Added private, no-store response headers across API and authentication paths, including error responses.
 - Added explicit offline account-marker cleanup when submitting sign-out. Existing account-scoped records are preserved. Corrected the claim that sign-out destroys provider tokens.
-- Removed an unused legacy tracker screenshot containing personal-looking records and an unused walkthrough recording from `public/`. A local review copy was retained outside the repository. Neither asset is required by the current application.
+- Retained the original thumbnail and demo recording in `public/` at the owner's request. These assets remain publicly accessible and were restored unchanged after the initial review removed them.
 - Standardized input/textarea placeholder hints at 12px with normal weight and readable contrast, retaining the existing 16px mobile input baseline. Shortened the command-search hint.
 - Replaced the notes editor's fixed minimum viewport height with dynamic viewport bounds so it can fit shorter screens.
 - Corrected documentation: only protected notes have browser-side end-to-end encryption; ordinary notes are supported too.
@@ -26,7 +26,7 @@ Targeted source review covered API authentication, owner-only spreadsheet access
 
 ## Remaining privacy and deployment boundaries
 
-- Deleting public media now does not erase historical Git blobs, GitHub caches, copies downloaded by visitors, or old deployments. History rewriting and deletion of prior deployments were not performed. Review historical media before redistributing the repository.
+- The retained thumbnail and demo are public assets. Removing media in a future release would not erase historical Git blobs, GitHub caches, downloaded copies, or old deployments. History rewriting and deletion of prior deployments were not performed.
 - The current optional spreadsheet adapter requires a link-readable sheet. App-level owner checks cannot make that underlying sheet private. Confidential sheets require a private OAuth Sheets adapter or a different import path.
 - Account caches remain on the device for offline use. Sign out before sharing a trusted device; clearing browser site data removes local copies but can discard unsynced edits.
 - Production hosting secrets, OAuth console redirect/consent configuration, database access controls, storage permissions, and access logs require deployment-side verification. They cannot be certified from source scans. Anything prefixed `NEXT_PUBLIC_` is public configuration.
