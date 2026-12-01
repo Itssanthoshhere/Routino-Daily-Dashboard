@@ -63,3 +63,5 @@ The compact workspace-tools regression checks that all five header actions keep 
 `tests/mobile/note-search.spec.ts` uses synthetic notes and a fully intercepted workspace response, including an AES-GCM envelope without the optional encryption flag, to check deep text/checklist excerpts, highlights, unchanged saved notes, and unlock/search/re-lock privacy across phone, tablet and desktop layouts. Requests to external services and all write requests are blocked.
 
 The note-search suite also verifies selected global-search preview/type colors, contained long results, and exclusion of legacy encrypted-note titles and ciphertext from the command palette.
+
+`tests/mobile/daily-review.spec.ts` fixes the browser date/timezone and uses synthetic tasks, timer sessions, a UTC event and subscription cache with a fully intercepted workspace response. It verifies summary content, record preservation, layout bounds and links to existing sections across six layouts. External and write requests are blocked. Pure tests cover local-day boundaries, overnight events, deduplication and renewal decisions.

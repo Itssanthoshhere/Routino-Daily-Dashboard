@@ -88,6 +88,7 @@ import { GoogleDriveFilesCard } from "@/components/GoogleDriveFilesCard";
 import { UpNextMeetingBanner } from "@/components/UpNextMeetingBanner";
 import { FlightTravelCard } from "@/components/FlightTravelCard";
 import { DayTimelineBar } from "@/components/DayTimelineBar";
+import { DailyReview } from "@/components/DailyReview";
 import { DailyRoutineModal } from "@/components/DailyRoutineModal";
 import { DailyDeskSheetModal } from "@/components/DailyDeskSheetModal";
 import { QuickCaptureModal } from "@/components/QuickCaptureModal";
@@ -2491,6 +2492,8 @@ export default function Home() {
                 <FlightTravelCard events={allEvents} onViewEvent={(ev) => { setViewingEvent(ev); setShowEventModal(true); }} />
                 <DayTimelineBar events={allEvents} />
               </div>
+
+              <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />
 
               {/* Page heading */}
               <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
