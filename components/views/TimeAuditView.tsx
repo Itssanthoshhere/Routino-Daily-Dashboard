@@ -1029,8 +1029,8 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
       {/* ─── MODAL: Customize Category Rules & Keywords ─── */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-150">
-          <div className="relative flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl sm:max-h-[90dvh]">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-150">
+          <div role="dialog" aria-modal="true" aria-label="Customize Categories & Keywords" className="relative flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl sm:max-h-[90dvh]">
             <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4 border-b border-black/10 shrink-0">
               <div className="flex items-center gap-2">
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-forest/10 text-forest">
@@ -1225,7 +1225,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
       {/* ─── MODAL: Google Apps Script Code ─── */}
       {showScriptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="relative w-full max-w-3xl max-h-[90vh] rounded-3xl border border-line bg-white shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 shrink-0">
               <div className="flex items-center gap-2">

@@ -1,0 +1,47 @@
+# Automated responsive layout checks
+
+The `Checks` GitHub Actions workflow runs `npm run test:mobile` against the production build on pull requests and pushes to `main`.
+
+## Coverage
+
+| Configuration | Engine | Viewport |
+| --- | --- | --- |
+| iPhone 15 browser | WebKit | Playwright's iPhone 15 browser viewport (393×659 at introduction) |
+| iPhone 15 home-screen size | WebKit | 393×852 |
+| iPad Pro portrait | WebKit | 1024×1366 |
+| iPad Pro landscape | WebKit | 1366×1024 |
+| Small phone | Chromium | 320×568 |
+| Desktop regression | Chromium | 1440×900 |
+
+Each configuration checks Overview, Calendar, Time Audit, Trackers, Inbox, Tasks, Notes, and Recycle Bin for page-level horizontal overflow. It also checks navigation and Task editor, Habit editor, Focus timer, Quick capture, and Customize Rules dialogs. Dialog bounds and close controls must fit the viewport, and the last enabled control must be reachable by scrolling. Quick capture is additionally checked at a shortened 420px viewport height.
+
+The initial WebKit run caught inherited page spacing shifting the rules overlay below the viewport. Both fixed overlays in Time Audit now suppress that inherited margin; the rules regression keeps this case covered. The rules editor also exposes a named dialog for assistive technology and semantic testing.
+
+The suite uses isolated, anonymous browser contexts, a dedicated local server at `127.0.0.1:3198`, synthetic authentication secrets, and a fresh empty browser state. It blocks external requests and browser requests that could write records. It never signs in or saves a real workspace. The server refuses to reuse an already running instance. No production URL override is supported.
+
+## Run locally
+
+```sh
+npm ci
+npx playwright install chromium webkit
+npm run build -- --webpack
+npm run test:mobile
+```
+
+On Linux, use `npx playwright install --with-deps chromium webkit` to install required browser libraries. To run only one configuration:
+
+```sh
+npm run test:mobile -- --project=iphone-15-safari
+```
+
+Tests are in `tests/mobile/layout.spec.ts`; configuration is in `playwright.config.ts`. Keep selectors semantic and use synthetic records. Add new important dialogs to the regression suite when implementing them.
+
+## Investigate failures
+
+Open the **Checks** workflow run and download `mobile-layout-failures`. The artifact retains the HTML report, failed screenshots, and traces for seven days. Locally, use `npx playwright show-report`; generated reports and test results are ignored by Git. Tests retry once in CI, and a persistent failure fails the existing Checks job.
+
+Inspect whether the failure is a genuine clipped control/overflow or a changed accessible label/readiness condition. Do not relax viewport assertions just to hide a regression. Long forms can scroll; the suite checks that their controls remain reachable rather than requiring every field to be visible simultaneously.
+
+## Limits
+
+WebKit emulation is not a physical iPhone/iPad or the exact installed Safari release. Home-screen size checks do not emulate the complete iOS PWA lifecycle. A shorter viewport is not an actual software keyboard. Safe-area insets, keyboard focus/zoom, text scaling, orientation transitions, offline resume, and signed-in/populated account states still need separate checks. These are geometric regression tests, not screenshot pixel-baseline comparisons or a full accessibility audit. They do not cover every tracker subview or dialog.
