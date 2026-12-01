@@ -27,6 +27,18 @@ export function outstandingShares(expense: SharedExpense) { return expense.share
 export function budgetUsage(subscriptions: Subscription[], budgets: SubscriptionBudget[]) {
     return billingCurrencies.map(currency => ({ currency, monthly: subscriptions.filter(s => s.status === "active" && s.currency === currency).reduce((sum, s) => sum + monthlyCost(s), 0), limit: budgets.find(b => b.id === currency)?.monthlyLimit }));
 }
+
+/** Compare displayed monthly estimates in cents; a zero limit is still a limit. */
+export function subscriptionBudgetStatus(monthly: number, limit: number | undefined) {
+    if (limit === undefined) return { state: "unset" as const, remaining: null, percent: null, barPercent: 0 };
+    const displayCents = (value: number) => Math.round((value + Math.max(1, Math.abs(value)) * Number.EPSILON) * 100);
+    const projectedCents = displayCents(monthly);
+    const limitCents = displayCents(limit);
+    const difference = limitCents - projectedCents;
+    const state = difference < 0 ? "over" : difference === 0 ? "at-limit" : projectedCents >= limitCents * 0.9 ? "near" : "within";
+    const percent = limitCents > 0 ? Math.round(projectedCents / limitCents * 100) : null;
+    return { state, remaining: difference / 100, percent, barPercent: percent === null ? (projectedCents > 0 ? 100 : 0) : Math.min(100, Math.max(0, percent)) };
+}
 export function renewalQueue(subscriptions: Subscription[], today: string) {
     const end = new Date(`${today}T12:00:00`);
     end.setDate(end.getDate() + 30);

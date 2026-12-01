@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Cloud, EyeOff, Smartphone, Sparkles, TrendingUp, X } from "lucide-react";
+import { ArrowUpRight, Check, Gauge, EyeOff, Smartphone, Sparkles, TrendingUp, X } from "lucide-react";
 import { currentRelease, releaseTimeline } from "@/lib/releaseNotes";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
-const updateIcons = [EyeOff, TrendingUp, Smartphone, Cloud];
+const updateIcons = [EyeOff, TrendingUp, Smartphone, Gauge];
 const seenReleaseKey = "routino_seen_release_v1";
 
 function highlightMatches(text: string, terms: string[]) {
