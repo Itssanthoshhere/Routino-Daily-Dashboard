@@ -1,13 +1,13 @@
 import type { Subscription } from "@/types/subscriptions";
 import { priceImpact } from "@/lib/subscriptionPriceImpact";
+import { SubscriptionPaymentChange } from "@/components/SubscriptionPaymentChange";
 
 const money = (amount: number, currency: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
 
 export function SubscriptionPriceHistory({ subscription }: { subscription: Subscription }) {
   const history = [...(subscription.priceHistory || [])].sort((a, b) => a.date.localeCompare(b.date));
-  if (!history.length) return null;
   return (
-    <details className="mt-2 text-xs text-muted">
+    <><SubscriptionPaymentChange subscription={subscription} />{history.length > 0 && <details className="mt-2 text-xs text-muted">
       <summary className="cursor-pointer">Price history · {history.length} recorded rates</summary>
       <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto">
         {history.map((entry, index) => {
@@ -25,6 +25,6 @@ export function SubscriptionPriceHistory({ subscription }: { subscription: Subsc
         })}
       </ul>
       <p className="mt-2">Recorded rates, not payment receipts. Earlier price changes are not inferred.</p>
-    </details>
+    </details>}</>
   );
 }

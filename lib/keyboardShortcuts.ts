@@ -14,4 +14,5 @@ export const KEYBOARD_SHORTCUTS = [
   { key: "⌘ K / Ctrl K", description: "Toggle command palette / search", category: "General" },
   { key: "?", description: "Toggle keyboard shortcuts", category: "General" },
   { key: "Esc", description: "Dismiss supported dialogs and popovers", category: "General" },
+  { key: "Alt + Shift + P", description: "Enable privacy mode; reveal explicitly to return", category: "General" },
 ] as const;

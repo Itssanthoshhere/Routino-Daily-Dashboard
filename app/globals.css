@@ -16,6 +16,12 @@
   box-sizing: border-box;
 }
 
+/* Opaque privacy screen, not a blur: hide nested dialogs and explicit visibility overrides too. */
+[data-privacy-hidden="true"],
+[data-privacy-hidden="true"] * {
+  visibility: hidden !important;
+}
+
 /* Hints stay compact across forms; mobile entered text retains its 16px baseline. */
 :is(input, textarea)[placeholder]::placeholder {
   font-size: 12px;
@@ -273,7 +279,7 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
   .workspace-header-actions > button, .workspace-header > div > button { width: 44px; height: 44px; flex-shrink: 0; }
   .workspace-resume-status { flex-basis: 100%; }
   .workspace-tools-toggle { display: grid; width: 44px; height: 44px; place-items: center; }
-  .workspace-tools-panel { display: none; position: absolute; top: 64px; right: 16px; width: min(360px, calc(100vw - 32px)); flex-wrap: wrap; padding: 16px; border: 1px solid var(--color-line, #e1e5dc); border-radius: 20px; background: #fbfcf8; box-shadow: 0 12px 40px #18251a26; }
+  .workspace-tools-panel { display: none; position: absolute; z-index: 60; top: 64px; right: 16px; width: min(360px, calc(100vw - 32px)); flex-wrap: wrap; padding: 16px; border: 1px solid var(--color-line, #e1e5dc); border-radius: 20px; background: #fbfcf8; box-shadow: 0 12px 40px #18251a26; }
   .workspace-tools-panel[data-open="true"] { display: flex; }
   .workspace-header-tools { width: 100%; }
   .workspace-header-tools > button { flex: 1; min-height: 44px; }
