@@ -17,6 +17,8 @@ Each configuration checks Overview, Calendar, Time Audit, Trackers, Inbox, Tasks
 
 The initial WebKit run caught inherited page spacing shifting the rules overlay below the viewport. Both fixed overlays in Time Audit now suppress that inherited margin; the rules regression keeps this case covered. The rules editor also exposes a named dialog for assistive technology and semantic testing.
 
+`tests/mobile/privacy.spec.ts` additionally checks privacy activation from the toolbar, explicit reveal, Escape protection, hidden/inert workspace controls, shortcut activation while editing, unchanged drafts, and shortened-viewport access to Reveal. It verifies the preserved field can be clicked/tapped to continue editing. Automatic text-cursor restoration is best effort and is not guaranteed; tap/click the field after Reveal if needed. The toolbar test also caught the compact tools panel appearing underneath the sync indicator; its stacking order now keeps its controls clickable. Tests use synthetic unsaved text and the same anonymous, write-blocked network setup.
+
 The suite uses isolated, anonymous browser contexts, a dedicated local server at `127.0.0.1:3198`, synthetic authentication secrets, and a fresh empty browser state. It blocks external requests and browser requests that could write records. It never signs in or saves a real workspace. The server refuses to reuse an already running instance. No production URL override is supported.
 
 ## Run locally

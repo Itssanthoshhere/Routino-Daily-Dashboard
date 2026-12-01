@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelData } from "@/types/airtel";
 import { monthOffset, paymentCalendarEvents } from "@/lib/paymentCalendar";
+import { subscriptionPaymentChange } from "@/lib/subscriptionPaymentChange";
+import { SubscriptionPaymentChange } from "@/components/SubscriptionPaymentChange";
 
 export function SubscriptionInsights({ subscriptions, airtel, onChange, disabled }: { subscriptions: Subscription[]; airtel: AirtelData; onChange: (items: Subscription[]) => void; disabled: boolean }) {
   const now = new Date();
@@ -14,7 +16,8 @@ export function SubscriptionInsights({ subscriptions, airtel, onChange, disabled
     const history = subscription.priceHistory || [];
     const latest = history[history.length - 1];
     const previous = latest?.amount === subscription.amount && latest.currency === subscription.currency && latest.cycle === subscription.cycle ? history[history.length - 2] : latest;
-    const increase = previous && previous.currency === subscription.currency && previous.cycle === subscription.cycle && subscription.cycle !== "bundled" && subscription.amount > previous.amount ? subscription.amount - previous.amount : 0;
-    return <div key={subscription.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#fafbf8] p-3 text-xs"><div><strong>{subscription.name}</strong>{increase > 0 && <p className="mt-1 text-amber-800">Price increased by {new Intl.NumberFormat("en-IN", { style: "currency", currency: subscription.currency }).format(increase)} per billing cycle versus the previous recorded rate.</p>}<p className="mt-1 text-muted">{subscription.lastUsedDate ? `Last marked used · ${subscription.lastUsedDate}` : "Usage not recorded"}</p></div><button disabled={disabled || subscription.lastUsedDate === today} className="btn-theme rounded-lg border border-line px-3 py-2" onClick={() => onChange(subscriptions.map(item => item.id === subscription.id ? { ...item, lastUsedDate: today } : item))}>{subscription.lastUsedDate === today ? "Used today" : "Used recently"}</button></div>;
+    const paymentChange = subscriptionPaymentChange(subscription);
+    const increase = !paymentChange && previous && previous.currency === subscription.currency && previous.cycle === subscription.cycle && subscription.cycle !== "bundled" && subscription.amount > previous.amount ? subscription.amount - previous.amount : 0;
+    return <div key={subscription.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#fafbf8] p-3 text-xs"><div><strong>{subscription.name}</strong>{paymentChange && <SubscriptionPaymentChange subscription={subscription} />}{increase > 0 && <p className="mt-1 text-amber-800">Price increased by {new Intl.NumberFormat("en-IN", { style: "currency", currency: subscription.currency }).format(increase)} per billing cycle versus the previous recorded rate.</p>}<p className="mt-1 text-muted">{subscription.lastUsedDate ? `Last marked used · ${subscription.lastUsedDate}` : "Usage not recorded"}</p></div><button disabled={disabled || subscription.lastUsedDate === today} className="btn-theme rounded-lg border border-line px-3 py-2" onClick={() => onChange(subscriptions.map(item => item.id === subscription.id ? { ...item, lastUsedDate: today } : item))}>{subscription.lastUsedDate === today ? "Used today" : "Used recently"}</button></div>;
   })}</div></section>;
 }
