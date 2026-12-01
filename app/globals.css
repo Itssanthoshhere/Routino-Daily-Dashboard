@@ -293,3 +293,9 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
   .workspace-header { padding-inline: 12px; }
   main > .mx-auto { padding-top: 16px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 }
+
+/* Keep search previews and record types readable on the selected red row. */
+.workspace-search-secondary { color: #667085; }
+.workspace-search-result:focus-visible { background-color: var(--brand-red); color: white; }
+.workspace-search-result:enabled:hover .workspace-search-secondary,
+.workspace-search-result:focus-visible .workspace-search-secondary { color: inherit; }

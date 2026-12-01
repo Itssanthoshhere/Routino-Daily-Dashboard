@@ -1,4 +1,6 @@
 "use client";
+import { NoteSearchHighlight } from "@/components/NoteSearchHighlight";
+import { noteSearchDocument, noteSearchMatches, noteSearchExcerpt } from "@/lib/noteSearch";
 import { NoteReferenceEditor, NoteReferenceChips } from "@/components/NoteConnections";
 import { noteTemplate, type NoteReference } from "@/lib/noteOrganization";
 import { verifyNoteVaultPin } from "@/lib/noteVaultUnlock";
@@ -1294,10 +1296,9 @@ export function NotesView({
   const availableTags = useMemo(() => {
     const tagCounts = new Map<string, number>();
     for (const note of notes) {
-      let text = `${note.title} ${note.content}`;
-      if (note.isEncrypted && decryptedCache[note.id]) {
-        text += ` ${decryptedCache[note.id].text}`;
-      }
+      const document = noteSearchDocument(note, Boolean(sessionPin), decryptedCache[note.id]);
+      if (!document) continue;
+      const text = [document.title, document.text, ...document.checklist].join(" ");
       const matches = text.match(/#[a-zA-Z0-9_\-]+/g);
       if (matches) {
         const uniqueInNote = new Set(matches.map((t) => t.toLowerCase()));
@@ -1307,37 +1308,16 @@ export function NotesView({
       }
     }
     return Array.from(tagCounts.entries()).map(([tag, count]) => ({ tag, count }));
-  }, [notes, decryptedCache]);
+  }, [notes, decryptedCache, sessionPin]);
 
   // Filter and sort notes
   let processedNotes = notes.filter((n) => {
-    const q = searchQuery.toLowerCase();
-    const matchTitle = n.title.toLowerCase().includes(q);
-
-    let matchContent = false;
-    let matchChecklist = false;
-
-    if (n.isEncrypted) {
-      if (sessionPin && decryptedCache[n.id]) {
-        matchContent = decryptedCache[n.id].text.toLowerCase().includes(q);
-        matchChecklist = Boolean(
-          decryptedCache[n.id].checklist?.some((c) => c.text.toLowerCase().includes(q))
-        );
-      }
-    } else {
-      matchContent = n.content.toLowerCase().includes(q);
-      matchChecklist = Boolean(n.checklist?.some((c) => c.text.toLowerCase().includes(q)));
-    }
-
-    const matchesSearch = matchTitle || matchContent || matchChecklist;
+    const document = noteSearchDocument(n, Boolean(sessionPin), decryptedCache[n.id]);
+    const matchesSearch = noteSearchMatches(document, searchQuery);
     const matchesPriority =
       priorityFilter === "all" || (n.priority || "none") === priorityFilter;
 
-    const matchesTag = !selectedTag || (
-      n.title.toLowerCase().includes(selectedTag.toLowerCase()) ||
-      n.content.toLowerCase().includes(selectedTag.toLowerCase()) ||
-      (n.isEncrypted && Boolean(decryptedCache[n.id]?.text.toLowerCase().includes(selectedTag.toLowerCase())))
-    );
+    const matchesTag = !selectedTag || (document !== null && noteSearchMatches(document, selectedTag));
 
     return matchesSearch && matchesPriority && matchesTag;
   });
@@ -1607,15 +1587,18 @@ export function NotesView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search notes..."
+              placeholder="Search note text…"
+              aria-label="Search notes"
+              maxLength={200}
               className="w-full rounded-xl border border-line bg-white pl-9 pr-3.5 py-1.5 text-[12px] text-ink outline-none focus:border-forest transition"
             />
           </div>
         </div>
       </div>
+      {searchQuery.trim() && <p role="status" className="text-xs text-muted">{processedNotes.length} matching note{processedNotes.length === 1 ? "" : "s"} · Titles, text and checklists. Locked notes are excluded until unlocked.</p>}
 
       {/* Tag Filter Pills */}
-      {availableTags.length > 0 && (
+      {(availableTags.length > 0 || selectedTag) && (
         <div className="flex flex-wrap items-center gap-1.5 -mt-2">
           <span className="text-[10px] font-semibold text-muted uppercase tracking-wider mr-1 flex items-center gap-1">
             <Tag size={11} /> Tags:
@@ -2275,6 +2258,7 @@ export function NotesView({
         : []
       : getNoteImages(note);
 
+    const searchExcerpt = noteSearchExcerpt(noteSearchDocument(note, Boolean(sessionPin), decryptedCache[note.id]), searchQuery);
     const priorityInfo = note.priority && note.priority !== "none" ? PRIORITY_BADGES[note.priority] : null;
     const isDraggingThis = draggedNoteId === note.id;
     const isDragOverThis = dragOverNoteId === note.id;
@@ -2425,7 +2409,7 @@ export function NotesView({
               {/* Title */}
               {note.title && (
                 <h3 className={`text-[13px] font-semibold truncate ${colorTheme.text}`}>
-                  {note.title}
+                  <NoteSearchHighlight text={note.title} query={searchQuery} />
                 </h3>
               )}
               {!isNoteEncrypted && <NoteReferenceChips references={note.references} />}
@@ -2470,7 +2454,8 @@ export function NotesView({
           ) : (
             <>
               {/* Formatted body content with bold, underline, lists, and codeblocks */}
-              {displayContent && (
+              {searchExcerpt && <div className="mt-2 rounded-lg border border-black/5 bg-white/60 p-2 text-xs"><p className="mb-1 text-[10px] font-semibold text-muted">{searchExcerpt.kind}</p><p className="whitespace-pre-wrap break-words text-ink"><NoteSearchHighlight text={searchExcerpt.text} query={searchQuery} /></p></div>}
+              {displayContent && !searchExcerpt && (
                 <div className="mt-2 line-clamp-6 text-[#404c43]">
                   <FormattedContent text={displayContent} isCompact={true} />
                 </div>
@@ -2498,7 +2483,7 @@ export function NotesView({
                         ✓
                       </span>
                       <span className={item.done ? "line-through text-muted" : "text-ink"}>
-                        {item.text}
+                        <NoteSearchHighlight text={item.text} query={searchQuery} />
                       </span>
                       {note.meetingEventId && !note.isEncrypted && !item.done && onActionTask && <button disabled={hasMeetingAction(actionTasks, note.id, item.id)} className="btn-theme ml-auto shrink-0 rounded border border-line px-2 py-1 text-[10px] disabled:opacity-60" onClick={event => { event.stopPropagation(); onActionTask(note, item.text, item.id); }}>{hasMeetingAction(actionTasks, note.id, item.id) ? "Task added ✓" : "Create task"}</button>}
                     </div>

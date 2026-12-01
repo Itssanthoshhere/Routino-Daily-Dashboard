@@ -59,3 +59,7 @@ WebKit emulation is not a physical iPhone/iPad or the exact installed Safari rel
 `tests/mobile/backup-freshness.spec.ts` checks actual JSON downloads, Sync Center/Preferences marker parity, changed-data detection, reminder persistence and storage-failure feedback in isolated guest browsers across all six layouts. External and write requests are blocked. Download events verify browser initiation, not that a user kept a file on disk.
 
 The compact workspace-tools regression checks that all five header actions keep 44px touch targets, fit their labels and do not overlap at phone and tablet widths. Desktop controls keep their existing layout.
+
+`tests/mobile/note-search.spec.ts` uses synthetic notes and a fully intercepted workspace response, including an AES-GCM envelope without the optional encryption flag, to check deep text/checklist excerpts, highlights, unchanged saved notes, and unlock/search/re-lock privacy across phone, tablet and desktop layouts. Requests to external services and all write requests are blocked.
+
+The note-search suite also verifies selected global-search preview/type colors, contained long results, and exclusion of legacy encrypted-note titles and ciphertext from the command palette.
