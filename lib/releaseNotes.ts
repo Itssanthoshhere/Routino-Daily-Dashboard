@@ -1,12 +1,12 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.01",
+  version: "2026.12.01.1",
   date: "1 December 2026",
   updates: [
-    { title: "Sync details at a glance", description: "Click the header sync dot on any screen to see check times and pending changes, or open Sync Center. Click outside or press Escape to dismiss." },
-    { title: "Clearer rule saves and Undo", description: "Time Audit confirms saved changes with an Undo shortcut. One previous saved rule set is retained with your account; pending sync and conflicts are labelled." },
-    { title: "Test and understand keyword rules", description: "Preview an event title in Customize Rules and see its matching keyword. Shared keywords show category priority without changing your lists." },
-    { title: "More reliable keyword entry", description: "Use the compact + button or Enter. Save Rules also includes keywords still typed in the fields, and ignores duplicates within each category." },
+    { title: "Privacy when sharing your screen", description: "Choose Privacy in the header or Workspace tools, or press Alt+Shift+P, to hide your workspace. Reveal it explicitly to return to your place and drafts. Reloading ends this tab-local visual shield." },
+    { title: "Monthly charges, compared", description: "Subscription cards show changes between recorded monthly charges, including the amount, percentage and first-observed date. Saved plan rates and past payments stay unchanged; review Edit when the latest charge differs." },
+    { title: "More comfortable phone and tablet layouts", description: "Compact placeholder hints, a notes editor that fits shorter screens, and tools that stay clickable. Subscription prices and actions sit centered on the right on wider screens and wrap on phones." },
+    { title: "Clearer rules and sync feedback", description: "Review changes before saving Time Audit rules, see save confirmations with Undo, and open the header sync indicator for pending changes and check times. Existing keywords are preserved." },
   ],
 } as const;
 
@@ -29,5 +29,5 @@ export const releaseTimeline = [
   { date: "2026-11-20", title: "Finance clarity and mobile improvements", details: "Recharge spending and renewals connected to expenses and reminders. Gmail receipt review, payment linking, price comparisons and journal Summary pivots added context. Category/month drill-down and backup restore previews followed. Phone Quick Capture, resume sync status, notes fixes and refined phone/iPad layouts improved everyday use." },
   { date: "2026-11-21", title: "Pick up where you left off", details: "Remembered workspace section and scroll position, clearer first-time documentation, safer email acronym matching, local-day event handling and browser-storage warnings." },
   { date: "2026-11-22", title: "Rules and trackers that travel with you", details: "Account-synced Time Audit categories, combined keyword preservation, automatic future-year journal discovery and durable manual tracker records. Keyword previews, reliable pending-keyword saves, shared-keyword priority hints and one-step rule Undo made customisation easier to understand and recover." },
-  { date: "2026-12-01", title: "Small details, clearer feedback", details: "Rule-save confirmations with Undo, sync indicators on every screen, expandable sync details and a Sync Center shortcut. Outside-click and Escape dismissal added polish. This version also introduces the redesigned What’s new panel and this product timeline." },
+  { date: "2026-12-01", title: "Privacy, payment clarity and mobile polish", details: "Rule-save confirmations with Undo, sync indicators on every screen, expandable sync details and a Sync Center shortcut. Outside-click and Escape dismissal added polish. The redesigned What’s new panel introduced a searchable product timeline. A screen-sharing privacy shield preserves drafts, and subscription insights compare recorded monthly charges without changing saved payments. Compact placeholders, notes sizing, clickable tools and centered subscription actions refine phone, tablet and desktop layouts. Automated security checks, dependency update proposals and responsive layout tests strengthen release verification." },
 ] as const;
