@@ -3,8 +3,7 @@ import type { Subscription } from "@/types/subscriptions";
 type Payment = { date: string; amount: number };
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
-/** Read-only observations, not a provider price announcement or a plan rewrite. */
-export function subscriptionPaymentChange(subscription: Subscription, today?: string) {
+function monthlyPaymentMonths(subscription: Subscription, today?: string) {
   if (subscription.cycle !== "monthly") return null;
   if (subscription.priceHistory?.some(rate => rate.currency !== subscription.currency || rate.cycle !== "monthly")) return null;
   const now = new Date();
@@ -18,7 +17,20 @@ export function subscriptionPaymentChange(subscription: Subscription, today?: st
     const key = payment.date.slice(0, 7);
     months.set(key, [...(months.get(key) || []), { date: payment.date, amount: cents / 100 }]);
   }
-  const ordered = Array.from(months.entries()).sort(([a], [b]) => b.localeCompare(a));
+  return Array.from(months.entries()).sort(([a], [b]) => b.localeCompare(a));
+}
+
+/** Only a single unambiguous amount in the latest recorded month qualifies. */
+export function latestMonthlySubscriptionPayment(subscription: Subscription, today?: string): Payment | null {
+  const payments = monthlyPaymentMonths(subscription, today)?.[0]?.[1];
+  if (!payments?.length || new Set(payments.map(payment => payment.amount)).size !== 1) return null;
+  return [...payments].sort((a, b) => b.date.localeCompare(a.date))[0];
+}
+
+/** Read-only observations, not a provider price announcement or a plan rewrite. */
+export function subscriptionPaymentChange(subscription: Subscription, today?: string) {
+  const ordered = monthlyPaymentMonths(subscription, today);
+  if (!ordered) return null;
   let current: Payment | null = null;
   let firstRecordedDate = "";
   for (const [, payments] of ordered) {

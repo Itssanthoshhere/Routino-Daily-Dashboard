@@ -18,6 +18,7 @@ import { renewalReminderStart } from "@/lib/reminderTiming";
 import {SubscriptionFollowUp,DuplicateServiceReview} from "@/components/SubscriptionFollowUp";
 import { CancellationChecklist } from "@/components/CancellationChecklist";
 import { saveSubscriptionPrice } from "@/lib/subscriptionPriceHistory";
+import { applySubscriptionRateReview } from "@/lib/subscriptionRateUpdate";
 import {SpendingForecast} from "@/components/SpendingForecast";
 import { PaymentCalendar } from "@/components/PaymentCalendar";
 import { MonthlySpending } from "@/components/MonthlySpending";
@@ -34,7 +35,7 @@ const localToday = () => { const now = new Date(); return `${now.getFullYear()}-
 const blank = (): Subscription => ({ id: "", name: "", amount: 0, currency: "INR", cycle: "monthly", renewalDate: localToday(), status: "active", category: "Other", notes: "" });
 const inputClass = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink";
 
-export function SubscriptionManager({ reminderTarget,onReminderHandled,subscriptions: storedSubscriptions, onChange, disabled = false, airtel, onRenewalTask }: { reminderTarget?:UnifiedReminder|null;onReminderHandled?:()=>void;airtel?: AirtelData; subscriptions: Subscription[]; onChange: (next: Subscription[]) => void; disabled?: boolean; onRenewalTask?: (subscription: Subscription, date: string) => void }) {
+export function SubscriptionManager({ reminderTarget,onReminderHandled,subscriptions: storedSubscriptions, onChange, disabled = false, airtel, onRenewalTask }: { reminderTarget?:UnifiedReminder|null;onReminderHandled?:()=>void;airtel?: AirtelData; subscriptions: Subscription[]; onChange: (next: Subscription[]) => boolean | void; disabled?: boolean; onRenewalTask?: (subscription: Subscription, date: string) => void }) {
   const {target,consume}=useNoteConnections();
   const [expiryFocus,setExpiryFocus]=useState<{subscriptionId:string;expiryId:string}|null>(null);
   useEffect(()=>{if(reminderTarget?.target!=="subscriptions"||!reminderTarget.subscriptionId)return;setSearch("");setStatus("all");const id=reminderTarget.subscriptionId;const source=storedSubscriptions.find(s=>s.id===id);if(!source||(reminderTarget.expiryId&&!source.expiryRecords?.some(e=>e.id===reminderTarget.expiryId))){setAlertMessage("This reminder source is no longer available. Saved records were not changed.");onReminderHandled?.();return;}if(reminderTarget.expiryId)setExpiryFocus({subscriptionId:id,expiryId:reminderTarget.expiryId});else setExpiryFocus(null);const timer=setTimeout(()=>{if(!reminderTarget.expiryId)document.getElementById(`subscription-${id}`)?.scrollIntoView({block:"center",behavior:workspaceScrollBehavior()});onReminderHandled?.();},150);return()=>clearTimeout(timer);},[reminderTarget,onReminderHandled,storedSubscriptions]);
@@ -107,7 +108,7 @@ export function SubscriptionManager({ reminderTarget,onReminderHandled,subscript
       {s.cycle === "bundled" && <p className="mt-2 text-xs text-muted">Included since {s.bundledSince || "date unconfirmed"} · {s.bundleEndDate ? `Recharge ends ${s.bundleEndDate}${s.bundleEndDate < today ? " · Bundle expired; review access" : ""}` : "Valid only until current recharge ends · End date needed"}</p>}
       <p className="mt-2 text-xs text-muted">Renewal decision · {s.renewalDecision === "keep" ? "Keep" : s.renewalDecision === "cancel" ? "Cancel before renewal (provider action still required)" : "Decide later"}</p>
       <RelatedNotes kind="subscription" id={s.id} />
-      <SubscriptionPriceHistory subscription={s} />
+      <SubscriptionPriceHistory subscription={s} disabled={disabled} onApplyPrice={review => { if (disabled) throw new Error("Wait for the saved workspace to finish loading."); if (onChange(applySubscriptionRateReview(storedSubscriptions, review, localToday())) === false) throw new Error("Plan price was not saved. Check tracker sync status before retrying."); }} />
       <SharedSubscriptionExpenses subscription={storedSubscriptions.find(item=>item.id===s.id)!} disabled={disabled} onChange={updated=>onChange(storedSubscriptions.map(item=>item.id===updated.id?updated:item))} />
       <SubscriptionFollowUp focusExpiryId={expiryFocus?.subscriptionId===s.id?expiryFocus.expiryId:undefined} subscription={storedSubscriptions.find(item=>item.id===s.id)!} today={today} disabled={disabled} onChange={updated=>onChange(storedSubscriptions.map(item=>item.id===updated.id?updated:item))}/>
       <CancellationChecklist subscription={s} disabled={disabled} onChange={next => onChange(subscriptions.map(item => item.id === next.id ? next : item))} />

@@ -2393,7 +2393,9 @@ export default function Home() {
                 const before = subscriptions;
                 const account = currentAccount.current;
                 const undoable = JSON.stringify(before)!==JSON.stringify(next);
-                if (trackerWorkspace.update({ subscriptions: next }) && undoable) toast("Subscription updated", "info", { label: "Undo", onClick: () => { if (currentAccount.current !== account) { toast("Undo belongs to a different account. No changes made.", "info"); return; } if (!trackerWorkspace.undo({ subscriptions: before }, { subscriptions: next })) toast("Undo unavailable: records changed or sync needs review.", "info"); } });
+                const updated = trackerWorkspace.update({ subscriptions: next });
+                if (updated && undoable) toast("Subscription updated", "info", { label: "Undo", onClick: () => { if (currentAccount.current !== account) { toast("Undo belongs to a different account. No changes made.", "info"); return; } if (!trackerWorkspace.undo({ subscriptions: before }, { subscriptions: next })) toast("Undo unavailable: records changed or sync needs review.", "info"); } });
+                return updated;
               }}
               trackerSyncStatus={trackerWorkspace.status}
               trackerSyncMessage={trackerWorkspace.message}
