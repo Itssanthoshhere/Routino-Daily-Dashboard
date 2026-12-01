@@ -1129,7 +1129,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
       {/* ═══════════════════════════════════════════════════════════
           TAB 1: PG ELECTRICITY (EB) METER TRACKER
       ═══════════════════════════════════════════════════════════ */}
-      {activeTab === "subscriptions" && onSubscriptionsChange && <SubscriptionManager reminderTarget={reminderTarget} onReminderHandled={onReminderHandled} onRenewalTask={onRenewalTask} airtel={airtel} subscriptions={subscriptions} onChange={onSubscriptionsChange} disabled={subscriptionsDisabled} />}
+      {activeTab === "subscriptions" && onSubscriptionsChange && <SubscriptionManager journals={data.isLive ? data.journals : undefined} reminderTarget={reminderTarget} onReminderHandled={onReminderHandled} onRenewalTask={onRenewalTask} airtel={airtel} subscriptions={subscriptions} onChange={onSubscriptionsChange} disabled={subscriptionsDisabled} />}
 
       {activeTab === "airtel" && airtel && onRechargeRenewal && <AirtelRenewal airtel={airtel} subscriptions={subscriptions} disabled={!!subscriptionsDisabled} onSave={onRechargeRenewal} />}
       {activeTab === "airtel" && <div id="airtel-plan-view"><AirtelRechargeTracker journals={data.journals || {}} isLive={data.isLive} saved={airtel || emptyAirtelData()} onChange={onAirtelChange} disabled={subscriptionsDisabled} /></div>}

@@ -2,6 +2,9 @@
 import { ReceiptLinks } from "@/components/ReceiptLinks";
 import { PaymentPriceChanges } from "@/components/PaymentPriceChanges";
 import { GmailReceiptReview } from "@/components/GmailReceiptReview";
+import { RenewalPaymentEvidence } from "@/components/RenewalPaymentEvidence";
+import { linkRenewalJournalEvidence } from "@/lib/renewalPaymentEvidence";
+import type { TrackerExpenseJournal } from "@/types/dashboard";
 import { receiptSubscription } from "@/lib/receiptPayments";
 import type {UnifiedReminder} from "@/lib/unifiedReminders";
 import { workspaceScrollBehavior } from "@/lib/workspacePreferences";
@@ -36,7 +39,8 @@ const localToday = () => { const now = new Date(); return `${now.getFullYear()}-
 const blank = (): Subscription => ({ id: "", name: "", amount: 0, currency: "INR", cycle: "monthly", renewalDate: localToday(), status: "active", category: "Other", notes: "" });
 const inputClass = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink";
 
-export function SubscriptionManager({ reminderTarget,onReminderHandled,subscriptions: storedSubscriptions, onChange, disabled = false, airtel, onRenewalTask }: { reminderTarget?:UnifiedReminder|null;onReminderHandled?:()=>void;airtel?: AirtelData; subscriptions: Subscription[]; onChange: (next: Subscription[]) => boolean | void; disabled?: boolean; onRenewalTask?: (subscription: Subscription, date: string) => void }) {
+export function SubscriptionManager({ reminderTarget,onReminderHandled,subscriptions: storedSubscriptions, onChange, disabled = false, airtel, onRenewalTask, journals = {} }: { journals?: Record<string, TrackerExpenseJournal>; reminderTarget?:UnifiedReminder|null;onReminderHandled?:()=>void;airtel?: AirtelData; subscriptions: Subscription[]; onChange: (next: Subscription[]) => boolean | void; disabled?: boolean; onRenewalTask?: (subscription: Subscription, date: string) => void }) {
+  const receiptReview = useRef<HTMLDivElement>(null);
   const {target,consume}=useNoteConnections();
   const [expiryFocus,setExpiryFocus]=useState<{subscriptionId:string;expiryId:string}|null>(null);
   useEffect(()=>{if(reminderTarget?.target!=="subscriptions"||!reminderTarget.subscriptionId)return;setSearch("");setStatus("all");const id=reminderTarget.subscriptionId;const source=storedSubscriptions.find(s=>s.id===id);if(!source||(reminderTarget.expiryId&&!source.expiryRecords?.some(e=>e.id===reminderTarget.expiryId))){setAlertMessage("This reminder source is no longer available. Saved records were not changed.");onReminderHandled?.();return;}if(reminderTarget.expiryId)setExpiryFocus({subscriptionId:id,expiryId:reminderTarget.expiryId});else setExpiryFocus(null);const timer=setTimeout(()=>{if(!reminderTarget.expiryId)document.getElementById(`subscription-${id}`)?.scrollIntoView({block:"center",behavior:workspaceScrollBehavior()});onReminderHandled?.();},150);return()=>clearTimeout(timer);},[reminderTarget,onReminderHandled,storedSubscriptions]);
@@ -84,7 +88,7 @@ export function SubscriptionManager({ reminderTarget,onReminderHandled,subscript
   };
   return <section className="space-y-5">
     <PaymentPriceChanges subscriptions={storedSubscriptions}/>
-    <GmailReceiptReview kind="subscription" subscriptions={storedSubscriptions} disabled={disabled} onConfirm={review=>onChange(receiptSubscription(review,storedSubscriptions))}/>
+    <div ref={receiptReview}><GmailReceiptReview kind="subscription" subscriptions={storedSubscriptions} disabled={disabled} onConfirm={review=>{ if (onChange(receiptSubscription(review,storedSubscriptions)) === false) throw new Error("Receipt was not saved. Check tracker sync status and retry."); }}/></div>
     <RenewalDecisionQueue subscriptions={storedSubscriptions} onChange={onChange} disabled={disabled} today={today} />
     <DuplicateServiceReview subscriptions={storedSubscriptions}/>
     <SubscriptionBudgets subscriptions={subscriptions} disabled={disabled} />
@@ -118,6 +122,7 @@ export function SubscriptionManager({ reminderTarget,onReminderHandled,subscript
       <CancellationChecklist subscription={s} disabled={disabled} onChange={next => onChange(storedSubscriptions.map(item => item.id === next.id ? next : item))} />
       </>}
       {s.status === "active" && s.cycle === "unknown" && (s.cancellationDeadline || s.trialEndDate || s.renewalDate) && <div className="mt-3 flex flex-wrap gap-2">{(() => { const deadline = s.cancellationDeadline || s.trialEndDate || s.renewalDate; const reminder = new Date(`${deadline}T12:00:00`); reminder.setDate(reminder.getDate() - (s.reminderDaysBefore ?? 3)); const date = `${reminder.getFullYear()}-${String(reminder.getMonth() + 1).padStart(2, "0")}-${String(reminder.getDate()).padStart(2, "0")}`; return <><button disabled={disabled || creatingAlert || s.renewalCalendarDate === date} className="btn-theme rounded-lg border border-line px-3 py-2 text-xs" onClick={() => void calendarAlert(s, date)}>{s.renewalCalendarDate === date ? "Calendar alert added" : "Add Google Calendar alert"}</button>{onRenewalTask && <button disabled={disabled || s.renewalTaskDate === date} className="btn-theme rounded-lg border border-line px-3 py-2 text-xs" onClick={() => { onRenewalTask(s, date); onChange(storedSubscriptions.map(item => item.id === s.id ? { ...item, renewalTaskDate: date } : item)); }}>{s.renewalTaskDate === date ? "Review task added" : "Add review task"}</button>}</>; })()}</div>}
+      <RenewalPaymentEvidence subscription={s} subscriptions={storedSubscriptions} journals={journals} today={today} disabled={disabled} onLink={review => onChange(linkRenewalJournalEvidence(storedSubscriptions, journals, review, localToday()))} onFindReceipt={() => { const details = receiptReview.current?.querySelector("details"); if (details) { details.open = true; details.scrollIntoView({ block: "start", behavior: workspaceScrollBehavior() }); details.querySelector("input")?.focus({ preventScroll: true }); } }} />
       <SharedSubscriptionExpenses subscription={storedSubscriptions.find(item=>item.id===s.id)!} disabled={disabled} onChange={updated=>onChange(storedSubscriptions.map(item=>item.id===updated.id?updated:item))} />
       <SubscriptionFollowUp focusExpiryId={expiryFocus?.subscriptionId===s.id?expiryFocus.expiryId:undefined} subscription={storedSubscriptions.find(item=>item.id===s.id)!} today={today} disabled={disabled} onChange={updated=>onChange(storedSubscriptions.map(item=>item.id===updated.id?updated:item))}/>
       {s.bundlePlan && <p className="mt-2 text-xs text-muted">{s.bundlePlan.provider} recharge · {money(s.bundlePlan.amount, s.currency)} paid · {s.bundlePlan.validityDays} days · {s.bundlePlan.startDate}–{s.bundlePlan.endDate}. Shared recharge cost; not an additional subscription payment.</p>}
