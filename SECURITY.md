@@ -23,6 +23,9 @@ Include the affected route or component, impact, and steps to reproduce using sy
 
 ## Public previews and release checks
 
+- The **Security** GitHub Actions workflow runs on pull requests, pushes to `main`, weekly, and manually. **Secret scan** checks fetched Git history with pinned Gitleaks and redacted output. **Dependency audit** checks the lockfile's production and development dependencies and fails on high or critical npm advisories. Neither job needs application credentials. Repository administrators must require both checks in branch protection/rulesets to prevent merges when they fail.
+- Treat scanner findings as a prompt to investigate. Revoke or rotate real exposed credentials before removing them; deleting a file does not undo exposure. Keep false-positive exceptions narrow and reviewed. Pattern scanning does not inspect screenshots or video content and cannot guarantee the absence of secrets.
+
 - Logged-out tracker previews use fictional seed records; live spreadsheet access requires the configured owner account. Never put private records in seed files, public assets, or `NEXT_PUBLIC_*` settings.
 - Signing out does not revoke access granted at Google or Microsoft. Disconnect linked providers and revoke permissions in the provider's account settings when needed. Account-scoped browser caches remain on the device for offline use; use a trusted device.
 - Review screenshots and recordings before publishing. Removing an asset from the current tree does not remove Git history, cached copies, or older deployments.

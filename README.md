@@ -61,6 +61,8 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Mobile polish and privacy:** Forms use compact placeholder hints while keeping normal mobile input text readable. The expanded notes editor follows the available viewport height on phones and tablets. Signing out clears the offline account selection without deleting saved records; it does not revoke provider permissions. API and authentication responses carry private, no-store cache headers. See the [security and mobile review](docs/security-mobile-review.md) for verified coverage and remaining checks.
 
+**Automated security checks:** GitHub Actions scans Git history for exposed credentials and audits production/development dependencies on pull requests, `main` pushes, and a weekly schedule. High/critical dependency advisories or detected secrets fail the checks. See [Security](SECURITY.md) for coverage and merge-protection setup.
+
 **A typical day:**
 
 1. Open **Overview** to see your schedule, priorities, and habits.
