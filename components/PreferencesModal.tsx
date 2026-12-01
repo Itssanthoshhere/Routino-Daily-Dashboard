@@ -32,6 +32,7 @@ import {
   AlertCircle,
   Keyboard,
 } from "lucide-react";
+import { requestWorkspaceExport } from "@/lib/backupFreshness";
 import { appConfig } from "@/lib/config";
 import { Task, DashboardEvent, QuickLink, Habit, KeepNote } from "@/types/dashboard";
 import { RecycleBin } from "@/components/RecycleBin";
@@ -128,6 +129,11 @@ export function PreferencesModal({
   const [activeTab, setActiveTab] = useState<"general" | "data" | "shortcuts" | "about">("general");
   useEffect(() => { if (openDataToken) setActiveTab("data"); }, [openDataToken]);
   const [copiedStatus, setCopiedStatus] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportMessage, setExportMessage] = useState("");
+  const exportAccount = useRef(userEmail?.trim().toLowerCase() || null);
+  exportAccount.current = userEmail?.trim().toLowerCase() || null;
+  useEffect(() => { setExportMessage(""); setCopiedStatus(false); }, [userEmail, isOpen]);
   const [syncSuccessToast, setSyncSuccessToast] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -143,39 +149,18 @@ export function PreferencesModal({
   if (!isOpen) return null;
 
   // Export all workspace data to a JSON file
-  const handleExportData = () => {
-    const exportPayload = {
-      version: "1.0.0",
-      exportedAt: new Date().toISOString(),
-      appName: appConfig.name,
-      data: {
-        workspacePreferences,
-        subscriptionBudgets,
-        focusRecords,
-        taskTemplates,
-        focusMinutes,
-        soundEnabled,
-        tasks,
-        customEvents,
-        quickLinks,
-        habits,
-        notes,
-        subscriptions,
-        airtel,
-        manualTrackerRecords,
-      },
-    };
-
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
-    const downloadAnchor = document.createElement("a");
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `routino-workspace-backup-${new Date().toISOString().slice(0, 10)}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-
-    setCopiedStatus(true);
-    setTimeout(() => setCopiedStatus(false), 2500);
+  const handleExportData = async () => {
+    if (exportBusy) return;
+    const owner = exportAccount.current;
+    setExportBusy(true); setExportMessage("");
+    try {
+      const tracked = await requestWorkspaceExport(currentImportData, owner, appConfig.name, () => exportAccount.current === owner);
+      if (exportAccount.current !== owner) return;
+      setCopiedStatus(true);
+      setExportMessage(tracked ? "Download requested. Check your downloads. Export history updated on this device." : "Download requested, but export history could not be saved. Check your downloads; freshness was not updated.");
+      setTimeout(() => setCopiedStatus(false), 2500);
+    } catch (failure) { if (exportAccount.current === owner) setExportMessage(failure instanceof Error ? failure.message : "Export could not start."); }
+    finally { setExportBusy(false); }
   };
 
   // Import workspace data from a JSON file
@@ -480,12 +465,14 @@ export function PreferencesModal({
                   Export a portable snapshot of your priorities, scheduled custom events, and quick links.
                 </p>
                 <button
-                  onClick={handleExportData}
+                  disabled={exportBusy}
+                  onClick={() => void handleExportData()}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-[11px] font-semibold text-ink hover:bg-[#f1f3ed] transition"
                 >
                   <Download size={13} />
-                  {copiedStatus ? "Backup Downloaded!" : "Export Workspace (JSON)"}
+                  {exportBusy ? "Preparing export…" : copiedStatus ? "Download requested" : "Export Workspace (JSON)"}
                 </button>
+                {exportMessage && <p role="status" className="mt-2 text-xs text-muted">{exportMessage}</p>}
               </div>
 
               {/* Manual Backup Restore */}

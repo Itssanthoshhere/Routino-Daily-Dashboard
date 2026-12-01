@@ -281,10 +281,12 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
   .workspace-tools-toggle { display: grid; width: 44px; height: 44px; place-items: center; }
   .workspace-tools-panel { display: none; position: absolute; z-index: 60; top: 64px; right: 16px; width: min(360px, calc(100vw - 32px)); flex-wrap: wrap; padding: 16px; border: 1px solid var(--color-line, #e1e5dc); border-radius: 20px; background: #fbfcf8; box-shadow: 0 12px 40px #18251a26; }
   .workspace-tools-panel[data-open="true"] { display: flex; }
-  .workspace-header-tools { width: 100%; }
-  .workspace-header-tools > button { flex: 1; min-height: 44px; }
+  .workspace-header-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .workspace-header-tools > button { width: 100%; min-width: 0; min-height: 44px; padding-inline: 8px; white-space: nowrap; font-size: 11px; gap: 6px; }
+  .workspace-header-tools > button:last-of-type { grid-column: 1 / -1; }
+  .workspace-header-tools > button > span { flex-shrink: 0; }
   .workspace-tools-panel > a { min-height: 44px; }
-  .workspace-tools-panel > div > button { width: 44px; height: 44px; margin: 0; }
+  .workspace-tools-panel > .relative > button { width: 44px; height: 44px; margin: 0; }
   .mobile-header-popover { position: fixed; top: 72px; left: auto; right: 16px; width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 100px); overflow-y: auto; }
 }
 @media (max-width: 639px) {
