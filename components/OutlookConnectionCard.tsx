@@ -72,7 +72,7 @@ export function OutlookConnectionCard({
 
   const callbackUri =
     typeof window === "undefined"
-      ? "https://routino-daily-dashboard.vercel.app/api/outlook/callback"
+      ? "https://getroutino.vercel.app/api/outlook/callback"
       : `${window.location.origin}/api/outlook/callback`;
 
   return (

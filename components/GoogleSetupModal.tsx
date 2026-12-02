@@ -15,7 +15,7 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
   if (!isOpen) return null;
 
   const localUri = "http://localhost:3000/api/auth/callback/google";
-  const prodUri = "https://routino-daily-dashboard.vercel.app/api/auth/callback/google";
+  const prodUri = "https://getroutino.vercel.app/api/auth/callback/google";
 
   const handleCopy = (uri: string, isProd: boolean) => {
     navigator.clipboard.writeText(uri);
