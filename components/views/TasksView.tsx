@@ -481,6 +481,7 @@ export function TasksView({
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-muted">
                           <span>{task.meta}</span>
                           <TaskFocusProgress taskId={task.id} />
+                          {taskTags(task).includes("opportunity") && <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-800">{task.opportunityProgress?.stage || "To apply"}{task.opportunityProgress?.followUpDate ? ` · Follow up ${task.opportunityProgress.followUpDate}` : ""}</span>}
                           {inTaskInbox(task) && <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700">Task inbox · undated</span>}
                           {taskTags(task).map(tag=><button key={tag} className="rounded-full bg-forest/5 px-2 py-0.5 text-forest hover:bg-forest/10" onClick={()=>setTagFilter(tag)}>#{tag}</button>)}
                           {task.projectName && <span className="rounded bg-purple-50 px-2 py-0.5 text-purple-700">{task.projectName}{task.milestone?` · ${task.milestone}`:""}</span>}
