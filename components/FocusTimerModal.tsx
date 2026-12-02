@@ -3,6 +3,8 @@
 import { FocusHistory, useFocusWorkspace } from "@/components/FocusWorkspace";
 import { useEffect, useRef, useState } from "react";
 import {
+  CheckCircle2,
+  ArrowRight,
   Play,
   Pause,
   RotateCcw,
@@ -30,6 +32,7 @@ type FocusTimerModalProps = {
   tasks?: Task[];
   onScheduleTask?: (task: Task, slot: FocusSlot) => void | Promise<void>;
   onClose: () => void;
+  onCompleteTask?: (id: string) => void;
   onSessionComplete?: (minutes: number) => void;
 };
 
@@ -40,10 +43,12 @@ const PRESETS = [
   { label: "Long Break", minutes: 15 },
 ];
 
-export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [], tasks = [], onScheduleTask }: FocusTimerModalProps) {
+export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [], tasks = [], onScheduleTask, onCompleteTask }: FocusTimerModalProps) {
   const {records,save} = useFocusWorkspace();
   const session = useRef<{id:string;taskId?:string;taskTitle:string;break:boolean}|null>(null);
   const completed = useRef(false);
+  const [finished, setFinished] = useState<{ taskId?: string; taskTitle: string; minutes: number } | null>(null);
+  const [taskError, setTaskError] = useState("");
   const deadline = useRef<number | null>(null);
   const [retrySave,setRetrySave] = useState(0);
   const [taskId,setTaskId] = useState("");
@@ -69,6 +74,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
 
   // When preset changes, update timer and stop previous sound
   useEffect(() => {
+    setFinished(null); setTaskError("");
     setTimeLeft(selectedPreset * 60);
     session.current=null; completed.current=false; deadline.current=null;
     setIsRunning(false);
@@ -114,6 +120,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
       if (!current.break) {
         if (!records.some(r=>r.id===current.id)) save([...records,{id:current.id,kind:"session",taskId:current.taskId,taskTitle:current.taskTitle,minutes:selectedPreset,completedAt:new Date().toISOString()}]);
         completed.current = true;
+        setFinished({ taskId: current.taskId, taskTitle: current.taskTitle, minutes: selectedPreset });
         onSessionComplete?.(selectedPreset);
       }
       completed.current = true;
@@ -139,6 +146,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
   };
 
   const handleReset = () => {
+    setFinished(null); setTaskError(""); setSaveError("");
     setIsRunning(false);
     ambientSound.stop();
     setTimeLeft(selectedPreset * 60);
@@ -146,6 +154,8 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
   };
 
   const handleTogglePlay = () => {
+    if (saveError) return;
+    setFinished(null); setTaskError("");
     if (soundEnabled && !isRunning) {
       playTick();
     }
@@ -173,6 +183,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
 
   // Add minutes dynamically to current timer session (e.g. +5m, +10m)
   const handleAddMinutes = (additionalMinutes: number) => {
+    setFinished(null); setTaskError(""); setSaveError("");
     if (soundEnabled) playTick();
     const nextMinutes = Math.min(360, Math.max(1, selectedPreset + additionalMinutes));
     const additionalSeconds = (nextMinutes - selectedPreset) * 60;
@@ -186,6 +197,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
     e.preventDefault();
     const parsed = parseInt(customMinutesInput, 10);
     if (!isNaN(parsed) && parsed > 0 && parsed <= 360) {
+      setFinished(null); setTaskError(""); setSaveError("");
       setIsRunning(false);
       ambientSound.stop();
       setIsBreak(false); session.current=null; completed.current=false; deadline.current=null;
@@ -198,11 +210,8 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
       <div role="dialog" aria-modal="true" aria-label="Focus timer" className="relative w-full max-w-md rounded-2xl border border-line bg-[#fbfcf8] p-5 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto">
-        <label className="mb-3 block text-xs">Link focus to a task<select disabled={isRunning || !!session.current} value={taskId} onChange={e=>setTaskId(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-white p-2"><option value="">Unassigned focus</option>{tasks.filter(t=>!t.checked&&!t.skipped).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
-        <FocusHistory />
-        {saveError && <p role="alert" className="text-xs text-red-700">{saveError}<button type="button" onClick={()=>{setRetrySave(n=>n+1);}}>Retry</button></p>}
         {/* Header */}
-        <div className="mt-5 flex items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
           <div className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-forest text-accent shadow-sm">
               <Focus size={16} />
@@ -214,13 +223,16 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
           </div>
           <button
             onClick={handleClose}
-            className="rounded-lg p-1.5 text-muted hover:bg-[#edf0e9] hover:text-ink transition"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-white text-muted hover:text-ink transition"
             aria-label="Close"
           >
             <X size={17} />
           </button>
         </div>
 
+        {!finished && <>
+        <label className="mt-4 block rounded-xl border border-line bg-white p-3 text-[11px] font-medium text-muted">Link focus to a task<select disabled={isRunning || !!session.current} value={taskId} onChange={e=>setTaskId(e.target.value)} className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-[#fbfcf8] px-3 py-2 text-xs font-medium text-ink disabled:opacity-60"><option value="">Unassigned focus</option>{tasks.filter(t=>!t.checked&&!t.skipped).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
+        {saveError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">{saveError}<button type="button" className="ml-2 min-h-10 underline" onClick={()=>setRetrySave(n=>n+1)}>Retry</button></p>}
         {/* Preset Selector */}
         {onScheduleTask && <div className="mt-3"><button onClick={() => setShowFinder(!showFinder)} className="text-xs font-semibold text-forest">Find focus time in Calendar</button>{showFinder && <FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFinder(false); onClose(); }} onClose={() => setShowFinder(false)} />}</div>}
         <div className="mt-4 grid grid-cols-5 gap-1.5">
@@ -229,11 +241,12 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
               key={preset.label}
               onClick={() => {
                 setIsCustomPreset(false);
+                setFinished(null); setTaskError(""); setSaveError("");
                 session.current=null; completed.current=false; deadline.current=null; setIsRunning(false); setTimeLeft(preset.minutes*60);
                 setIsBreak(preset.label.includes("Break")); setSelectedPreset(preset.minutes);
               }}
               className={`rounded-xl py-2 px-1 text-center text-[10px] font-medium transition ${
-                !isCustomPreset && selectedPreset === preset.minutes
+                !isCustomPreset && selectedPreset === preset.minutes && isBreak === preset.label.includes("Break")
                   ? "bg-forest font-semibold text-white shadow-sm"
                   : "bg-white border border-line text-[#5c6960] hover:bg-[#f1f3ed]"
               }`}
@@ -358,6 +371,25 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
           </div>
         </div>
 
+        </>}
+        {finished && <section aria-label="Focus session complete" className="py-5 sm:py-6">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-forest"><CheckCircle2 size={16} aria-hidden="true" /><span>Session complete</span></div>
+          <h4 className="mt-3 text-2xl font-semibold tracking-tight text-ink">Time well spent.</h4>
+          <p className="mt-2 break-words text-sm text-muted">{finished.taskTitle}</p>
+          <div className="my-5 flex items-end gap-2 rounded-2xl border border-forest/10 bg-forest/5 p-5"><span className="text-5xl font-semibold tracking-tight text-forest">{finished.minutes}</span><span className="pb-1 text-xs font-medium text-muted">{finished.minutes === 1 ? "minute" : "minutes"} of focus recorded</span></div>
+          <p className="text-xs font-medium text-ink">What’s next?</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-forest px-3 py-3 text-xs font-semibold text-white hover:opacity-90" onClick={() => { handleReset(); setIsBreak(false); if (finished.taskId && !tasks.some(t => t.id === finished.taskId && !t.checked && !t.skipped)) setTaskId(""); }}><span>Continue</span><ArrowRight size={14} aria-hidden="true" /></button>
+            <button type="button" className="btn-theme flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 py-3 text-xs font-semibold" onClick={() => { handleReset(); setSelectedPreset(5); setTimeLeft(300); setIsBreak(true); }}><Coffee size={14} aria-hidden="true" /><span>Take a break</span></button>
+          </div>
+          {finished.taskId && onCompleteTask && <button type="button" disabled={!tasks.some(t => t.id === finished.taskId && !t.checked && !t.skipped)} className="btn-theme mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 py-3 text-xs font-semibold disabled:opacity-40" onClick={() => { try { onCompleteTask(finished.taskId!); setTaskError(""); } catch { setTaskError("Task could not be completed. Check storage and the task status, then retry. Your focus session is kept."); } }}><CheckCircle2 size={14} aria-hidden="true" /><span>Mark task complete</span></button>}
+          <p className="mt-3 text-[11px] leading-relaxed text-muted">Continue prepares another session. Breaks are 5 minutes. Both wait for you to press Start.</p>
+          <p className="mt-2 text-[10px] text-muted">Saved locally · check sync status for account delivery. Breaks don’t count as focus.</p>
+          {taskError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">{taskError}</p>}
+        </section>}
+        <details className="my-3 rounded-xl border border-line bg-white p-3">
+          <summary className="cursor-pointer text-xs font-medium text-muted">Intention & sound</summary>
+          <div className="pt-3">
         {/* Current Intention */}
         <div className="mb-3 rounded-xl border border-line bg-white p-3">
           <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
@@ -483,8 +515,10 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
           )}
         </div>
 
+          </div>
+        </details>
         {/* Controls */}
-        <div className="flex items-center justify-between border-t border-line pt-4">
+        {!finished && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] text-muted hover:text-ink transition"
@@ -512,12 +546,13 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
                 </>
               ) : (
                 <>
-                  <Play size={15} fill="white" /> {timeLeft === 0 ? "Restart" : "Start Focus"}
+                  <Play size={15} fill="white" /> {timeLeft === 0 ? "Restart" : isBreak ? "Start Break" : "Start Focus"}
                 </>
               )}
             </button>
           </div>
-        </div>
+        </div>}
+        <FocusHistory />
       </div>
     </div>
   );

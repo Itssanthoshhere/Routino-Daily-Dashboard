@@ -7,6 +7,7 @@ import { RecordDocuments } from "@/components/SubscriptionDocuments";
 import { taskDueDay } from "@/lib/taskDates";
 import { useAccountStorage } from "@/components/AccountStorage";
 
+import { TaskFocusProgress } from "@/components/FocusWorkspace";
 import { TaskActivityHistory } from "@/components/TaskActivityHistory";
 import { TaskSnooze } from "@/components/TaskSnooze";
 import { recurrenceLabel, type TaskRecurrence } from "@/lib/taskRecurrence";
@@ -473,6 +474,7 @@ export function TasksView({
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-muted">
                           <span>{task.meta}</span>
+                          <TaskFocusProgress taskId={task.id} />
                           {inTaskInbox(task) && <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700">Task inbox · undated</span>}
                           {taskTags(task).map(tag=><button key={tag} className="rounded-full bg-forest/5 px-2 py-0.5 text-forest hover:bg-forest/10" onClick={()=>setTagFilter(tag)}>#{tag}</button>)}
                           {task.projectName && <span className="rounded bg-purple-50 px-2 py-0.5 text-purple-700">{task.projectName}{task.milestone?` · ${task.milestone}`:""}</span>}

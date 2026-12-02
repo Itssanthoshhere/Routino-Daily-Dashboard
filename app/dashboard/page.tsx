@@ -70,6 +70,7 @@ import { connectGoogle } from "@/app/actions";
 
 import type { Task, DashboardEvent, DashboardMail, DashboardData, QuickLink, NotificationItem, Habit, SubTask, KeepNote, TrackersData } from "@/types/dashboard";
 import { ToastContainer, ToastMessage } from "@/components/Toast";
+import { TaskFocusProgress } from "@/components/FocusWorkspace";
 import { FocusTimerModal } from "@/components/FocusTimerModal";
 import { TaskModal } from "@/components/TaskModal";
 import { EventModal } from "@/components/EventModal";
@@ -3043,7 +3044,7 @@ export default function Home() {
                                       {task.checked ? <Check size={11} /> : <Circle size={10} />}
                                     </button>
                                     <span className="min-w-0 flex-1">
-                                      <span className={"block text-[11px] font-medium transition-all duration-200 " + (task.checked ? "text-[#9aa49b] line-through" : "text-[#314239]")}>{task.title}</span>
+                                      <span className={"block text-[11px] font-medium transition-all duration-200 " + (task.checked ? "text-[#9aa49b] line-through" : "text-[#314239]")}>{task.title}</span><TaskFocusProgress taskId={task.id} />
                                       <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[#98a198]">
                                         {task.meta}
                                         {task.skipped && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800">Skipped · not completed</span>}
@@ -3165,7 +3166,7 @@ export default function Home() {
                                       <Check size={11} />
                                     </button>
                                     <span className="min-w-0 flex-1">
-                                      <span className="block text-[11px] font-medium text-[#9aa49b] line-through">{task.title}</span>
+                                      <span className="block text-[11px] font-medium text-[#9aa49b] line-through">{task.title}</span><TaskFocusProgress taskId={task.id} />
                                       <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[9.5px] text-[#a4aca4]">
                                         {task.meta}
                                         {task.skipped && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800">Skipped · not completed</span>}
@@ -3509,6 +3510,16 @@ export default function Home() {
         }}
       />
       <FocusTimerModal
+        key={`focus:${currentAccount.current || "guest"}`}
+        onCompleteTask={id => {
+          const task = tasks.find(item => item.id === id);
+          if (!task || task.checked || task.skipped) throw new Error("This task is no longer active.");
+          const next = withTaskActivity(tasks, completeRepeatingTask(tasks, id, new Intl.DateTimeFormat("en-CA").format(new Date()), Date.now()));
+          browserStore.setItem("routino_tasks", JSON.stringify(next));
+          setTasks(next);
+          void syncToDatabase({ tasks: next });
+          offerTaskUndo(`"${task.title}" completed`, tasks, next);
+        }}
         events={allEvents}
         tasks={tasks}
         onScheduleTask={scheduleTaskIntoCalendar}
