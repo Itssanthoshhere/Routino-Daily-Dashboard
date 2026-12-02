@@ -1,4 +1,6 @@
 "use client";
+import { MorningCheckIn } from "@/components/MorningCheckIn";
+import type { OpportunityDraft } from "@/lib/morningCheckIn";
 import { taskDueDay } from "@/lib/taskDates";
 
 import { useMemo } from "react";
@@ -41,6 +43,8 @@ type MorningDigestModalProps = {
   outlookSyncStatus?: "checked" | "failed" | "partial" | "unknown" | "not_connected";
   onCreateTaskFromMail?: (mail: DashboardMail) => void;
   onOpenTask?: (taskId: string) => void;
+  opportunityAccount?: string | null;
+  onSaveOpportunity: (draft: OpportunityDraft) => void;
   lastSyncedAt?: string;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -62,6 +66,8 @@ export function MorningDigestModal({
   outlookSyncStatus = "unknown",
   onCreateTaskFromMail,
   onOpenTask,
+  onSaveOpportunity,
+  opportunityAccount,
   lastSyncedAt,
   onRefresh,
   isRefreshing = false,
@@ -222,6 +228,7 @@ export function MorningDigestModal({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 sidebar-scroll">
+          <MorningCheckIn key={opportunityAccount || "guest"} mail={mail} tasks={tasks} onSave={onSaveOpportunity} />
           {/* Greeting banner */}
           <div className="rounded-xl border border-line bg-gradient-to-r from-[#faf6ed] via-[#f7f9f3] to-white p-4">
             <h3 className="text-[13px] font-bold text-ink">

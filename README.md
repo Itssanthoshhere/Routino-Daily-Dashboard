@@ -172,6 +172,8 @@ A **New** badge appears when this browser has not viewed the loaded release mark
 
 Journal **Export CSV** downloads the currently filtered rows, preserves hashtags, Unicode and line breaks, and treats formula-like text as literal spreadsheet text. Saved journal records and numeric amounts are unchanged.
 
+**Morning check-in:** Open **Morning Brief** in Overview for up to four loaded Gmail messages from the past seven days, prioritising keyword hints for jobs, internships and placements. **Save as opportunity** previews a role name, source link and optional deadline before adding an `opportunity`-tagged task through normal account sync. **Add role from Outlook** captures a role manually. Duplicate confirmation is blocked; source messages and existing tasks stay unchanged. College Outlook, WhatsApp and Instagram DMs are external shortcuts, with no unread-count or connected-account claim.
+
 ## 📅 Focus scheduling and meeting notes
 
 **Find focus time** scans loaded Google, Outlook, and custom events for 15-, 25-, 30-, 45-, 60-, or 90-minute openings over the next seven days (local 08:00–20:00 by default). All-day events and overlaps block slots. Connected calendars are rechecked before booking; failed checks stop creation. Suggestions do not reserve availability, and concurrent calendar edits can still conflict.
