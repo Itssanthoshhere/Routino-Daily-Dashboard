@@ -53,7 +53,7 @@ export function WhatsNew() {
         <div className="relative pr-10">
           <p className="mb-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-forest"><Sparkles size={14} /> Routino updates</p>
           <h2 id="whats-new-title" className="text-3xl font-bold tracking-tight sm:text-4xl">A little better,<br />every day.</h2>
-          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Morning check-ins, application progress, planning tools and improvements across your workspace.</p>
+          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Major updates from December 1–3: morning opportunities, planning, privacy and a refreshed public landing page.</p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-lg bg-forest px-2.5 py-1 font-semibold text-white">Release {currentRelease.version}</span>
             <span className="text-muted">{currentRelease.date}</span>
@@ -61,7 +61,7 @@ export function WhatsNew() {
         </div>
       </header>
       <section className="px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="release-highlights-title">
-        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">In this release</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
+        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">Highlights · December 1–3</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
         <ul className="grid gap-3 sm:grid-cols-2">{currentRelease.updates.map((update, index) => {
           const Icon = updateIcons[index] || Sparkles;
           return <li key={update.title} className="rounded-2xl border border-line bg-white p-4 sm:p-5">

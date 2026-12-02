@@ -6,9 +6,25 @@ test('public landing reflects implemented features and keeps demos and searchabl
  await expect(page.getByRole('heading',{name:'Morning check-in & opportunities',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Follow an application through',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Daily & weekly reviews',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Return with confidence/}).click();
  await expect(page.getByRole('heading',{name:'Sync, backup & recovery',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Start with clarity/}).click();
  await expect(page.getByRole('heading',{name:'Interactive PG Electricity Estimator',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Live Ambient Sound Synthesizer',exact:true})).toBeVisible();
+ // Exercise the public demo without connecting an account or writing records.
+ for(const tab of ['Calendar','Inbox','Tasks','Notes','Trackers']){
+  await page.getByRole('button',{name:tab,exact:true}).filter({visible:true}).first().click();
+  await expect(page.getByRole('heading',{name:tab+' · Demo',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Make today count.',exact:true})).toHaveCount(0);
+ }
+ await page.getByRole('button',{name:'Tasks',exact:true}).filter({visible:true}).first().click();
+ const task=page.getByRole('checkbox',{name:'Demo task: Prepare a project outline',exact:true});await task.check();await expect(task).toBeChecked();
+ await page.getByRole('button',{name:'Notes',exact:true}).filter({visible:true}).first().click();
+ await page.getByRole('textbox',{name:'Demo note',exact:true}).fill('Fictional review note');
+ await page.getByRole('button',{name:'Overview',exact:true}).filter({visible:true}).first().click();
+ await page.getByRole('button',{name:'Start demo timer',exact:true}).click();await expect(page.getByRole('button',{name:'Pause demo timer',exact:true})).toBeVisible();await page.getByRole('button',{name:'Reset timer',exact:true}).click();
+ await page.getByRole('button',{name:'Encrypted notes',exact:true}).click();await expect(page.locator('#faq-answer-2')).toBeVisible();
+ await page.getByRole('button',{name:'Can anyone read my encrypted notes?',exact:true}).click();await expect(page.locator('#faq-answer-2')).toHaveCount(0);
  await page.getByRole('button',{name:/What’s new/}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('portable document');await expect(dialog.locator('mark').first()).toBeVisible();
  await dialog.getByRole('button',{name:'Close What’s new',exact:true}).click();expect(apiCalls).toEqual([]);
