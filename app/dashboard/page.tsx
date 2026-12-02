@@ -98,6 +98,7 @@ import { QuickCaptureModal } from "@/components/QuickCaptureModal";
 import { QuickScratchpadCard } from "@/components/QuickScratchpadCard";
 import { PreferencesModal } from "@/components/PreferencesModal";
 import { WeatherWidget } from "@/components/WeatherWidget";
+import { existingOpportunity, opportunityTask, type OpportunityDraft } from "@/lib/morningCheckIn";
 import { MorningDigestModal } from "@/components/MorningDigestModal";
 import { classifyEmail } from "@/lib/email-classifier";
 import { renderLinkedText } from "@/lib/text-links";
@@ -1618,6 +1619,20 @@ export default function Home() {
       return next;
     });
     toast("Habit deleted", "info");
+  };
+
+  const opportunityTasks = useRef(tasks);
+  opportunityTasks.current = tasks;
+  const saveOpportunity = (draft: OpportunityDraft) => {
+    const data = opportunityTask(draft);
+    if (existingOpportunity(draft, opportunityTasks.current)) throw new Error("This opportunity is already tracked in Tasks. No duplicate was added.");
+    const task: Task = { ...data, id: "t-" + crypto.randomUUID(), checked: false, createdAt: Date.now() };
+    const next = withTaskActivity(opportunityTasks.current, [task, ...opportunityTasks.current]);
+    // Persist before reporting success; the existing sync queue handles offline/cloud saves.
+    browserStore.setItem("routino_tasks", JSON.stringify(next));
+    opportunityTasks.current = next;
+    setTasks(next);
+    void syncToDatabase({ tasks: next });
   };
 
   const addTask = (data: Omit<Task, "id" | "checked" | "createdAt">) => {
@@ -3474,6 +3489,8 @@ export default function Home() {
             ? (outlookData.syncStatus?.overall || "unknown")
             : "not_connected"
         }
+        opportunityAccount={verifiedWorkspaceAccount}
+        onSaveOpportunity={saveOpportunity}
         onCreateTaskFromMail={handleCreateTaskFromEmail}
         onOpenTask={handleOpenExistingTask}
         lastSyncedAt={liveData?.lastSyncedAt}
