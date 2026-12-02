@@ -32,7 +32,7 @@ test('public landing reflects implemented features and keeps demos and searchabl
  await expect(page.getByRole('heading',{name:'Make today count.',exact:true})).toBeVisible();
  await expect(page.getByRole('checkbox',{name:'Demo task: Prepare a project outline',exact:true})).not.toBeChecked();
  expect(await page.evaluate(()=>sessionStorage.getItem('routino_public_demo_tab'))).toBeNull();
- await page.locator('#faq').scrollIntoViewIfNeeded();await page.getByRole('link',{name:'routino 2.0 — back to top',exact:true}).click();
+ await page.locator('#faq').scrollIntoViewIfNeeded();await page.getByRole('link',{name:'routino — back to top',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(5);
  await page.getByRole('button',{name:/What’s new/}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('portable document');await expect(dialog.locator('mark').first()).toBeVisible();

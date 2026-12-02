@@ -147,7 +147,7 @@ export default function LandingPage() {
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo & Brand */}
           <div className="flex items-center gap-3">
-            <a href="#landing-top" aria-label="routino 2.0 — back to top" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center gap-2.5 group">
+            <a href="#landing-top" aria-label="routino — back to top" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center gap-2.5 group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/favicon.svg"
@@ -155,8 +155,7 @@ export default function LandingPage() {
                 className="h-8 w-8 rounded-xl shadow-xs transition-transform group-hover:scale-105"
               />
               <div className="flex items-baseline gap-1.5">
-                <span className="text-[17px] font-extrabold tracking-tight text-ink">routino</span>{' '}
-                <span className="text-[11px] font-bold text-forest">2.0</span>
+                <span className="text-[17px] font-extrabold tracking-tight text-ink">routino</span>
               </div>
             </a>
             <span className="hidden sm:inline-flex rounded-full border border-forest/20 bg-[#ecfdf5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#047857]">
