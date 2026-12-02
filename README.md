@@ -75,7 +75,7 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Focus linked to tasks:** Choose an unfinished task in the Focus timer before starting. Completed sessions retain their task ID and title; task cards in Tasks and Overview show minutes recorded today in your local timezone. The timer keeps intention/sound options collapsible and switches to a dedicated completion view. After saving a session locally, Continue prepares another focus session, Take a break prepares a five-minute break, and Mark task complete explicitly completes the linked active task using the existing repeat/Undo flow. Timers start separately; breaks and stopped timers do not count. Task completion failures keep the focus record, and account delivery follows existing sync status.
 
-**Customise Quick Capture:** Open Quick Capture → Customise Quick Capture to reorder or hide Task, Note, Scratchpad and Focus, then Save layout. The first visible action opens by default; at least one remains visible. Signed-in preferences use the existing account-sync path, and guest layouts stay local. Hiding an action keeps its data and an active capture draft remains reachable. Focus opens the existing timer only after a separate click. Restore defaults is previewed before saving.
+**Customise Quick Capture:** Open Quick Capture → Customise Quick Capture to reorder or hide Task, Note, Scratchpad, Focus and Save link, then Save layout. The first visible action opens by default; at least one remains visible. Signed-in preferences use the existing account-sync path, and guest layouts stay local. Hiding an action keeps its data and an active capture draft remains reachable. Focus opens the existing timer only after a separate click. Restore defaults is previewed before saving.
 
 **Daily review:** Expand the compact panel in Overview, with four quick stats, three action cards and counting details under About these numbers, to review dated task completions today, overdue tasks, recorded timer minutes, tomorrow’s loaded calendar events and renewals needing a decision within 30 days (including overdue dates). Links open Tasks, Calendar and Subscriptions. Counts use recorded history, not estimates; older checked tasks without a completion date are excluded. The panel does not change records or fetch additional calendar coverage.
 
@@ -220,9 +220,13 @@ Task focus events are created in your primary Google Calendar with a linked work
 
 Open **Q → microphone** to dictate into Task, Note, or Scratchpad, then review/edit the transcript before saving. Native browser speech recognition requires microphone permission and browser support. It may process audio through an online browser speech service; offline or entirely local recognition is not guaranteed. No separate speech API key is configured.
 
-**Tech radar · Read later** complements Quick Links with a developer-link reading list, read/unread state, title/URL editing, and confirmed deletion. Removing an item also removes its shared Quick Link. Reading-time estimates use optional article text supplied through Edit (200 words/minute); the app does not fetch article contents. Read-state updates use the existing workspace sync path. Read Later supports tags, favourites, search, and Unread/Reading/Read filters, synced with Quick links without rewriting existing records.
+### Saved for Later
 
-**Quick Links → Manage** supports title/URL edits, pinning, moving links up/down, and confirmed removal. Pinned links appear first; saved order and removals persist through workspace sync. Read Later shares the same link records.
+Save Instagram reels and posts, videos, articles or any HTTP/HTTPS link from the sidebar or Quick Capture → Save link. Add an optional title, a note and tags; filter or favourite items and move them through To review, Reviewing and Reviewed. Reviewed links can be reopened. Existing Read Later records remain available and saved links use the normal account sync path. Only links and your text are saved: content opens in its original app or website, and private posts still require access there. Duplicate links are flagged before saving.
+
+Editing supports title, URL, notes, tags and optional article text for a reading-time estimate (200 words/minute). Confirmed deletion removes the shared Quick Link too. No article contents or social previews are fetched.
+
+**Quick Links → Manage** supports title/URL edits, pinning, moving links up/down, and confirmed removal. Pinned links appear first; saved order and removals persist through workspace sync. Saved for Later shares the same link records.
 
 ## 🌱 Habits and routines
 

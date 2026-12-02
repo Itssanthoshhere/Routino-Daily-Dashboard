@@ -39,7 +39,7 @@ test("preview cancel and save preserve content and the layout survives reload",a
  expect(remote.workspacePreferences.find(p=>p.id==="display")).toEqual(display);expect(remote.tasks).toEqual([task]);expect(remote.notes).toEqual([note]);
  await dialog.getByRole("button",{name:"Close quick capture",exact:true}).click();await openCapture(page);
  const actions=dialog.getByRole("group",{name:"Quick Capture actions",exact:true});
- expect(await actions.getByRole("button").allTextContents()).toEqual(["Note","Task","Focus"]);
+ expect(await actions.getByRole("button").allTextContents()).toEqual(["Note","Task","Focus","Save link"]);
  await expect(actions.getByRole("button",{name:"Note",exact:true})).toHaveAttribute("aria-pressed","true");
  await page.reload();await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||"[]").some((p:any)=>p.id==="quick-capture"),key)).toBe(true);await openCapture(page);
  await expect(dialog.getByRole("group",{name:"Quick Capture actions",exact:true}).getByRole("button",{name:"Note",exact:true})).toHaveAttribute("aria-pressed","true");
@@ -53,6 +53,7 @@ test("hiding a draft keeps it reachable and Focus needs a separate action",async
  await settings.getByRole("checkbox",{name:"Show Task",exact:true}).uncheck();
  await settings.getByRole("checkbox",{name:"Show Note",exact:true}).uncheck();
  await settings.getByRole("checkbox",{name:"Show Scratchpad",exact:true}).uncheck();
+ await settings.getByRole("checkbox",{name:"Show Save link",exact:true}).uncheck();
  await expect(settings.getByRole("checkbox",{name:"Show Focus",exact:true})).toBeDisabled();
  await settings.getByRole("button",{name:"Save layout",exact:true}).click();
  await expect(dialog.getByRole("button",{name:"Task · draft",exact:true})).toBeVisible();
@@ -96,5 +97,5 @@ test("anonymous reload uses only the guest layout",async({page})=>{
  await openCapture(page);
  const actions=page.getByRole("group",{name:"Quick Capture actions",exact:true});
  await expect(actions.getByRole("button",{name:"Task",exact:true})).toHaveCount(0);
- expect(await actions.getByRole("button").allTextContents()).toEqual(["Note","Focus","Scratchpad"]);
+ expect(await actions.getByRole("button").allTextContents()).toEqual(["Note","Focus","Scratchpad","Save link"]);
 });

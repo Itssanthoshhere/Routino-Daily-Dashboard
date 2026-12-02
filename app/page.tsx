@@ -49,7 +49,7 @@ const wholeDayFeatures = [
             { title: "Sync, backup & recovery", text: "See pending edits, conflicts and device sync activity. Preview restore changes, inspect preserved recovery copies and check export freshness. Neon snapshots and optional encrypted external copies require configured storage." },
             { title: "Install & return to your place", text: "Use a supported browser to install Routino. A cached production shell can open locally saved records offline; integrations need a connection. Account-scoped navigation remembers your section on this device, with explicit links taking priority." },
             { title: "Your layout, your categories", text: "Reorder Overview widgets, choose accessible display settings and sync Time Audit keyword rules. Preview event matches and changes before saving. A screen-sharing privacy shield hides the current workspace until you reveal it." },
-            { title: "Tech radar & Read Later", text: "Save articles and repositories, organise tags and favourites, and track unread, reading and read states. Pasted article text provides a reading-time estimate; saved changes use your normal workspace sync." },
+            { title: "Saved for Later", text: "Save reels, posts, videos and articles from the sidebar or Quick Capture. Add notes and tags, then mark links Reviewed or reopen them. Existing Read Later records use the same account sync; viewing opens the original website." },
           ];
 const dayStages = [
   {title:'Start with clarity',description:'Review your morning, opportunities and the day ahead.',features:[0,1,2]},

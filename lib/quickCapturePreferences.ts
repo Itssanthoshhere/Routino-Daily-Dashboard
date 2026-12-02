@@ -1,6 +1,6 @@
 export const quickCaptureActions = [
   { id: "task", label: "Task" }, { id: "note", label: "Note" },
-  { id: "scratchpad", label: "Scratchpad" }, { id: "focus", label: "Focus" },
+  { id: "scratchpad", label: "Scratchpad" }, { id: "focus", label: "Focus" }, { id: "link", label: "Save link" },
 ] as const;
 export type QuickCaptureAction = typeof quickCaptureActions[number]["id"];
 export type QuickCapturePreference = { id: "quick-capture"; order: QuickCaptureAction[]; hidden: QuickCaptureAction[] };
@@ -9,10 +9,12 @@ export function validQuickCapturePreference(value: unknown): value is QuickCaptu
   if (!value || typeof value !== "object") return false;
   const v = value as QuickCapturePreference;
   const ids = (list: unknown): list is QuickCaptureAction[] => Array.isArray(list) && list.length <= quickCaptureActions.length && new Set(list).size === list.length && list.every(id => quickCaptureActions.some(action => action.id === id));
-  return v.id === "quick-capture" && ids(v.order) && v.order.length === quickCaptureActions.length && ids(v.hidden) && v.hidden.length < quickCaptureActions.length;
+  return v.id === "quick-capture" && ids(v.order) && (v.order.length === quickCaptureActions.length || (v.order.length === 4 && !v.order.includes("link"))) && ids(v.hidden) && v.hidden.every(id => v.order.includes(id)) && v.hidden.length < v.order.length;
 }
 export function quickCapturePreference(records: { id: string }[]): QuickCapturePreference {
-  return records.find((record): record is QuickCapturePreference => record.id === "quick-capture" && validQuickCapturePreference(record)) || defaultQuickCapture;
+  const value = records.find((record): record is QuickCapturePreference => record.id === "quick-capture" && validQuickCapturePreference(record));
+  if (!value) return defaultQuickCapture;
+  return value.order.includes('link') ? value : { ...value, order: [...value.order, 'link'] };
 }
 export function visibleQuickCaptureActions(preference: QuickCapturePreference): QuickCaptureAction[] {
   return preference.order.filter(id => !preference.hidden.includes(id));
