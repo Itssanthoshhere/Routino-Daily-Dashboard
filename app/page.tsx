@@ -977,7 +977,7 @@ export default function LandingPage() {
             <span>MIT License</span>
           </div>
 
-          <div className="flex items-center gap-6 font-semibold">
+          <nav aria-label="Footer navigation" className="flex max-w-full flex-wrap items-center justify-center gap-x-6 gap-y-3 font-semibold">
             <Link href="/dashboard" className="hover:text-forest transition">Dashboard</Link>
             <a href="#features" className="hover:text-forest transition">Features</a>
             <a href="#trackers" className="hover:text-forest transition">Trackers</a>
@@ -990,7 +990,7 @@ export default function LandingPage() {
             >
               GitHub
             </a>
-          </div>
+          </nav>
 
           <div className="flex items-center gap-2 text-[11px] text-[#047857]">
             <span className="h-2 w-2 rounded-full bg-[#10b981] animate-pulse" />
