@@ -25,6 +25,15 @@ test('public landing reflects implemented features and keeps demos and searchabl
  await page.getByRole('button',{name:'Start demo timer',exact:true}).click();await expect(page.getByRole('button',{name:'Pause demo timer',exact:true})).toBeVisible();await page.getByRole('button',{name:'Reset timer',exact:true}).click();
  await page.getByRole('button',{name:'Encrypted notes',exact:true}).click();await expect(page.locator('#faq-answer-2')).toBeVisible();
  await page.getByRole('button',{name:'Can anyone read my encrypted notes?',exact:true}).click();await expect(page.locator('#faq-answer-2')).toHaveCount(0);
+ await page.getByRole('button',{name:'Notes',exact:true}).filter({visible:true}).first().click();
+ await page.reload();await expect(page.getByRole('heading',{name:'Notes · Demo',exact:true})).toBeVisible();
+ await expect(page.getByRole('textbox',{name:'Demo note',exact:true})).toHaveValue('Write your next small step here.');
+ await page.getByRole('button',{name:'Reset demo',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Make today count.',exact:true})).toBeVisible();
+ await expect(page.getByRole('checkbox',{name:'Demo task: Prepare a project outline',exact:true})).not.toBeChecked();
+ expect(await page.evaluate(()=>sessionStorage.getItem('routino_public_demo_tab'))).toBeNull();
+ await page.locator('#faq').scrollIntoViewIfNeeded();await page.getByRole('link',{name:'routino 2.0 — back to top',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(5);
  await page.getByRole('button',{name:/What’s new/}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('portable document');await expect(dialog.locator('mark').first()).toBeVisible();
  await dialog.getByRole('button',{name:'Close What’s new',exact:true}).click();expect(apiCalls).toEqual([]);

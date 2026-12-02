@@ -62,6 +62,23 @@ export default function LandingPage() {
   const [dayStage, setDayStage] = useState(0);
   const [previewHabits, setPreviewHabits] = useState<string[]>([]);
   const [previewTab, setPreviewTab] = useState('Overview');
+  const [previewTabReady, setPreviewTabReady] = useState(false);
+  const [previewReset, setPreviewReset] = useState(0);
+  const [previewResetMessage, setPreviewResetMessage] = useState('');
+  useEffect(() => {
+    try {
+      const tab = sessionStorage.getItem('routino_public_demo_tab');
+      if (tab && ['Overview','Calendar','Inbox','Tasks','Notes','Trackers'].includes(tab)) setPreviewTab(tab);
+    } catch { /* Demo navigation works when browser storage is unavailable. */ }
+    setPreviewTabReady(true);
+  }, []);
+  useEffect(() => {
+    if (!previewTabReady) return;
+    try {
+      if (previewTab === 'Overview') sessionStorage.removeItem('routino_public_demo_tab');
+      else sessionStorage.setItem('routino_public_demo_tab', previewTab);
+    } catch { /* This nonessential tab preference never blocks the demo. */ }
+  }, [previewTab, previewTabReady]);
   const [previewChecked, setPreviewChecked] = useState<string[]>([]);
   const [previewNote, setPreviewNote] = useState('Write your next small step here.');
   const [previewRead, setPreviewRead] = useState<string[]>([]);
@@ -73,6 +90,19 @@ export default function LandingPage() {
     const timer = setInterval(() => setPreviewSeconds(seconds => Math.max(0, seconds - 1)), 1000);
     return () => clearInterval(timer);
   }, [previewRunning]);
+  const resetPreview = () => {
+    setPreviewTab('Overview');
+    setPreviewHabits([]);
+    setPreviewChecked([]);
+    setPreviewNote('Write your next small step here.');
+    setPreviewRead([]);
+    setPreviewBrief(false);
+    setPreviewRunning(false);
+    setPreviewSeconds(1500);
+    setPreviewReset(value => value + 1);
+    setPreviewResetMessage('Demo reset. All fictional records restored.');
+    try { sessionStorage.removeItem('routino_public_demo_tab'); } catch { /* Optional preference. */ }
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSound, setActiveSound] = useState<AmbientSoundType>("off");
   const [soundVolume, setSoundVolume] = useState<number>(35);
@@ -110,25 +140,25 @@ export default function LandingPage() {
   const formatDemoCost = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
   return (
-    <div className="landing-page min-h-screen bg-[#fcfcf9] text-[#1a2e26] selection:bg-forest/15 selection:text-forest">
+    <div id="landing-top" className="landing-page min-h-screen bg-[#fcfcf9] text-[#1a2e26] selection:bg-forest/15 selection:text-forest">
       <a href="#landing-main" className="landing-skip-link">Skip to content</a>
       {/* ─── Sticky Header (Glassmorphic) ─── */}
       <header className="sticky top-0 z-50 border-b border-[#e5e7df]/80 bg-white/85 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo & Brand */}
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
+            <a href="#landing-top" aria-label="routino 2.0 — back to top" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center gap-2.5 group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/favicon.svg"
-                alt="Routino"
+                alt=""
                 className="h-8 w-8 rounded-xl shadow-xs transition-transform group-hover:scale-105"
               />
               <div className="flex items-baseline gap-1.5">
-                <span className="text-[17px] font-extrabold tracking-tight text-ink">routino</span>
+                <span className="text-[17px] font-extrabold tracking-tight text-ink">routino</span>{' '}
                 <span className="text-[11px] font-bold text-forest">2.0</span>
               </div>
-            </Link>
+            </a>
             <span className="hidden sm:inline-flex rounded-full border border-forest/20 bg-[#ecfdf5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#047857]">
               Open Source
             </span>
@@ -292,7 +322,7 @@ export default function LandingPage() {
             </div>
 
             {/* Fictional overview follows the dashboard's navigation, heading and summary cards. */}
-            <div className="flex overflow-hidden rounded-2xl border border-line bg-[#fafbf7] text-left">
+            <div key={previewReset} className="flex overflow-hidden rounded-2xl border border-line bg-[#fafbf7] text-left">
               <aside className="hidden w-[200px] shrink-0 border-r border-line bg-[#fbfcf8] p-4 xl:block">
                 <div className="mb-5 flex items-center gap-2 font-bold text-ink"><img src="/favicon.svg" alt="" className="h-8 w-8 rounded-[13px]" />routino.</div>
                 <p className="mb-3 text-[9px] font-semibold uppercase tracking-widest text-muted">Workspace</p>
@@ -339,11 +369,13 @@ export default function LandingPage() {
             <div className="mt-3 flex flex-col items-center justify-between gap-2 rounded-xl bg-[#f0f2ea] px-4 py-2.5 text-[11.5px] text-muted">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-ink">Your workspace:</span>
-                <span>Try the navigation, tasks, inbox and timer. Demo changes are not saved.</span>
+                <span>Try the navigation, tasks, inbox and timer. Only your selected tab is remembered for this browser session.</span>
               </div>
+              <div className="flex flex-wrap items-center justify-center gap-4"><button type="button" onClick={resetPreview} className="rounded-xl border border-line bg-white px-3 py-2 text-[11px] font-semibold text-ink hover:border-forest/30 hover:text-forest">Reset demo</button>
               <Link href="/dashboard" className="font-bold text-forest hover:underline shrink-0">
                 Explore Dashboard Live →
-              </Link>
+              </Link></div>
+              <span role="status" className="sr-only">{previewResetMessage}</span>
             </div>
           </div>
         </div>
