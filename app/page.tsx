@@ -178,7 +178,7 @@ export default function LandingPage() {
           {/* Top Announcement Pill */}
           <div className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-white px-3.5 py-1 text-[11.5px] font-semibold text-forest shadow-2xs mb-6 sm:mb-8 animate-in fade-in slide-in-from-top-3 duration-500">
             <Sparkles size={13} className="text-forest" />
-            <span>The Daily Operations Command Center for High-Output Builders</span>
+            <span>Plan your day. Follow through. Keep your records together.</span>
           </div>
 
           {/* Hero Headline */}
@@ -189,7 +189,7 @@ export default function LandingPage() {
 
           {/* Subtitle */}
           <p className="mx-auto mt-6 max-w-2xl text-[15px] sm:text-[17px] leading-relaxed text-muted">
-            Unify Google & Outlook schedules, deep work focus sessions, zero-knowledge encrypted notes, utility meter settlements, and career pipelines in one calm, minimalist workspace.
+            Bring your calendar, tasks, focus sessions, notes and personal trackers into one workspace. Review your morning, follow up on opportunities and keep payments and documents organised.
           </p>
 
           {/* Dual CTAs */}
@@ -222,11 +222,11 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-1.5">
               <Zap size={14} className="text-[#047857]" />
-              <span>Live Google Sheets Sync</span>
+              <span>Optional Google Sheets trackers</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Keyboard size={14} className="text-[#047857]" />
-              <span>Full Keyboard Navigation (1–6, Q, F)</span>
+              <span>Keyboard shortcuts · 1–6, Q, F, ⌘K</span>
             </div>
           </div>
         </div>
@@ -342,10 +342,10 @@ export default function LandingPage() {
         <div className="text-center max-w-3xl mx-auto">
           <span className="text-[11px] font-bold uppercase tracking-widest text-forest">Core Foundations</span>
           <h2 className="mt-2 text-[28px] sm:text-[36px] font-extrabold text-ink tracking-tight">
-            Engineered for deep work and complete personal control
+            From a morning plan to a clearer end of day
           </h2>
           <p className="mt-3 text-[15px] text-muted">
-            Eliminate cognitive clutter with purpose-built engines designed to protect your attention and automate routine administrative tracking.
+            See what needs attention, choose your next action and keep a record of the work you finish. Connected services are optional; previews use fictional data.
           </p>
         </div>
 
@@ -358,7 +358,7 @@ export default function LandingPage() {
               </div>
               <h3 className="text-[19px] font-bold text-ink">Deep Work Focus Suite & Ambient Audio</h3>
               <p className="mt-2 text-[13.5px] text-muted leading-relaxed">
-              Use preset or custom focus timers with browser-generated rain, waves, and noise. Find 15, 25, 30, 45, 60, or 90-minute gaps in your loaded calendars and schedule a task as a Google Calendar focus session.
+              Link a task to a preset or custom timer with browser-generated ambient audio. Preview a gap in your loaded calendars, then approve a Google focus session after connected calendars are rechecked.
               </p>
               <ul className="mt-4 space-y-2 text-[12.5px] text-[#3f4a41]">
                 <li className="flex items-center gap-2">
@@ -367,11 +367,11 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-forest" />
-                  <span>Automatic focus session logging and cumulative daily target tracker</span>
+                  <span>Completed focus history and recorded minutes linked to your tasks</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-forest" />
-                  <span>Instant keyboard shortcut: press <strong>F</strong> anywhere to start</span>
+                  <span>Press <strong>F</strong> outside text fields to open the timer</span>
                 </li>
               </ul>
             </div>
@@ -420,7 +420,7 @@ export default function LandingPage() {
               <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#fffbeb] text-[#b45309] mb-4">
                 <Lock size={20} />
               </div>
-              <h3 className="text-[19px] font-bold text-ink">Zero-Knowledge Encrypted Keep Vault</h3>
+              <h3 className="text-[19px] font-bold text-ink">Notes with an optional private vault</h3>
               <p className="mt-2 text-[13.5px] text-muted leading-relaxed">
                 Write editable notes and checklists, or enable browser-side encryption for private entries. Encrypted notes use PBKDF2 key derivation and AES-256-GCM before they are saved.
               </p>
@@ -463,7 +463,7 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-forest" />
-                  <span>Trial and cancellation dates, with 1-, 3-, or 7-day advance review alerts</span>
+                  <span>Renewal decisions, cancellation records and configurable review reminders</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-forest" />
@@ -481,16 +481,22 @@ export default function LandingPage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 pb-16 sm:px-6 lg:px-8" aria-labelledby="workspace-updates-title">
-        <h2 id="workspace-updates-title" className="mb-6 text-2xl font-bold text-ink">More ways to keep your day together</h2>
-        <div className="grid gap-6 md:grid-cols-2">
+        <h2 id="workspace-updates-title" className="mb-6 text-2xl font-bold text-ink">A workspace for the whole day</h2>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[
-            { title: "Install Routino & work offline", text: "Install from a supported browser for a dedicated app window. After the production shell is cached, open locally saved workspace records offline. Google services need a connection; queued core edits retry after authenticated reconnect." },
-            { title: "Voice Quick Capture", text: "Press Q, choose Task, Note, or Scratchpad, and use the microphone button to dictate. Review and edit the transcript before saving. Browser support varies, and speech recognition may use your browser’s online speech service." },
-            { title: "Tech radar & Read Later", text: "Developer quick links appear in a reading list with editing, deletion, and read-state tracking. Paste article text to estimate reading time. Read-state changes save with your account workspace." },
-            { title: "Sync you can see", text: "A small status indicator on every screen shows checking, saving, pending and offline states. Open it for workspace and tracker check times, then jump to Sync Center for pending changes, storage and recovery tools." },
-            { title: "Your time, your categories", text: "Customise Time Audit keywords and sync rules with your account. Test an event title before saving, see shared-keyword priority, and undo the last rule save when a previous version is available." },
-            { title: "Daily progress, clearly recorded", text: "Track habit streaks alongside elapsed-day counters that refresh at midnight. Keep confirmed payments, journal summaries and manual expense records visible without rewriting your spreadsheet history." },
-          ].map(feature => <article key={feature.title} className="rounded-3xl border border-line bg-white p-7 shadow-card"><h3 className="text-lg font-bold text-ink">{feature.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{feature.text}</p></article>)}
+            { title: "Morning check-in & opportunities", text: "Open Morning Brief for recent loaded Gmail and possible job, internship or placement messages. Review a role before saving it as a task, or enter an Outlook role manually. External Outlook, WhatsApp and Instagram links do not claim unread counts." },
+            { title: "Follow an application through", text: "Opportunity-tagged tasks track To apply, Applied, Interview, Offer and Closed, with an optional follow-up date. Your application deadline and task completion stay independent; follow-up dates do not send notifications." },
+            { title: "Daily & weekly reviews", text: "Overview brings together recorded task completions, focus minutes, habit progress, upcoming events and renewal decisions. Links take you back to the existing screens; reviews use loaded records and never change them." },
+            { title: "Tasks that fit your routine", text: "Capture dates and tags with local quick-add, organise projects and checklists, and preview the next repeat dates before saving. Snooze, skip or pause repeating tasks while retaining completed history and guarded Undo." },
+            { title: "Quick Capture, your order", text: "Reorder or hide Task, Note, Scratchpad and Focus. Capture a draft, or open the timer without starting it. Optional voice input requires browser support and may use the browser’s online speech service." },
+            { title: "Find the record you need", text: "Search loaded tasks, calendars, notes, subscriptions and recharges with filters. Section searches highlight matching context. Locked notes remain excluded until unlocked; re-locking removes them from results." },
+            { title: "Decide before a renewal", text: "Compare recorded payments and current plan rates, set per-currency budgets and review Keep, Cancel or Decide later choices. Link reviewed Gmail receipts or journal evidence without changing provider billing." },
+            { title: "Documents & asset care", text: "Keep private receipts and reference links with tasks, subscriptions or assets. Review warranty, service, claims and maintenance records. Configured private storage supports attachment coverage checks and portable document exports." },
+            { title: "Sync, backup & recovery", text: "See pending edits, conflicts and device sync activity. Preview restore changes, inspect preserved recovery copies and check export freshness. Neon snapshots and optional encrypted external copies require configured storage." },
+            { title: "Install & return to your place", text: "Use a supported browser to install Routino. A cached production shell can open locally saved records offline; integrations need a connection. Account-scoped navigation remembers your section on this device, with explicit links taking priority." },
+            { title: "Your layout, your categories", text: "Reorder Overview widgets, choose accessible display settings and sync Time Audit keyword rules. Preview event matches and changes before saving. A screen-sharing privacy shield hides the current workspace until you reveal it." },
+            { title: "Tech radar & Read Later", text: "Save articles and repositories, organise tags and favourites, and track unread, reading and read states. Pasted article text provides a reading-time estimate; saved changes use your normal workspace sync." },
+          ].map(feature => <article key={feature.title} className="rounded-2xl border border-line bg-white p-5 shadow-card"><h3 className="text-[15px] font-bold text-ink">{feature.title}</h3><p className="mt-2 text-[12.5px] leading-relaxed text-muted">{feature.text}</p></article>)}
         </div>
       </section>
 
@@ -771,7 +777,7 @@ export default function LandingPage() {
                 <h4 className="text-[15px] font-bold text-ink">Expense & Budget Journals</h4>
               </div>
               <p className="text-[12.5px] text-muted leading-relaxed">
-                Multi-year expense journals with automatic discovery of new year-labelled spreadsheet tabs, Summary-based monthly totals, separate manual records, budget indicators, category drill-down and CSV export.
+                Discover new year-labelled spreadsheet journals, compare Summary-based monthly totals, review separate manual expenses and export filtered rows safely to CSV. Source spreadsheet history is preserved.
               </p>
               <div className="mt-3 text-[11px] font-bold text-forest">Shortcut: 6 → Expenses Tab</div>
             </div>
@@ -783,7 +789,7 @@ export default function LandingPage() {
                 <h4 className="text-[15px] font-bold text-ink">Placement & Career Hub</h4>
               </div>
               <p className="text-[12.5px] text-muted leading-relaxed">
-                Organizes applications, follow-ups, links, and status changes with search and quick actions.
+                Review spreadsheet-backed application records in Trackers. Separately, Morning Brief saves reviewed Gmail or manually entered Outlook roles as tasks with application stages, source links and follow-up dates.
               </p>
               <div className="mt-3 text-[11px] font-bold text-forest">Shortcut: 6 → Placements Tab</div>
             </div>
@@ -807,7 +813,7 @@ export default function LandingPage() {
                 <h4 className="text-[15px] font-bold text-ink">Gadgets & Assets Registry</h4>
               </div>
               <p className="text-[12.5px] text-muted leading-relaxed">
-                Complete hardware asset inventory with brand filtering (Apple, Dell, LG, Green Soul), price sorting, and dynamic lifecycle badges (&lt; 1 Yr Warranty vs Mature).
+                Search purchase records and review saved warranty dates, private receipts, service history, claims and maintenance schedules. Planning estimates stay separate from recorded purchase prices.
               </p>
               <div className="mt-3 text-[11px] font-bold text-forest">Shortcut: 6 → Purchases Tab</div>
             </div>
@@ -820,7 +826,7 @@ export default function LandingPage() {
         <div className="rounded-3xl border border-line bg-gradient-to-br from-[#182a20] to-[#122119] p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
           <div className="max-w-2xl relative z-10">
             <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#a7f3d0]">
-              Zero-Knowledge Security Architecture
+              Privacy, with clear boundaries
             </span>
             <h2 className="mt-4 text-[28px] sm:text-[36px] font-extrabold tracking-tight">
               Choose browser-side encryption for private notes.
@@ -893,12 +899,20 @@ export default function LandingPage() {
               a: "Notes you explicitly encrypt are protected in your browser using a key derived from your passphrase; the passphrase is not sent to the server. Ordinary notes are saved without this extra encryption. Choose a strong passphrase and keep it safe: encrypted content needs it to unlock.",
             },
             {
+              q: "Will Routino apply for jobs or cancel subscriptions for me?",
+              a: "No. Opportunity stages, renewal decisions and cancellation records help you plan and follow up. You confirm task saves yourself and complete applications or billing changes with the original service. College Outlook, WhatsApp and Instagram shortcuts do not connect those accounts.",
+            },
+            {
+              q: "What do sync and backups actually protect?",
+              a: "Sync saves supported workspace records across signed-in devices. Backups retain recoverable copies when storage is configured. Preview changes before restoring; document files need their own verified copies. Neither task sync nor a workspace restore rolls back external calendar events or provider billing.",
+            },
+            {
               q: "Are the ambient sounds streaming from an external music server?",
               a: "Not at all. Routino uses the browser's built-in Web Audio API to procedurally generate white and brown noise filters that simulate rain, waves, and ambient frequency bands in real-time with zero bandwidth overhead.",
             },
             {
               q: "Is Routino completely free and open-source?",
-              a: "Yes. Routino is licensed under the MIT License and open-sourced on GitHub. You can host it on Vercel, run it locally via Node.js, or contribute to its feature roadmap.",
+              a: "The code is free under the MIT License and available on GitHub. Run it locally or self-host it with your own service configuration. Hosting, databases, file storage and connected providers have their own limits and may charge for usage.",
             },
           ].map((item, idx) => (
             <div key={idx} className="rounded-2xl border border-line bg-white p-5 shadow-2xs transition">
@@ -929,7 +943,7 @@ export default function LandingPage() {
             Ready to streamline your daily operations?
           </h2>
           <p className="mt-3 max-w-xl mx-auto text-[15px] text-muted">
-            Launch Routino instantly. Distraction-free calendar planning, synthesized deep-work audio, encrypted notes, and executive tracking.
+            Start with fictional previews, then connect the services you need for calendar planning, task focus, notes and personal tracking.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
