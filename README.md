@@ -152,7 +152,7 @@ The landing dashboard preview supports demo navigation, expandable calendar even
 
 The whole-day feature explorer groups tools into four selectable stages: morning clarity, progress, everyday organisation and recovery. All twelve feature descriptions remain available through these stages.
 
-Landing FAQs include expandable answers, topic shortcuts that open the corresponding answer, and related feature links in a responsive sidebar.
+Landing FAQs include expandable answers, topic shortcuts that open the corresponding answer, and related feature links in a responsive sidebar. Landing controls include visible keyboard focus, a skip-to-content link, larger touch targets and reduced-motion support.
 
 The responsive interface includes desktop/mobile navigation, accessible dialogs, print layouts, and consistent crimson hover and keyboard-focus states. Preview records are fictional.
 

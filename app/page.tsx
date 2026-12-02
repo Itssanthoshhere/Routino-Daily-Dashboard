@@ -110,7 +110,8 @@ export default function LandingPage() {
   const formatDemoCost = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
   return (
-    <div className="min-h-screen bg-[#fcfcf9] text-[#1a2e26] selection:bg-forest/15 selection:text-forest">
+    <div className="landing-page min-h-screen bg-[#fcfcf9] text-[#1a2e26] selection:bg-forest/15 selection:text-forest">
+      <a href="#landing-main" className="landing-skip-link">Skip to content</a>
       {/* ─── Sticky Header (Glassmorphic) ─── */}
       <header className="sticky top-0 z-50 border-b border-[#e5e7df]/80 bg-white/85 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -209,6 +210,7 @@ export default function LandingPage() {
         )}
       </header>
 
+      <main id="landing-main" tabIndex={-1}>
       {/* ─── Hero Section ─── */}
       <section className="relative overflow-hidden pt-8 sm:pt-12 pb-12 sm:pb-16 border-b border-line/60">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_25rem_at_top,#ecfdf5,transparent)] opacity-60" />
@@ -310,7 +312,7 @@ export default function LandingPage() {
 
                   {previewTab === 'Overview' && <>
                   <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-                    <div><p className="text-[9px] font-medium uppercase tracking-widest text-[#89948b]">Your day</p><h3 className="mt-1 text-[21px] font-semibold tracking-[-.045em] text-ink">Make today count<span className="text-[#9aab82]">.</span></h3><p className="mt-1 text-[10px] text-muted">A little clarity goes a long way.</p></div>
+                    <div><p className="text-[9px] font-medium uppercase tracking-widest text-[#647067]">Your day</p><h3 className="mt-1 text-[21px] font-semibold tracking-[-.045em] text-ink">Make today count<span className="text-[#9aab82]">.</span></h3><p className="mt-1 text-[10px] text-muted">A little clarity goes a long way.</p></div>
                     <button type="button" aria-expanded={previewBrief} onClick={()=>setPreviewBrief(!previewBrief)} className="rounded-xl border border-forest/30 bg-[#fdf2f2] px-3 py-2 text-[10px] font-bold text-forest hover:bg-forest/10">Morning Brief</button>
                   </div>
                   {previewBrief && <p role="status" className="mb-4 rounded-xl bg-forest/5 p-3 text-xs">Demo briefing: 2 events, 3 example messages and {2-previewChecked.length} tasks left. Choose one small step for today.</p>}<div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
@@ -326,7 +328,7 @@ export default function LandingPage() {
                     <section className="mt-3 rounded-2xl border border-line bg-white p-3 shadow-card"><h4 className="text-[15px] font-semibold">Daily habits</h4><div className="mt-3 flex flex-wrap gap-2">{['Read for 10 minutes','Take a walk','Write a reflection'].map(habit=><button type="button" key={habit} aria-pressed={previewHabits.includes(habit)} onClick={()=>setPreviewHabits(habits=>habits.includes(habit)?habits.filter(item=>item!==habit):[...habits,habit])} className={`rounded-xl border px-3 py-2 text-[11px] ${previewHabits.includes(habit)?'border-forest bg-forest/10 text-forest':'border-line text-muted'}`}>{previewHabits.includes(habit)?'✓ ':''}{habit}</button>)}</div></section>
                   </>}
                   {previewTab === 'Overview' && <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white p-3 text-xs"><span className="font-semibold">Demo focus · {String(Math.floor(previewSeconds/60)).padStart(2,'0')}:{String(previewSeconds%60).padStart(2,'0')}</span><button type="button" onClick={()=>setPreviewRunning(!previewRunning)} disabled={previewSeconds===0} className="rounded-lg bg-forest px-3 py-2 text-white">{previewRunning?'Pause':'Start'} demo timer</button><button type="button" onClick={()=>{setPreviewRunning(false);setPreviewSeconds(1500);}} className="rounded-lg border border-line px-3 py-2">Reset timer</button></div>}{(previewTab === 'Overview' || previewTab === 'Tasks') && <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-line bg-white p-3 shadow-card"><h4 className="text-[12px] font-semibold text-ink">Your tasks</h4>{['Prepare a project outline','Review an application'].map(title=><div key={title} className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-[11px] text-muted"><input type="checkbox" aria-label={`Demo task: ${title}`} checked={previewChecked.includes(title)} onChange={()=>setPreviewChecked(checked=>checked.includes(title)?checked.filter(item=>item!==title):[...checked,title])} className="h-4 w-4 accent-forest" /><span className={previewChecked.includes(title)?"line-through":""}>{title}</span></div>)}</div>
+                    <div className="rounded-2xl border border-line bg-white p-3 shadow-card"><h4 className="text-[12px] font-semibold text-ink">Your tasks</h4>{['Prepare a project outline','Review an application'].map(title=><label key={title} className="demo-task-label mt-3 flex cursor-pointer items-center gap-2 border-t border-line pt-3 text-[11px] text-muted"><input type="checkbox" aria-label={`Demo task: ${title}`} checked={previewChecked.includes(title)} onChange={()=>setPreviewChecked(checked=>checked.includes(title)?checked.filter(item=>item!==title):[...checked,title])} className="h-4 w-4 accent-forest" /><span className={previewChecked.includes(title)?"line-through":""}>{title}</span></label>)}</div>
                     {previewTab === 'Overview' && <div className="rounded-2xl border border-line bg-white p-3 shadow-card"><h4 className="text-[12px] font-semibold text-ink">Today’s schedule</h4><div className="mt-3 rounded-xl border-l-2 border-forest bg-forest/5 p-3"><p className="text-[11px] font-medium text-ink">Project planning</p><p className="mt-1 text-[10px] text-muted">10:00 – 10:30 · Example event</p></div></div>}
                   </div>}
                 </div>
@@ -364,7 +366,7 @@ export default function LandingPage() {
           {/* Feature 1: Focus Engine & Audio Synthesizer */}
           <div className="md:col-span-7 rounded-3xl border border-[#27272a] bg-gradient-to-br from-[#18181b] via-[#27272a] to-[#09090b] p-7 shadow-card flex flex-col justify-between hover:shadow-xl transition-shadow">
             <div>
-              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-white/10 text-[#fca5a5] mb-4">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-white/10 text-[#fecaca] mb-4">
                 <Headphones size={20} />
               </div>
               <h3 className="text-[19px] font-bold text-white">Deep Work Focus Suite & Ambient Audio</h3>
@@ -373,21 +375,21 @@ export default function LandingPage() {
               </p>
               <ul className="mt-4 space-y-2 text-[12.5px] text-[#e2e8f0]">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="shrink-0 text-[#fca5a5]" />
+                  <CheckCircle2 size={14} className="shrink-0 text-[#fecaca]" />
                   <span>Synthesized Brownian & White noise generators</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="shrink-0 text-[#fca5a5]" />
+                  <CheckCircle2 size={14} className="shrink-0 text-[#fecaca]" />
                   <span>Completed focus history and recorded minutes linked to your tasks</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="shrink-0 text-[#fca5a5]" />
+                  <CheckCircle2 size={14} className="shrink-0 text-[#fecaca]" />
                   <span>Press <strong>F</strong> outside text fields to open the timer</span>
                 </li>
               </ul>
             </div>
             <div className="mt-6 pt-4 border-t border-line/70">
-              <a href="#demo-audio" className="text-[12px] font-bold text-[#fca5a5] hover:text-white hover:underline">
+              <a href="#demo-audio" className="text-[12px] font-bold text-[#fecaca] hover:text-white hover:underline">
                 Try ambient sound demo below ↓
               </a>
             </div>
@@ -986,6 +988,7 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Footer ─── */}
+      </main>
       <footer className="border-t border-line bg-white py-12 text-[12.5px] text-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
