@@ -12,5 +12,7 @@ test('public landing reflects implemented features and keeps demos and searchabl
  await page.getByRole('button',{name:/What’s new/}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('portable document');await expect(dialog.locator('mark').first()).toBeVisible();
  await dialog.getByRole('button',{name:'Close What’s new',exact:true}).click();expect(apiCalls).toEqual([]);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ // Match the shared layout suite: allow one CSS pixel for WebKit rounding,
+ // while still rejecting real horizontal overflow.
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
