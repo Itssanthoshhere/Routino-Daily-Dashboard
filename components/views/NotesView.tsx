@@ -1595,7 +1595,7 @@ export function NotesView({
           </div>
         </div>
       </div>
-      {searchQuery.trim() && <p role="status" className="text-xs text-muted">{processedNotes.length} matching note{processedNotes.length === 1 ? "" : "s"} · Titles, text and checklists. Locked notes are excluded until unlocked.</p>}
+      {searchQuery.trim() && <p role="status" className="text-xs text-muted">{processedNotes.length} matching note{processedNotes.length === 1 ? "" : "s"} · Titles, text, checklists and inline tags. Current filters apply. Locked notes are excluded until unlocked. <button type="button" className="btn-theme-quiet min-h-10 rounded-lg px-2 underline" onClick={()=>setSearchQuery("")}>Clear note search</button></p>}
 
       {/* Tag Filter Pills */}
       {(availableTags.length > 0 || selectedTag) && (

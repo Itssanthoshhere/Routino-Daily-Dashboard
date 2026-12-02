@@ -71,3 +71,5 @@ The note-search suite also verifies selected global-search preview/type colors, 
 Task-linked focus coverage uses isolated synthetic account records and a virtual clock. It checks one-time session saves, task completion, local-day card totals, separately started continuation/break timers, excluded break minutes, and storage-failure recovery. Account writes are mocked; this does not verify real cross-device delivery.
 
 Weekly review coverage uses synthetic tasks, timer sessions, habits and subscriptions, a fixed local timezone, intercepted reads and blocked writes. It checks pause-aware calculations, local week rollover, read-only source preservation, responsive layout and navigation to existing tools. These tests do not confirm real account sync or provider billing.
+
+Section-search checks use synthetic tasks and subscriptions with writes blocked. They cover project/hashtag context, literal payment-note matches, status-filter counts, Clear controls, viewport fit and unchanged records. Existing Notes search checks continue covering locked-note exclusions and safe text highlighting.
