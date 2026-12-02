@@ -60,7 +60,7 @@ jobs:
       - run: npm run build -- --webpack
       - name: Install mobile test browsers
         run: npx playwright install --with-deps chromium webkit
-      - name: Check phone, tablet and desktop layouts
+      - name: Check layouts and landing accessibility
         run: npm run test:mobile -- --project=${{ matrix.project }}
       - name: Keep failed layout screenshots and traces
         if: failure()
