@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const cache={};function load(file){if(cache[file])return cache[file].exports;const m={exports:{}};cache[file]=m;new Function('require','module','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(name=>name.startsWith('@/')?load(name.slice(2)+'.ts'):require(name),m,m.exports);return m.exports;}
+const {defaultQuickCapture,validQuickCapturePreference,quickCapturePreference,visibleQuickCaptureActions,reorderQuickCapture,guestQuickCaptureRecords}=load('lib/quickCapturePreferences.ts');
+const {validWorkspacePreference}=load('lib/workspacePreferences.ts');
+const {workspaceValidationError}=load('lib/workspaceValidation.ts');
+const before=JSON.stringify(defaultQuickCapture);
+assert(validQuickCapturePreference(defaultQuickCapture));assert(validWorkspacePreference(defaultQuickCapture));
+assert.equal(workspaceValidationError({workspacePreferences:[defaultQuickCapture]}),null);
+const order=reorderQuickCapture(defaultQuickCapture.order,'note',-1);
+assert.deepEqual(order,['note','task','scratchpad','focus']);assert.equal(JSON.stringify(defaultQuickCapture),before);
+const chosen={id:'quick-capture',order,hidden:['task','scratchpad']};
+assert.deepEqual(visibleQuickCaptureActions(chosen),['note','focus']);
+assert.strictEqual(quickCapturePreference([{id:'display'},chosen]),chosen);
+assert.strictEqual(quickCapturePreference([]),defaultQuickCapture);
+assert.strictEqual(quickCapturePreference([{id:'quick-capture',order:['bad'],hidden:[]}]),defaultQuickCapture);
+for(const value of [{...chosen,hidden:['task','note','scratchpad','focus']},{...chosen,order:['note','note','task','focus']},{...chosen,order:['note']},{...chosen,hidden:['unknown']},{...chosen,hidden:['task','task']},{...chosen,order:'task'},null])assert(!validQuickCapturePreference(value));
+assert.strictEqual(reorderQuickCapture(order,'note',-1),order);assert.strictEqual(reorderQuickCapture(order,'focus',1),order);
+assert(validQuickCapturePreference({...chosen,hidden:['task','note','scratchpad']}),'focus-only layout is supported');
+assert.deepEqual(guestQuickCaptureRecords(JSON.stringify([{id:'display',textSize:'large'}, {...chosen, extra:'discard'}])),[chosen]);
+assert.deepEqual(guestQuickCaptureRecords('bad'),[]);
+assert.deepEqual(guestQuickCaptureRecords('{}'),[]);
+console.log('Passed: layout defaults, immutable ordering, visibility, at-least-one action, duplicate/unknown rejection and shared workspace-sync validation.');

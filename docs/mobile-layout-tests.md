@@ -65,3 +65,5 @@ The compact workspace-tools regression checks that all five header actions keep 
 The note-search suite also verifies selected global-search preview/type colors, contained long results, and exclusion of legacy encrypted-note titles and ciphertext from the command palette.
 
 `tests/mobile/daily-review.spec.ts` fixes the browser date/timezone and uses synthetic tasks, timer sessions, a UTC event and subscription cache with a fully intercepted workspace response. It verifies summary content, record preservation, layout bounds and links to existing sections across six layouts. External and write requests are blocked. Pure tests cover local-day boundaries, overnight events, deduplication and renewal decisions.
+
+`tests/mobile/quick-capture-layout.spec.ts` uses a synthetic workspace and intercepted GET/POST responses to verify layout approval, reload restoration, preserved tasks/notes, hidden-draft access, explicit Focus launch, storage errors, stale editors and guest-only restoration. Other write requests and external requests are blocked. This tests the sync integration with a mock backend, not real cross-device database delivery.

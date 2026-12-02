@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { X, Zap, CheckSquare, StickyNote, PenTool, Sparkles, Check, Plane, Mic } from "lucide-react";
+import { X, Zap, CheckSquare, StickyNote, PenTool, Sparkles, Check, Plane, Mic, Timer } from "lucide-react";
+import { QuickCaptureSettings } from "@/components/QuickCaptureSettings";
+import { useWorkspacePreferences } from "@/components/WorkspacePreferences";
+import { quickCaptureActions, quickCapturePreference, visibleQuickCaptureActions, type QuickCaptureAction } from "@/lib/quickCapturePreferences";
 import type { Task, KeepNote } from "@/types/dashboard";
 import { normalizeTaskTags } from "@/lib/taskOrganization";
 import { inferTaskCategory } from "@/lib/meeting";
@@ -11,7 +14,7 @@ import { findTaskDuplicates, duplicateWarningKey } from "@/lib/taskDuplicates";
 import { TaskDuplicateWarning } from "@/components/TaskDuplicateWarning";
 import { TaskParsePreview } from "@/components/TaskParsePreview";
 
-type CaptureType = "task" | "note" | "scratchpad";
+type CaptureType = QuickCaptureAction;
 type Recognition = { start: () => void; stop: () => void; abort: () => void; lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null };
 
 type QuickCaptureModalProps = {
@@ -19,6 +22,7 @@ type QuickCaptureModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onOpenTask: (id: string) => void;
+  onOpenFocusTimer: () => void;
   onAddTask: (task: Task) => void;
   onAddNote: (note: Omit<KeepNote, "id" | "createdAt" | "updatedAt">) => void;
   onAppendScratchpad: (text: string) => void;
@@ -29,10 +33,15 @@ export function QuickCaptureModal({
   isOpen,
   onClose,
   onOpenTask,
+  onOpenFocusTimer,
   onAddTask,
   onAddNote,
   onAppendScratchpad,
 }: QuickCaptureModalProps) {
+  const { records } = useWorkspacePreferences();
+  const availableActions = visibleQuickCaptureActions(quickCapturePreference(records));
+  const firstAction = useRef(availableActions[0]);
+  firstAction.current = availableActions[0];
   const [allowedDuplicate, setAllowedDuplicate] = useState<string | null>(null);
   const [captureInbox, setCaptureInbox] = useState(true);
   const [type, setType] = useState<CaptureType>("task");
@@ -70,6 +79,7 @@ export function QuickCaptureModal({
   useEffect(() => {
     if (isOpen) {
       setText("");
+      setType(firstAction.current);
       setIgnoredDetections([]);
       setIsPriority(null);
       setManualCategory(null);
@@ -78,6 +88,13 @@ export function QuickCaptureModal({
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
+
+  const actionsKey = availableActions.join(",");
+  useEffect(() => { if (isOpen && !availableActions.includes(type) && !text.trim()) setType(firstAction.current); }, [isOpen, actionsKey, type, text]);
+  const draftAction = !!text.trim() && type !== "focus" && !availableActions.includes(type);
+  const displayedActions = draftAction ? [type, ...availableActions] : availableActions;
+  const actionColumns = displayedActions.length === 1 ? "grid-cols-1" : displayedActions.length === 2 ? "grid-cols-2" : displayedActions.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4";
+  const actionIcons = {task: CheckSquare, note: StickyNote, scratchpad: PenTool, focus: Timer};
 
   if (!isOpen) return null;
 
@@ -90,7 +107,7 @@ export function QuickCaptureModal({
 
   const handleCapture = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || (type === "task" && !parsed.title)) return;
+    if (type === "focus" || !text.trim() || (type === "task" && !parsed.title)) return;
     recognitionRef.current?.abort();
 
     if (type === "task") {
@@ -137,7 +154,7 @@ export function QuickCaptureModal({
             </span>
             <div>
               <h3 className="text-[13px] font-bold text-ink">Quick Capture (Q)</h3>
-              <p className="text-[10px] text-muted">Instantly dump thoughts to task, note, or scratchpad</p>
+              <p className="text-[10px] text-muted">Capture a thought or open your focus timer</p>
             </div>
           </div>
           <button
@@ -149,46 +166,17 @@ export function QuickCaptureModal({
           </button>
         </div>
 
-        {/* Destination Type Switcher */}
-        <div className="mt-3.5 flex rounded-xl bg-black/5 p-1 border border-black/5 text-[11px] font-bold">
-          <button
-            type="button"
-            onClick={() => setType("task")}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 transition cursor-pointer ${
-              type === "task" ? "bg-white text-ink shadow-2xs" : "text-muted hover:text-ink"
-            }`}
-          >
-            <CheckSquare size={13} className="text-forest" />
-            <span>Task</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setType("note")}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 transition cursor-pointer ${
-              type === "note" ? "bg-white text-ink shadow-2xs" : "text-muted hover:text-ink"
-            }`}
-          >
-            <StickyNote size={13} className="text-[#ca8a04]" />
-            <span>Note</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setType("scratchpad")}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 transition cursor-pointer ${
-              type === "scratchpad" ? "bg-white text-ink shadow-2xs" : "text-muted hover:text-ink"
-            }`}
-          >
-            <PenTool size={13} className="text-[#2563eb]" />
-            <span>Scratchpad</span>
-          </button>
+        {/* Visible actions follow the synced layout. A hidden active draft remains reachable. */}
+        <div role="group" aria-label="Quick Capture actions" className={`mt-3.5 grid ${actionColumns} gap-1 rounded-xl border border-black/5 bg-black/5 p-1 text-[11px] font-semibold`}>
+          {displayedActions.map((id, index) => { const Icon = actionIcons[id]; const label = quickCaptureActions.find(action => action.id === id)!.label; return <button key={id} type="button" aria-pressed={type === id} className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition ${displayedActions.length === 3 && index === 2 ? "col-span-2 sm:col-span-1" : ""} ${type === id ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`} onClick={() => { if (id === "focus") { recognitionRef.current?.abort(); setListening(false); } setType(id); }}><Icon size={13} className="shrink-0 text-forest" aria-hidden="true" /><span>{label}{draftAction && id === type ? " · draft" : ""}</span></button>; })}
         </div>
-
-        {/* Input Form */}
-        <form onSubmit={handleCapture} className="mt-3.5 space-y-3">
+        {draftAction && <p className="mt-2 text-[10px] text-muted">This action is hidden in your layout. Its current draft stays available until you close or capture it.</p>}
+        {type === "focus" ? <section aria-label="Quick Focus" className="mt-4 rounded-xl border border-line bg-white p-4"><div className="flex items-center gap-2 text-forest"><Timer size={17} aria-hidden="true" /><h4 className="text-sm font-semibold">Make room for focus</h4></div><p className="mt-2 text-xs text-muted">Choose a duration in the focus timer. Nothing starts automatically.</p>{text.trim() && <p className="mt-2 text-xs text-amber-800">Your capture draft is still here. Switch back to capture or clear it before opening Focus.</p>}<button type="button" disabled={!!text.trim()} className="btn-theme-primary mt-3 rounded-lg bg-forest px-3 py-2 text-xs font-semibold text-white disabled:opacity-40" onClick={onOpenFocusTimer}>Open focus timer</button>{text.trim() && <button type="button" className="btn-theme ml-2 rounded-lg border border-line px-3 py-2 text-xs" onClick={() => setText("")}>Clear capture draft</button>}</section> : <form onSubmit={handleCapture} className="mt-3.5 space-y-3">
           <button type="button" onClick={startVoice} aria-pressed={listening} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs text-forest hover:bg-forest hover:text-white"><Mic size={14} />{listening ? "Stop listening" : "Speak your thought"}</button>
           <p role="status" className="text-[10px] text-muted">{voiceMessage || (listening ? "Listening… your words will appear below." : "Review your transcript before saving. Your browser may use its speech service to process audio.")}</p>
           <input
             ref={inputRef}
+            aria-label="Capture text"
             type="text"
             value={text}
             onChange={(e) => { setText(e.target.value); setAllowedDuplicate(null); setIgnoredDetections([]); }}
@@ -281,7 +269,8 @@ export function QuickCaptureModal({
               )}
             </button>
           </div>
-        </form>
+        </form>}
+        <QuickCaptureSettings />
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { mergeTrackerSync } from "@/lib/trackerSyncState";
 import { journalBudgetUsage } from "@/lib/journalBudget";
 import { habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
 import type { HabitPlanning } from "@/components/HabitPlanning";
+import { guestQuickCaptureRecords } from "@/lib/quickCapturePreferences";
 import { WorkspacePreferencesProvider, OverviewLayout } from "@/components/WorkspacePreferences";
 import { workspaceScrollBehavior, launchShortcut, validWorkspacePreference, type WorkspacePreference } from "@/lib/workspacePreferences";
 import { DeviceSyncReporter } from "@/components/DeviceSyncActivity";
@@ -1356,7 +1357,8 @@ export default function Home() {
       .then(async (r) => {
         if (r.status === 401 && active) {
           setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); currentAccount.current = null;
-          setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks); setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]);
+          setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]);
+          try { setWorkspacePreferences(guestQuickCaptureRecords(browserStore.getItem("routino_workspace_preferences"))); } catch { setWorkspacePreferences([]); }
           try { localStorage.removeItem("routino_verified_workspace_account"); } catch {}
         }
         if (!r.ok) { if (r.status !== 401) throw new Error("Workspace refresh failed"); return null; }
@@ -3423,6 +3425,8 @@ export default function Home() {
 
       {/* ─── Modals & overlays ─── */}
       <QuickCaptureModal
+        key={`capture:${currentAccount.current || "guest"}`}
+        onOpenFocusTimer={() => { setShowQuickCapture(false); setShowFocusTimer(true); }}
         onOpenTask={handleOpenExistingTask}
         tasks={tasks}
         isOpen={showQuickCapture}
