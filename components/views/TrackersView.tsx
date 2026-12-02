@@ -1,4 +1,5 @@
 "use client";
+import { journalExpensesCsv } from "@/lib/journalCsv";
 import { withManualTrackers, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { primaryJournalKey } from "@/lib/journalCatalog";
 import { mergeTrackerSync } from "@/lib/trackerSyncState";
@@ -589,25 +590,17 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
     const list = filteredExpenses;
     if (list.length === 0) return;
 
-    const headers = ["Date", "Item Description", "Category", "Debit (Expense)", "Credit (Income)", "Balance", "Notes"];
-    const rows = list.map((e) => [
-      `"${(e.dateStr || "").replace(/"/g, '""')}"`,
-      `"${(e.item || "").replace(/"/g, '""')}"`,
-      `"${(e.category || "").replace(/"/g, '""')}"`,
-      e.amount || 0,
-      e.income || 0,
-      e.balance || "",
-      `"${(e.notes || "").replace(/"/g, '""')}"`,
-    ]);
-
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const url = URL.createObjectURL(new Blob([journalExpensesCsv(list)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `${activeJournal.key}-expenses.csv`);
+    link.href = url;
+    link.download = `${activeJournal.key}-expenses.csv`;
     document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try { link.click(); }
+    finally {
+      link.remove();
+      // Let the browser consume the download before releasing its temporary URL.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   };
 
   /* ── Computed values ── */

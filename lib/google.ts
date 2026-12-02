@@ -1,5 +1,9 @@
+import { createHash } from "node:crypto";
+import { GoogleTokenRefreshCache } from "@/lib/googleTokenRefresh";
 import { getToken } from "next-auth/jwt";
 import { cookies } from "next/headers";
+
+const refreshedTokens = new GoogleTokenRefreshCache();
 
 async function getGoogleToken() {
   const jar = await cookies();
@@ -20,15 +24,21 @@ async function getGoogleToken() {
   const expiresAt = token.googleExpiresAt ?? 0;
   if (expiresAt * 1000 > Date.now() + 60_000) return token.googleAccessToken;
   if (!token.googleRefreshToken) throw new Error("Google session expired. Reconnect your account.");
-  const refresh = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "", refresh_token: token.googleRefreshToken, grant_type: "refresh_token" }),
-    cache: "no-store",
+  // Scope by Google client and refresh credential; never put raw credentials in cache keys.
+  // Authentication above still runs for every request, including cache hits.
+  const refreshToken = token.googleRefreshToken;
+  const key = createHash("sha256").update(JSON.stringify([process.env.GOOGLE_CLIENT_ID, refreshToken])).digest("hex");
+  return refreshedTokens.get(key, async () => {
+    const refresh = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "", refresh_token: refreshToken, grant_type: "refresh_token" }),
+      cache: "no-store",
+    });
+    const result = await refresh.json();
+    if (!refresh.ok || typeof result.access_token !== "string" || !result.access_token || typeof result.expires_in !== "number" || !Number.isFinite(result.expires_in) || result.expires_in <= 0) throw new Error("Google session expired. Reconnect your account.");
+    return { accessToken: result.access_token, expiresAt: Date.now() + result.expires_in * 1000 };
   });
-  const result = await refresh.json();
-  if (!refresh.ok || !result.access_token) throw new Error("Google session expired. Reconnect your account.");
-  return result.access_token as string;
 }
 
 export async function googleFetch(url: string, init?: RequestInit) {

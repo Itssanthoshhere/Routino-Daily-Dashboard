@@ -170,9 +170,13 @@ Matching text in milestone titles, descriptions and displayed dates is highlight
 
 A **New** badge appears when this browser has not viewed the loaded release marker. Opening What’s new clears it, including in other tabs of the same browser. This is device-local and does not open the panel automatically. If browser storage is unavailable, the badge may return on a later visit.
 
+Journal **Export CSV** downloads the currently filtered rows, preserves hashtags, Unicode and line breaks, and treats formula-like text as literal spreadsheet text. Saved journal records and numeric amounts are unchanged.
+
 ## 📅 Focus scheduling and meeting notes
 
 **Find focus time** scans loaded Google, Outlook, and custom events for 15-, 25-, 30-, 45-, 60-, or 90-minute openings over the next seven days (local 08:00–20:00 by default). All-day events and overlaps block slots. Connected calendars are rechecked before booking; failed checks stop creation. Suggestions do not reserve availability, and concurrent calendar edits can still conflict.
+
+**Reliable Google requests:** Concurrent requests share token refreshes and reuse refreshed access tokens until near expiry in a bounded server-process cache. Every request still validates the signed-in session; a server restart or another instance may refresh independently. Workspace records and session cookies are unchanged.
 
 **Gap suggestions:** Quick 15 / 30 / 60-minute choices and Refresh suggestions help compare openings. Suggestions refresh each minute and when returning to the window. Review the task, local time, duration and destination before explicitly approving; changed selections invalidate the preview. Loaded calendar coverage may be incomplete.
 
