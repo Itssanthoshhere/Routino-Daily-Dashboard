@@ -405,7 +405,7 @@ export function DailyDeskSheetModal({
             {/* Sheet Footer */}
             <div className="mt-4 pt-2 border-t border-black/15 flex items-center justify-between text-[8.5px] text-muted print:text-gray-500">
               <span className="font-semibold uppercase tracking-wider">Printed from Routino Workspace</span>
-              <span>routino.app · Private by design</span>
+              <span>getroutino.vercel.app · Private by design</span>
             </div>
           </div>
         </div>

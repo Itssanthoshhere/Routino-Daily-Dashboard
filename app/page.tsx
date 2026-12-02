@@ -311,7 +311,7 @@ export default function LandingPage() {
                 <span className="h-3 w-3 rounded-full bg-[#f87171]" />
                 <span className="h-3 w-3 rounded-full bg-[#fbbf24]" />
                 <span className="h-3 w-3 rounded-full bg-[#34d399]" />
-                <span className="ml-3 text-[11px] font-mono font-medium text-muted">routino.app/dashboard</span>
+                <span className="ml-3 text-[11px] font-mono font-medium text-muted">getroutino.vercel.app/dashboard</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-[#ecfdf5] border border-[#a7f3d0] px-2.5 py-0.5 text-[10px] font-bold text-[#047857]">
