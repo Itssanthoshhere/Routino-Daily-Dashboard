@@ -1,15 +1,20 @@
 "use client";
-import { createContext, useContext, useState } from "react";
-import { focusPreferences, validFocusRecord, type FocusRecord, type FocusPreferences } from "@/lib/focusWorkspace";
+import { createContext, useContext, useState, useEffect } from "react";
+import { focusPreferences, validFocusRecord, taskFocusMinutes, type FocusRecord, type FocusPreferences } from "@/lib/focusWorkspace";
 const Context = createContext<{
+    now: Date;
     records: FocusRecord[];
     save: (records: FocusRecord[]) => void;
-}>({ records: [], save: () => { } });
+}>({ now: new Date(), records: [], save: () => { } });
 export function FocusWorkspaceProvider({ records, onChange, children }: {
     records: FocusRecord[];
     onChange: (records: FocusRecord[]) => void;
     children: React.ReactNode;
-}) { return <Context.Provider value={{ records, save: onChange }}>{children}</Context.Provider>; }
+}) {
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => { const timer = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(timer); }, []);
+    return <Context.Provider value={{ records, save: onChange, now }}>{children}</Context.Provider>;
+}
 export const useFocusWorkspace = () => useContext(Context);
 export function FocusPreferencesEditor() {
     const { records, save } = useFocusWorkspace();
@@ -43,4 +48,10 @@ export function FocusHistory() {
             <strong>{s.taskTitle}</strong>
             <p className="text-muted">{s.minutes} min · {new Date(s.completedAt).toLocaleString()}{s.taskId ? " · Linked task" : " · Unassigned focus"}</p>
             </li>)}</ul> : <p className="mt-2 text-xs text-muted">Finished focus timers appear here. Breaks and stopped timers are excluded.</p>}</details>;
+}
+
+export function TaskFocusProgress({ taskId }: { taskId: string }) {
+    const { records, now } = useFocusWorkspace();
+    const minutes = taskFocusMinutes(records, taskId, now);
+    return minutes > 0 ? <span className="inline-flex rounded-md bg-forest/5 px-2 py-0.5 text-[10px] font-medium text-forest">{minutes} min focused today</span> : null;
 }

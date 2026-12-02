@@ -42,3 +42,13 @@ export function bufferedFocusEvents(events: import("@/types/dashboard").Dashboar
         return { ...event, start: { dateTime: new Date(Date.parse(event.start.dateTime) - preferences.bufferMinutes * 60000).toISOString() }, end: { dateTime: new Date(Date.parse(event.end.dateTime) + Math.max(preferences.bufferMinutes, preferences.breakMinutes) * 60000).toISOString() } };
     });
 }
+
+/** Count completed, valid sessions by task on the viewer's local calendar day. */
+export function taskFocusMinutes(records: FocusRecord[], taskId: string, now = new Date()): number {
+    const seen = new Set<string>();
+    return records.reduce((total, record) => {
+        if (record.kind !== "session" || record.taskId !== taskId || !validFocusRecord(record) || seen.has(record.id)) return total;
+        seen.add(record.id);
+        return new Date(record.completedAt).toDateString() === now.toDateString() ? total + record.minutes : total;
+    }, 0);
+}
