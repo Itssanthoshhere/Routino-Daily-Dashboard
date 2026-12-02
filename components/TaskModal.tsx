@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskRecurrencePreview } from "@/components/TaskRecurrencePreview";
 import { RelatedNotes } from "@/components/NoteConnections";
 import { useState, useEffect } from "react";
 import { Plus, X, AlertCircle, CheckSquare, Trash2, Plane, Sparkles, Calendar } from "lucide-react";
@@ -109,6 +110,9 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
     }
   };
 
+  const draftDueDate = rescheduleTaskDate(initialTask?.dueDate, dueDate);
+  const draftRecurrence: TaskRecurrence | undefined = repeat === "none" ? undefined : { frequency: repeat, paused: initialTask?.recurrence?.paused, interval: repeat === "weekdays" ? 1 : Number(repeatInterval), until: repeatUntil || undefined, anchorDate: dueDate === taskDueDay(initialTask?.dueDate) ? initialTask?.recurrence?.anchorDate || dueDate : dueDate };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || uploading) return;
@@ -138,8 +142,8 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
       meta: meta.trim() || defaultMeta,
       priority,
       category: finalCategory,
-      dueDate: rescheduleTaskDate(initialTask?.dueDate, dueDate),
-      recurrence: repeat === "none" ? undefined : { frequency: repeat, paused: initialTask?.recurrence?.paused, interval: repeat === "weekdays" ? 1 : interval, until: repeatUntil || undefined, anchorDate: dueDate === taskDueDay(initialTask?.dueDate) ? initialTask?.recurrence?.anchorDate || dueDate : dueDate },
+      dueDate: draftDueDate,
+      recurrence: draftRecurrence,
       subtasks: subtasks.length > 0 ? subtasks : undefined,
       link: initialTask?.link || undefined,
       dependsOn: dependsOn.length ? dependsOn : undefined,
@@ -285,7 +289,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
               </select>
             </label>
             {repeat !== "none" && <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 {repeat !== "weekdays" && <label className="text-xs">
                   Repeat every ({repeat === "daily" ? "days" : repeat === "weekly" ? "weeks" : repeat === "monthly" ? "months" : "years"})
                   <input
@@ -300,7 +304,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                   <input type="date" min={dueDate || undefined} className="mt-1 w-full rounded-lg border border-line px-3 py-2" value={repeatUntil} onChange={event => setRepeatUntil(event.target.value)} />
                 </label>
               </div>
-              <p className="text-xs text-muted">Completing this task creates its next scheduled occurrence. Past missed dates are skipped; completed history stays saved.</p>
+              {draftRecurrence && <TaskRecurrencePreview dueDate={draftDueDate} rule={draftRecurrence} occurrenceOnly={editing && editScope === "occurrence" && !!(initialTask?.recurrence || initialTask?.recurrenceTemplate)} />}
             </>}
           </div>
 
@@ -324,11 +328,12 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
             <div className="flex items-center gap-2">
               <input
                 type="date"
+                aria-label="Due date"
                 required={repeat !== "none"}
                 value={dueDate}
                 onInput={event=>{setDueDate(event.currentTarget.value);if(event.currentTarget.value)setInbox(false);}}
                 onChange={(e) => { setDueDate(e.target.value); if(e.target.value) setInbox(false); }}
-                className="flex-1 rounded-xl border border-line bg-white px-3 py-2 text-[12px] text-ink outline-none focus:border-forest"
+                className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 text-[12px] text-ink outline-none focus:border-forest"
               />
               <div className="flex items-center gap-1">
                 <button
@@ -405,7 +410,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                   }
                 }}
                 placeholder="e.g. Outline key points, check budget table..."
-                className="flex-1 rounded-lg border border-line bg-[#fdfcf9] px-2.5 py-1.5 text-[11px] text-ink outline-none focus:border-forest"
+                className="min-w-0 flex-1 rounded-lg border border-line bg-[#fdfcf9] px-2.5 py-1.5 text-[11px] text-ink outline-none focus:border-forest"
               />
               <button
                 type="button"

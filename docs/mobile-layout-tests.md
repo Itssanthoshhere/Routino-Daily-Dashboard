@@ -73,3 +73,5 @@ Task-linked focus coverage uses isolated synthetic account records and a virtual
 Weekly review coverage uses synthetic tasks, timer sessions, habits and subscriptions, a fixed local timezone, intercepted reads and blocked writes. It checks pause-aware calculations, local week rollover, read-only source preservation, responsive layout and navigation to existing tools. These tests do not confirm real account sync or provider billing.
 
 Section-search checks use synthetic tasks and subscriptions with writes blocked. They cover project/hashtag context, literal payment-note matches, status-filter counts, Clear controls, viewport fit and unchanged records. Existing Notes search checks continue covering locked-note exclusions and safe text highlighting.
+
+Repeat preview tests edit synthetic drafts with all writes blocked. They verify weekday skips, month-end anchors, bounded end dates, single-occurrence guidance, paused/invalid states, responsive wrapping and unchanged saved tasks after Cancel. Unit checks compare simulated dates with actual recurrence generation without creating workspace records.
