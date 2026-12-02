@@ -10,6 +10,7 @@ export type SubTask = {
 };
 
 export type Task = {
+  opportunityProgress?: import("@/lib/opportunityProgress").OpportunityProgress;
   inbox?: boolean;
   tags?: string[];
   projectName?: string;

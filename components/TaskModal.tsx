@@ -1,4 +1,5 @@
 "use client";
+import { opportunityStages, type OpportunityProgress } from "@/lib/opportunityProgress";
 
 import { TaskRecurrencePreview } from "@/components/TaskRecurrencePreview";
 import { RelatedNotes } from "@/components/NoteConnections";
@@ -31,6 +32,8 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   const [uploading, setUploading] = useState(false);
   const [inbox, setInbox] = useState(false);
   const [tags, setTags] = useState("");
+  const [applicationStage, setApplicationStage] = useState<OpportunityProgress["stage"]>("To apply");
+  const [followUpDate, setFollowUpDate] = useState("");
   const [projectName, setProjectName] = useState("");
   const [milestone, setMilestone] = useState("");
   const [documents, setDocuments] = useState<SavedDocument[]>([]);
@@ -53,6 +56,8 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   useEffect(() => {
     if (isOpen) {
       setOrganizationError("");
+      setApplicationStage(initialTask?.opportunityProgress?.stage || "To apply");
+      setFollowUpDate(initialTask?.opportunityProgress?.followUpDate || "");
       setUploading(false); setDocumentSession(session=>session+1);
       setInbox(initialTask?.inbox || false);
       setTags(initialTask ? taskTags({meta:initialTask.meta || "",tags:initialTask.tags}).join(", ") : "");
@@ -136,6 +141,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
       title: title.trim(),
       inbox: inbox && !dueDate,
       tags: normalizeTaskTags(tags),
+      opportunityProgress: normalizeTaskTags(tags).includes("opportunity") ? { stage: applicationStage, ...(followUpDate ? { followUpDate } : {}) } : initialTask?.opportunityProgress,
       projectName: projectName.trim() || undefined,
       milestone: projectName.trim() ? milestone.trim() || undefined : undefined,
       documents,
@@ -205,6 +211,14 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
             <label className="block">Milestone<input aria-label="Project milestone" maxLength={100} disabled={!projectName.trim()} className="mt-1 w-full rounded-lg border border-line p-2 disabled:opacity-40" placeholder="Optional milestone name" value={milestone} onChange={event=>setMilestone(event.target.value)} /></label>
             {organizationError && <p role="alert" className="text-red-700">{organizationError}</p>}
           </div>
+          {normalizeTaskTags(tags).includes("opportunity") && <section aria-label="Application progress" className="space-y-3 rounded-xl border border-line bg-[#fbfcf8] p-3">
+            <h3 className="text-xs font-semibold">Application progress</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-[11px]">Application stage<select aria-label="Application stage" value={applicationStage} onChange={e=>setApplicationStage(e.target.value as OpportunityProgress["stage"])} className="mt-1 w-full rounded-lg border border-line bg-white p-2 text-xs">{opportunityStages.map(stage=><option key={stage}>{stage}</option>)}</select></label>
+              <label className="block text-[11px]">Follow-up date (optional)<input type="date" aria-label="Follow-up date (optional)" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} className="mt-1 w-full min-w-0 rounded-lg border border-line bg-white p-2 text-xs"/></label>
+            </div>
+            <p className="text-[10px] text-muted">Planning only. This does not apply for a role, send messages, change the application deadline or mark the task complete. Follow-up dates do not send notifications.</p>
+          </section>}
           <div>
             <label className="block text-[11px] font-semibold text-ink">Context / Timing</label>
             <input

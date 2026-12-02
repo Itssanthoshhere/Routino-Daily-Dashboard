@@ -1,3 +1,4 @@
+import { validOpportunityProgress } from "@/lib/opportunityProgress";
 import { validHabitPlanning } from "@/lib/habitTargets";
 import { validWorkspacePreference } from "@/lib/workspacePreferences";
 import { validNoteReferences, readingTags } from "@/lib/noteOrganization";
@@ -27,6 +28,7 @@ export function validTask(v: unknown, template = false): boolean {
     && optional(v.tags, x => Array.isArray(x) && x.length <= 20 && new Set(x).size === x.length && x.every(tag => text(tag) && new RegExp("^[\\p{L}\\p{M}\\p{N}_-]{1,40}$", "u").test(tag)))
     && optional(v.projectName, x => text(x) && !!x.trim() && x.length <= 100)
     && optional(v.milestone, x => text(x) && !!x.trim() && x.length <= 100) && !(v.milestone && !v.projectName)
+    && optional(v.opportunityProgress, validOpportunityProgress)
     && optional(v.documents, isDocumentList)
     && optional(v.category, x => ["work", "personal", "meeting", "urgent", "project", "travel"].includes(String(x)))
     && optional(v.dueDate, date) && optionalBool(v.skipped) && isTaskActivity(v.activity)

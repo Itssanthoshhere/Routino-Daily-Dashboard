@@ -172,6 +172,8 @@ A **New** badge appears when this browser has not viewed the loaded release mark
 
 Journal **Export CSV** downloads the currently filtered rows, preserves hashtags, Unicode and line breaks, and treats formula-like text as literal spreadsheet text. Saved journal records and numeric amounts are unchanged.
 
+**Application progress:** Edit an `opportunity`-tagged task to choose **To apply, Applied, Interview, Offer or Closed** and an optional follow-up date. Task cards show the saved progress. Changes use normal task sync; the application deadline and completion checkbox stay independent. Follow-up dates are planning fields and do not send notifications. Existing opportunities default visually to To apply until edited.
+
 **Morning check-in:** Open **Morning Brief** in Overview for up to four loaded Gmail messages from the past seven days, prioritising keyword hints for jobs, internships and placements. **Save as opportunity** previews a role name, source link and optional deadline before adding an `opportunity`-tagged task through normal account sync. **Add role from Outlook** captures a role manually. Duplicate confirmation is blocked; source messages and existing tasks stay unchanged. College Outlook, WhatsApp and Instagram DMs are external shortcuts, with no unread-count or connected-account claim.
 
 ## 📅 Focus scheduling and meeting notes
