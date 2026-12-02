@@ -146,7 +146,13 @@ Weather uses browser location permission and Open-Meteo. If location is denied o
 
 The landing-page electricity demo accepts current/previous readings, elapsed days, a per-unit rate and one to four people. It projects average daily use over 30 days and splits the estimated flat-rate cost equally, without saving inputs. Fixed charges, taxes and slab tariffs are excluded; invalid or incomplete values hide the estimate until corrected.
 
-The public landing page introduces the implemented morning check-in, application progress, reviews, tasks, focus, notes, payment planning, documents and recovery tools. Its audio and electricity demos and fictional product preview remain available without signing in; descriptions distinguish planning records from actions taken with external services.
+The public landing page introduces the implemented morning check-in, application progress, reviews, tasks, focus, notes, payment planning, documents and recovery tools. The landing page uses a centered hero with a labelled fictional overview matching the dashboard layout, an asymmetric dark, crimson and white feature-card grid and pill-shaped actions. Headings pair Plus Jakarta Sans with Playfair Display italic accents; dashboard typography is unchanged. Its audio and electricity demos and fictional product preview remain available without signing in; descriptions distinguish planning records from actions taken with external services.
+
+The landing dashboard preview supports demo navigation, expandable calendar events and messages, task checkboxes, habit toggles, an overview tracker snapshot, a note draft and a focus timer. These interactions stay in page memory and never alter account data.
+
+The whole-day feature explorer groups tools into four selectable stages: morning clarity, progress, everyday organisation and recovery. All twelve feature descriptions remain available through these stages.
+
+Landing FAQs include expandable answers, topic shortcuts that open the corresponding answer, and related feature links in a responsive sidebar.
 
 The responsive interface includes desktop/mobile navigation, accessible dialogs, print layouts, and consistent crimson hover and keyboard-focus states. Preview records are fictional.
 

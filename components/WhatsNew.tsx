@@ -6,6 +6,11 @@ import { currentRelease, releaseTimeline } from "@/lib/releaseNotes";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
 const updateIcons = [EyeOff, TrendingUp, Smartphone, Gauge];
+const timelineSummaries: Record<string, string> = {
+  '2026-12-01': 'Clearer renewal decisions, payment evidence and subscription budgets, plus screen-sharing privacy, export reminders and mobile polish.',
+  '2026-12-02': 'Daily and weekly reviews, task-linked focus, repeat-date previews and clearer search. Quick Capture customisation, calendar booking previews and safer exports round out the day.',
+  '2026-12-03': 'Morning opportunity check-ins and application progress, plus a refreshed landing page with an interactive fictional dashboard, day-flow explorer and FAQ shortcuts.',
+};
 const seenReleaseKey = "routino_seen_release_v1";
 
 function highlightMatches(text: string, terms: string[]) {
@@ -53,7 +58,7 @@ export function WhatsNew() {
         <div className="relative pr-10">
           <p className="mb-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-forest"><Sparkles size={14} /> Routino updates</p>
           <h2 id="whats-new-title" className="text-3xl font-bold tracking-tight sm:text-4xl">A little better,<br />every day.</h2>
-          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Morning check-ins, application progress, planning tools and improvements across your workspace.</p>
+          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Major updates from December 1–3: morning opportunities, planning, privacy and a refreshed public landing page.</p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-lg bg-forest px-2.5 py-1 font-semibold text-white">Release {currentRelease.version}</span>
             <span className="text-muted">{currentRelease.date}</span>
@@ -61,7 +66,7 @@ export function WhatsNew() {
         </div>
       </header>
       <section className="px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="release-highlights-title">
-        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">In this release</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
+        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">Highlights · December 1–3</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
         <ul className="grid gap-3 sm:grid-cols-2">{currentRelease.updates.map((update, index) => {
           const Icon = updateIcons[index] || Sparkles;
           return <li key={update.title} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
@@ -89,7 +94,10 @@ export function WhatsNew() {
           <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${milestone.date === releaseTimeline[releaseTimeline.length - 1].date ? "bg-forest" : "bg-[#c8b6ac]"}`} />
           <time dateTime={milestone.date} className="text-[10px] font-semibold uppercase tracking-wider text-muted">{highlightMatches(new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}), searchTerms)}</time>
           <h4 className="mt-1 text-sm font-bold text-ink">{highlightMatches(milestone.title, searchTerms)}</h4>
-          <p className="mt-2 text-xs leading-relaxed text-muted">{highlightMatches(milestone.details, searchTerms)}</p>
+          {milestone.details.length > 380 && !searchTerms.length ? <>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{timelineSummaries[milestone.date] || milestone.details.split(/(?<=\.)\s/)[0]}</p>
+            <details className="mt-3"><summary className="w-fit cursor-pointer rounded-md text-[11px] font-semibold text-forest hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">Read more</summary><p className="mt-3 border-l-2 border-line pl-3 text-xs leading-relaxed text-muted">{milestone.details}</p></details>
+          </> : <p className="mt-2 text-xs leading-relaxed text-muted">{highlightMatches(milestone.details, searchTerms)}</p>}
         </li>)}</ol>
       </section>
       <footer className="sticky bottom-0 flex items-center justify-between gap-4 border-t border-line bg-white px-5 py-4 sm:px-8">
