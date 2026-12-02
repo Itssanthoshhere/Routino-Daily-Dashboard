@@ -1,4 +1,7 @@
 "use client";
+import { SectionSearchMatch } from "@/components/SectionSearchMatch";
+import { sectionSearchMatches, taskSearchFields } from "@/lib/sectionSearch";
+import { NoteSearchHighlight } from "@/components/NoteSearchHighlight";
 import { workspaceScrollBehavior } from "@/lib/workspacePreferences";
 import { inTaskInbox, normalizeTaskTags, taskTags, taskProjectGroups, type TaskBulkAction } from "@/lib/taskOrganization";
 import { TaskBulkToolbar } from "@/components/TaskBulkToolbar";
@@ -185,8 +188,7 @@ export function TasksView({
   const filteredTasks = tasks.filter((t) => {
     if (tagFilter && !taskTags(t).includes(tagFilter)) return false;
     if (projectFilter && t.projectName?.trim().normalize("NFKC").toLowerCase() !== projectFilter) return false;
-    const matchQuery = [t.title,t.meta,t.projectName || "",t.milestone || "",...taskTags(t)].join(" ").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.meta.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchQuery = sectionSearchMatches(taskSearchFields(t), searchQuery);
     if (!matchQuery) return false;
 
     if (selectedFilter === "inbox") return inTaskInbox(t);
@@ -309,6 +311,7 @@ export function TasksView({
       <TaskProjectsPanel tasks={tasks} onSelect={project=>{setProjectFilter(project);setSelectedFilter("all");setSearchQuery("");setTagFilter("");}} onAdd={onOpenTaskModal} />
       <div className="flex flex-wrap items-center gap-3 text-xs"><button className={`btn-theme rounded-lg border border-line px-3 py-2 ${selectedFilter==="inbox"?"bg-forest text-white":""}`} onClick={()=>setSelectedFilter("inbox")}>Task inbox ({tasks.filter(inTaskInbox).length})</button><label>Tag<select aria-label="Filter task tag" className="ml-2 rounded-lg border border-line bg-white p-2" value={tagFilter} onChange={event=>setTagFilter(event.target.value)}><option value="">All tags</option>{Array.from(new Set(tasks.flatMap(task=>taskTags(task)))).sort().map(tag=><option key={tag} value={tag}>#{tag}</option>)}</select></label><label>Project<select aria-label="Filter project group" value={projectFilter} onChange={event=>setProjectFilter(event.target.value)} className="ml-2 rounded-lg border border-line bg-white p-2"><option value="">All projects</option>{taskProjectGroups(tasks).map(group=><option key={group.key} value={group.key}>{group.name}</option>)}</select></label><button className="btn-theme rounded-lg border border-line p-2" onClick={()=>{setSelectionMode(!selectionMode);setSelectedIds([]);}}>{selectionMode?"Finish selecting":"Select tasks"}</button></div>
       {selectionMode && <TaskBulkToolbar count={filteredTasks.filter(task=>selectedIds.includes(task.id)&&!task.checked&&!task.skipped).length} onSelectVisible={()=>setSelectedIds(filteredTasks.filter(task=>!task.checked&&!task.skipped).map(task=>task.id))} onClear={()=>setSelectedIds([])} onAction={action=>{onBulkAction(filteredTasks.filter(task=>selectedIds.includes(task.id)&&!task.checked&&!task.skipped).map(task=>task.id),action);setSelectedIds([]);}} />}
+      {searchQuery.trim() && <p role="status" className="text-xs text-muted">{filteredTasks.length} matching task{filteredTasks.length === 1 ? "" : "s"} · Current filters apply. <button type="button" onClick={() => setSearchQuery("")} className="btn-theme-quiet min-h-10 rounded-lg px-2 underline">Clear task search</button></p>}
       {/* Search and Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
@@ -317,7 +320,9 @@ export function TasksView({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tasks..."
+            aria-label="Search tasks"
+            maxLength={200}
+            placeholder="Search tasks, projects or tags…"
             className="w-full rounded-xl border border-line bg-white pl-9 pr-3.5 py-2 text-[12px] text-ink outline-none focus:border-forest transition"
           />
         </div>
@@ -470,8 +475,9 @@ export function TasksView({
                             task.checked ? "text-muted line-through" : "font-medium text-ink"
                           }`}
                         >
-                          {task.title}
+                          <NoteSearchHighlight text={task.title} query={searchQuery} />
                         </p>
+                        <SectionSearchMatch fields={taskSearchFields(task).filter(field => field.label !== "Title")} query={searchQuery} />
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-muted">
                           <span>{task.meta}</span>
                           <TaskFocusProgress taskId={task.id} />

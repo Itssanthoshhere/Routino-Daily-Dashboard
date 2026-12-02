@@ -78,3 +78,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## 💬 Questions or Help?
 
 If you run into any issues or have questions, feel free to open a [GitHub Discussion](https://github.com/Itssanthoshhere/Routino-Daily-Dashboard/discussions) or create an [Issue](https://github.com/Itssanthoshhere/Routino-Daily-Dashboard/issues).
+
+### Rerunning checks when no run was created
+
+Checks supports manual runs from Actions → Checks → Run workflow. Select the feature branch, then run Security against the same branch. Use the latest commit SHA when reviewing results; an older green run does not validate newer changes. Manual runs execute the same TypeScript, regression, build, responsive-layout and PWA checks, with read-only repository permissions. Do not merge while any required check is pending or failing.
