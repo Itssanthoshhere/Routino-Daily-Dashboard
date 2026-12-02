@@ -3,6 +3,8 @@
 import { FocusHistory, useFocusWorkspace } from "@/components/FocusWorkspace";
 import { useEffect, useRef, useState } from "react";
 import {
+  CalendarClock,
+  ChevronDown,
   CheckCircle2,
   ArrowRight,
   Play,
@@ -234,7 +236,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
         <label className="mt-4 block rounded-xl border border-line bg-white p-3 text-[11px] font-medium text-muted">Link focus to a task<select disabled={isRunning || !!session.current} value={taskId} onChange={e=>setTaskId(e.target.value)} className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-[#fbfcf8] px-3 py-2 text-xs font-medium text-ink disabled:opacity-60"><option value="">Unassigned focus</option>{tasks.filter(t=>!t.checked&&!t.skipped).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
         {saveError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">{saveError}<button type="button" className="ml-2 min-h-10 underline" onClick={()=>setRetrySave(n=>n+1)}>Retry</button></p>}
         {/* Preset Selector */}
-        {onScheduleTask && <div className="mt-3"><button onClick={() => setShowFinder(!showFinder)} className="text-xs font-semibold text-forest">Find focus time in Calendar</button>{showFinder && <FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFinder(false); onClose(); }} onClose={() => setShowFinder(false)} />}</div>}
+        {onScheduleTask && <div className="mt-3"><button type="button" aria-expanded={showFinder} aria-controls="focus-calendar-suggestions" onClick={() => setShowFinder(!showFinder)} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-forest/20 bg-white px-3.5 py-3 text-left text-[11px] font-semibold text-forest shadow-sm transition hover:border-forest/40 hover:bg-[#fdf2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"><CalendarClock size={18} className="shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1">Find focus time in Calendar</span><ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform ${showFinder ? "rotate-180" : ""}`} /></button>{showFinder && <div id="focus-calendar-suggestions" className="mt-3"><FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFinder(false); onClose(); }} onClose={() => setShowFinder(false)} /></div>}</div>}
         <div className="mt-4 grid grid-cols-5 gap-1.5">
           {PRESETS.map((preset) => (
             <button

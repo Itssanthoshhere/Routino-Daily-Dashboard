@@ -21,13 +21,13 @@ export function FocusPreferencesEditor() {
     const [draft, setDraft] = useState<FocusPreferences>(() => focusPreferences(records));
     const [message, setMessage] = useState("");
     return <details className="mt-3 rounded-xl border border-line bg-white p-3">
-    <summary className="cursor-pointer text-xs font-semibold">Focus hours, breaks & travel buffers</summary>
-    <p className="mt-2 text-xs text-muted">Local time. Buffers protect both sides of timed events; breaks protect recovery time after events and between suggestions. All-day events remain blocked.</p>
-    <div className="mt-3 flex flex-wrap gap-1">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => <button type="button" key={day} aria-pressed={draft.days.includes(index)} className={`rounded-lg border px-2 py-1 text-xs ${draft.days.includes(index) ? "border-forest bg-forest text-white" : "border-line"}`} onClick={() => setDraft({ ...draft, days: draft.days.includes(index) ? draft.days.filter(d => d !== index) : [...draft.days, index] })}>{day}</button>)}</div>
-    <div className="mt-3 grid grid-cols-2 gap-3">{([['start', 'Start'], ['end', 'Finish']] as const).map(([key, label]) => <label key={key} className="text-xs">{label}<input type="time" value={draft[key]} className="mt-1 w-full rounded-lg border border-line p-2" onInput={e => setDraft({ ...draft, [key]: e.currentTarget.value })}/>
-        </label>)}{([['breakMinutes', 'Break (minutes)'], ['bufferMinutes', 'Travel / preparation (minutes)']] as const).map(([key, label]) => <label key={key} className="text-xs">{label}<input type="number" min="0" max="120" value={Number.isFinite(draft[key]) ? draft[key] : ""} className="mt-1 w-full rounded-lg border border-line p-2" onChange={e => setDraft({ ...draft, [key]: e.target.valueAsNumber })}/>
+    <summary className="cursor-pointer text-[11px] font-semibold">Focus hours, breaks & travel buffers</summary>
+    <p className="mt-2 text-[11px] text-muted">Local time. Buffers protect both sides of timed events; breaks protect recovery time after events and between suggestions. All-day events remain blocked.</p>
+    <div className="mt-3 flex flex-wrap gap-1">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => <button type="button" key={day} aria-pressed={draft.days.includes(index)} className={`rounded-lg border px-2 py-1 text-[11px] ${draft.days.includes(index) ? "border-forest bg-forest text-white" : "border-line"}`} onClick={() => setDraft({ ...draft, days: draft.days.includes(index) ? draft.days.filter(d => d !== index) : [...draft.days, index] })}>{day}</button>)}</div>
+    <div className="mt-3 grid grid-cols-2 gap-3">{([['start', 'Start'], ['end', 'Finish']] as const).map(([key, label]) => <label key={key} className="text-[11px]">{label}<input type="time" value={draft[key]} className="mt-1 w-full rounded-lg border border-line p-2" onInput={e => setDraft({ ...draft, [key]: e.currentTarget.value })}/>
+        </label>)}{([['breakMinutes', 'Break (minutes)'], ['bufferMinutes', 'Travel / preparation (minutes)']] as const).map(([key, label]) => <label key={key} className="text-[11px]">{label}<input type="number" min="0" max="120" value={Number.isFinite(draft[key]) ? draft[key] : ""} className="mt-1 w-full rounded-lg border border-line p-2" onChange={e => setDraft({ ...draft, [key]: e.target.valueAsNumber })}/>
         </label>)}</div>
-    <button type="button" className="btn-theme mt-3 text-xs" onClick={() => { if (!validFocusRecord(draft)) {
+    <button type="button" className="btn-theme mt-3 text-[11px]" onClick={() => { if (!validFocusRecord(draft)) {
         setMessage("Choose at least one day, finish after start, and 0–120 minutes for breaks and buffers.");
         return;
     } try {
@@ -37,7 +37,7 @@ export function FocusPreferencesEditor() {
     catch {
         setMessage("Could not save preferences. Please retry.");
     } }}>Save focus preferences</button>
-    <p role="status" className="mt-2 text-xs text-muted">{message}</p>
+    <p role="status" className="mt-2 text-[11px] text-muted">{message}</p>
     </details>;
 }
 export function FocusHistory() {
