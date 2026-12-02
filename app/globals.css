@@ -326,3 +326,6 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
   html { scroll-behavior: auto; }
   .landing-page .group:hover svg { transform: none !important; }
 }
+
+/* Keep secondary landing copy readable on pale tinted cards. */
+.landing-page .text-muted { color: #5c6370; }

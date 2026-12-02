@@ -316,7 +316,7 @@ export default function LandingPage() {
                     <button type="button" aria-expanded={previewBrief} onClick={()=>setPreviewBrief(!previewBrief)} className="rounded-xl border border-forest/30 bg-[#fdf2f2] px-3 py-2 text-[10px] font-bold text-forest hover:bg-forest/10">Morning Brief</button>
                   </div>
                   {previewBrief && <p role="status" className="mb-4 rounded-xl bg-forest/5 p-3 text-xs">Demo briefing: 2 events, 3 example messages and {2-previewChecked.length} tasks left. Choose one small step for today.</p>}<div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-                    <div className="flex flex-col justify-between rounded-2xl bg-forest p-3 text-white shadow-card"><span className="text-[10px] text-white/65">A note for today</span><p className="my-2.5 text-[14px] font-medium leading-snug">Choose one meaningful step, then begin.</p><span className="border-t border-white/10 pt-2 text-[9px] text-white/65">Example daily intention</span></div>
+                    <div className="flex flex-col justify-between rounded-2xl bg-forest p-3 text-white shadow-card"><span className="text-[10px] text-white/85">A note for today</span><p className="my-2.5 text-[14px] font-medium leading-snug">Choose one meaningful step, then begin.</p><span className="border-t border-white/10 pt-2 text-[9px] text-white/85">Example daily intention</span></div>
                     {[{title:'On your calendar',value:'2',unit:'events today',detail:'Example planning session'},{title:'Needs a response',value:'3',unit:'unread est.',detail:'Illustrative inbox count'},{title:'A good pace',value:'25',unit:'min focus planned',detail:'Example focus session'}].map(card=><div key={card.title} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-3 shadow-card"><span className="text-[10px] text-muted">{card.title}</span><div className="my-2.5 flex flex-wrap items-baseline gap-2"><strong className="text-[24px] font-semibold tracking-[-.05em]">{card.value}</strong><span className="text-[10px] text-muted">{card.unit}</span></div><span className="border-t border-line pt-2 text-[9px] text-muted">{card.detail}</span></div>)}
                   </div>
                   </>}
@@ -588,6 +588,7 @@ export default function LandingPage() {
                   </div>
                   <input
                     type="range"
+                    aria-label="Ambient sound volume"
                     min="5"
                     max="100"
                     value={soundVolume}
@@ -708,7 +709,7 @@ export default function LandingPage() {
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Step 1 */}
           <div className="group rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-card relative transition-colors hover:border-forest/30">
-            <span className="text-[36px] font-black text-forest/20 absolute top-5 right-6">01</span>
+            <span aria-hidden="true" className="text-[36px] font-black text-forest/70 absolute top-5 right-6">01</span>
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-forest/10 text-forest mb-4">
               <Globe size={18} />
             </div>
@@ -720,7 +721,7 @@ export default function LandingPage() {
 
           {/* Step 2 */}
           <div className="group rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-card relative transition-colors hover:border-forest/30">
-            <span className="text-[36px] font-black text-forest/20 absolute top-5 right-6">02</span>
+            <span aria-hidden="true" className="text-[36px] font-black text-forest/70 absolute top-5 right-6">02</span>
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-forest/10 text-forest mb-4">
               <Target size={18} />
             </div>
@@ -732,7 +733,7 @@ export default function LandingPage() {
 
           {/* Step 3 */}
           <div className="group rounded-3xl border border-line bg-white p-6 sm:p-7 shadow-card relative transition-colors hover:border-forest/30">
-            <span className="text-[36px] font-black text-forest/20 absolute top-5 right-6">03</span>
+            <span aria-hidden="true" className="text-[36px] font-black text-forest/70 absolute top-5 right-6">03</span>
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-forest/10 text-forest mb-4">
               <Layers size={18} />
             </div>

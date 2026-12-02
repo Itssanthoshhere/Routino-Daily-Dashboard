@@ -554,4 +554,4 @@ public/               Static assets
 
 Please use fictional data in screenshots, issues, and pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Routino is distributed under the [MIT License](LICENSE).
 
-Pull-request and main-branch CI runs TypeScript, the local regression suites in two timezones, a production build, and the production PWA check. Live provider scheduling and actual permanent file deletion are not performed by CI.
+Pull-request and main-branch CI runs TypeScript, the local regression suites in two timezones, a production build, and the production PWA check. The responsive browser suite also scans public landing states with axe for WCAG A/AA violations; automated checks complement manual keyboard and assistive-technology review. Live provider scheduling and actual permanent file deletion are not performed by CI.
