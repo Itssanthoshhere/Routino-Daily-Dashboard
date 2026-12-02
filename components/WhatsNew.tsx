@@ -53,7 +53,7 @@ export function WhatsNew() {
         <div className="relative pr-10">
           <p className="mb-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-forest"><Sparkles size={14} /> Routino updates</p>
           <h2 id="whats-new-title" className="text-3xl font-bold tracking-tight sm:text-4xl">A little better,<br />every day.</h2>
-          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Privacy controls, payment insights and improvements across your devices.</p>
+          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Morning check-ins, application progress, planning tools and improvements across your workspace.</p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-lg bg-forest px-2.5 py-1 font-semibold text-white">Release {currentRelease.version}</span>
             <span className="text-muted">{currentRelease.date}</span>
