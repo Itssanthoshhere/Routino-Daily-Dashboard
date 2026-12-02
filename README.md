@@ -146,6 +146,8 @@ Weather uses browser location permission and Open-Meteo. If location is denied o
 
 The landing-page electricity demo accepts current/previous readings, elapsed days, a per-unit rate and one to four people. It projects average daily use over 30 days and splits the estimated flat-rate cost equally, without saving inputs. Fixed charges, taxes and slab tariffs are excluded; invalid or incomplete values hide the estimate until corrected.
 
+The public landing page introduces the implemented morning check-in, application progress, reviews, tasks, focus, notes, payment planning, documents and recovery tools. Its audio and electricity demos and fictional product preview remain available without signing in; descriptions distinguish planning records from actions taken with external services.
+
 The responsive interface includes desktop/mobile navigation, accessible dialogs, print layouts, and consistent crimson hover and keyboard-focus states. Preview records are fictional.
 
 **Phone and iPad layouts:** Below 1280px, the compact header keeps navigation, search and Quick Capture visible; **Workspace tools** contains Undo history, Reminders, Sync Center, notifications and profile controls. The sidebar becomes a drawer, tracker navigation uses a labelled selector, and renewals/yearly journal summaries expand on demand. At 1280px and above, desktop navigation remains visible. Phone expense transactions use readable cards; tablet/desktop use the table with the same filters and pagination. Phone task actions stack below the task content, with horizontally scrollable view/filter controls. See [mobile review and verification coverage](docs/mobile-review.md) for viewport checks and remaining physical-device verification.
