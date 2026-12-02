@@ -174,6 +174,8 @@ A **New** badge appears when this browser has not viewed the loaded release mark
 
 **Find focus time** scans loaded Google, Outlook, and custom events for 15-, 25-, 30-, 45-, 60-, or 90-minute openings over the next seven days (local 08:00–20:00 by default). All-day events and overlaps block slots. Connected calendars are rechecked before booking; failed checks stop creation. Suggestions do not reserve availability, and concurrent calendar edits can still conflict.
 
+**Gap suggestions:** Quick 15 / 30 / 60-minute choices and Refresh suggestions help compare openings. Suggestions refresh each minute and when returning to the window. Review the task, local time, duration and destination before explicitly approving; changed selections invalidate the preview. Loaded calendar coverage may be incomplete.
+
 **Focus planning:** Configure working days/hours and 0–120 minute breaks/travel buffers in **Find focus time**. Optionally restrict suggestions to overdue tasks, choose a task/slot, then approve booking. Buffers are rechecked before creation; task deadlines and recurrence stay unchanged.
 
 **Completed focus history:** Choose a task before starting the timer. Finished work sessions retain task, date, and duration; breaks and stopped/reset sessions are excluded. Running timers use wall-clock time in background tabs; closing pauses them. History/preferences use account-scoped offline storage, revision-checked sync, and export/import.

@@ -3,7 +3,7 @@
 import { FocusPreferencesEditor, useFocusWorkspace } from "@/components/FocusWorkspace";
 import { focusPreferences } from "@/lib/focusWorkspace";
 import { localDay, taskDueDay } from "@/lib/taskDates";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Check, X } from "lucide-react";
 import { DashboardEvent, Task } from "@/types/dashboard";
 import { findFocusSlots, FocusSlot } from "@/lib/focusSlots";
@@ -19,7 +19,15 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
   const {records} = useFocusWorkspace();
   const preferences = useMemo(()=>focusPreferences(records),[records]);
   const [overdueOnly,setOverdueOnly] = useState(false);
-  const [duration, setDuration] = useState(45);
+  const [duration, setDuration] = useState(30);
+  const [now, setNow] = useState(() => new Date());
+  const [reviewKey, setReviewKey] = useState("");
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [selectedTask, setSelectedTask] = useState(
@@ -28,11 +36,15 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
   const [selectedSlot, setSelectedSlot] = useState(0);
 
   const slots = useMemo(
-    () => findFocusSlots(events, new Date(), 7, duration, preferences),
-    [events, duration, preferences]
+    () => findFocusSlots(events, now, 7, duration, preferences),
+    [events, now, duration, preferences]
   );
   const chosenSlot = slots[Math.min(selectedSlot, slots.length - 1)];
   const openTasks = tasks.filter((task) => !task.checked && !task.skipped && (!overdueOnly || (!!taskDueDay(task.dueDate) && taskDueDay(task.dueDate)! < localDay(new Date()))));
+
+  const chosenTask = openTasks.find(task => task.id === selectedTask);
+  const selectionKey = JSON.stringify([chosenTask, chosenSlot, preferences, events]);
+  const reviewing = !!chosenTask && !!chosenSlot && reviewKey === selectionKey;
 
   const format = (date: Date) =>
     new Intl.DateTimeFormat(undefined, {
@@ -48,7 +60,7 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CalendarClock size={17} className="text-forest" />
-          <h3 className="font-semibold text-ink text-sm sm:text-base">Find focus time</h3>
+          <h3 className="font-semibold text-ink text-[13px]">Find focus time</h3>
         </div>
         {onClose && (
           <button
@@ -61,23 +73,29 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
         )}
       </div>
 
-      <p className="mt-1 text-xs text-muted">
-        Suggestions use loaded events. Connected calendars are checked again before booking; availability can still change while a session is being created.
+      <p className="mt-1 text-[11px] text-muted">
+        Calendar coverage may be incomplete. Suggestions use loaded events only, not guaranteed availability. Connected calendars are checked again before booking; availability can still change during creation.
       </p>
 
+      <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Quick focus durations">
+        {[15, 30, 60].map(minutes => <button key={minutes} type="button" aria-pressed={duration === minutes} disabled={saving} onClick={() => { setDuration(minutes); setSelectedSlot(0); setReviewKey(""); setError(""); }} className={`rounded-lg border px-3 py-2 text-[11px] font-medium ${duration === minutes ? "border-forest bg-[#eef5ee] text-forest" : "border-line bg-white text-ink"}`}>{minutes} min</button>)}
+        <button type="button" disabled={saving} onClick={() => { setNow(new Date()); setSelectedSlot(0); setReviewKey(""); setError(""); }} className="rounded-lg border border-line px-3 py-2 text-[11px] text-ink">Refresh suggestions</button>
+      </div>
       <FocusPreferencesEditor key={JSON.stringify(preferences)} />
-      <label className="mt-3 flex items-center gap-2 text-xs"><input type="checkbox" checked={overdueOnly} onChange={e=>{setOverdueOnly(e.target.checked);setSelectedTask("");}}/>Suggest time for overdue tasks only</label>
-      <p className="mt-1 text-xs text-muted">Choose a task and time, then approve the booking below. Task deadlines and repeat schedules stay unchanged.</p>
+      <label className="mt-3 flex items-center gap-2 text-[11px]"><input type="checkbox" checked={overdueOnly} onChange={e=>{setOverdueOnly(e.target.checked);setSelectedTask("");}}/>Suggest time for overdue tasks only</label>
+      <p className="mt-1 text-[11px] text-muted">Choose a task and time, then approve the booking below. Task deadlines and repeat schedules stay unchanged.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="text-xs font-medium text-muted">
+        <label className="text-[11px] font-medium text-muted">
           Duration
           <select
+            disabled={saving}
             value={duration}
             onChange={(e) => {
+              setReviewKey("");
               setDuration(Number(e.target.value));
               setSelectedSlot(0);
             }}
-            className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-sm text-ink outline-none focus:border-forest"
+            className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-ink outline-none focus:border-forest"
           >
             {[15, 25, 30, 45, 60, 90].map((value) => (
               <option key={value} value={value}>
@@ -87,12 +105,13 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
           </select>
         </label>
 
-        <label className="text-xs font-medium text-muted">
+        <label className="text-[11px] font-medium text-muted">
           Task
           <select
+            disabled={saving}
             value={selectedTask}
-            onChange={(e) => setSelectedTask(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-sm text-ink outline-none focus:border-forest"
+            onChange={(e) => { setSelectedTask(e.target.value); setReviewKey(""); }}
+            className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-ink outline-none focus:border-forest"
           >
             <option value="">Choose a task</option>
             {openTasks.map((task) => (
@@ -110,8 +129,10 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
             <button
               key={slot.start.toISOString()}
               type="button"
-              onClick={() => setSelectedSlot(index)}
-              className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition cursor-pointer ${
+              disabled={saving}
+              aria-pressed={Math.min(selectedSlot, slots.length - 1) === index}
+              onClick={() => { setSelectedSlot(index); setReviewKey(""); }}
+              className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[11px] transition cursor-pointer ${
                 Math.min(selectedSlot, slots.length - 1) === index
                   ? "border-forest bg-[#eef5ee] font-medium"
                   : "border-line bg-white hover:bg-[#f5f7f2]"
@@ -125,27 +146,37 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
             </button>
           ))
         ) : (
-          <p className="rounded-lg bg-white p-3 text-xs text-muted">
+          <p className="rounded-lg bg-white p-3 text-[11px] text-muted">
             No open block found for this duration in the next 7 days.
           </p>
         )}
       </div>
 
+      {reviewing && <div role="region" aria-label="Booking preview" className="mt-4 rounded-xl border border-forest/20 bg-white p-3 text-[11px]">
+        <p className="font-semibold text-ink">Review your focus session</p>
+        <p className="mt-2 break-words text-ink">{chosenTask.title}</p>
+        <p className="mt-1 text-muted">{format(chosenSlot.start)} – {chosenSlot.end.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · {chosenSlot.minutes} minutes</p>
+        <p className="mt-1 text-muted">{Intl.DateTimeFormat().resolvedOptions().timeZone} · Primary Google Calendar</p>
+        <p className="mt-2 text-muted">Approval creates a calendar event. Your task deadline and repeat schedule stay unchanged.</p>
+        <button type="button" disabled={saving} onClick={() => setReviewKey("")} className="mt-2 font-semibold text-forest">Back to suggestions</button>
+      </div>}
       <button
         type="button"
         disabled={saving || !openTasks.some(t=>t.id===selectedTask) || !slots.length}
         onClick={async () => {
           const task = openTasks.find((item) => item.id === selectedTask);
           if (task && chosenSlot) {
+            if (chosenSlot.start.getTime() < Date.now()) { setNow(new Date()); setReviewKey(""); setError("That time has passed. Choose a refreshed suggestion."); return; }
+            if (!reviewing) { setReviewKey(selectionKey); setError(""); return; }
             setSaving(true); setError("");
             try { await onScheduleTask(task, chosenSlot); } catch (error) { setError(error instanceof Error ? error.message : "Could not schedule session"); } finally { setSaving(false); }
           }
         }}
-        className="mt-3.5 w-full rounded-xl bg-forest px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#8b1116] transition disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+        className="mt-3.5 w-full rounded-xl bg-forest px-3.5 py-2.5 text-[11px] font-semibold text-white shadow-sm hover:bg-[#8b1116] transition disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
       >
-        {saving ? "Scheduling…" : "Approve & schedule into Google Calendar"}
+        {saving ? "Checking calendars & scheduling…" : reviewing ? "Approve & schedule into Google Calendar" : "Review selected time"}
       </button>
-      {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-[11px] text-red-700">{error}</p>}
     </div>
   );
 }
