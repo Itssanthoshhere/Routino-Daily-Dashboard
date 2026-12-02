@@ -90,6 +90,7 @@ import { GoogleDriveFilesCard } from "@/components/GoogleDriveFilesCard";
 import { UpNextMeetingBanner } from "@/components/UpNextMeetingBanner";
 import { FlightTravelCard } from "@/components/FlightTravelCard";
 import { DayTimelineBar } from "@/components/DayTimelineBar";
+import { WeeklyReview } from "@/components/WeeklyReview";
 import { DailyReview } from "@/components/DailyReview";
 import { DailyRoutineModal } from "@/components/DailyRoutineModal";
 import { DailyDeskSheetModal } from "@/components/DailyDeskSheetModal";
@@ -2497,6 +2498,7 @@ export default function Home() {
               </div>
 
               <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />
+              <WeeklyReview tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
 
               {/* Page heading */}
               <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
