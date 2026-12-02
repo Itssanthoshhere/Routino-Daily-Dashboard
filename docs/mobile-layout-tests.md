@@ -71,3 +71,5 @@ The note-search suite also verifies selected global-search preview/type colors, 
 Task-linked focus coverage uses isolated synthetic account records and a virtual clock. It checks one-time session saves, task completion, local-day card totals, separately started continuation/break timers, excluded break minutes, and storage-failure recovery. Account writes are mocked; this does not verify real cross-device delivery.
 
 Weekly review coverage uses synthetic tasks, timer sessions, habits and subscriptions, a fixed local timezone, intercepted reads and blocked writes. It checks pause-aware calculations, local week rollover, read-only source preservation, responsive layout and navigation to existing tools. These tests do not confirm real account sync or provider billing.
+
+Repeat preview tests edit synthetic drafts with all writes blocked. They verify weekday skips, month-end anchors, bounded end dates, single-occurrence guidance, paused/invalid states, responsive wrapping and unchanged saved tasks after Cancel. Unit checks compare simulated dates with actual recurrence generation without creating workspace records.
