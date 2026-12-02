@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  checks:
+  core:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -24,20 +24,6 @@ jobs:
         env:
           TZ: America/Los_Angeles
       - run: npm run build -- --webpack
-      - name: Install mobile test browsers
-        run: npx playwright install --with-deps chromium webkit
-      - name: Check phone, tablet and desktop layouts
-        run: npm run test:mobile
-      - name: Keep failed layout screenshots and traces
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: mobile-layout-failures
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
-          if-no-files-found: ignore
       - name: Verify production PWA assets
         shell: bash
         run: |
@@ -49,3 +35,52 @@ jobs:
             sleep 1
           done
           npm run test:pwa
+
+  layouts:
+    name: Layout · ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - iphone-15-safari
+          - iphone-15-home-screen-size
+          - ipad-pro-portrait
+          - ipad-pro-landscape
+          - small-phone
+          - desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -- --webpack
+      - name: Install mobile test browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Check phone, tablet and desktop layouts
+        run: npm run test:mobile -- --project=${{ matrix.project }}
+      - name: Keep failed layout screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-layout-failures-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  checks:
+    if: always()
+    needs: [core, layouts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every verification job to pass
+        env:
+          CORE_RESULT: ${{ needs.core.result }}
+          LAYOUT_RESULT: ${{ needs.layouts.result }}
+        run: test "$CORE_RESULT" = success && test "$LAYOUT_RESULT" = success

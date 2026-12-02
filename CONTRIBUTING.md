@@ -82,3 +82,7 @@ If you run into any issues or have questions, feel free to open a [GitHub Discus
 ### Rerunning checks when no run was created
 
 Checks supports manual runs from Actions → Checks → Run workflow. Select the feature branch, then run Security against the same branch. Use the latest commit SHA when reviewing results; an older green run does not validate newer changes. Manual runs execute the same TypeScript, regression, build, responsive-layout and PWA checks, with read-only repository permissions. Do not merge while any required check is pending or failing.
+
+### Responsive CI coverage
+
+CI runs all six Playwright screen projects in separate matrix jobs, each retaining the ten-minute suite limit and two workers. This prevents the combined suite from timing out on a shared runner without dropping tests or weakening assertions. Core checks retain TypeScript, both unit-test timezones, the production build and PWA verification. The final `checks` gate succeeds only when core and every layout job succeed. Failed layout artifacts are named per screen. Run all projects locally with `npm run test:mobile`, or one with `npm run test:mobile -- --project=iphone-15-safari`.
