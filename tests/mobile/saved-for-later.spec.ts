@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { mergeCollection } from '../../lib/collectionChanges';
+const account = 'saved-links@example.test';
+const legacy = { id: 'old-reading', title: 'Existing article', url: 'https://example.test/article', subtitle: 'Preserve this note', iconName: 'link', available: true, readLater: true, readingStatus: 'unread' };
+const ordinary = { id: 'ordinary', title: 'Home', url: 'https://example.test/home', subtitle: 'Unrelated quick link', iconName: 'link', available: true };
+
+test('save, review, reopen and capture links without changing existing records', async ({ page }) => {
+  let remote: any = { quickLinks: [legacy, ordinary], tasks: [], notes: [], habits: [], customEvents: [], workspacePreferences: [{ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] }], coreRevision: 1 };
+  const externalRequests: string[] = [];
+  await page.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.origin !== 'http://127.0.0.1:3198') { externalRequests.push(url.hostname); return route.abort(); }
+    if (url.pathname === '/api/user-data') {
+      if (request.method() === 'GET') return route.fulfill({ json: { authenticated: true, email: account, exists: true, data: remote } });
+      if (request.method() === 'POST') {
+        const body = request.postDataJSON();
+        for (const key of ['quickLinks','tasks','notes','workspacePreferences']) if (body[key]) remote[key] = body.collectionChanges?.[key] ? mergeCollection(remote[key], body[key], body.collectionChanges[key]) : body[key];
+        remote.coreRevision++;
+        return route.fulfill({ json: { success: true, revision: remote.coreRevision, savedAt: new Date().toISOString(), dbStatus: { configured: true } } });
+      }
+    }
+    if (!['GET','HEAD'].includes(request.method())) return route.abort();
+    return route.continue();
+  });
+  await page.goto('/dashboard?tab=saved');
+  await expect(page.getByRole('heading', { name: 'Saved for Later', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Existing article', exact: true })).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Open menu', exact: true });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.getByRole('button', { name: 'Overview', exact: true }).filter({ visible: true }).first().click();
+    await menu.click();
+    await page.getByRole('button', { name: 'Saved for Later', exact: true }).filter({ visible: true }).first().click();
+  } else {
+    await page.getByRole('button', { name: 'Overview', exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Saved for Later', exact: true }).filter({ visible: true }).first().click();
+  }
+  await expect(page).toHaveURL(/tab=saved/);
+  const filter = page.getByRole('combobox', { name: 'Reading status filter', exact: true });
+  expect(await filter.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBe(12);
+  expect((await filter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+
+  await page.getByRole('button', { name: 'Save link', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Save for later', exact: true });
+  await dialog.getByRole('textbox', { name: 'Link', exact: true }).fill('https://www.instagram.com/reel/fictional/?igsh=one');
+  await dialog.getByRole('textbox', { name: 'Title (optional)', exact: true }).fill('Example recipe');
+  await dialog.getByRole('textbox', { name: 'Why save this? (optional)', exact: true }).fill('Try on the weekend');
+  await dialog.getByRole('textbox', { name: 'Tags (optional)', exact: true }).fill('ideas, recipes');
+  await dialog.getByRole('button', { name: 'Save for later', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.some((link: any) => link.title === 'Example recipe')).toBe(true);
+  await page.getByRole('button', { name: 'Mark Example recipe reviewed', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingStatus).toBe('read');
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Reading status for Example recipe' })).toHaveValue('read');
+  await page.getByRole('button', { name: 'Mark Example recipe to review', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingStatus).toBe('unread');
+  await page.getByRole('button', { name: 'Save link', exact: true }).click();
+  await dialog.getByRole('textbox', { name: 'Link', exact: true }).fill('https://www.instagram.com/reel/fictional/?igsh=two');
+  await expect(dialog.getByRole('button', { name: 'Save for later', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const trigger = page.getByRole('button', { name: 'Quick capture', exact: true });
+  if (await trigger.isVisible()) await trigger.click(); else await page.keyboard.press('q');
+  const capture = page.getByRole('dialog', { name: 'Quick capture', exact: true });
+  await capture.getByRole('group', { name: 'Quick Capture actions', exact: true }).getByRole('button', { name: 'Save link', exact: true }).click();
+  await capture.getByRole('textbox', { name: 'Link', exact: true }).fill('https://www.youtube.com/watch?v=fictional');
+  await capture.getByRole('textbox', { name: 'Title (optional)', exact: true }).fill('Example tutorial');
+  await capture.getByRole('button', { name: 'Save for later', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.length).toBe(4);
+  expect(remote.quickLinks.find((link: any) => link.id === legacy.id)).toEqual(legacy);
+  expect(remote.quickLinks.find((link: any) => link.id === ordinary.id)).toEqual(ordinary);
+  expect(remote.workspacePreferences[0]).toEqual({ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] });
+  expect(externalRequests.some(host => /instagram|youtube/.test(host))).toBe(false);
+  await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});

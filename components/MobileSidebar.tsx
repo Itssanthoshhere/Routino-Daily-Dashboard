@@ -3,20 +3,14 @@
 import { useEffect, useRef } from "react";
 import {
   CalendarDays,
-  Inbox,
-  ListTodo,
   Sparkles,
-  Target,
   X,
   Mail,
   MoreHorizontal,
   Keyboard,
-  StickyNote,
   FolderOpen,
-  PieChart,
-  Gauge,
-  Trash2,
 } from "lucide-react";
+import { dashboardNavigation as navItems } from "@/lib/dashboardNavigation";
 import { appConfig } from "@/lib/config";
 
 type MobileSidebarProps = {
@@ -31,16 +25,7 @@ type MobileSidebarProps = {
   onOpenShortcuts?: () => void;
 };
 
-const navItems = [
-  { icon: Target, label: "Overview" },
-  { icon: CalendarDays, label: "Calendar" },
-  { icon: PieChart, label: "Time Audit" },
-  { icon: Gauge, label: "Trackers" },
-  { icon: Inbox, label: "Inbox" },
-  { icon: ListTodo, label: "Tasks" },
-  { icon: StickyNote, label: "Notes" },
-  { icon: Trash2, label: "Recycle Bin" },
-];
+
 
 export function MobileSidebar({
   isOpen,

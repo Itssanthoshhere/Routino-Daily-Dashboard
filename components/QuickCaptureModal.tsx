@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { X, Zap, CheckSquare, StickyNote, PenTool, Sparkles, Check, Plane, Mic, Timer } from "lucide-react";
+import { X, Zap, CheckSquare, StickyNote, PenTool, Sparkles, Check, Plane, Mic, Timer, Link2 } from "lucide-react";
+import { SavedLinkForm } from "@/components/SavedLinkForm";
 import { QuickCaptureSettings } from "@/components/QuickCaptureSettings";
 import { useWorkspacePreferences } from "@/components/WorkspacePreferences";
 import { quickCaptureActions, quickCapturePreference, visibleQuickCaptureActions, type QuickCaptureAction } from "@/lib/quickCapturePreferences";
-import type { Task, KeepNote } from "@/types/dashboard";
+import type { Task, KeepNote, QuickLink } from "@/types/dashboard";
 import { normalizeTaskTags } from "@/lib/taskOrganization";
 import { inferTaskCategory } from "@/lib/meeting";
 
@@ -19,6 +20,8 @@ type Recognition = { start: () => void; stop: () => void; abort: () => void; lan
 
 type QuickCaptureModalProps = {
   tasks: Task[];
+  links: QuickLink[];
+  onSaveLink: (link: QuickLink) => void;
   isOpen: boolean;
   onClose: () => void;
   onOpenTask: (id: string) => void;
@@ -30,6 +33,8 @@ type QuickCaptureModalProps = {
 
 export function QuickCaptureModal({
   tasks,
+  links,
+  onSaveLink,
   isOpen,
   onClose,
   onOpenTask,
@@ -93,8 +98,8 @@ export function QuickCaptureModal({
   useEffect(() => { if (isOpen && !availableActions.includes(type) && !text.trim()) setType(firstAction.current); }, [isOpen, actionsKey, type, text]);
   const draftAction = !!text.trim() && type !== "focus" && !availableActions.includes(type);
   const displayedActions = draftAction ? [type, ...availableActions] : availableActions;
-  const actionColumns = displayedActions.length === 1 ? "grid-cols-1" : displayedActions.length === 2 ? "grid-cols-2" : displayedActions.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4";
-  const actionIcons = {task: CheckSquare, note: StickyNote, scratchpad: PenTool, focus: Timer};
+  const actionColumns = displayedActions.length === 1 ? "grid-cols-1" : displayedActions.length === 2 ? "grid-cols-2" : displayedActions.length === 3 ? "grid-cols-2 sm:grid-cols-3" : displayedActions.length > 4 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4";
+  const actionIcons = {task: CheckSquare, note: StickyNote, scratchpad: PenTool, focus: Timer, link: Link2};
 
   if (!isOpen) return null;
 
@@ -168,10 +173,10 @@ export function QuickCaptureModal({
 
         {/* Visible actions follow the synced layout. A hidden active draft remains reachable. */}
         <div role="group" aria-label="Quick Capture actions" className={`mt-3.5 grid ${actionColumns} gap-1 rounded-xl border border-black/5 bg-black/5 p-1 text-[11px] font-semibold`}>
-          {displayedActions.map((id, index) => { const Icon = actionIcons[id]; const label = quickCaptureActions.find(action => action.id === id)!.label; return <button key={id} type="button" aria-pressed={type === id} className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition ${displayedActions.length === 3 && index === 2 ? "col-span-2 sm:col-span-1" : ""} ${type === id ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`} onClick={() => { if (id === "focus") { recognitionRef.current?.abort(); setListening(false); } setType(id); }}><Icon size={13} className="shrink-0 text-forest" aria-hidden="true" /><span>{label}{draftAction && id === type ? " · draft" : ""}</span></button>; })}
+          {displayedActions.map((id, index) => { const Icon = actionIcons[id]; const label = quickCaptureActions.find(action => action.id === id)!.label; return <button key={id} type="button" aria-pressed={type === id} className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 transition ${displayedActions.length === 3 && index === 2 ? "col-span-2 sm:col-span-1" : ""} ${type === id ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`} onClick={() => { if (id === "focus" || id === "link") { recognitionRef.current?.abort(); setListening(false); } setType(id); }}><Icon size={13} className="shrink-0 text-forest" aria-hidden="true" /><span>{label}{draftAction && id === type ? " · draft" : ""}</span></button>; })}
         </div>
         {draftAction && <p className="mt-2 text-[10px] text-muted">This action is hidden in your layout. Its current draft stays available until you close or capture it.</p>}
-        {type === "focus" ? <section aria-label="Quick Focus" className="mt-4 rounded-xl border border-line bg-white p-4"><div className="flex items-center gap-2 text-forest"><Timer size={17} aria-hidden="true" /><h4 className="text-sm font-semibold">Make room for focus</h4></div><p className="mt-2 text-xs text-muted">Choose a duration in the focus timer. Nothing starts automatically.</p>{text.trim() && <p className="mt-2 text-xs text-amber-800">Your capture draft is still here. Switch back to capture or clear it before opening Focus.</p>}<button type="button" disabled={!!text.trim()} className="btn-theme-primary mt-3 rounded-lg bg-forest px-3 py-2 text-xs font-semibold text-white disabled:opacity-40" onClick={onOpenFocusTimer}>Open focus timer</button>{text.trim() && <button type="button" className="btn-theme ml-2 rounded-lg border border-line px-3 py-2 text-xs" onClick={() => setText("")}>Clear capture draft</button>}</section> : <form onSubmit={handleCapture} className="mt-3.5 space-y-3">
+        {type === "link" ? <section aria-label="Save a link" className="mt-4">{!text.trim() ? <SavedLinkForm links={links} onCancel={onClose} onSave={link => { onSaveLink(link); onClose(); }} /> : <><p className="text-xs text-amber-800">Your capture draft is still here. Switch back to save it, or clear it before saving a link.</p><button type="button" className="mt-3 min-h-11 rounded-lg border border-line px-3 py-2 text-xs" onClick={() => setText('')}>Clear capture draft</button></>}</section> : type === "focus" ? <section aria-label="Quick Focus" className="mt-4 rounded-xl border border-line bg-white p-4"><div className="flex items-center gap-2 text-forest"><Timer size={17} aria-hidden="true" /><h4 className="text-sm font-semibold">Make room for focus</h4></div><p className="mt-2 text-xs text-muted">Choose a duration in the focus timer. Nothing starts automatically.</p>{text.trim() && <p className="mt-2 text-xs text-amber-800">Your capture draft is still here. Switch back to capture or clear it before opening Focus.</p>}<button type="button" disabled={!!text.trim()} className="btn-theme-primary mt-3 rounded-lg bg-forest px-3 py-2 text-xs font-semibold text-white disabled:opacity-40" onClick={onOpenFocusTimer}>Open focus timer</button>{text.trim() && <button type="button" className="btn-theme ml-2 rounded-lg border border-line px-3 py-2 text-xs" onClick={() => setText("")}>Clear capture draft</button>}</section> : <form onSubmit={handleCapture} className="mt-3.5 space-y-3">
           <button type="button" onClick={startVoice} aria-pressed={listening} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs text-forest hover:bg-forest hover:text-white"><Mic size={14} />{listening ? "Stop listening" : "Speak your thought"}</button>
           <p role="status" className="text-[10px] text-muted">{voiceMessage || (listening ? "Listening… your words will appear below." : "Review your transcript before saving. Your browser may use its speech service to process audio.")}</p>
           <input

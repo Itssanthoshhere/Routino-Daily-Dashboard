@@ -1,4 +1,5 @@
 "use client";
+import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
 import { WhatsNew } from "@/components/WhatsNew";
 import { nextTimeAuditPreference, validTimeAuditCategories, type TimeAuditPreference } from "@/lib/timeAuditPreferences";
 import { withManualTrackers, isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
@@ -80,6 +81,7 @@ import { QuickLinkManager } from "@/components/QuickLinkManager";
 import { MeetingFollowUps } from "@/components/MeetingFollowUps";
 import { SyncCenter } from "@/components/SyncCenter";
 import { hasMeetingAction, meetingActionKey } from "@/lib/meetingActions";
+import { SavedLinkDialog } from "@/components/SavedLinkDialog";
 import { ReadLaterPanel } from "@/components/ReadLaterPanel";
 import { NotificationsPopover } from "@/components/NotificationsPopover";
 import { UserMenuPopover } from "@/components/UserMenuPopover";
@@ -132,16 +134,7 @@ type ScheduleItem = {
   location?: string | null;
 };
 
-const nav = [
-  { icon: Target, label: "Overview" },
-  { icon: CalendarDays, label: "Calendar" },
-  { icon: PieChart, label: "Time Audit" },
-  { icon: Gauge, label: "Trackers" },
-  { icon: Inbox, label: "Inbox" },
-  { icon: ListTodo, label: "Tasks" },
-  { icon: StickyNote, label: "Notes" },
-  { icon: Trash2, label: "Recycle Bin" },
-];
+
 
 const TAB_TO_PARAM: Record<string, string> = {
   Overview: "overview",
@@ -151,6 +144,7 @@ const TAB_TO_PARAM: Record<string, string> = {
   Inbox: "inbox",
   Tasks: "tasks",
   Notes: "notes",
+  "Saved for Later": "saved",
   "Recycle Bin": "recycle-bin",
 };
 
@@ -163,6 +157,7 @@ const PARAM_TO_TAB: Record<string, string> = {
   inbox: "Inbox",
   tasks: "Tasks",
   notes: "Notes",
+  saved: "Saved for Later",
   "recycle-bin": "Recycle Bin",
 };
 
@@ -491,6 +486,7 @@ export default function Home() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showRoutineModal, setShowRoutineModal] = useState(false);
   const [showDeskSheet, setShowDeskSheet] = useState(false);
+  const [showSavedLink, setShowSavedLink] = useState(false);
   const [showQuickCapture, setShowQuickCapture] = useState(false);
   const [expandedOverviewTasks, setExpandedOverviewTasks] = useState<Record<string, boolean>>({});
   const [overviewTasksTab, setOverviewTasksTab] = useState<"active" | "completed">("active");
@@ -637,7 +633,7 @@ export default function Home() {
     setTrackersRefreshError(null);
     setCoreCheckedAt(null); setCoreRefreshError(false);
     setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]); setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks);
-    setShowQuickCapture(false); setShowTaskModal(false);
+    setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
     setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); coreRevision.current = 0; coreSnapshot.current = {}; conflictBlocked.current = false; setCoreConflict(false);
   }, [liveData?.user?.email]);
 
@@ -2485,6 +2481,8 @@ export default function Home() {
               taskOpenToken={taskOpenToken}
               onOpenTask={handleOpenExistingTask}
             />
+          ) : activeNav === "Saved for Later" ? (
+            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
           ) : activeNav === "Recycle Bin" ? (
             <div className="mx-auto w-full max-w-4xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Recycle Bin</h1><p className="mt-2 text-sm text-muted">Recover deleted records from your workspace without replacing newer data.</p></div><RecycleBin email={liveData?.user?.email} expanded /></div>
           ) : activeNav === "Notes" ? (
@@ -3362,7 +3360,7 @@ export default function Home() {
                     Adjust your plan & timer <ArrowRight size={12} className="ml-1 inline" />
                   </button>
                 </section>)},
-{id:"reading",content:(<ReadLaterPanel links={quickLinks} onAdd={() => {setAddingReadingLink(true);setShowQuickLinkModal(true);}} onDelete={id => {
+{id:"reading",content:(<ReadLaterPanel links={quickLinks} onAdd={() => setShowSavedLink(true)} onDelete={id => {
                   const next = quickLinks.filter(item => item.id !== id);
                   updateQuickLinks(next);
                 }} onUpdate={link => {
@@ -3442,7 +3440,10 @@ export default function Home() {
       </main>
 
       {/* ─── Modals & overlays ─── */}
+      {showSavedLink && <SavedLinkDialog key={`saved-link:${currentAccount.current || 'guest'}`} links={quickLinks} onSave={link => { addQuickLink(link); setShowSavedLink(false); }} onClose={() => setShowSavedLink(false)} />}
       <QuickCaptureModal
+        links={quickLinks}
+        onSaveLink={addQuickLink}
         key={`capture:${currentAccount.current || "guest"}`}
         onOpenFocusTimer={() => { setShowQuickCapture(false); setShowFocusTimer(true); }}
         onOpenTask={handleOpenExistingTask}
