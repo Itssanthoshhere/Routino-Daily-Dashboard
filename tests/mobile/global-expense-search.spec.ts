@@ -9,13 +9,15 @@ const data={...SEED_TRACKERS_DATA,isLive:true,syncAccount:account,journals,expen
 test('global expense search opens the correct year and exact row without writes',async({page})=>{
  const writes: unknown[]=[];
  let deviceReports=0;
+ const paginationTasks=Array.from({length:25},(_,i)=>({id:`page-task-${i}`,title:`Pagination task ${i}`,meta:'',checked:false,priority:false,createdAt:1}));
+ const paginationEvents=Array.from({length:25},(_,i)=>({id:`page-event-${i}`,summary:`Pagination event ${i}`,description:'Demo calendar event',start:{dateTime:'2026-12-03T12:00:00+05:30'},end:{dateTime:'2026-12-03T12:30:00+05:30'},source:'google'}));
  await page.route('**/*',route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.origin!=='http://127.0.0.1:3198')return route.abort();
   if(url.pathname==='/api/device-sync'&&req.method()==='POST'){deviceReports++;return route.fulfill({json:{success:true}});}
   if(!['GET','HEAD'].includes(req.method())){writes.push({path:url.pathname,body:req.postData()});return route.abort();}
-  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{name:'Demo',email:account},events:[],unread:[]}});
-  if(url.pathname==='/api/user-data')return route.fulfill({json:{authenticated:true,email:account,exists:true,data:{tasks:[],notes:[],habits:[],customEvents:[],quickLinks:[],coreRevision:1}}});
+  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{name:'Demo',email:account},events:paginationEvents,unread:[]}});
+  if(url.pathname==='/api/user-data')return route.fulfill({json:{authenticated:true,email:account,exists:true,data:{tasks:paginationTasks,notes:[],habits:[],customEvents:[],quickLinks:[],coreRevision:1}}});
   if(url.pathname==='/api/trackers/sync')return route.fulfill({json:{success:true,data}});
   if(url.pathname==='/api/tracker-workspace')return route.fulfill({json:{email:account,data:{subscriptions:[],airtel:{plan:null,records:[],deletedIds:[]},subscriptionJournalImported:true},revision:1}});
   return route.continue();
@@ -24,6 +26,35 @@ test('global expense search opens the correct year and exact row without writes'
  await expect.poll(()=>page.evaluate(account=>!!localStorage.getItem(`routino_tasks:account:${account}`),account)).toBe(true);
  await page.keyboard.press('ControlOrMeta+k');
  const search=page.getByRole('textbox',{name:'Search workspace',exact:true});
+ const results=page.getByRole('region',{name:'Global search results',exact:true});
+ await search.fill('Pagination task');
+ await expect(page.getByRole('status').filter({hasText:'Showing 20 of 25 tasks'})).toBeVisible();
+ await expect(results.getByText('Pagination task 24',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Show more tasks',exact:true}).click();
+ await expect(results.getByText('Pagination task 24',{exact:true})).toBeVisible();
+ await search.fill('Pagination event');
+ await expect(page.getByRole('status').filter({hasText:'Showing 20 of 25 calendar events'})).toBeVisible();
+ await page.getByRole('button',{name:'Show more calendar events',exact:true}).click();
+ await expect(results.getByText('Pagination event 24',{exact:true})).toBeVisible();
+ await search.fill('Pagination task');
+ await expect(page.getByRole('status').filter({hasText:'Showing 20 of 25 tasks'})).toBeVisible();
+ await search.fill('Other purchase');
+ await expect(page.getByRole('status').filter({hasText:'Showing 30 of 70 workspace results'})).toBeVisible();
+ await page.getByRole('button',{name:'Show more workspace results',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'Showing 60 of 70 workspace results'})).toBeVisible();
+ await page.getByRole('button',{name:'Show more workspace results',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'Showing 70 of 70 workspace results'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Show more workspace results',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:/^Filters/}).click();
+ await page.getByLabel('Minimum expense amount (₹)',{exact:true}).fill('100');
+ await expect(page.getByRole('status').filter({hasText:'Showing 30 of 70 workspace results'})).toBeVisible();
+ await page.getByRole('button',{name:'Show more workspace results',exact:true}).click();
+ await page.getByRole('button',{name:/^Filters/}).click();
+ await page.keyboard.press('Escape');
+ await page.keyboard.press('ControlOrMeta+k');
+ await search.fill('Other purchase');
+ await expect(page.getByRole('status').filter({hasText:'Showing 30 of 70 workspace results'})).toBeVisible();
+ await expect(page.getByRole('button').filter({hasText:'Other purchase 69'})).toHaveCount(0);
  await search.fill('weekend');
  const target=page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2025 Expense Journal'});
  await expect(target).toBeVisible();
