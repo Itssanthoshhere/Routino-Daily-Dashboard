@@ -1,6 +1,6 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ExternalLink, Trash2, Star } from "lucide-react";
+import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
 import type { QuickLink } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
@@ -47,7 +47,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     }, [focusRequest]);
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
-    const visible = readingLinks.filter(link => (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
+    const visible = readingLinks.filter(link => (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
     const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate({ ...link, readLater: true, readingStatus: value, read: value === 'read' });
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
@@ -87,10 +87,12 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             </a>
             <p className="mt-1 break-words text-xs text-muted">{link.subtitle}</p>
             <p className="mt-1 text-[10px] text-muted">{savedLinkPlatform(link.url)} · {savedLinkUrl(link.url)?.hostname}</p>
+            {link.pinned && <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-forest"><Pin size={10} aria-hidden="true"/>Pinned</span>}
             {link.readingReminderDate && <p className="mt-2 text-[11px] text-forest">Reminder: {link.readingReminderDate}{done ? ' · paused while reviewed' : ''}</p>}
             <p className="mt-1 text-[10px] text-muted">{minutes ? `${minutes} min estimated` : 'Open in the original app or website'}</p>
             <div className="mt-2 flex flex-wrap gap-1">{(link.readingTags || []).map(value => <button type="button" key={value} className="rounded-md bg-stone-100 px-2 py-1 text-[10px] text-muted" onClick={() => setTag(value)}>#{value}</button>)}</div>
             </div>
+            <button type="button" aria-label={`${link.pinned ? 'Unpin' : 'Pin'} ${link.title}`} aria-pressed={!!link.pinned} className={action + (link.pinned ? ' text-forest bg-forest/5' : ' text-muted')} onClick={() => onUpdate({ ...link, pinned: !link.pinned })}><Pin size={14} aria-hidden="true" fill={link.pinned ? 'currentColor' : 'none'} /></button>
             <button type="button" aria-label={`${link.readingFavourite ? 'Unfavourite' : 'Favourite'} ${link.title}`} aria-pressed={!!link.readingFavourite} className={action + (link.readingFavourite ? ' text-amber-700' : ' text-muted')} onClick={() => onUpdate({ ...link, readingFavourite: !link.readingFavourite })}>
             <Star size={14} fill={link.readingFavourite ? 'currentColor' : 'none'}/>
             </button>
