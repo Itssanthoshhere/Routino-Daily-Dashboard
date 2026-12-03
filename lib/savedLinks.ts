@@ -18,3 +18,16 @@ export function savedLinkKey(value: string): string {
 export function duplicateSavedLink(links: QuickLink[], url: string): QuickLink | undefined {
   return links.find(link => savedLinkKey(link.url) === savedLinkKey(url));
 }
+
+export const savedPlatforms = ['Instagram', 'YouTube', 'LinkedIn', 'GitHub', 'Other links'] as const;
+export type SavedPlatform = typeof savedPlatforms[number];
+/** Classify the parsed hostname, never text in paths or query parameters. */
+export function savedLinkPlatform(value: string): SavedPlatform {
+  const host = savedLinkUrl(value)?.hostname.toLowerCase() || '';
+  const matches = (domain: string) => host === domain || host.endsWith(`.${domain}`);
+  if (matches('instagram.com')) return 'Instagram';
+  if (matches('youtube.com') || matches('youtu.be') || matches('youtube-nocookie.com')) return 'YouTube';
+  if (matches('linkedin.com') || matches('lnkd.in')) return 'LinkedIn';
+  if (matches('github.com') || matches('gist.github.com')) return 'GitHub';
+  return 'Other links';
+}
