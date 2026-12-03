@@ -1,14 +1,18 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
-import type { QuickLink } from "@/types/dashboard";
+import { SavedLinkTask } from "@/components/SavedLinkTask";
+import type { QuickLink, Task } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import { duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, focusRequest }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, tasks, onCreateTask, onOpenTask, focusRequest }: {
     links: QuickLink[];
+    tasks: Task[];
+    onCreateTask: (task: Omit<Task, "id" | "checked" | "createdAt">) => void;
+    onOpenTask: (id: string) => void;
     focusRequest?: { id: string; token: number };
     onAdd: () => void;
     onUpdate: (link: QuickLink) => void;
@@ -115,6 +119,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             <option value="reading">Reviewing</option>
             <option value="read">Reviewed</option>
             </select>
+            <SavedLinkTask link={link} tasks={tasks} onCreate={onCreateTask} onOpen={onOpenTask}/>
             <button type="button" className={action} onClick={() => { setEditing(link); setTagDraft((link.readingTags || []).join(', ')); setMessage(''); }}>Edit</button>
             <button type="button" aria-label={`Delete ${link.title}`} className={action + ' text-red-700'} onClick={() => setDeleting(link)}>
             <Trash2 size={14}/>

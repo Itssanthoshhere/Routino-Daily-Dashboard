@@ -130,6 +130,16 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.quickLinks.find((link: any) => link.id === ordinary.id)).toEqual(ordinary);
   await page.getByRole('button', { name: 'Undo', exact: true }).filter({ visible: true }).last().click();
   await expect.poll(() => remote.quickLinks.filter((link: any) => ['Example recipe','Example tutorial'].includes(link.title) && link.readingStatus === 'unread').length).toBe(2);
+  const tutorialCard = page.getByRole('article').filter({ has: page.getByRole('link', {name:'Example tutorial',exact:true}) });
+  await tutorialCard.getByRole('button',{name:'Create task',exact:true}).click();
+  const taskDialog=page.getByRole('dialog',{name:'Create task from saved link',exact:true});
+  await taskDialog.getByRole('textbox',{name:'Task title',exact:true}).fill('Try example tutorial');
+  await taskDialog.getByRole('button',{name:'Cancel',exact:true}).click();expect(remote.tasks).toEqual([]);
+  await tutorialCard.getByRole('button',{name:'Create task',exact:true}).click();
+  await taskDialog.getByRole('button',{name:'Confirm task',exact:true}).click();
+  await expect.poll(()=>remote.tasks.length).toBe(1);
+  expect(remote.tasks[0].link).toBe('https://www.youtube.com/watch?v=fictional');
+  await expect(tutorialCard.getByRole('button',{name:'Open linked task',exact:true})).toBeVisible();
   await page.keyboard.press('1');
   await page.keyboard.press('7');
   await expect(page).toHaveURL(/tab=saved/);
