@@ -145,7 +145,16 @@ test('save, review, reopen and capture links without changing existing records',
   await expect.poll(()=>remote.tasks.length).toBe(1);
   expect(remote.tasks[0].link).toBe('https://www.youtube.com/watch?v=fictional');
   await expect(tutorialCard.getByRole('button',{name:'Open linked task',exact:true})).toBeVisible();
+  const beforeExport = JSON.stringify(remote.quickLinks);
+  await page.getByRole('button',{name:'Select all visible',exact:true}).click();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export selected CSV',exact:true}).click();
+  expect((await downloaded).suggestedFilename()).toBe('routino-saved-links.csv');
+  expect(JSON.stringify(remote.quickLinks)).toBe(beforeExport);
+  expect(remote.quickLinks.find((link:any)=>link.title==='Example recipe').readingHistory.some((entry:any)=>entry.status==='read')).toBe(true);
   await page.keyboard.press('1');
+  await page.getByText('Weekly review',{exact:true}).click();
+  await expect(page.getByRole('region',{name:'Saved links in weekly review',exact:true})).toBeVisible();
   await page.keyboard.press('7');
   await expect(page).toHaveURL(/tab=saved/);
   await page.getByRole('button',{name:'Import links',exact:true}).click();

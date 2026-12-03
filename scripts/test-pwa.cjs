@@ -6,7 +6,7 @@ async function main() {
   const manifest = await (await fetch(`${base}/manifest.webmanifest`)).json();
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/dashboard');
-  assert.deepEqual(manifest.shortcuts.map(shortcut => shortcut.url), ['/dashboard?action=capture', '/dashboard?tab=tasks', '/dashboard?action=focus']);
+  assert.deepEqual(manifest.shortcuts.map(shortcut => shortcut.url), ['/dashboard?action=capture', '/dashboard?tab=tasks', '/dashboard?action=focus','/dashboard?tab=saved']);
   for (const icon of manifest.icons) {
     const response = await fetch(base + icon.src);
     assert.equal(response.status, 200);
