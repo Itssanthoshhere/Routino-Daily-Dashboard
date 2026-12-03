@@ -21,3 +21,17 @@ const results=Array.from({length:35},(_,i)=>({id:String(i),kind:'expense',title:
 assert.deepEqual(matchingExpenseTotals([...results,{id:'s',kind:'subscription',amount:100},{id:'bad',kind:'expense',amount:NaN}]),{count:36,total:3.5,missingAmounts:1});
 assert.deepEqual(matchingExpenseTotals([]),{count:0,total:0,missingAmounts:0});
 console.log('Passed: complete expense match totals, decimal rounding, other-kind exclusion and unavailable amounts.');
+
+const {resolveSearchDates:r}=load('lib/searchFilters.ts');
+assert.deepEqual([r({...f,datePreset:'last-month'},new Date(2027,0,15)).from,r({...f,datePreset:'last-month'},new Date(2027,0,15)).to],['2026-12-01','2026-12-31']);
+assert.equal(r({...f,datePreset:'last-month'},new Date(2028,2,1)).to,'2028-02-29');
+assert.equal(r({...f,datePreset:'this-month'},new Date(2026,11,31)).to,'2026-12-31');
+assert.equal(r({...f,datePreset:'this-year'},new Date(2027,0,1)).from,'2027-01-01');
+const fixed={...f,from:'2020-01-01',to:'2020-01-02'};assert.deepEqual(r(fixed,new Date(2027,0,1)),fixed);
+const relative={...f,datePreset:'this-month'};
+assert.equal(r(relative,new Date(2026,10,1)).from,'2026-11-01');
+assert.equal(r(relative,new Date(2026,11,1)).from,'2026-12-01');assert.equal(relative.from,'');
+assert(validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filters:relative}]}));
+assert(!validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filters:{...f,datePreset:'unknown'}}]}));
+assert(!m({kind:'expense'},{...f,datePreset:'this-month'}));
+console.log('Passed: relative month/year ranges, January rollover, leap years, fixed-date compatibility, dynamic resolution and preset validation.');
