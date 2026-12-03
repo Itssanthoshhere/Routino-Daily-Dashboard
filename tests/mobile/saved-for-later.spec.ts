@@ -1,11 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mergeCollection } from '../../lib/collectionChanges';
 const account = 'saved-links@example.test';
 const legacy = { id: 'old-reading', title: 'Existing article', url: 'https://example.test/article', subtitle: 'Preserve this note', iconName: 'link', available: true, readLater: true, readingStatus: 'unread' };
 const ordinary = { id: 'ordinary', title: 'Home', url: 'https://example.test/home', subtitle: 'Unrelated quick link', iconName: 'link', available: true };
 
-test('save, review, reopen and capture links without changing existing records', async ({ page }) => {
-  let remote: any = { quickLinks: [legacy, ordinary], tasks: [], notes: [], habits: [], customEvents: [], workspacePreferences: [{ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] }], coreRevision: 1 };
+const recipeSeed = { ...legacy, id:'recipe', title:'Example recipe', url:'https://www.instagram.com/reel/fictional/?igsh=one', subtitle:'Try on the weekend', readingTags:['ideas','recipes'], savedAt:1, readingHistory:[{status:'read',at:1}] };
+const tutorialSeed = { ...legacy, id:'tutorial', title:'Example tutorial', url:'https://www.youtube.com/watch?v=fictional', savedAt:2 };
+async function setup(page: Page, saved: any[] = []) {
+  let remote: any = { quickLinks: [legacy, ordinary, ...saved], tasks: [], notes: [], habits: [], customEvents: [], workspacePreferences: [{ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] }], coreRevision: 1 };
   const externalRequests: string[] = [];
   await page.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
@@ -23,6 +25,12 @@ test('save, review, reopen and capture links without changing existing records',
     return route.continue();
   });
   await page.goto('/dashboard?tab=saved');
+  await expect(page.getByRole('link',{name:'Existing article',exact:true})).toBeVisible();
+  return {remote,externalRequests};
+}
+
+test('save review reminders and reopen links without changing existing records', async ({page}) => {
+  const {remote}=await setup(page);
   const openReminders = async () => {
     const button = page.getByRole('button', { name: /^Reminders ·/ });
     if (!await button.isVisible()) await page.getByRole('button', { name: 'Workspace tools', exact: true }).click();
@@ -84,6 +92,13 @@ test('save, review, reopen and capture links without changing existing records',
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingReminderDate).toBeUndefined();
 
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('quick capture pins platform filters and bulk Undo preserve unrelated links', async ({page}) => {
+  const {remote,externalRequests}=await setup(page,[recipeSeed]);
+  const dialog=page.getByRole('dialog',{name:'Save for later',exact:true});
   await page.getByRole('button', { name: 'Save link', exact: true }).click();
   await dialog.getByRole('textbox', { name: 'Link', exact: true }).fill('https://www.instagram.com/reel/fictional/?igsh=two');
   await expect(dialog.getByRole('button', { name: 'Save for later', exact: true })).toBeDisabled();
@@ -130,6 +145,12 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.quickLinks.find((link: any) => link.id === ordinary.id)).toEqual(ordinary);
   await page.getByRole('button', { name: 'Undo', exact: true }).filter({ visible: true }).last().click();
   await expect.poll(() => remote.quickLinks.filter((link: any) => ['Example recipe','Example tutorial'].includes(link.title) && link.readingStatus === 'unread').length).toBe(2);
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('global saved search task creation export and weekly review preserve source links', async ({page}) => {
+  const {remote}=await setup(page,[recipeSeed,tutorialSeed]);
   await page.keyboard.press('ControlOrMeta+k');
   await page.getByRole('textbox',{name:'Search workspace',exact:true}).fill('Example tutorial');
   await page.getByRole('button').filter({hasText:'Example tutorial'}).filter({hasText:'saved'}).click();
@@ -157,6 +178,12 @@ test('save, review, reopen and capture links without changing existing records',
   await expect(page.getByRole('region',{name:'Saved links in weekly review',exact:true})).toBeVisible();
   await page.keyboard.press('7');
   await expect(page).toHaveURL(/tab=saved/);
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('bulk import previews duplicates and sorts recorded save dates', async ({page}) => {
+  const {remote}=await setup(page,[recipeSeed,tutorialSeed]);
   await page.getByRole('button',{name:'Import links',exact:true}).click();
   const importer=page.getByRole('dialog',{name:'Import saved links',exact:true});
   await importer.getByRole('textbox',{name:'Pasted links',exact:true}).fill('https://www.youtube.com/watch?v=fictional https://linkedin.com/posts/example-one https://github.com/example/repo');
