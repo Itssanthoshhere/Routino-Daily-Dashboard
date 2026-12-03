@@ -23,6 +23,11 @@ test('save, review, reopen and capture links without changing existing records',
     return route.continue();
   });
   await page.goto('/dashboard?tab=saved');
+  const openReminders = async () => {
+    const button = page.getByRole('button', { name: /^Reminders ·/ });
+    if (!await button.isVisible()) await page.getByRole('button', { name: 'Workspace tools', exact: true }).click();
+    await button.click();
+  };
   await expect(page.getByRole('heading', { name: 'Saved for Later', exact: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Existing article', exact: true })).toBeVisible();
   const menu = page.getByRole('button', { name: 'Open menu', exact: true });
@@ -47,14 +52,32 @@ test('save, review, reopen and capture links without changing existing records',
   await dialog.getByRole('textbox', { name: 'Title (optional)', exact: true }).fill('Example recipe');
   await dialog.getByRole('textbox', { name: 'Why save this? (optional)', exact: true }).fill('Try on the weekend');
   await dialog.getByRole('textbox', { name: 'Tags (optional)', exact: true }).fill('ideas, recipes');
+  const today = await page.evaluate(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
+  await dialog.getByLabel('Remind me on (optional)', { exact: true }).fill(today);
   await dialog.getByRole('button', { name: 'Save for later', exact: true }).click();
   await expect.poll(() => remote.quickLinks.some((link: any) => link.title === 'Example recipe')).toBe(true);
+  expect(remote.quickLinks.find((link: any) => link.title === 'Example recipe').readingReminderDate).toBe(today);
+  await openReminders();
+  const reminders = page.getByRole('dialog', { name: 'Reminders inbox', exact: true });
+  await reminders.getByRole('combobox', { name: 'Reminder type', exact: true }).selectOption('saved');
+  await reminders.getByRole('button', { name: /^Example recipe/ }).click();
+  await expect(page.getByRole('link', { name: 'Example recipe', exact: true })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search saved links', exact: true }).fill('');
   await page.getByRole('button', { name: 'Mark Example recipe reviewed', exact: true }).click();
   await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingStatus).toBe('read');
+  await openReminders();
+  await expect(reminders.getByRole('button', { name: /^Example recipe/ })).toHaveCount(0);
+  await reminders.getByRole('button', { name: 'Close', exact: true }).click();
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'Reading status for Example recipe' })).toHaveValue('read');
   await page.getByRole('button', { name: 'Mark Example recipe to review', exact: true }).click();
   await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingStatus).toBe('unread');
+  const recipe = page.getByRole('article').filter({ has: page.getByRole('link', { name: 'Example recipe', exact: true }) });
+  await recipe.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Remind me on (optional)', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingReminderDate).toBeUndefined();
+
   await page.getByRole('button', { name: 'Save link', exact: true }).click();
   await dialog.getByRole('textbox', { name: 'Link', exact: true }).fill('https://www.instagram.com/reel/fictional/?igsh=two');
   await expect(dialog.getByRole('button', { name: 'Save for later', exact: true })).toBeDisabled();
@@ -72,5 +95,8 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.workspacePreferences[0]).toEqual({ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] });
   expect(externalRequests.some(host => /instagram|youtube/.test(host))).toBe(false);
   await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  await page.keyboard.press('1');
+  await page.keyboard.press('7');
+  await expect(page).toHaveURL(/tab=saved/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

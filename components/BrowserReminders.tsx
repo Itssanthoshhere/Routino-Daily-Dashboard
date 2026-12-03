@@ -3,7 +3,7 @@ import type {ReminderSnooze} from "@/lib/reminderSnooze";
 import type {AssetRecords} from "@/types/assets";
 
 import { useEffect, useRef, useState } from "react";
-import type { NotificationItem, Task } from "@/types/dashboard";
+import type { NotificationItem, Task, QuickLink } from "@/types/dashboard";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelData } from "@/types/airtel";
 import { deliverBrowserReminder } from "@/lib/browserReminderDelivery";
@@ -41,16 +41,16 @@ export function BrowserReminderSettings({ email }: { email?: string | null }) {
   };
   return <section className="rounded-2xl border border-line bg-white p-4 text-xs">
     <h4 className="font-semibold">Browser reminders</h4>
-    <p className="mt-2 text-muted">Optional task and renewal alerts on this browser. Keep Routino open; alerts do not run when the tab is closed. Titles may appear on your lock screen. This preference is device-specific.</p>
+    <p className="mt-2 text-muted">Optional task, renewal and saved-link alerts on this browser. Keep Routino open; alerts do not run when the tab is closed. Titles may appear on your lock screen. This preference is device-specific.</p>
     <button type="button" disabled={!email || busy} onClick={() => void toggle()} className="btn-theme mt-3 rounded-lg border border-line px-3 py-2 disabled:opacity-50">{busy ? "Checking permission…" : enabled ? "Turn off browser reminders" : "Enable browser reminders"}</button>
     {message && <p role="status" className="mt-2 text-muted">{message}</p>}
   </section>;
 }
 
-export function BrowserReminders({ email, tasks, subscriptions, airtel, assets, snoozes, onOpenNotification }: { snoozes?:ReminderSnooze[]; assets?: AssetRecords; email?: string | null; tasks: Task[]; subscriptions: Subscription[]; airtel: AirtelData; onOpenNotification: (item: NotificationItem) => void }) {
+export function BrowserReminders({ email, tasks, subscriptions, airtel, assets, snoozes, links = [], onOpenNotification }: { links?: QuickLink[]; snoozes?:ReminderSnooze[]; assets?: AssetRecords; email?: string | null; tasks: Task[]; subscriptions: Subscription[]; airtel: AirtelData; onOpenNotification: (item: NotificationItem) => void }) {
   const sent = useRef(new Set<string>());
-  const latest = useRef({ tasks, subscriptions, airtel, assets, snoozes, onOpenNotification });
-  useEffect(() => { latest.current = { tasks, subscriptions, airtel, assets, snoozes, onOpenNotification }; }, [tasks, subscriptions, airtel, assets, snoozes, onOpenNotification]);
+  const latest = useRef({ tasks, subscriptions, airtel, assets, snoozes, links, onOpenNotification });
+  useEffect(() => { latest.current = { tasks, subscriptions, airtel, assets, snoozes, links, onOpenNotification }; }, [tasks, subscriptions, airtel, assets, snoozes, links, onOpenNotification]);
   useEffect(() => {
     if (!email || !supported()) return;
     sent.current = new Set();
@@ -64,8 +64,8 @@ export function BrowserReminders({ email, tasks, subscriptions, airtel, assets, 
         const storageKey = `${key(email)}:sent:${today}`;
         const saved: unknown = JSON.parse(localStorage.getItem(storageKey) || "[]");
         const delivered = new Set(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : []);
-        const { tasks, subscriptions, airtel, assets, snoozes } = latest.current;
-        const items = browserReminderCandidates(tasks, subscriptions, airtel, today, Date.now(), assets, snoozes);
+        const { tasks, subscriptions, airtel, assets, snoozes, links } = latest.current;
+        const items = browserReminderCandidates(tasks, subscriptions, airtel, today, Date.now(), assets, snoozes, links);
         const item = items.find(item => !delivered.has(item.id) && !sent.current.has(`${today}:${item.id}`));
         if (!item) return;
         // Persist before delivery to avoid repeated alerts across refreshes/tabs.

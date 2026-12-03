@@ -3,11 +3,13 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star } from "lucide-react";
 import type { QuickLink } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
+import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import { duplicateSavedLink, savedLinkUrl } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, focusRequest }: {
     links: QuickLink[];
+    focusRequest?: { id: string; token: number };
     onAdd: () => void;
     onUpdate: (link: QuickLink) => void;
     onDelete: (id: string) => void;
@@ -32,6 +34,11 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
     catch { } }, [account]);
     useEffect(() => { if (deleting)
         confirm.current?.showModal(); }, [deleting]);
+    useEffect(() => {
+        const link = focusRequest && links.find(item => item.id === focusRequest.id);
+        if (!link) return;
+        setSearch(link.title); setStatus('all'); setTag('all'); setFavouritesOnly(false);
+    }, [focusRequest]);
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
     const visible = readingLinks.filter(link => (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
@@ -60,7 +67,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
             const currentStatus = readingStatus(link, legacyRead.includes(link.id));
             const done = currentStatus === 'read';
             const minutes = link.readingText?.trim() ? Math.max(1, Math.ceil(link.readingText.trim().split(/\s+/).length / 200)) : null;
-            return <article key={link.id} className={`rounded-xl border p-3 ${done ? 'border-[#dce8dc] bg-[#f5faf5]' : 'border-line'}`}>
+            return <article key={link.id} className={`rounded-xl border p-3 ${focusRequest?.id === link.id ? 'border-forest ring-1 ring-forest/20' : done ? 'border-[#dce8dc] bg-[#f5faf5]' : 'border-line'}`}>
             <div className="flex items-start gap-2">
             <button type="button" onClick={() => updateStatus(link, done ? 'unread' : 'read')} aria-label={`Mark ${link.title} ${done ? 'to review' : 'reviewed'}`} className={`mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full border ${done ? 'border-forest bg-forest text-white' : 'border-line text-transparent'}`}>
             <Check size={13}/>
@@ -70,6 +77,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
             </a>
             <p className="mt-1 break-words text-xs text-muted">{link.subtitle}</p>
             <p className="mt-1 text-[10px] text-muted">{savedLinkUrl(link.url)?.hostname}</p>
+            {link.readingReminderDate && <p className="mt-2 text-[11px] text-forest">Reminder: {link.readingReminderDate}{done ? ' · paused while reviewed' : ''}</p>}
             <p className="mt-1 text-[10px] text-muted">{minutes ? `${minutes} min estimated` : 'Open in the original app or website'}</p>
             <div className="mt-2 flex flex-wrap gap-1">{(link.readingTags || []).map(value => <button type="button" key={value} className="rounded-md bg-stone-100 px-2 py-1 text-[10px] text-muted" onClick={() => setTag(value)}>#{value}</button>)}</div>
             </div>
@@ -92,12 +100,12 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
         }) : <p className="rounded-xl bg-stone-50 p-4 text-xs text-muted">{readingLinks.length ? 'No links match these filters.' : 'Save a reel, post, video or article to review later.'}</p>}</div>
  {editing && <form className="mt-4 space-y-3 rounded-xl border border-line p-4" onSubmit={event => { event.preventDefault(); try {
             const parsed = savedLinkUrl(editing.url);
-            if (!parsed || !editing.title.trim() || duplicateSavedLink(links.filter(link => link.id !== editing.id), editing.url))
+            if (!parsed || !editing.title.trim() || (editing.readingReminderDate && !isSubscriptionDate(editing.readingReminderDate)) || duplicateSavedLink(links.filter(link => link.id !== editing.id), editing.url))
                 throw new Error();
             const current = links.find(link => link.id === editing.id);
             if (!current)
                 throw new Error();
-            onUpdate({ ...current, title: editing.title.trim(), url: parsed.href, subtitle: editing.subtitle, readingText: editing.readingText, readLater: true, readingTags: readingTags(tagDraft) });
+            onUpdate({ ...current, title: editing.title.trim(), url: parsed.href, subtitle: editing.subtitle, readingReminderDate: editing.readingReminderDate || undefined, readingText: editing.readingText, readLater: true, readingTags: readingTags(tagDraft) });
             setEditing(null);
             setMessage('Saved link updated.');
         }
@@ -108,6 +116,8 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete }: {
         </label>
         <label className="block text-xs">URL<input required type="url" className="mt-1 w-full rounded-lg border border-line p-2" value={editing.url} onChange={e => setEditing({ ...editing, url: e.target.value })}/>
         </label>
+        <label className="block text-xs">Remind me on (optional)<input type="date" className="mt-1 w-full rounded-lg border border-line p-2" value={editing.readingReminderDate || ''} onChange={e => setEditing({ ...editing, readingReminderDate: e.target.value || undefined })}/></label>
+        <p className="text-[11px] text-muted">Clear the date to remove the reminder. Reviewed links do not alert.</p>
         <label className="block text-xs">Notes (optional)<textarea maxLength={2000} className="mt-1 w-full rounded-lg border border-line p-2" rows={2} value={editing.subtitle} onChange={e => setEditing({ ...editing, subtitle: e.target.value })}/></label>
         <label className="block text-xs">Tags (comma separated)<input className="mt-1 w-full rounded-lg border border-line p-2" value={tagDraft} onChange={e => setTagDraft(e.target.value)} placeholder="react, learning, reference"/>
         </label>

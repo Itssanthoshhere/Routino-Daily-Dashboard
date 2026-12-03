@@ -486,6 +486,7 @@ export default function Home() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showRoutineModal, setShowRoutineModal] = useState(false);
   const [showDeskSheet, setShowDeskSheet] = useState(false);
+  const [savedLinkRequest, setSavedLinkRequest] = useState<{id: string; token: number} | undefined>();
   const [showSavedLink, setShowSavedLink] = useState(false);
   const [showQuickCapture, setShowQuickCapture] = useState(false);
   const [expandedOverviewTasks, setExpandedOverviewTasks] = useState<Record<string, boolean>>({});
@@ -633,7 +634,7 @@ export default function Home() {
     setTrackersRefreshError(null);
     setCoreCheckedAt(null); setCoreRefreshError(false);
     setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]); setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks);
-    setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
+    setSavedLinkRequest(undefined); setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
     setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); coreRevision.current = 0; coreSnapshot.current = {}; conflictBlocked.current = false; setCoreConflict(false);
   }, [liveData?.user?.email]);
 
@@ -1014,7 +1015,7 @@ export default function Home() {
     const isGoogle = Boolean(liveData?.connected);
     const isOutlook = Boolean(outlookData?.connected);
 
-    const realNotifications: NotificationItem[] = [...workspaceNotifications(tasks, subscriptions, trackerWorkspace.airtel, notificationDay, trackerWorkspace.assetRecords,reminderSnoozes(workspacePreferences),reminderClock), ...backupAlerts.map(item => ({ id: item.id, title: item.title, time: item.detail, type: "system" as const, read: false, openPreferences: true }))];
+    const realNotifications: NotificationItem[] = [...workspaceNotifications(tasks, subscriptions, trackerWorkspace.airtel, notificationDay, trackerWorkspace.assetRecords,reminderSnoozes(workspacePreferences),reminderClock, quickLinks), ...backupAlerts.map(item => ({ id: item.id, title: item.title, time: item.detail, type: "system" as const, read: false, openPreferences: true }))];
 
     if (isGoogle && googleMail.length > 0) {
       realNotifications.push({
@@ -1063,7 +1064,7 @@ export default function Home() {
     }
 
     setNotifications(realNotifications.filter(item => !dismissedNotifications.includes(item.id)));
-  }, [liveData, googleMail, outlookData, tasks, subscriptions, trackerWorkspace.airtel, trackerWorkspace.assetRecords, notificationDay, dismissedNotifications, backupAlertKey, workspacePreferences, reminderClock]);
+  }, [liveData, googleMail, outlookData, tasks, subscriptions, trackerWorkspace.airtel, trackerWorkspace.assetRecords, notificationDay, dismissedNotifications, backupAlertKey, workspacePreferences, reminderClock, quickLinks]);
 
   useEffect(() => {
     if (liveData?.connected || outlookData?.connected) setNotice(false);
@@ -1220,6 +1221,8 @@ export default function Home() {
         handleSelectNav("Trackers");
         return;
       }
+
+      if (e.key === "7") { e.preventDefault(); handleSelectNav("Saved for Later"); return; }
 
       // F for focus timer
       if (e.key === "f" || e.key === "F") {
@@ -1862,12 +1865,14 @@ export default function Home() {
   };
   const handleNotificationClick = (item: NotificationItem) => {
     dismissNotifications([item.id]);
+    if (item.savedLinkId) setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});
     if (item.openPreferences) { setPreferencesDataToken(token => token + 1); setShowPreferences(true); }
     if (item.trackerTab) handleOpenTrackersTab(item.trackerTab);
     if (item.taskId) { setHighlightedTaskId(item.taskId); }
 
     if (item.navTarget) {
-      setActiveNav(item.navTarget);
+      if (item.navTarget === "Saved for Later") handleSelectNav(item.navTarget);
+      else setActiveNav(item.navTarget);
       try { browserStore.setItem("routino_active_nav", item.navTarget); } catch {}
     }
     setNotifications(prev => prev.filter(n => n.id !== item.id));
@@ -2266,7 +2271,7 @@ export default function Home() {
               <PrivacyModeToggle />
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
-              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay)} onOpen={item=>{if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
+              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks)} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
               <SyncCenter exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
@@ -2482,7 +2487,7 @@ export default function Home() {
               onOpenTask={handleOpenExistingTask}
             />
           ) : activeNav === "Saved for Later" ? (
-            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
+            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
           ) : activeNav === "Recycle Bin" ? (
             <div className="mx-auto w-full max-w-4xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Recycle Bin</h1><p className="mt-2 text-sm text-muted">Recover deleted records from your workspace without replacing newer data.</p></div><RecycleBin email={liveData?.user?.email} expanded /></div>
           ) : activeNav === "Notes" ? (
@@ -3648,7 +3653,7 @@ export default function Home() {
         onOpenTask={handleOpenExistingTask}
         onOpenNote={id => { setSearchNote({ id }); handleSelectNav("Notes"); }}
       />
-      <BrowserReminders snoozes={reminderSnoozes(workspacePreferences)} assets={trackerWorkspace.assetRecords} email={workspaceSyncReady && trackerWorkspace.ready ? liveData?.user?.email : null} tasks={tasks} subscriptions={subscriptions} airtel={trackerWorkspace.airtel} onOpenNotification={handleNotificationClick} />
+      <BrowserReminders links={quickLinks} snoozes={reminderSnoozes(workspacePreferences)} assets={trackerWorkspace.assetRecords} email={workspaceSyncReady && trackerWorkspace.ready ? liveData?.user?.email : null} tasks={tasks} subscriptions={subscriptions} airtel={trackerWorkspace.airtel} onOpenNotification={handleNotificationClick} />
       <ToastContainer toasts={toasts} onDismiss={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
       <GoogleSetupModal isOpen={showGoogleSetup} onClose={() => setShowGoogleSetup(false)} />
       <PreferencesModal

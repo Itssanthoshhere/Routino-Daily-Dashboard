@@ -154,6 +154,7 @@ export function CommandPalette({
       action: () => onNavigate("Notes"),
       keywords: ["notes", "scratchpad", "keep"],
     },
+    { id: "saved", label: "Open Saved for Later", icon: StickyNote, iconColor: "text-forest", action: () => onNavigate("Saved for Later"), keywords: ["saved", "later", "reels", "posts", "links", "review"] },
     {
       id: "trackers",
       label: "Open Trackers Hub",

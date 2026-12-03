@@ -97,6 +97,7 @@ export type DashboardMail = {
 };
 
 export type QuickLink = {
+  readingReminderDate?: string;
   readLater?: boolean;
   readingTags?: string[];
   readingFavourite?: boolean;
@@ -162,7 +163,8 @@ export type NotificationItem = {
   openPreferences?: boolean;
   trackerTab?: "airtel" | "subscriptions" | "purchases";
   taskId?: string;
-  navTarget?: "Overview" | "Calendar" | "Inbox" | "Tasks" | "Notes" | "Time Audit" | "Trackers";
+  savedLinkId?: string;
+  navTarget?: "Overview" | "Calendar" | "Inbox" | "Tasks" | "Notes" | "Time Audit" | "Trackers" | "Saved for Later";
 };
 
 export type TimeAuditCategory = {

@@ -1,4 +1,6 @@
-import type { Task } from '@/types/dashboard';
+import { isSubscriptionDate } from "@/lib/subscriptionValidation";
+import { isReadingLink, readingStatus } from "@/lib/noteOrganization";
+import type { Task, QuickLink } from '@/types/dashboard';
 import type { Subscription } from '@/types/subscriptions';
 import type { AirtelData } from '@/types/airtel';
 import type { AssetRecords } from '@/types/assets';
@@ -9,13 +11,14 @@ export type UnifiedReminder = {
     title: string;
     date: string;
     occurrence?:string;
-    kind: 'task' | 'renewal' | 'expiry' | 'warranty' | 'maintenance';
-    target: 'tasks' | 'subscriptions' | 'airtel' | 'purchases';
+    kind: 'task' | 'renewal' | 'expiry' | 'warranty' | 'maintenance' | 'saved';
+    target: 'tasks' | 'subscriptions' | 'airtel' | 'purchases' | 'saved';
     taskId?: string;
+    savedLinkId?: string;
     subscriptionId?:string; expiryId?:string; planId?:string; assetKey?:string; maintenanceId?:string;
     detail: string;
 };
-export function unifiedReminders(tasks: Task[], subscriptions: Subscription[], airtel: AirtelData, assets: AssetRecords, today: string, daysAhead = 30): UnifiedReminder[] {
+export function unifiedReminders(tasks: Task[], subscriptions: Subscription[], airtel: AirtelData, assets: AssetRecords, today: string, daysAhead = 30, links: QuickLink[] = []): UnifiedReminder[] {
     const cutoff = new Date(`${today}T12:00:00Z`);
     cutoff.setUTCDate(cutoff.getUTCDate() + daysAhead);
     const end = cutoff.toISOString().slice(0, 10);
@@ -36,6 +39,11 @@ export function unifiedReminders(tasks: Task[], subscriptions: Subscription[], a
         for (const m of asset.maintenance || [])
             if (!m.completed)
                 add({ id: `maintenance:${key}:${m.id}`, title: `${name} · ${m.title}`, date: m.nextDue, assetKey:key,maintenanceId:m.id,kind: 'maintenance', target: 'purchases', detail: m.notes });
+    }
+    for (const link of links) {
+        if (isReadingLink(link) && readingStatus(link) !== 'read' && isSubscriptionDate(link.readingReminderDate)) {
+            add({ id: `saved:${link.id}`, title: link.title, date: link.readingReminderDate, kind: 'saved', target: 'saved', savedLinkId: link.id, detail: link.subtitle || 'Review this saved link.' });
+        }
     }
     return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
