@@ -97,6 +97,7 @@ export type DashboardMail = {
 };
 
 export type QuickLink = {
+  savedAt?: number;
   readingReminderDate?: string;
   readLater?: boolean;
   readingTags?: string[];

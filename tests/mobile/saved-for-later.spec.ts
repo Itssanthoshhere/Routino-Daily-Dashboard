@@ -130,6 +130,11 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.quickLinks.find((link: any) => link.id === ordinary.id)).toEqual(ordinary);
   await page.getByRole('button', { name: 'Undo', exact: true }).filter({ visible: true }).last().click();
   await expect.poll(() => remote.quickLinks.filter((link: any) => ['Example recipe','Example tutorial'].includes(link.title) && link.readingStatus === 'unread').length).toBe(2);
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('textbox',{name:'Search workspace',exact:true}).fill('Example tutorial');
+  await page.getByRole('button').filter({hasText:'Example tutorial'}).filter({hasText:'saved'}).click();
+  await expect(page.getByRole('link',{name:'Example tutorial',exact:true})).toBeVisible();
+  await page.getByRole('textbox',{name:'Search saved links',exact:true}).fill('Example ');
   const tutorialCard = page.getByRole('article').filter({ has: page.getByRole('link', {name:'Example tutorial',exact:true}) });
   await tutorialCard.getByRole('button',{name:'Create task',exact:true}).click();
   const taskDialog=page.getByRole('dialog',{name:'Create task from saved link',exact:true});
@@ -154,5 +159,13 @@ test('save, review, reopen and capture links without changing existing records',
   await importer.getByRole('button',{name:'Preview import',exact:true}).click();
   await importer.getByRole('button',{name:'Confirm import (2)',exact:true}).click();
   await expect.poll(()=>remote.quickLinks.length).toBe(6);
+  expect(remote.quickLinks.find((link:any)=>link.id===legacy.id).savedAt).toBeUndefined();
+  expect(remote.quickLinks.find((link:any)=>link.title==='Example tutorial').savedAt).toEqual(expect.any(Number));
+  await page.getByRole('textbox',{name:'Search saved links',exact:true}).fill('');
+  await page.getByRole('combobox',{name:'Sort saved links',exact:true}).selectOption('newest');
+  await expect(page.getByRole('article').last().getByRole('link',{name:'Existing article',exact:true})).toBeVisible();
+  await page.getByRole('combobox',{name:'Sort saved links',exact:true}).selectOption('oldest');
+  await expect(page.getByRole('article').first().getByRole('link',{name:'Example recipe',exact:true})).toBeVisible();
+
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

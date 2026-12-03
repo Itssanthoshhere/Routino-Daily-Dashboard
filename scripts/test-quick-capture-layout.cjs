@@ -47,3 +47,10 @@ assert.equal(imported.length,3);assert.equal(imported[1].duplicate,true);assert.
 assert.equal(previewSavedLinkImport('https://example.test/a',[{url:'https://example.test/a'}])[0].duplicate,true);
 assert.equal(previewSavedLinkImport(Array(110).fill('https://example.test').join(' '),[]).length,100);
 console.log('Passed: bulk import extraction, repeated and existing duplicate detection, and bounded preview.');
+
+const {compareSavedLinks}=load('lib/savedLinks.ts');
+const dated=[{id:'legacy'},{id:'old',savedAt:10},{id:'new',savedAt:20},{id:'pin',pinned:true,savedAt:1}];
+assert.deepEqual([...dated].sort((a,b)=>compareSavedLinks(a,b,'newest')).map(x=>x.id),['pin','new','old','legacy']);
+assert.deepEqual([...dated].sort((a,b)=>compareSavedLinks(a,b,'oldest')).map(x=>x.id),['pin','old','new','legacy']);
+assert.equal(dated[0].savedAt,undefined);
+console.log('Passed: date sorting, pinned priority and undated legacy preservation.');

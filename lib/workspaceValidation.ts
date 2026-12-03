@@ -52,7 +52,7 @@ export function validEvent(v: unknown): boolean {
   return record(v) && nonempty(v.id) && optional(v.summary, text) && optional(v.description, text) && optional(v.start, time) && optional(v.end, time) && optional(v.attendees, strings) && optional(v.source, text) && optionalBool(v.isCustom);
 }
 export function validLink(v: unknown): boolean {
-  return record(v) && nonempty(v.id) && nonempty(v.title) && text(v.subtitle) && safeUrl(v.url) && text(v.iconName) && typeof v.available === "boolean" && optionalBool(v.read) && optionalBool(v.readLater) && optionalBool(v.readingFavourite) && optional(v.readingStatus,x=>["unread","reading","read"].includes(String(x))) && optional(v.readingTags,x=>Array.isArray(x)&&x.length<=20&&x.every(text)&&JSON.stringify(readingTags(x))===JSON.stringify(x)) && optionalBool(v.pinned) && optional(v.readingText, text) && optional(v.readingReminderDate, isSubscriptionDate);
+  return record(v) && nonempty(v.id) && nonempty(v.title) && text(v.subtitle) && safeUrl(v.url) && text(v.iconName) && typeof v.available === "boolean" && optionalBool(v.read) && optionalBool(v.readLater) && optionalBool(v.readingFavourite) && optional(v.readingStatus,x=>["unread","reading","read"].includes(String(x))) && optional(v.readingTags,x=>Array.isArray(x)&&x.length<=20&&x.every(text)&&JSON.stringify(readingTags(x))===JSON.stringify(x)) && optionalBool(v.pinned) && optional(v.readingText, text) && optional(v.readingReminderDate, isSubscriptionDate) && optional(v.savedAt, timestamp);
 }
 export function workspaceValidationError(value: unknown): string | null {
   if (!record(value)) return "Workspace update must be an object.";
