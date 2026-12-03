@@ -66,7 +66,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
     const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
-    const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder));
+    const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder, legacyRead));
     const exportSelection = (format: 'csv' | 'md') => {
         const rows = visible.filter(link => selected.includes(link.id)).map(link => ({...link, readingStatus: readingStatus(link, legacyRead.includes(link.id))}));
         if (!rows.length) return;
@@ -84,7 +84,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     </span>
     <div>
     <h3 className="text-sm font-semibold">Saved for Later</h3>
-    <p className="mt-1 text-[11px] text-muted">{readingLinks.length} saved reels, posts, videos and links</p>
+    <p className="mt-1 text-[11px] text-muted">{readingLinks.length} saved reels, posts, videos and links · Reviewed links appear last</p>
     </div>
     </div>
     <div className="flex flex-wrap justify-end gap-2"><SavedLinkImport links={links} onImport={onImport}/><button type="button" onClick={onAdd} className={action}>Save link</button></div>

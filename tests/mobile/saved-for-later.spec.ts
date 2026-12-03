@@ -79,6 +79,7 @@ test('save review reminders and reopen links without changing existing records',
   await page.getByRole('button', { name: 'All saved', exact: true }).click();
 
   await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example recipe')?.readingStatus).toBe('read');
+  await expect(page.getByRole('article').last().getByRole('link',{name:'Example recipe',exact:true})).toBeVisible();
   await openReminders();
   await expect(reminders.getByRole('button', { name: /^Example recipe/ })).toHaveCount(0);
   await reminders.getByRole('button', { name: 'Close', exact: true }).click();
