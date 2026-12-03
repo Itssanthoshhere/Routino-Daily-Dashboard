@@ -26,3 +26,10 @@ export function searchWorkspace(query: string, notes: KeepNote[], subscriptions:
   ];
   return rows.filter(row => matchesSearchFilters(row,filters) && tokens.every(token => `${row.title} ${row.detail}`.toLocaleLowerCase().includes(token)));
 }
+
+/** Sum matched journal rows only; never write or substitute for Summary-sheet totals. */
+export function matchingExpenseTotals(results: WorkspaceSearchResult[]) {
+  const expenses=results.filter(row=>row.kind==='expense');
+  const amounts=expenses.filter(row=>typeof row.amount==='number'&&Number.isFinite(row.amount));
+  return { count:expenses.length, total:Math.round(amounts.reduce((sum,row)=>sum+row.amount!,0)*100)/100, missingAmounts:expenses.length-amounts.length };
+}

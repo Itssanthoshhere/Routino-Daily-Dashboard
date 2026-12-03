@@ -15,3 +15,9 @@ assert(!validSavedSearchPreference({...saved,entries:[...saved.entries,{...saved
 assert(!validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filters:{...f,from:'bad'}}]}));
 assert(!validSavedSearchPreference({...saved,entries:Array(21).fill(saved.entries[0])}));
 console.log('Passed: opt-in search preference validation, duplicate names, invalid dates and limits.');
+
+const {matchingExpenseTotals}=load('lib/workspaceSearch.ts');
+const results=Array.from({length:35},(_,i)=>({id:String(i),kind:'expense',title:'Example',detail:'',amount:0.1}));
+assert.deepEqual(matchingExpenseTotals([...results,{id:'s',kind:'subscription',amount:100},{id:'bad',kind:'expense',amount:NaN}]),{count:36,total:3.5,missingAmounts:1});
+assert.deepEqual(matchingExpenseTotals([]),{count:0,total:0,missingAmounts:0});
+console.log('Passed: complete expense match totals, decimal rounding, other-kind exclusion and unavailable amounts.');

@@ -27,7 +27,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { amountRangeError,emptySearchFilters,hasSearchFilters,matchesSearchFilters,type SearchFilters } from "@/lib/searchFilters";
-import { searchWorkspace } from "@/lib/workspaceSearch";
+import { matchingExpenseTotals, searchWorkspace } from "@/lib/workspaceSearch";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 import { Task, KeepNote, DashboardEvent } from "@/types/dashboard";
@@ -112,6 +112,7 @@ export function CommandPalette({
     `${t.title} ${t.meta} ${t.dueDate || ""} ${t.category || ""} ${taskTags(t).join(" ")} ${t.projectName || ""} ${t.milestone || ""} ${(t.documents || []).map(doc=>doc.name).join(" ")} ${(t.subtasks || []).map(item => item.title).join(" ")}`.toLowerCase().includes(query.toLowerCase())
   );
   const workspaceResults = searchWorkspace(query, notes, subscriptions, recharges, filters, links, journals);
+  const expenseTotals = matchingExpenseTotals(workspaceResults);
   const filteredEvents = events.filter((e) => matchesSearchFilters({kind:"event",date:(e.start?.date||e.start?.dateTime||"").slice(0,10),tags:e.tag?[e.tag]:[],status:e.source||"google"},filters) &&
     (e.summary || "").toLowerCase().includes(query.toLowerCase())
   );
@@ -356,7 +357,7 @@ export function CommandPalette({
             </div>
           )}
 
-          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p><div className="space-y-1">{workspaceResults.slice(0, 30).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
+          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p>{(expenseTotals.count > 0 || filters.kind === 'expense' || filters.minAmount || filters.maxAmount) && <section aria-label="Matching expense totals" className="my-2 rounded-xl border border-forest/15 bg-forest/5 p-3"><p className="text-xs font-semibold text-ink">{expenseTotals.count} matching expense {expenseTotals.count === 1 ? 'row' : 'rows'} · {new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(expenseTotals.total)}</p><p className="mt-1 text-[10px] leading-relaxed text-muted">Recorded expense amounts across all matches in loaded journals, including matches beyond the first 30 shown. Income fields are excluded. This is not a Summary-sheet or consolidated spending total; repeated entries across journals remain separate.{expenseTotals.missingAmounts ? ` ${expenseTotals.missingAmounts} rows lack a numeric amount and are excluded from the sum.` : ''}</p></section>}<div className="space-y-1">{workspaceResults.slice(0, 30).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
             if (item.kind === "expense") { if(onOpenExpense && item.journalKey && item.expenseId) onOpenExpense(item.journalKey,item.expenseId); else onOpenTrackerTab?.("expenses"); }
             else if (item.kind === "saved") { if(onOpenSavedLink) onOpenSavedLink(item.id); else onNavigate("Saved for Later"); }
             else if (item.kind === "note") { if (onOpenNote) onOpenNote(item.id); else onNavigate("Notes"); }

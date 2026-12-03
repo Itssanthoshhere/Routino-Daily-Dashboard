@@ -25,6 +25,8 @@ test('global expense search opens the correct year and exact row without writes'
  await search.fill('weekend');
  const target=page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2025 Expense Journal'});
  await expect(target).toBeVisible();
+ await expect(page.getByRole('region',{name:'Matching expense totals',exact:true})).toContainText('2 matching expense rows');
+ await expect(page.getByRole('region',{name:'Matching expense totals',exact:true})).toContainText('₹246');
  await expect(page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2026 Expense Journal'})).toBeVisible();
  await page.getByRole('button',{name:/^Filters/}).click();
  await page.getByLabel('Minimum expense amount (₹)',{exact:true}).fill('123');
