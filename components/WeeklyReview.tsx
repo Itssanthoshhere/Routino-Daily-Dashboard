@@ -1,4 +1,6 @@
 "use client";
+import {weeklyReviewMarkdown} from "@/lib/reviewExport";
+import {ReviewExportButton} from "@/components/ReviewExportButton";
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, CalendarRange, CheckCircle2, ChevronDown, Leaf, RotateCcw, Timer } from 'lucide-react';
 import { weeklySavedLinks } from "@/lib/savedLinkHistory";
@@ -29,7 +31,7 @@ export function WeeklyReview({tasks, focusRecords, habits, subscriptions, tracke
       <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-ink">Weekly review</span><span className="mt-0.5 block text-[11px] text-muted">{review ? `${date(review.start)} – ${date(review.today)} · Week so far` : 'Loading this week…'}</span></span>
       <span className="hidden rounded-full border border-line px-2.5 py-1 text-[10px] text-muted sm:block">Read-only</span><ChevronDown size={16} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
     </summary>
-    {review && <div className="border-t border-line bg-gradient-to-b from-sky-50/30 to-white p-4 sm:p-5">
+    {review && <div className="border-t border-line bg-gradient-to-b from-sky-50/30 to-white p-4 sm:p-5"><ReviewExportButton kind="weekly" filename={`routino-weekly-review-${review.start}.md`} content={()=>weeklyReviewMarkdown(review,trackersReady,savedLinks,goal)}/>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[
         {label:'Completed this week', value:review.completed.length, icon:CheckCircle2}, {label:'Focus minutes', value:review.minutes, icon:Timer},
         {label:'Habit check-ins', value:review.checkIns, icon:Leaf}, {label:'Renewals · next 7 days', value:trackersReady ? review.renewals.length : '—', icon:RotateCcw},

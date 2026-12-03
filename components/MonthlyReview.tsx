@@ -1,4 +1,6 @@
 "use client";
+import {monthlyReviewMarkdown} from "@/lib/reviewExport";
+import {ReviewExportButton} from "@/components/ReviewExportButton";
 
 import { useState } from "react";
 import { CalendarDays, CheckCircle2, ChevronDown, Clock3, Flame, Timer, Wallet } from "lucide-react";
@@ -40,6 +42,7 @@ export function MonthlyReview({ tasks, focus, habits, journals }: {
         <label className="flex max-w-full flex-wrap items-center gap-2 text-[11px] text-muted">Review month<input aria-label="Review month" type="month" max={current} value={month} onChange={event => setMonth(event.target.value)} className="min-h-11 min-w-0 max-w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink" /></label>
       </div>
       {review ? <>
+        <ReviewExportButton kind="monthly" filename={`routino-monthly-review-${month}.md`} content={()=>monthlyReviewMarkdown(review,month)}/>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {stats.map(({ label, value, icon: Icon, tone }) => <div key={label} className="min-w-0 rounded-xl border border-line bg-[#fafbf8] p-3">
             <span className={`mb-3 grid h-7 w-7 place-items-center rounded-lg ${tone}`}><Icon size={15} aria-hidden="true" /></span>

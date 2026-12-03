@@ -1,3 +1,6 @@
+import {purchaseIsoDate} from "@/lib/assetPlanning";
+import {assetDocumentKey} from "@/lib/assetDocuments";
+import type {TrackerPurchase} from "@/types/trackers";
 import type {LibraryDocument} from "@/lib/documentLibrary";
 import type { TrackerExpenseJournal } from "@/types/trackers";
 import { journalMonth } from "@/lib/journalMonth";
@@ -9,11 +12,12 @@ import type { KeepNote, QuickLink } from "@/types/dashboard";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 
-export type WorkspaceSearchResult = { id: string; title: string; detail: string; journalKey?: string; expenseId?: string; amount?: number; kind: "note" | "subscription" | "recharge" | "saved" | "expense" | "document" };
-export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = [], journals: Record<string, TrackerExpenseJournal> = {}, documents: LibraryDocument[] = []): WorkspaceSearchResult[] {
+export type WorkspaceSearchResult = { id: string; title: string; detail: string; journalKey?: string; expenseId?: string; amount?: number; kind: "note" | "subscription" | "recharge" | "saved" | "expense" | "document" | "asset" };
+export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = [], journals: Record<string, TrackerExpenseJournal> = {}, documents: LibraryDocument[] = [], assets:TrackerPurchase[] = []): WorkspaceSearchResult[] {
   const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length && filters === emptySearchFilters) return [];
   const rows: (WorkspaceSearchResult & {date?:string;tags?:string[];status?:string;attachment?:boolean})[] = [
+    ...assets.map(asset=>({id:assetDocumentKey(asset),title:[asset.product,asset.model].filter(Boolean).join(' · '),detail:[asset.brand,asset.seller,asset.orderDate,asset.deliveryDate].filter(Boolean).join(' · '),date:purchaseIsoDate(asset.orderDate)||undefined,kind:'asset' as const})),
     ...documents.map(row=>({id:row.id,title:row.document.name,detail:`${row.owner} · ${row.context} · ${row.kind}`,date:searchDate(Date.parse(row.document.uploadedAt)),attachment:true,kind:'document' as const})),
     ...Object.entries(journals).flatMap(([key,journal]) => journal.expenses.map(expense => {
       const month=journalMonth(expense), day=expense.day;

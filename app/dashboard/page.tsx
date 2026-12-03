@@ -3646,6 +3646,8 @@ export default function Home() {
       />
       <SearchDocumentPreview document={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions).find(row=>row.id===searchDocumentId)||null:null} onClose={()=>setSearchDocumentId(null)}/>
       <CommandPalette
+        assets={workspaceSyncReady&&trackersData.isLive?trackersData.purchases:[]}
+        onOpenAsset={key=>{const matches=(trackersData.isLive?trackersData.purchases:[]).filter(asset=>assetDocumentKey(asset)===key);if(matches.length!==1){toast("This asset is missing or ambiguous. Review Gadgets & Assets.","info");return;}setReminderTarget({id:`asset-search:${Date.now()}`,title:matches[0].product,date:getLocalDateString(),kind:"warranty",target:"purchases",assetKey:key,detail:"Opened from global search"});handleOpenTrackersTab("purchases");}}
         documents={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions):[]}
         onOpenDocument={setSearchDocumentId}
         journals={withManualTrackers(trackersData.isLive ? trackersData : {...trackersData,journals:{},expenses:[]},trackerWorkspace.manualTrackerRecords).journals}
