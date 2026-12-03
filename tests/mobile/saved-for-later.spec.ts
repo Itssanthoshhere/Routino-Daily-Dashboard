@@ -206,3 +206,47 @@ test('bulk import previews duplicates and sorts recorded save dates', async ({pa
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('saved view restores locally without record writes and direct opens stay temporary',async({page})=>{
+  const foreign={platform:'Instagram',status:'read',tag:'recipes',sortOrder:'oldest',needsReview:true,favouritesOnly:true};
+  await page.addInitScript(value=>localStorage.setItem('routino_saved_link_view:account:other@example.test',JSON.stringify(value)),foreign);
+  const {remote}=await setup(page,[recipeSeed,tutorialSeed]);
+  const before=JSON.stringify(remote);
+  const platforms=page.getByRole('group',{name:'Saved link platforms',exact:true});
+  await expect(platforms.getByRole('button',{name:/^All platforms/})).toHaveAttribute('aria-pressed','true');
+  await platforms.getByRole('button',{name:/^YouTube/}).click();
+  await page.getByLabel('Reading status filter',{exact:true}).selectOption('unread');
+  await page.getByLabel('Sort saved links',{exact:true}).selectOption('newest');
+  await page.getByLabel('Search saved links',{exact:true}).fill('Example');
+  await page.reload();
+  await expect(page.getByLabel('Sort saved links',{exact:true})).toHaveValue('newest');
+  await expect(page.getByLabel('Reading status filter',{exact:true})).toHaveValue('unread');
+  await expect(page.getByLabel('Search saved links',{exact:true})).toHaveValue('');
+  await expect(platforms.getByRole('button',{name:/^YouTube/})).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('1');await expect(page).toHaveURL(/\/dashboard$/);
+  await page.keyboard.press('7');await expect(page).toHaveURL(/tab=saved/);
+  await expect(platforms.getByRole('button',{name:/^YouTube/})).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByLabel('Search workspace',{exact:true}).fill('Existing article');
+  await page.getByRole('button').filter({hasText:'Existing article'}).filter({hasText:'saved'}).click();
+  await expect(page.getByRole('link',{name:'Existing article',exact:true})).toBeVisible();
+  await page.reload();
+  await expect(platforms.getByRole('button',{name:/^YouTube/})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Reset view',exact:true}).click();
+  await expect(page.getByLabel('Reading status filter',{exact:true})).toHaveValue('all');
+  await expect(page.getByLabel('Sort saved links',{exact:true})).toHaveValue('priority');
+  await page.getByLabel('Reading tag filter',{exact:true}).selectOption('recipes');
+  await page.getByRole('button',{name:'Favourites',exact:true}).click();
+  await page.getByRole('button',{name:/^Needs review/}).click();
+  await page.reload();
+  await expect(page.getByLabel('Reading tag filter',{exact:true})).toHaveValue('recipes');
+  await expect(page.getByRole('button',{name:'Favourites',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('button',{name:/^Needs review/})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Reset view',exact:true}).click();
+  expect(JSON.stringify(remote)).toBe(before);
+  await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='routino_saved_link_view:account:saved-links@example.test')throw new DOMException('Blocked','QuotaExceededError');return original.call(this,key,value);};});
+  await page.reload();
+  await page.getByLabel('Sort saved links',{exact:true}).selectOption('oldest');
+  await expect(page.getByText('View changed, but could not be remembered on this browser.',{exact:true})).toBeVisible();
+  expect(JSON.stringify(remote)).toBe(before);
+});

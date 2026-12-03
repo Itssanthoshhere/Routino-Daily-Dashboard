@@ -10,6 +10,8 @@ import { AccountStorageContext, useAccountStorage } from "@/components/AccountSt
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import { compareSavedLinks, type SavedLinkSort, duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
+import { useSavedLinkView } from '@/hooks/useSavedLinkView';
+import { defaultSavedLinkView } from '@/lib/savedLinkView';
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
 export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, onImport, tasks, onCreateTask, onOpenTask, focusRequest }: {
     links: QuickLink[];
@@ -34,8 +36,14 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const [tagDraft, setTagDraft] = useState('');
     const [deleting, setDeleting] = useState<QuickLink | null>(null);
     const [message, setMessage] = useState('');
-    const [platform, setPlatform] = useState<SavedPlatform | 'all'>('all');
-    const [needsReview, setNeedsReview] = useState(false);
+    const {view,updateView,error:viewError}=useSavedLinkView();
+    const {platform,needsReview,sortOrder,status,tag,favouritesOnly}=view;
+    const setPlatform=(platform:SavedPlatform|'all')=>updateView({platform});
+    const setNeedsReview=(needsReview:boolean)=>updateView({needsReview});
+    const setSortOrder=(sortOrder:SavedLinkSort)=>updateView({sortOrder});
+    const setStatus=(status:string)=>updateView({status});
+    const setTag=(tag:string)=>updateView({tag});
+    const setFavouritesOnly=(favouritesOnly:boolean)=>updateView({favouritesOnly});
     const [reviewDay, setReviewDay] = useState(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
     useEffect(() => {
         const refresh = () => setReviewDay(new Intl.DateTimeFormat('en-CA').format(new Date()));
@@ -44,10 +52,6 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
         document.addEventListener('visibilitychange', refresh);
         return () => { clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
     }, []);
-    const [sortOrder, setSortOrder] = useState<SavedLinkSort>('priority');
-    const [status, setStatus] = useState('all');
-    const [tag, setTag] = useState('all');
-    const [favouritesOnly, setFavouritesOnly] = useState(false);
     const [search, setSearch] = useState('');
     const confirm = useRef<HTMLDialogElement>(null);
     useEffect(() => { try {
@@ -61,10 +65,10 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     useEffect(() => {
         const link = focusRequest && links.find(item => item.id === focusRequest.id);
         if (!link) return;
-        setSearch(link.title); setNeedsReview(false); setPlatform('all'); setStatus('all'); setTag('all'); setFavouritesOnly(false);
+        setSearch(link.title); updateView({needsReview:false,platform:'all',status:'all',tag:'all',favouritesOnly:false},false);
     }, [focusRequest]);
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
-    const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
+    const tags = Array.from(new Set([...readingLinks.flatMap(link => link.readingTags || []),...(tag==='all'?[]:[tag])])).sort();
     const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
     const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder, legacyRead));
     const exportSelection = (format: 'csv' | 'md') => {
@@ -89,7 +93,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     </div>
     <div className="flex flex-wrap justify-end gap-2"><SavedLinkImport links={links} onImport={onImport}/><button type="button" onClick={onAdd} className={action}>Save link</button></div>
     </div>
- <div role="group" aria-label="Saved link views" className="mt-4 flex flex-wrap gap-2"><button type="button" aria-pressed={!needsReview} className={action + (!needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => setNeedsReview(false)}>All saved</button><button type="button" aria-pressed={needsReview} className={action + (needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => { setNeedsReview(true); setStatus('all'); }}>Needs review <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
+ <div role="group" aria-label="Saved link views" className="mt-4 flex flex-wrap gap-2"><button type="button" aria-pressed={!needsReview} className={action + (!needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => setNeedsReview(false)}>All saved</button><button type="button" aria-pressed={needsReview} className={action + (needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => { updateView({needsReview:true,status:'all'}); }}>Needs review <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
     {needsReview && <p className="mt-2 text-[11px] leading-relaxed text-muted">Unreviewed links with reminders due today or overdue. Platform, search, tags and favourites still apply.</p>}
  <div className="mt-4 flex flex-wrap gap-2">
     <input aria-label="Search saved links" placeholder="Search title, notes or tags…" className="min-w-0 basis-full rounded-xl border border-line px-3 py-2 text-base sm:flex-1 sm:basis-auto sm:text-xs" value={search} onChange={e => setSearch(e.target.value)}/>
@@ -100,6 +104,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     <button type="button" aria-pressed={favouritesOnly} className={action + (favouritesOnly ? ' bg-red-50 text-forest' : '')} onClick={() => setFavouritesOnly(!favouritesOnly)}>Favourites</button>
     </div>
  <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
+ <div className="mt-2 flex flex-wrap items-center gap-2"><p className="text-[10px] text-muted">View remembered for this account on this browser. Search text and selections are temporary.</p><button type="button" className={action} onClick={()=>{updateView(defaultSavedLinkView);setSearch('');setSelected([]);}}>Reset view</button></div>{viewError&&<p role="status" className="mt-2 text-xs text-red-700">{viewError}</p>}
  <p role="status" className="mt-2 text-[11px] text-muted">{visible.length} of {readingLinks.length} saved links shown</p>
  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
  <div className="mt-2 flex flex-wrap gap-2"><button type="button" className={action} disabled={!visible.length} onClick={() => setSelected(visible.map(link => link.id))}>Select all visible</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('md')}>Export selected Markdown</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('csv')}>Export selected CSV</button></div>
