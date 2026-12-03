@@ -125,6 +125,7 @@ export type KeepNoteChecklistItem = {
 export type KeepNotePriority = "high" | "medium" | "low" | "none";
 
 export type KeepNote = {
+  archived?:boolean;
   versions?: import("@/lib/noteVersions").NoteVersion[];
   references?: import("@/lib/noteOrganization").NoteReference[];
   meetingEventId?: string;

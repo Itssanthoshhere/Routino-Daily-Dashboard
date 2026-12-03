@@ -1,0 +1,6 @@
+'use client';
+import type {Task,DashboardEvent} from '@/types/dashboard';
+import {useFocusWorkspace} from '@/components/FocusWorkspace';
+import {focusPreferences} from '@/lib/focusWorkspace';
+import {dailyWorkload} from '@/lib/workload';
+export function DailyWorkload({tasks,events}:{tasks:Task[];events:DashboardEvent[]}){const {records,now}=useFocusWorkspace();const result=dailyWorkload(tasks,events,focusPreferences(records),now);return <details className="rounded-2xl border border-line bg-white p-4 text-xs"><summary className="min-h-8 cursor-pointer font-semibold">Today’s workload · {result.estimated} min estimated</summary><p className="mt-2">{result.open} unfinished tasks for today · {result.unknown} without estimates</p><p className="mt-2">{result.freeMinutes} min remaining gaps in loaded calendars within your focus hours · {result.estimated>result.freeMinutes?`${result.estimated-result.freeMinutes} min above those gaps`:'Estimated effort fits those loaded gaps'}</p><p className="mt-2 text-[10px] text-muted">Loaded events only; incomplete calendars may overstate availability. Estimates are whole-task amounts, not remaining effort. Recorded focus is not subtracted. This does not book or reschedule anything.</p></details>;}

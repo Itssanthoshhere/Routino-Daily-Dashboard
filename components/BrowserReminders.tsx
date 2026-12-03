@@ -1,4 +1,6 @@
 "use client";
+import {ReminderPrivacySettings} from '@/components/ReminderPrivacySettings';
+import {parseReminderPrivacy,reminderPrivacyKey,inReminderQuietHours} from '@/lib/browserReminderPrivacy';
 import type {ReminderSnooze} from "@/lib/reminderSnooze";
 import type {AssetRecords} from "@/types/assets";
 
@@ -43,6 +45,7 @@ export function BrowserReminderSettings({ email }: { email?: string | null }) {
     <h4 className="font-semibold">Browser reminders</h4>
     <p className="mt-2 text-muted">Optional task, renewal and saved-link alerts on this browser. Keep Routino open; alerts do not run when the tab is closed. Titles may appear on your lock screen. This preference is device-specific.</p>
     <button type="button" disabled={!email || busy} onClick={() => void toggle()} className="btn-theme mt-3 rounded-lg border border-line px-3 py-2 disabled:opacity-50">{busy ? "Checking permission…" : enabled ? "Turn off browser reminders" : "Enable browser reminders"}</button>
+    <ReminderPrivacySettings email={email}/>
     {message && <p role="status" className="mt-2 text-muted">{message}</p>}
   </section>;
 }
@@ -60,6 +63,8 @@ export function BrowserReminders({ email, tasks, subscriptions, airtel, assets, 
       try {
         if (Date.now() - lastDelivery < 60000) return;
         if (Notification.permission !== "granted" || localStorage.getItem(key(email)) !== "true") return;
+        const privacy=parseReminderPrivacy(localStorage.getItem(reminderPrivacyKey(email)));
+        if(inReminderQuietHours(privacy))return;
         const today = new Intl.DateTimeFormat("en-CA").format(new Date());
         const storageKey = `${key(email)}:sent:${today}`;
         const saved: unknown = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -71,7 +76,7 @@ export function BrowserReminders({ email, tasks, subscriptions, airtel, assets, 
         // Persist before delivery to avoid repeated alerts across refreshes/tabs.
         const notification = deliverBrowserReminder(item.id, delivered,
           ids => localStorage.setItem(storageKey, JSON.stringify(ids)),
-          () => new Notification("Routino reminder", { body: item.title, tag: `${email}:${today}:${item.id}` }),
+          () => new Notification("Routino reminder", { body: privacy.privateText?'Open Routino to review a reminder.':item.title, tag: `${email}:${today}:${item.id}` }),
         );
         visibleNotifications.add(notification);
         notification.onclose = () => visibleNotifications.delete(notification);

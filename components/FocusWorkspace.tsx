@@ -1,4 +1,5 @@
 "use client";
+import {FocusHistoryPanel} from '@/components/FocusHistoryPanel';
 import { createContext, useContext, useState, useEffect } from "react";
 import { recordedTaskMinutes, focusPreferences, validFocusRecord, taskFocusMinutes, type FocusRecord, type FocusPreferences } from "@/lib/focusWorkspace";
 const Context = createContext<{
@@ -40,15 +41,7 @@ export function FocusPreferencesEditor() {
     <p role="status" className="mt-2 text-[11px] text-muted">{message}</p>
     </details>;
 }
-export function FocusHistory() {
-    const { records } = useFocusWorkspace();
-    const sessions = records.filter(r => r.kind === "session").sort((a, b) => a.kind === "session" && b.kind === "session" ? b.completedAt.localeCompare(a.completedAt) : 0);
-    return <details className="mt-4 rounded-xl border border-line p-3">
-    <summary className="cursor-pointer text-xs font-semibold">Completed focus sessions · {sessions.length}</summary>{sessions.length ? <ul className="mt-2 max-h-48 overflow-y-auto divide-y divide-line">{sessions.map(s => s.kind === "session" && <li key={s.id} className="py-2 text-xs">
-            <strong>{s.taskTitle}</strong>
-            <p className="text-muted">{s.minutes} min · {new Date(s.completedAt).toLocaleString()}{s.taskId ? " · Linked task" : " · Unassigned focus"}</p>
-            </li>)}</ul> : <p className="mt-2 text-xs text-muted">Finished focus timers appear here. Breaks and stopped timers are excluded.</p>}</details>;
-}
+export function FocusHistory(){return <FocusHistoryPanel/>;}
 
 export function TaskFocusProgress({ taskId, estimatedMinutes }: { taskId: string; estimatedMinutes?: number }) {
     const { records, now } = useFocusWorkspace();

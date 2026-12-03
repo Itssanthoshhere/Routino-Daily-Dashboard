@@ -1,4 +1,6 @@
 "use client";
+import {overviewQuickLinks} from '@/lib/quickLinkVisibility';
+import {changeSavedLinkReminders} from '@/lib/savedLinkReminders';
 import { updateNoteWithVersion } from '@/lib/noteVersions';
 import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
@@ -417,6 +419,8 @@ export default function Home() {
     try { currentAccount.current = localStorage.getItem("routino_verified_workspace_account"); } catch {}
   }
   const browserStore = useMemo(() => scopedStorage({ getItem: key => localStorage.getItem(key), setItem: (key, value) => writeBrowserStorage(key, value), removeItem: key => localStorage.removeItem(key) }, () => currentAccount.current), []);
+  const [legacyReadingIds,setLegacyReadingIds]=useState<string[]>([]);
+  useEffect(()=>{const refresh=()=>{try{const value=JSON.parse(browserStore.getItem('routino_read_later')||'[]');setLegacyReadingIds(Array.isArray(value)?value.filter(id=>typeof id==='string'):[]);}catch{setLegacyReadingIds([]);}};refresh();window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);return ()=>{window.removeEventListener('storage',refresh);window.removeEventListener('focus',refresh);};},[verifiedWorkspaceAccount,browserStore]);
   const [customEvents, setCustomEvents] = useState<DashboardEvent[]>([]);
   const customEventsRef = useRef(customEvents);
   customEventsRef.current = customEvents;
@@ -2457,7 +2461,7 @@ export default function Home() {
               hasMore={Boolean((gmailNextPageToken && !gmailExhausted) || (outlookNextLink && !outlookExhausted))}
             />
           ) : activeNav === "Tasks" ? (
-            <TasksView
+            <TasksView events={allEvents}
               tasks={tasks}
               onBulkAction={(ids, action) => { setTasks(previous=>{const changed=bulkUpdateTasks(previous,ids,action,new Intl.DateTimeFormat("en-CA").format(new Date()));if(changed===previous)return previous;const next=withTaskActivity(previous,changed);try{browserStore.setItem("routino_tasks",JSON.stringify(next));}catch{toast("Browser storage unavailable. Bulk changes were not applied.");return previous;}void syncToDatabase({tasks:next},previous);offerTaskUndo("Selected tasks updated",previous,next);return next;});}}
               onUpdateTask={(id,updates)=>{setTasks(previous=>{if(!previous.some(task=>task.id===id))return previous;const next=withTaskActivity(previous,previous.map(task=>task.id===id?{...task,...updates}:task));try{browserStore.setItem("routino_tasks",JSON.stringify(next));}catch{toast("Browser storage unavailable. Task changes were not applied.");return previous;}void syncToDatabase({tasks:next},previous);offerTaskUndo("Task updated",previous,next);return next;});}}
@@ -2494,7 +2498,7 @@ export default function Home() {
               onOpenTask={handleOpenExistingTask}
             />
           ) : activeNav === "Saved for Later" ? (
-            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
+            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onBulkReminders={(ids,date)=>{const next=changeSavedLinkReminders(quickLinks,ids,date);browserStore.setItem('routino_links',JSON.stringify(next));updateQuickLinks(next);}} onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
           ) : activeNav === "Recycle Bin" ? (
             <div className="mx-auto w-full max-w-4xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Recycle Bin</h1><p className="mt-2 text-sm text-muted">Recover deleted records from your workspace without replacing newer data.</p></div><RecycleBin email={liveData?.user?.email} expanded /></div>
           ) : activeNav === "Notes" ? (
@@ -3385,7 +3389,7 @@ export default function Home() {
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={quickLinks} onChange={updateQuickLinks} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {[...quickLinks].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
+                    {overviewQuickLinks(quickLinks,legacyReadingIds).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
                       const IconComponent = linkIcons[link.iconName] || Link2;
                       const key = `${link.id}-${index}`;
                       if (!link.available) {
