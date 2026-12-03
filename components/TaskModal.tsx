@@ -41,6 +41,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   const [templateMessage, setTemplateMessage] = useState("");
   const [editScope, setEditScope] = useState<"occurrence" | "future">("future");
   const [title, setTitle] = useState("");
+  const [estimatedMinutes,setEstimatedMinutes]=useState("");
   const [meta, setMeta] = useState("");
   const [priority, setPriority] = useState(false);
   const [category, setCategory] = useState<"work" | "personal" | "meeting" | "urgent" | "project" | "travel">("work");
@@ -56,6 +57,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   useEffect(() => {
     if (isOpen) {
       setOrganizationError("");
+      setEstimatedMinutes(initialTask?.estimatedMinutes ? String(initialTask.estimatedMinutes) : "");
       setApplicationStage(initialTask?.opportunityProgress?.stage || "To apply");
       setFollowUpDate(initialTask?.opportunityProgress?.followUpDate || "");
       setUploading(false); setDocumentSession(session=>session+1);
@@ -124,6 +126,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
     const tagTokens=tags.split(/[,\s]+/).filter(Boolean);
     const normalizedTokens=tagTokens.map(tag=>normalizeTaskTags([tag])[0]);
     if(normalizedTokens.some(tag=>!tag)||new Set(normalizedTokens).size>20){setOrganizationError("Use up to 20 tags with letters, numbers, hyphens, or underscores. Separate them with commas or spaces.");return;}
+    if(estimatedMinutes && (!Number.isInteger(Number(estimatedMinutes)) || Number(estimatedMinutes)<1 || Number(estimatedMinutes)>360)){setOrganizationError("Estimate must be 1–360 whole minutes.");return;}
     const interval = Number(repeatInterval);
     if (repeat !== "none" && repeat !== "weekdays" && (!Number.isInteger(interval) || interval < 1 || interval > 365)) return;
 
@@ -139,6 +142,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
 
     onAddTask({
       title: title.trim(),
+      estimatedMinutes: estimatedMinutes ? Number(estimatedMinutes) : undefined,
       inbox: inbox && !dueDate,
       tags: normalizeTaskTags(tags),
       opportunityProgress: normalizeTaskTags(tags).includes("opportunity") ? { stage: applicationStage, ...(followUpDate ? { followUpDate } : {}) } : initialTask?.opportunityProgress,
@@ -322,6 +326,7 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
             </>}
           </div>
 
+          <label className="block text-xs font-semibold">Estimated effort (minutes, optional)<input aria-label="Estimated effort (minutes, optional)" type="number" min="1" max="360" step="1" value={estimatedMinutes} onChange={e=>setEstimatedMinutes(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2 text-base sm:text-xs"/><span className="mt-1 block text-[10px] font-normal text-muted">An estimate only. Deadlines and recorded sessions stay unchanged.</span></label>
           {/* Due Date & Presets */}
           <div>
             <div className="flex items-center justify-between mb-1.5">

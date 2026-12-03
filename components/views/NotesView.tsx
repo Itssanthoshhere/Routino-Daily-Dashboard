@@ -1,4 +1,5 @@
 "use client";
+import { NoteVersionHistory } from '@/components/NoteVersionHistory';
 import { NoteSearchHighlight } from "@/components/NoteSearchHighlight";
 import { noteSearchDocument, noteSearchMatches, noteSearchExcerpt } from "@/lib/noteSearch";
 import { NoteReferenceEditor, NoteReferenceChips } from "@/components/NoteConnections";
@@ -878,7 +879,7 @@ export function NotesView({
               images: imgs,
             });
             const reEncrypted = await encryptPayload(bundle, pinInput);
-            onUpdateNote(note.id, { content: reEncrypted });
+            onUpdateNote(note.id, { content: reEncrypted, versions: note.versions ? await Promise.all(note.versions.map(async version=>({...version,content:await encryptPayload(await decryptPayload(version.content,sessionPin!),pinInput)}))) : undefined });
           }
         }
       }
@@ -1097,7 +1098,7 @@ export function NotesView({
 
     if (
       !window.confirm(
-        "Remove lock from this note? It will become a regular note and won't require a PIN to view."
+        "Remove lock from this note? It will become a regular note and won't require a PIN to view. Its version history will be cleared."
       )
     ) {
       return;
@@ -2701,6 +2702,7 @@ export function NotesView({
                       requestUnlock();
                       return;
                     }
+                    if((notes.find(note=>note.id===editingNote.id)?.versions?.length||0)>0&&!window.confirm('Locking this note clears its plaintext version history. The current note will remain saved. Continue?'))return;
                     setEditIsEncrypted(true);
                   }}
                   className="rounded-lg px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer text-muted hover:bg-black/5 hover:text-ink"
@@ -2749,6 +2751,7 @@ export function NotesView({
 
           {/* Modal Body */}
           <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-4 flex flex-col sidebar-scroll">
+            <NoteVersionHistory key={editingNote.id} note={notes.find(note=>note.id===editingNote.id)||editingNote} pin={sessionPin} onRestore={async value=>{if(await saveCurrentNoteChanges(false)!==true)throw new Error('Save current draft first');setEditingNote(current=>current?{...current,title:value.title??current.title}:current);setEditDecryptedContent(value.text||'');setEditDecryptedChecklist(value.checklist||[]);setEditImages(value.images|| (value.imageUrl?[value.imageUrl]:[]));setActiveTab('edit');}} />
             {!editIsEncrypted && (activeTab === "edit" ? <NoteReferenceEditor value={editingNote.references || []} onChange={references=>setEditingNote({...editingNote,references})} /> : <NoteReferenceChips references={editingNote.references} />)}
             {/* Attached Images Gallery in Edit Modal */}
             {editImages.length > 0 && (

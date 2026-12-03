@@ -72,7 +72,7 @@ export function editTaskOccurrences(tasks: Task[], id: string, updates: Omit<Tas
     }
     if (scope !== "future" || task.checked || (task.recurrenceSeriesId || task.id) !== series || (task.dueDate || "") < (current.dueDate || "")) return task;
     // Keep individually scheduled dates and checklist progress on existing future occurrences.
-    return { ...task, title: updates.title, meta: updates.meta, priority: updates.priority, category: updates.category, link: updates.link, tags: updates.tags ?? task.tags, projectName: updates.projectName, milestone: updates.milestone, recurrence: updates.recurrence, recurrenceTemplate: undefined };
+    return { ...task, title: updates.title, estimatedMinutes: updates.estimatedMinutes, meta: updates.meta, priority: updates.priority, category: updates.category, link: updates.link, tags: updates.tags ?? task.tags, projectName: updates.projectName, milestone: updates.milestone, recurrence: updates.recurrence, recurrenceTemplate: undefined };
   });
 }
 

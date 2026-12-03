@@ -1,4 +1,5 @@
 "use client";
+import { updateNoteWithVersion } from '@/lib/noteVersions';
 import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -12,7 +13,7 @@ import { PrivacyModeProvider, PrivacyModeToggle } from "@/components/PrivacyMode
 import { ResumeSyncStatus } from "@/components/ResumeSyncStatus";
 import { mergeTrackerSync } from "@/lib/trackerSyncState";
 import { journalBudgetUsage } from "@/lib/journalBudget";
-import { habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
+import { habitActive, habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
 import type { HabitPlanning } from "@/components/HabitPlanning";
 import { guestQuickCaptureRecords } from "@/lib/quickCapturePreferences";
 import { WorkspacePreferencesProvider, OverviewLayout } from "@/components/WorkspacePreferences";
@@ -83,6 +84,7 @@ import { MeetingFollowUps } from "@/components/MeetingFollowUps";
 import { SyncCenter } from "@/components/SyncCenter";
 import { hasMeetingAction, meetingActionKey } from "@/lib/meetingActions";
 import { SavedLinkDialog } from "@/components/SavedLinkDialog";
+import { SavedLinksOverview } from '@/components/SavedLinksOverview';
 import { ReadLaterPanel } from "@/components/ReadLaterPanel";
 import { NotificationsPopover } from "@/components/NotificationsPopover";
 import { UserMenuPopover } from "@/components/UserMenuPopover";
@@ -1559,7 +1561,7 @@ export default function Home() {
       const next = prev.map(h => {
         if (h.id !== id) return h;
         const isDone = h.completedDates.includes(todayStr);
-        if(habitPaused(h,todayStr)&&!isDone)return h;
+        if(!habitActive(h,todayStr)&&!isDone)return h;
         let nextDates: string[];
         let nextStreak: number;
 
@@ -1573,7 +1575,7 @@ export default function Home() {
           playTick();
           toast(`Habit "${h.name}" completed for today! 🔥`);
         }
-        return { ...h, completedDates: nextDates, streak: h.pauses?.length?pauseAwareStreak({...h,completedDates:nextDates},todayStr):nextStreak };
+        return { ...h, completedDates: nextDates, streak: h.pauses?.length||h.target?.frequency==='weekdays'?pauseAwareStreak({...h,completedDates:nextDates},todayStr):nextStreak };
       });
       try { browserStore.setItem("routino_habits", JSON.stringify(next)); } catch {}
       syncToDatabase({ habits: next, replaceHabitIds: [id] });
@@ -2012,7 +2014,7 @@ export default function Home() {
 
   const updateNote = (id: string, updates: Partial<KeepNote>) => {
     setNotes(prev => {
-      const next = prev.map(n => n.id === id ? { ...n, ...updates, updatedAt: Date.now() } : n);
+      const next = prev.map(n => n.id === id ? updateNoteWithVersion(n,updates) : n);
       try { browserStore.setItem("routino_notes", JSON.stringify(next)); } catch {}
       syncToDatabase({ notes: next });
       offerCoreUndo("Note changed",prev,next,"notes",setNotes,"routino_notes");
@@ -3370,13 +3372,7 @@ export default function Home() {
                     Adjust your plan & timer <ArrowRight size={12} className="ml-1 inline" />
                   </button>
                 </section>)},
-{id:"reading",content:(<ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} links={quickLinks} onAdd={() => setShowSavedLink(true)} onDelete={id => {
-                  const next = quickLinks.filter(item => item.id !== id);
-                  updateQuickLinks(next);
-                }} onUpdate={link => {
-                  const next = quickLinks.map(item => item.id === link.id ? link : item);
-                  updateQuickLinks(next);
-                }} />)},
+{id:"reading",content:(<SavedLinksOverview links={quickLinks} onAdd={()=>setShowSavedLink(true)} onBrowse={()=>handleSelectNav('Saved for Later')} onOpen={id=>{setSavedLinkRequest({id,token:Date.now()});handleSelectNav('Saved for Later');}} />)},
 {id:"follow-ups",content:(<MeetingFollowUps notes={notes} tasks={tasks} onOpenNote={note => { setSearchNote({ id: note.id }); setActiveNav("Notes"); }} onOpenTask={task => { setHighlightedTaskId(task.id); setActiveNav("Tasks"); }} onCreateTask={(note, text, id) => {
                   if (hasMeetingAction(tasks, note.id, id)) return;
                   addTask({ title: text, meta: `Meeting note: ${note.id} · Action: ${id}`, meetingActionKey: meetingActionKey(note.id, id), category: "meeting", priority: false });

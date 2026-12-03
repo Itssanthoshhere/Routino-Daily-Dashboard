@@ -212,6 +212,9 @@ Task focus events are created in your primary Google Calendar with a linked work
 
 ## 📝 Notes and linked records
 
+**Version history:** Open a note → Version history → Preview, then explicitly **Use this version in editor** to restore earlier text, checklist and image references. The current draft saves first; normal autosave and Undo apply. New edits retain up to 20 versions within 500 KB per note, with oversized snapshots skipped. Earlier history is not invented. Vault versions contain encrypted payloads and require the current PIN for preview; encrypted versions restore body/checklist/images while retaining the current title. PIN changes re-encrypt recorded vault versions. Changing a note's lock state clears its version history to prevent retaining plaintext in a locked note.
+
+
 **Vault auto-lock:** Choose Off, 1, 5 (default), or 15 minutes in Notes. Backgrounding also locks an enabled vault after saving the open encrypted note and preserving an encrypted composer draft locally. A preservation failure leaves the draft open with an error. Auto-lock does not change your PIN.
 
 **Note templates & linked records:** Meeting, Journal, and Project templates create separate notes without replacing drafts. **Linked records** connects ordinary notes to tasks, meetings, subscriptions, and gadgets, with **Linked notes** backlinks. Removed records retain labels; encrypted notes exclude link indexing and lose plain-text link metadata when locked.
@@ -222,6 +225,8 @@ Open **Q → microphone** to dictate into Task, Note, or Scratchpad, then review
 
 ### Saved for Later
 
+Overview shows a compact summary with review counts, one next-to-review link, and shortcuts to save a link or open the full section. Filters, imports, history, bulk actions and the complete list stay in the dedicated Saved for Later sidebar section.
+
 Save Instagram reels and posts, videos, articles or any HTTP/HTTPS link from the sidebar or Quick Capture → Save link. Add an optional title, a note and tags; filter or favourite items and move them through To review, Reviewing and Reviewed. Reviewed links can be reopened. Select links (including reviewed items) and export the current visible selection as Markdown or formula-safe CSV. Exports include saved URLs and text, not the original media, and never change records. Weekly Review shows recorded saves, currently reviewed links from this week and overdue reminder counts, with a shortcut back to the list. Review history records future status changes with timestamps (up to 200 recent events per link); earlier history stays unknown and Undo restores the previous record. **Needs review** shows unreviewed links with reminder dates due today or overdue, using your local day and existing filters; pinned links remain first. Future reminders and undated links remain in All saved. Platform, status, tag, Needs review, favourites and sort controls are remembered per account on this browser. **Reset view** restores defaults; search text and selections stay temporary. Opening a link from global search or a reminder temporarily reveals it without overwriting your remembered view. These view settings do not sync across devices. Reviewed links appear below unreviewed links in every sort. Pin important links to keep them above other matches within their review group; unpinning restores the usual favourite/order ranking. Pins share the existing Quick Link record and account sync. Choose Newest first or Oldest first to sort timestamped saves beneath pinned items; legacy records stay undated and follow dated items. Existing records are never assigned fabricated dates. Select links individually or select visible unreviewed items, then confirm **Mark selected reviewed**. Only the current filtered selection changes; workspace Undo restores previous states. Existing Read Later records remain available and saved links use the normal account sync path. Only links and your text are saved: content opens in its original app or website, and private posts still require access there. Duplicate links are flagged before saving. **Import links** accepts pasted messages or URLs, previews up to 100 links, skips saved/repeated URLs, and saves only confirmed checked items. Imports use the existing sync and Undo path. **Create task** previews a task title and optional deadline with the source link attached. Existing tasks with the same link open instead of creating duplicates; saving a task does not mark the link reviewed. Global search also finds saved-link titles, notes, tags and URLs and opens the matching item. Platform chips filter Instagram, YouTube, LinkedIn, GitHub or Other links using the parsed hostname, with counts and no external content requests. The installed-app manifest includes a Saved for Later shortcut where the operating system/browser supports shortcut menus. Use **7** outside text fields or search **Saved for Later** in the command palette to open it. Set **Remind me on** when saving or editing to add an optional date to the existing Reminders inbox; clear it to remove the reminder. Reviewed items do not alert. Dates use the local calendar day. Browser alerts require existing notification permission/settings and Routino open; missed dates remain in the inbox without automatic daily browser nudges. Reminder dates sync with the link; browser notification enablement remains device-specific.
 
 Editing supports title, URL, notes, tags and optional article text for a reading-time estimate (200 words/minute). Confirmed deletion removes the shared Quick Link too. No article contents or social previews are fetched.
@@ -229,6 +234,9 @@ Editing supports title, URL, notes, tags and optional article text for a reading
 **Quick Links → Manage** supports title/URL edits, pinning, moving links up/down, and confirmed removal. Pinned links appear first; saved order and removals persist through workspace sync. Saved for Later shares the same link records.
 
 ## 🌱 Habits and routines
+
+**Specific weekdays:** Edit a habit → Flexible target → Specific weekdays, choose one or more days, then Save Changes. Off-days and pauses are excluded from scheduled streaks and progress; existing check-ins remain in history. New check-ins are disabled on off-days, while existing check-ins can still be removed. Daily and times-per-week targets keep their existing behavior.
+
 
 Habits support optional Monday–Sunday targets of 1–7 days per week, inclusive pause periods, and dated completion notes. Paused days retain existing history but do not earn streak credit; fully paused weeks preserve weekly streak continuity. Notes never create completions. Resume tracking from the habit card or edit pause dates in the habit editor.
 
@@ -263,6 +271,11 @@ Open **Shortcuts** from the sidebar/user menu, or **Preferences → Shortcuts**.
 Single-key shortcuts apply outside text fields. Use the sidebar for Recycle Bin and the tracker controls for payment reports and renewal actions.
 
 ## 🔁 Tasks and repeating schedules
+
+**Estimated effort:** Add/Edit task → Estimated effort accepts optional 1–360 whole minutes. Task cards compare the estimate with recorded completed focus sessions across that task's history. In Focus timer → Find focus time in Calendar, select the task and **Use task estimate** to size suggestions; review and approve any booking separately. Estimates never create sessions or change deadlines.
+
+**Weekly focus goal:** Open the focus timer → Weekly focus goal, enter minutes and Save weekly goal. Overview → Weekly review compares completed timer minutes against the goal from Monday through now in your local timezone. Calendar bookings, breaks and stopped timers are excluded. Clear and save the goal field to remove the target. Goals use existing account focus-preference sync.
+
 
 **Task organisation:** Undated Quick Capture and quick-add entries default to the **Task inbox**; assigning a date moves them out. Existing tasks stay unchanged, and repeating tasks require a deadline. Use up to 20 **custom tags**, project groups, and milestones to search/filter tasks and track progress. Project tasks show a derived `#project` tag. **Select tasks** supports bulk completion, date changes, and categorisation for selected unfinished tasks, with guarded Undo.
 
@@ -331,6 +344,9 @@ CSV starts with `date` and supports `number,amount,status,kind,method,time,notes
 Renewal records the confirmed payment and validity, archives the previous plan, and explicitly confirms included benefits. Linked subscriptions and the plan update together through the revision-checked save path. Restoring a payment does not activate an old plan. **Routino does not purchase recharges or automatically fetch future Airtel transactions.**
 
 ### Reports and reminders
+
+**What-if forecast:** Subscriptions → Spending forecast → What-if scenario compares keeping active plans, excluding future renewals, or changing amounts/cycles in temporary copies. Choose Preview scenario to see the difference per currency. Original renewal dates remain anchors. No provider is contacted and no subscription, payment or status is saved. Reset scenario, or close and reopen, to discard it.
+
 
 **Journal summaries:** Tracker Hub discovers year-labelled tabs such as `2027 Expense Journal`, `2027 Summary`, and `2027 Fam Pay Expense Journal` from the configured link-readable spreadsheet. New years appear in journal tabs and summaries on the next successful sync, using the existing journal column layout (the legacy 2023 layout remains supported). Historical sources are retained; failed refreshes keep earlier successful data labelled stale. Summaries offer monthly/category drill-down and separate full-journal reconciliation. Income, counts, and balances describe the full journal; FamPay stays separate. Unavailable summaries are labelled rather than shown as zero.
 
@@ -447,6 +463,9 @@ See [.env.example](.env.example) for the template. Replace or remove placeholder
 Only intentionally public branding/service settings use `NEXT_PUBLIC_`. Never use that prefix for secrets, tokens, database credentials, or private source identifiers.
 
 ## 🔐 Sync, backups, and health
+
+**Actionable health findings:** Sync Center → Check saved data → Open affected record navigates to the exact loaded task, ordinary note, subscription or asset when a source is identified. Missing or ambiguous sources stay unopened with a message; duplicate-ID findings require manual review. This remains a read-only check and never repairs or deletes data automatically.
+
 
 ### 📲 Installable app and offline workspace
 

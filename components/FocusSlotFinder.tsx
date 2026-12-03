@@ -77,6 +77,7 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
         Calendar coverage may be incomplete. Suggestions use loaded events only, not guaranteed availability. Connected calendars are checked again before booking; availability can still change during creation.
       </p>
 
+      {chosenTask?.estimatedMinutes && <button type="button" disabled={saving} className="btn-theme mt-3 min-h-11 rounded-lg border border-line px-3 py-2 text-xs" onClick={()=>{setDuration(chosenTask.estimatedMinutes!);setSelectedSlot(0);setReviewKey("");}}>Use task estimate · {chosenTask.estimatedMinutes} min</button>}
       <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Quick focus durations">
         {[15, 30, 60].map(minutes => <button key={minutes} type="button" aria-pressed={duration === minutes} disabled={saving} onClick={() => { setDuration(minutes); setSelectedSlot(0); setReviewKey(""); setError(""); }} className={`rounded-lg border px-3 py-2 text-[11px] font-medium ${duration === minutes ? "border-forest bg-[#eef5ee] text-forest" : "border-line bg-white text-ink"}`}>{minutes} min</button>)}
         <button type="button" disabled={saving} onClick={() => { setNow(new Date()); setSelectedSlot(0); setReviewKey(""); setError(""); }} className="rounded-lg border border-line px-3 py-2 text-[11px] text-ink">Refresh suggestions</button>
@@ -97,7 +98,7 @@ export function FocusSlotFinder({ events, tasks, onScheduleTask, onClose }: Prop
             }}
             className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-ink outline-none focus:border-forest"
           >
-            {[15, 25, 30, 45, 60, 90].map((value) => (
+            {Array.from(new Set([15, 25, 30, 45, 60, 90, duration])).sort((a,b)=>a-b).map((value) => (
               <option key={value} value={value}>
                 {value} minutes
               </option>

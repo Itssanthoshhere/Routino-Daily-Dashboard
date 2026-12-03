@@ -10,6 +10,7 @@ export type SubTask = {
 };
 
 export type Task = {
+  estimatedMinutes?: number;
   opportunityProgress?: import("@/lib/opportunityProgress").OpportunityProgress;
   inbox?: boolean;
   tags?: string[];
@@ -124,6 +125,7 @@ export type KeepNoteChecklistItem = {
 export type KeepNotePriority = "high" | "medium" | "low" | "none";
 
 export type KeepNote = {
+  versions?: import("@/lib/noteVersions").NoteVersion[];
   references?: import("@/lib/noteOrganization").NoteReference[];
   meetingEventId?: string;
   id: string;
