@@ -4,7 +4,7 @@ import { validQuickCapturePreference, type QuickCapturePreference } from "@/lib/
 export const overviewWidgets = [
     { id: 'intention', label: 'Daily intention', span: 'summary' }, { id: 'meeting-count', label: 'Meeting summary', span: 'summary' }, { id: 'mail-count', label: 'Inbox summary', span: 'summary' }, { id: 'focus-count', label: 'Focus summary', span: 'summary' },
     { id: 'tracker-snapshot', label: 'Trackers snapshot', span: 'full' }, { id: 'habits', label: 'Habits & streaks', span: 'full' }, { id: 'schedule', label: "Today's schedule", span: 'half' }, { id: 'tasks', label: 'Priorities & tasks', span: 'half' }, { id: 'week', label: 'The week ahead', span: 'wide' }, { id: 'inbox', label: 'Worth a look · Inbox', span: 'narrow' },
-    { id: 'focus', label: 'Focus plan', span: 'half' }, { id: 'reading', label: 'Read Later', span: 'half' }, { id: 'follow-ups', label: 'Meeting follow-ups', span: 'half' }, { id: 'links', label: 'Quick links', span: 'half' }, { id: 'drive', label: 'Recent Drive files', span: 'half' }, { id: 'scratchpad', label: 'Scratchpad', span: 'half' }
+    { id: 'focus', label: 'Focus plan', span: 'half' }, { id: 'reading', label: 'Saved for Later', span: 'half' }, { id: 'follow-ups', label: 'Meeting follow-ups', span: 'half' }, { id: 'links', label: 'Quick links', span: 'half' }, { id: 'drive', label: 'Recent Drive files', span: 'half' }, { id: 'scratchpad', label: 'Scratchpad', span: 'half' }
 ] as const;
 export type OverviewWidgetId = typeof overviewWidgets[number]['id'];
 export type DisplayPreference = {
