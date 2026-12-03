@@ -5,7 +5,7 @@ function loader(mocks = {}) {
     if (cache[file]) return cache[file].exports;
     const m = { exports: {} }; cache[file] = m;
     const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-    new Function('require', 'module', 'exports', code)(name => name in mocks ? mocks[name] : name.startsWith('@/') ? load(name.slice(2) + '.ts') : require(name), m, m.exports);
+    new Function('require', 'module', 'exports', code)(name => name in mocks ? mocks[name] : name.startsWith('@/') ? load(name.slice(2) + (fs.existsSync(name.slice(2) + '.ts') ? '.ts' : '.tsx')) : require(name), m, m.exports);
     return m.exports;
   };
 }

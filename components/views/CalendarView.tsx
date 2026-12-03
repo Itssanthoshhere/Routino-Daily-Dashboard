@@ -1,4 +1,5 @@
 "use client";
+import {CalendarMonth} from "@/components/CalendarMonth";
 import { eventOverlapsLocalDay } from "@/lib/meeting";
 
 import { useState, useMemo, useCallback, useEffect } from "react";
@@ -56,7 +57,7 @@ export function CalendarView({
   const [selectedTag, setSelectedTag] = useState<string>("ALL");
   const [weekOffset, setWeekOffset] = useState<number>(0);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(0);
-  const [viewMode, setViewMode] = useState<"day" | "week">("day");
+  const [viewMode, setViewMode] = useState<"day" | "week" | "month">("day");
   const [showFocusFinder, setShowFocusFinder] = useState(false);
 
   // Today base date (midnight)
@@ -101,7 +102,7 @@ export function CalendarView({
       if (position) {
         setWeekOffset(position.weekOffset);
         setSelectedDayIndex(position.dayIndex);
-        setViewMode(saved.viewMode === "week" ? "week" : "day");
+        setViewMode(saved.viewMode === "month" ? "month" : saved.viewMode === "week" ? "week" : "day");
         if (["ALL", "ENTERTAINMENT", "GAMING", "MEAL", "ROUTINE", "TYPING", "PROJECT", "TRAVEL", "BANANA", "WORK", "MEETING", "PERSONAL", "OUTLOOK"].includes(saved.tag)) setSelectedTag(saved.tag);
       }
     } catch { /* Unavailable or invalid preferences leave the default view intact. */ }
@@ -423,7 +424,7 @@ export function CalendarView({
 
       {!searchQuery.trim() && <>
       {/* 7-Day Navigation & Range Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-line bg-white/70 p-3 sm:px-4 sm:py-2.5 shadow-2xs backdrop-blur-xs">
+      <div className={`${viewMode==='month'?'hidden':'flex'} flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-line bg-white/70 p-3 sm:px-4 sm:py-2.5 shadow-2xs backdrop-blur-xs`}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-bold text-ink">
             {days[0]?.month} {days[0]?.dateNum} – {days[6]?.month} {days[6]?.dateNum}, {days[6]?.year}
@@ -510,7 +511,7 @@ export function CalendarView({
       </div>
 
       {/* 7-Day Strip with Badges */}
-      <div className="overflow-x-auto pb-1 -mx-1 px-1 sm:overflow-visible">
+      <div className={`${viewMode==='month'?'hidden':''} overflow-x-auto pb-1 -mx-1 px-1 sm:overflow-visible`}>
         <div className="grid grid-cols-7 gap-1.5 sm:gap-2 min-w-[340px] sm:min-w-0">
           {days.map((day) => {
             const isSelected = selectedDayIndex === day.index;
@@ -642,11 +643,13 @@ export function CalendarView({
           >
             All 7 Days ({weekFilteredEvents.length})
           </button>
+          <button type="button" onClick={()=>setViewMode("month")} aria-pressed={viewMode==="month"} className="btn-theme min-h-11 rounded-lg px-3 text-xs">Month</button>
         </div>
       </div>
 
+      {viewMode==='month'&&<CalendarMonth events={filterByTag(events)} tasks={tasks||[]} onEvent={onSelectEvent} initialDate={`${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`}/>}
       {/* Event List Section */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+      <div className={`${viewMode==='month'?'hidden':''} rounded-2xl border border-line bg-white p-5 shadow-card`}>
         <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
           <span className="text-[13px] font-semibold text-ink flex items-center gap-2">
             {viewMode === "week" ? (
