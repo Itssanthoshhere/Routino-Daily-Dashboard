@@ -1,4 +1,5 @@
 "use client";
+import {CollectionManager} from "@/components/CollectionManager";
 import {SavedLinkCollections} from "@/components/SavedLinkCollections";
 import {SavedLinkReviewQueue} from "@/components/SavedLinkReviewQueue";
 import {SavedLinkBulkReminders} from '@/components/SavedLinkBulkReminders';
@@ -110,6 +111,7 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
     <button type="button" aria-pressed={favouritesOnly} className={action + (favouritesOnly ? ' bg-red-50 text-forest' : '')} onClick={() => setFavouritesOnly(!favouritesOnly)}>Favourites</button>
     </div>
  <label className="mt-3 block text-xs">Collection<select aria-label="Saved link collection" value={collection} onChange={e=>setCollection(e.target.value)} className="ml-2 min-h-11 max-w-full rounded-lg border border-line bg-white p-2"><option value="all">All collections</option><option value="unfiled">Unfiled</option>{Array.from(new Set(readingLinks.map(l=>l.readingCollection).filter((n):n is string=>!!n))).sort().map(n=><option key={n} value={`named:${n}`}>{n}</option>)}</select></label>
+ <CollectionManager key={`collections:${account}`} links={readingLinks} onApply={(ids,name)=>{onCollections(ids,name);setCollection("all");}}/>
  <SavedLinkCollections key={account||"guest"} selected={visible.filter(l=>selected.includes(l.id))} onApply={onCollections}/>
  <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
  <div className="mt-2 flex flex-wrap items-center gap-2"><p className="text-[10px] text-muted">View remembered for this account on this browser. Search text, collection filters and selections are temporary.</p><button type="button" className={action} onClick={()=>{setCollection('all');updateView(defaultSavedLinkView);setSearch('');setSelected([]);}}>Reset view</button></div>{viewError&&<p role="status" className="mt-2 text-xs text-red-700">{viewError}</p>}

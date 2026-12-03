@@ -1,20 +1,23 @@
 "use client";
+import type {Task} from "@/types/dashboard";
 import {FocusHistoryPanel} from '@/components/FocusHistoryPanel';
 import { createContext, useContext, useState, useEffect } from "react";
 import { recordedTaskMinutes, focusPreferences, validFocusRecord, taskFocusMinutes, type FocusRecord, type FocusPreferences } from "@/lib/focusWorkspace";
 const Context = createContext<{
+    tasks: Task[];
     now: Date;
     records: FocusRecord[];
     save: (records: FocusRecord[]) => void;
-}>({ now: new Date(), records: [], save: () => { } });
-export function FocusWorkspaceProvider({ records, onChange, children }: {
+}>({ tasks:[], now: new Date(), records: [], save: () => { } });
+export function FocusWorkspaceProvider({ tasks=[], records, onChange, children }: {
+    tasks?: Task[];
     records: FocusRecord[];
     onChange: (records: FocusRecord[]) => void;
     children: React.ReactNode;
 }) {
     const [now, setNow] = useState(() => new Date());
     useEffect(() => { const timer = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(timer); }, []);
-    return <Context.Provider value={{ records, save: onChange, now }}>{children}</Context.Provider>;
+    return <Context.Provider value={{ tasks, records, save: onChange, now }}>{children}</Context.Provider>;
 }
 export const useFocusWorkspace = () => useContext(Context);
 export function FocusPreferencesEditor() {
