@@ -1,4 +1,5 @@
 "use client";
+import {JournalComparison} from "@/components/JournalComparison";
 import { journalYears } from "@/lib/journalCatalog";
 import { useState } from "react";
 import { journalReconciliation } from "@/lib/journalSummary";
@@ -44,6 +45,7 @@ export function JournalSummaries({ journals, isLive, onOpen }: {
     <button type="button" aria-expanded={expanded} aria-controls="journal-summary-content" onClick={()=>setExpanded(value=>!value)} className="btn-theme mt-3 w-full rounded-xl border border-line px-3 py-2 text-xs font-semibold xl:hidden">{expanded ? "Hide yearly summaries" : "Show yearly summaries"}</button>
     <div id="journal-summary-content" className={`${expanded ? "block" : "hidden"} xl:block`}>
     <p className="mt-2 text-xs text-muted">Spending matches each year’s Summary-tab pivot. Credits, balances and entry counts describe the full journal. FamPay stays separate; transfers between journals are not combined into a spending total.</p>
+    <JournalComparison journals={journals}/>
     <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{years.map(year => {
       const key = String(year), journal = journals[key], famPay = journals[`${year}-fampay`];
       return <article key={year} className="rounded-xl border border-line bg-[#fafbf8] p-4">

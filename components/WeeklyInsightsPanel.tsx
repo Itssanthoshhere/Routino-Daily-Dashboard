@@ -1,5 +1,6 @@
 "use client";
 
+import {HabitTrends} from "@/components/HabitTrends";
 import { habitActive, habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
 import { useMemo } from "react";
 import { TrendingUp, Flame, CheckCircle2, Award, Calendar } from "lucide-react";
@@ -145,6 +146,7 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
         </div>
       </div>
 
+      <HabitTrends habits={habits}/>
       {/* Quick stats footer row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t border-black/[0.04] pt-3 text-[11px]">
         <div className="rounded-lg bg-white border border-line p-2.5 flex items-center gap-2">
