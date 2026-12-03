@@ -7,15 +7,20 @@ import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import { duplicateSavedLink, savedLinkUrl } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, focusRequest }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, focusRequest }: {
     links: QuickLink[];
     focusRequest?: { id: string; token: number };
     onAdd: () => void;
     onUpdate: (link: QuickLink) => void;
     onDelete: (id: string) => void;
+    onBulkReview: (ids: string[]) => void;
 }) {
     const account = useContext(AccountStorageContext);
     const storage = useAccountStorage();
+    const [selected, setSelected] = useState<string[]>([]);
+    const [bulkOpen, setBulkOpen] = useState(false);
+    const bulkDialog = useRef<HTMLDialogElement>(null);
+    useEffect(() => { if (bulkOpen) bulkDialog.current?.showModal(); }, [bulkOpen]);
     const [legacyRead, setLegacyRead] = useState<string[]>([]);
     const [editing, setEditing] = useState<QuickLink | null>(null);
     const [tagDraft, setTagDraft] = useState('');
@@ -63,11 +68,13 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, focusRequest 
     <option value="all">All tags</option>{tags.map(value => <option key={value} value={value}>#{value}</option>)}</select>
     <button type="button" aria-pressed={favouritesOnly} className={action + (favouritesOnly ? ' bg-red-50 text-forest' : '')} onClick={() => setFavouritesOnly(!favouritesOnly)}>Favourites</button>
     </div>
+ <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
  <div className="mt-3 space-y-2">{visible.length ? visible.map(link => {
             const currentStatus = readingStatus(link, legacyRead.includes(link.id));
             const done = currentStatus === 'read';
             const minutes = link.readingText?.trim() ? Math.max(1, Math.ceil(link.readingText.trim().split(/\s+/).length / 200)) : null;
             return <article key={link.id} className={`rounded-xl border p-3 ${focusRequest?.id === link.id ? 'border-forest ring-1 ring-forest/20' : done ? 'border-[#dce8dc] bg-[#f5faf5]' : 'border-line'}`}>
+            <label className="mb-2 flex min-h-11 w-fit items-center gap-2 text-[11px] text-muted"><input type="checkbox" aria-label={`Select ${link.title}`} disabled={done} checked={!done && selected.includes(link.id)} onChange={event => setSelected(ids => event.target.checked ? [...ids.filter(id => id !== link.id), link.id] : ids.filter(id => id !== link.id))} className="h-4 w-4 accent-forest" />Select for review</label>
             <div className="flex items-start gap-2">
             <button type="button" onClick={() => updateStatus(link, done ? 'unread' : 'read')} aria-label={`Mark ${link.title} ${done ? 'to review' : 'reviewed'}`} className={`mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full border ${done ? 'border-forest bg-forest text-white' : 'border-line text-transparent'}`}>
             <Check size={13}/>
@@ -128,6 +135,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, focusRequest 
         <button type="button" className={action} onClick={() => setEditing(null)}>Cancel</button>
         </div>
         </form>}
+ {bulkOpen && <dialog ref={bulkDialog} aria-labelledby="bulk-review-title" onCancel={() => setBulkOpen(false)} onClose={() => setBulkOpen(false)} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-white p-5 text-ink backdrop:bg-black/40"><h3 id="bulk-review-title" className="font-semibold">Mark selected links reviewed?</h3><p className="mt-2 text-xs text-muted">Only selected, unreviewed links in the current filtered view will change. Their reminders stop alerting. Use workspace Undo to restore their previous states.</p><ul className="my-3 max-h-48 overflow-y-auto text-xs">{visible.filter(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => <li key={link.id} className="border-b border-line py-2">{link.title}</li>)}</ul><div className="flex flex-wrap justify-end gap-2"><button autoFocus type="button" className={action} onClick={() => setBulkOpen(false)}>Cancel</button><button type="button" className={action + ' bg-forest text-white'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => { const ids = visible.filter(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id); onBulkReview(ids); setSelected([]); setBulkOpen(false); setMessage(`${ids.length} links marked reviewed. Use workspace Undo to restore them.`); }}>Confirm reviewed</button></div></dialog>}
  <p role="status" className="mt-2 text-xs text-muted">{message}</p>{deleting && <dialog ref={confirm} aria-label="Delete saved link" onCancel={() => setDeleting(null)} className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-white p-5 backdrop:bg-black/40">
         <h3 className="font-semibold">Delete saved link?</h3>
         <p className="mt-2 text-xs text-muted">{deleting.title} will be removed from Saved for Later and Quick links.</p>
