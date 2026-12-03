@@ -95,3 +95,13 @@ for(const order of ['priority','newest','oldest']) {
 }
 assert.equal(compareSavedLinks({id:'a',readingStatus:'unread'},{id:'b',readingStatus:'read',pinned:true},'priority'),-1);
 console.log('Passed: reviewed links follow active links for every sort, including legacy review state and pinned reviewed records.');
+
+const {parseSavedLinkView,defaultSavedLinkView}=load('lib/savedLinkView.ts');
+const chosenView={...defaultSavedLinkView,platform:'YouTube',status:'reading',tag:'learning',sortOrder:'oldest',needsReview:true,favouritesOnly:true};
+assert.deepEqual(parseSavedLinkView(JSON.stringify(chosenView)),chosenView);
+for(const raw of [null,'bad','[]',JSON.stringify({...chosenView,platform:'fake'}),JSON.stringify({...chosenView,sortOrder:'fake'}),JSON.stringify({...chosenView,tag:'x'.repeat(201)}),JSON.stringify({...chosenView,favouritesOnly:'true'})])assert.deepEqual(parseSavedLinkView(raw),defaultSavedLinkView);
+assert(!('search' in parseSavedLinkView(JSON.stringify({...chosenView,search:'private query',selected:['private-id']}))));
+const {accountStorageKey}=load('lib/accountStorage.ts');
+assert.notEqual(accountStorageKey('routino_saved_link_view','one@example.test'),accountStorageKey('routino_saved_link_view','two@example.test'));
+assert.notEqual(accountStorageKey('routino_saved_link_view',null),accountStorageKey('routino_saved_link_view','one@example.test'));
+console.log('Passed: saved-view validation, private transient-field exclusion, corrupt-cache fallback and guest/account isolation.');
