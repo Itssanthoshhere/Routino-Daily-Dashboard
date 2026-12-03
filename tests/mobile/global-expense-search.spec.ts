@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { mergeCollection } from '../../lib/collectionChanges';
 import { expect, test } from '@playwright/test';
 import { SEED_TRACKERS_DATA } from '../../lib/trackersSeed';
@@ -40,6 +41,15 @@ test('global expense search opens the correct year and exact row without writes'
  await expect(page.getByRole('status').filter({hasText:'Showing 20 of 25 tasks'})).toBeVisible();
  await search.fill('Other purchase');
  await expect(page.getByRole('status').filter({hasText:'Showing 30 of 70 workspace results'})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Export matching expenses CSV',exact:true}).click();
+ const file=await download;expect(file.suggestedFilename()).toBe('routino-matching-expenses.csv');
+ const exported=await readFile((await file.path())!,'utf8');
+ expect(exported.match(/Other purchase /g)).toHaveLength(70);
+ expect(exported).toContain('Other purchase 69');
+ expect(exported).not.toContain('Example train ticket');
+ await expect(page.getByRole('status').filter({hasText:'CSV download requested for 70 matching expense rows.'})).toBeVisible();
+
  await page.getByRole('button',{name:'Show more workspace results',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Showing 60 of 70 workspace results'})).toBeVisible();
  await page.getByRole('button',{name:'Show more workspace results',exact:true}).click();
@@ -60,6 +70,13 @@ test('global expense search opens the correct year and exact row without writes'
  await expect(target).toBeVisible();
  await expect(page.getByRole('region',{name:'Matching expense totals',exact:true})).toContainText('2 matching expense rows');
  await expect(page.getByRole('region',{name:'Matching expense totals',exact:true})).toContainText('₹246');
+ const crossYear=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Export matching expenses CSV',exact:true}).click();
+ const crossCsv=await readFile((await (await crossYear).path())!,'utf8');
+ expect(crossCsv).toContain('2025 Expense Journal');expect(crossCsv).toContain('2026 Expense Journal');
+ expect(crossCsv.match(/Example train ticket/g)).toHaveLength(2);
+ expect(crossCsv).not.toContain('Other purchase');
+
  await expect(page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2026 Expense Journal'})).toBeVisible();
  await page.getByRole('button',{name:/^Filters/}).click();
  await page.getByLabel('Minimum expense amount (₹)',{exact:true}).fill('123');

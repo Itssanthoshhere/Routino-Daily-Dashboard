@@ -35,3 +35,19 @@ assert(validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filter
 assert(!validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filters:{...f,datePreset:'unknown'}}]}));
 assert(!m({kind:'expense'},{...f,datePreset:'this-month'}));
 console.log('Passed: relative month/year ranges, January rollover, leap years, fixed-date compatibility, dynamic resolution and preset validation.');
+
+const {expenseSearchCsv}=load('lib/expenseSearchCsv.ts');
+const noteText='=SUM(A1:A2)\n'+'Full notes, "quoted" ₹ '.repeat(50);
+const sourceRow={id:'shared',year:2025,dateStr:'03/02/2025',item:'@Example',category:'+Travel',amount:0,income:42,notes:noteText};
+const exportJournals={'2025':{title:'2025 Journal',expenses:[sourceRow]},'2026':{title:'2026 Journal',expenses:[{...sourceRow,year:2026,amount:-5,notes:'Another year'}]}};
+const exportMatches=[{kind:'expense',journalKey:'2025',expenseId:'shared'},{kind:'expense',journalKey:'2026',expenseId:'shared'},{kind:'note',title:'secret unrelated text'}];
+const snapshot=JSON.stringify(exportJournals);
+const csv=expenseSearchCsv(exportMatches,exportJournals);
+assert(csv.startsWith('\uFEFF'));assert(csv.includes('"2025 Journal"'));assert(csv.includes('"2026 Journal"'));
+assert(csv.includes('"03/02/2025"'));assert(csv.includes('"\'@Example"'));assert(csv.includes('"\'+Travel"'));
+assert(csv.includes('"\'='+noteText.slice(1).replace(/"/g,'""')+'"'));
+assert(csv.includes(',0,42,'));assert(csv.includes(',-5,42,'));assert(!csv.includes('secret unrelated text'));
+assert.equal(JSON.stringify(exportJournals),snapshot);
+assert.throws(()=>expenseSearchCsv([{kind:'expense',journalKey:'missing',expenseId:'shared'}],exportJournals),/Search again/);
+assert(!expenseSearchCsv([{kind:'expense',journalKey:'2025',expenseId:'shared'}],{'2025':{title:'Example',expenses:[{...sourceRow,amount:NaN,income:Infinity}]}}).includes('NaN'));
+console.log('Passed: cross-journal CSV source identity, full multiline Unicode text, formula protection, separate numeric amounts, invalid-number blanks, unrelated-record exclusion and source preservation.');
