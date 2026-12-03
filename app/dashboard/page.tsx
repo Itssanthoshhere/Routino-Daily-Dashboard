@@ -3634,6 +3634,8 @@ export default function Home() {
         onAddLink={link=>{addQuickLink(addingReadingLink?{...link,readLater:true,readingStatus:"unread"}:link);setAddingReadingLink(false);}}
       />
       <CommandPalette
+        links={quickLinks}
+        onOpenSavedLink={id => { setSavedLinkRequest({id,token:Date.now()}); handleSelectNav("Saved for Later"); }}
         isOpen={showCommandPalette}
         onClose={() => setShowCommandPalette(false)}
         onNavigate={handleSelectNav}

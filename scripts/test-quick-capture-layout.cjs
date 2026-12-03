@@ -35,3 +35,8 @@ console.log('Passed: legacy layout preserves ordering/visibility, safe URLs and 
 const {savedLinkPlatform}=load('lib/savedLinks.ts');
 for (const [url,platform] of [['https://m.youtube.com/shorts/demo','YouTube'],['https://youtu.be/demo','YouTube'],['https://www.instagram.com/reel/demo','Instagram'],['https://www.linkedin.com/posts/demo','LinkedIn'],['https://lnkd.in/demo','LinkedIn'],['https://github.com/example/repo','GitHub'],['https://gist.github.com/example/demo','GitHub'],['https://github.com.evil.test/repo','Other links'],['https://example.test/youtube.com','Other links'],['javascript:alert(1)','Other links']]) assert.equal(savedLinkPlatform(url),platform);
 console.log('Passed: platform hostnames, subdomains, short links and lookalike rejection.');
+const {searchWorkspace}=load('lib/workspaceSearch.ts');
+const searchable={id:'saved-search',title:'Recipe idea',subtitle:'Try this weekend',url:'https://instagram.com/reel/example',available:true,iconName:'link',readLater:true,readingTags:['cooking']};
+for(const query of ['recipe','weekend','cooking','instagram.com'])assert.equal(searchWorkspace(query,[],[],[],undefined,[searchable])[0].id,searchable.id);
+assert.equal(searchWorkspace('recipe',[],[],[],undefined,[{...searchable,available:false}]).length,0);
+console.log('Passed: saved-link global title, note, tag and URL search.');
