@@ -27,6 +27,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { resolveSearchDates,amountRangeError,emptySearchFilters,hasSearchFilters,matchesSearchFilters,type SearchFilters } from "@/lib/searchFilters";
+import { expenseSearchCsv } from '@/lib/expenseSearchCsv';
 import { matchingExpenseTotals, searchWorkspace } from "@/lib/workspaceSearch";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
@@ -86,9 +87,10 @@ export function CommandPalette({
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [exportMessage,setExportMessage]=useState('');
   const [resultPages,setResultPages]=useState({key:'',workspace:0,tasks:0,events:0});
   const resultKey=JSON.stringify([query,filters]);
-  useEffect(()=>{setResultPages({key:resultKey,workspace:0,tasks:0,events:0});},[resultKey]);
+  useEffect(()=>{setResultPages({key:resultKey,workspace:0,tasks:0,events:0});setExportMessage('');},[resultKey]);
   const pages=resultPages.key===resultKey ? resultPages : {workspace:0,tasks:0,events:0};
   const workspaceLimit=30+pages.workspace*30;
   const taskLimit=(query.trim() || hasSearchFilters(filters) ? 20 : 4)+pages.tasks*20;
@@ -124,6 +126,16 @@ export function CommandPalette({
   );
   const workspaceResults = searchWorkspace(query, notes, subscriptions, recharges, filters, links, journals);
   const expenseTotals = matchingExpenseTotals(workspaceResults);
+  const exportExpenses=()=>{
+    if(!expenseTotals.count)return;
+    try {
+      const csv=expenseSearchCsv(workspaceResults,journals);
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      const anchor=document.createElement('a');anchor.href=url;anchor.download='routino-matching-expenses.csv';document.body.appendChild(anchor);
+      try {anchor.click();} finally {anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      setExportMessage(`CSV download requested for ${expenseTotals.count} matching expense rows. Check your download; records are unchanged.`);
+    } catch(error) {setExportMessage(error instanceof Error?error.message:'Expense export could not be created.');}
+  };
   const filteredEvents = events.filter((e) => matchesSearchFilters({kind:"event",date:(e.start?.date||e.start?.dateTime||"").slice(0,10),tags:e.tag?[e.tag]:[],status:e.source||"google"},filters) &&
     (e.summary || "").toLowerCase().includes(query.toLowerCase())
   );
@@ -369,7 +381,7 @@ export function CommandPalette({
             </div>
           )}
 
-          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p>{(expenseTotals.count > 0 || filters.kind === 'expense' || filters.minAmount || filters.maxAmount) && <section aria-label="Matching expense totals" className="my-2 rounded-xl border border-forest/15 bg-forest/5 p-3"><p className="text-xs font-semibold text-ink">{expenseTotals.count} matching expense {expenseTotals.count === 1 ? 'row' : 'rows'} · {new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(expenseTotals.total)}</p><p className="mt-1 text-[10px] leading-relaxed text-muted">Recorded expense amounts across all matches in loaded journals, including matches not yet displayed. Income fields are excluded. This is not a Summary-sheet or consolidated spending total; repeated entries across journals remain separate.{expenseTotals.missingAmounts ? ` ${expenseTotals.missingAmounts} rows lack a numeric amount and are excluded from the sum.` : ''}</p></section>}<div className="space-y-1">{workspaceResults.slice(0, workspaceLimit).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
+          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p>{(expenseTotals.count > 0 || filters.kind === 'expense' || filters.minAmount || filters.maxAmount) && <section aria-label="Matching expense totals" className="my-2 rounded-xl border border-forest/15 bg-forest/5 p-3"><p className="text-xs font-semibold text-ink">{expenseTotals.count} matching expense {expenseTotals.count === 1 ? 'row' : 'rows'} · {new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(expenseTotals.total)}</p><p className="mt-1 text-[10px] leading-relaxed text-muted">Recorded expense amounts across all matches in loaded journals, including matches not yet displayed. Income fields are excluded. This is not a Summary-sheet or consolidated spending total; repeated entries across journals remain separate.{expenseTotals.missingAmounts ? ` ${expenseTotals.missingAmounts} rows lack a numeric amount and are excluded from the sum.` : ''}</p>{expenseTotals.count>0&&<><button type="button" aria-label="Export matching expenses CSV" className="btn-theme mt-2 min-h-11 rounded-lg border border-line px-3 py-2 text-xs" onClick={exportExpenses}>Export expenses CSV ({expenseTotals.count})</button><p className="mt-1 text-[10px] text-muted">All matching rows across loaded journals, including results not yet displayed. Income is a separate column.</p></>}{exportMessage&&<p role="status" className="mt-2 text-xs text-ink">{exportMessage}</p>}</section>}<div className="space-y-1">{workspaceResults.slice(0, workspaceLimit).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
             if (item.kind === "expense") { if(onOpenExpense && item.journalKey && item.expenseId) onOpenExpense(item.journalKey,item.expenseId); else onOpenTrackerTab?.("expenses"); }
             else if (item.kind === "saved") { if(onOpenSavedLink) onOpenSavedLink(item.id); else onNavigate("Saved for Later"); }
             else if (item.kind === "note") { if (onOpenNote) onOpenNote(item.id); else onNavigate("Notes"); }
