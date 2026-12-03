@@ -27,6 +27,15 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const [deleting, setDeleting] = useState<QuickLink | null>(null);
     const [message, setMessage] = useState('');
     const [platform, setPlatform] = useState<SavedPlatform | 'all'>('all');
+    const [needsReview, setNeedsReview] = useState(false);
+    const [reviewDay, setReviewDay] = useState(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
+    useEffect(() => {
+        const refresh = () => setReviewDay(new Intl.DateTimeFormat('en-CA').format(new Date()));
+        const timer = setInterval(refresh, 30000);
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', refresh);
+        return () => { clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+    }, []);
     const [status, setStatus] = useState('all');
     const [tag, setTag] = useState('all');
     const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -43,11 +52,12 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     useEffect(() => {
         const link = focusRequest && links.find(item => item.id === focusRequest.id);
         if (!link) return;
-        setSearch(link.title); setPlatform('all'); setStatus('all'); setTag('all'); setFavouritesOnly(false);
+        setSearch(link.title); setNeedsReview(false); setPlatform('all'); setStatus('all'); setTag('all'); setFavouritesOnly(false);
     }, [focusRequest]);
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
-    const visible = readingLinks.filter(link => (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
+    const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
+    const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
     const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate({ ...link, readLater: true, readingStatus: value, read: value === 'read' });
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
@@ -62,6 +72,8 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     </div>
     <button type="button" onClick={onAdd} className={action}>Save link</button>
     </div>
+ <div role="group" aria-label="Saved link views" className="mt-4 flex flex-wrap gap-2"><button type="button" aria-pressed={!needsReview} className={action + (!needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => setNeedsReview(false)}>All saved</button><button type="button" aria-pressed={needsReview} className={action + (needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => { setNeedsReview(true); setStatus('all'); }}>Needs review <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
+    {needsReview && <p className="mt-2 text-[11px] leading-relaxed text-muted">Unreviewed links with reminders due today or overdue. Platform, search, tags and favourites still apply.</p>}
  <div className="mt-4 flex flex-wrap gap-2">
     <input aria-label="Search saved links" placeholder="Search title, notes or tags…" className="min-w-0 basis-full rounded-xl border border-line px-3 py-2 text-base sm:flex-1 sm:basis-auto sm:text-xs" value={search} onChange={e => setSearch(e.target.value)}/>
     <select aria-label="Reading status filter" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 py-1.5 !text-xs sm:flex-none" value={status} onChange={e => setStatus(e.target.value)}>{['all', 'unread', 'reading', 'read'].map(value => <option key={value} value={value}>{value === 'all' ? 'All statuses' : value === 'reading' ? 'Reviewing' : value === 'read' ? 'Reviewed' : 'To review'}</option>)}</select>
@@ -109,7 +121,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             </button>
             </div>
             </article>;
-        }) : <p className="rounded-xl bg-stone-50 p-4 text-xs text-muted">{readingLinks.length ? 'No links match these filters.' : 'Save a reel, post, video or article to review later.'}</p>}</div>
+        }) : <p className="rounded-xl bg-stone-50 p-4 text-xs text-muted">{readingLinks.length ? (needsReview ? 'No due links match this view. Future reminders and links without dates stay in All saved.' : 'No links match these filters.') : 'Save a reel, post, video or article to review later.'}</p>}</div>
  {editing && <form className="mt-4 space-y-3 rounded-xl border border-line p-4" onSubmit={event => { event.preventDefault(); try {
             const parsed = savedLinkUrl(editing.url);
             if (!parsed || !editing.title.trim() || (editing.readingReminderDate && !isSubscriptionDate(editing.readingReminderDate)) || duplicateSavedLink(links.filter(link => link.id !== editing.id), editing.url))
