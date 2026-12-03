@@ -4,7 +4,7 @@ import { BookOpen, Check, ExternalLink, Trash2, Star } from "lucide-react";
 import type { QuickLink } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
-import { duplicateSavedLink, savedLinkUrl } from "@/lib/savedLinks";
+import { duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
 export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, focusRequest }: {
@@ -26,6 +26,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const [tagDraft, setTagDraft] = useState('');
     const [deleting, setDeleting] = useState<QuickLink | null>(null);
     const [message, setMessage] = useState('');
+    const [platform, setPlatform] = useState<SavedPlatform | 'all'>('all');
     const [status, setStatus] = useState('all');
     const [tag, setTag] = useState('all');
     const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -42,11 +43,11 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     useEffect(() => {
         const link = focusRequest && links.find(item => item.id === focusRequest.id);
         if (!link) return;
-        setSearch(link.title); setStatus('all'); setTag('all'); setFavouritesOnly(false);
+        setSearch(link.title); setPlatform('all'); setStatus('all'); setTag('all'); setFavouritesOnly(false);
     }, [focusRequest]);
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
-    const visible = readingLinks.filter(link => (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
+    const visible = readingLinks.filter(link => (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
     const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate({ ...link, readLater: true, readingStatus: value, read: value === 'read' });
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
@@ -68,6 +69,8 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     <option value="all">All tags</option>{tags.map(value => <option key={value} value={value}>#{value}</option>)}</select>
     <button type="button" aria-pressed={favouritesOnly} className={action + (favouritesOnly ? ' bg-red-50 text-forest' : '')} onClick={() => setFavouritesOnly(!favouritesOnly)}>Favourites</button>
     </div>
+ <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
+ <p role="status" className="mt-2 text-[11px] text-muted">{visible.length} of {readingLinks.length} saved links shown</p>
  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
  <div className="mt-3 space-y-2">{visible.length ? visible.map(link => {
             const currentStatus = readingStatus(link, legacyRead.includes(link.id));
@@ -83,7 +86,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             <a href={link.url} target="_blank" rel="noreferrer" className={`break-words text-xs font-semibold hover:underline ${done ? 'text-muted line-through' : 'text-ink'}`}>{link.title}<ExternalLink size={11} className="ml-1 inline"/>
             </a>
             <p className="mt-1 break-words text-xs text-muted">{link.subtitle}</p>
-            <p className="mt-1 text-[10px] text-muted">{savedLinkUrl(link.url)?.hostname}</p>
+            <p className="mt-1 text-[10px] text-muted">{savedLinkPlatform(link.url)} · {savedLinkUrl(link.url)?.hostname}</p>
             {link.readingReminderDate && <p className="mt-2 text-[11px] text-forest">Reminder: {link.readingReminderDate}{done ? ' · paused while reviewed' : ''}</p>}
             <p className="mt-1 text-[10px] text-muted">{minutes ? `${minutes} min estimated` : 'Open in the original app or website'}</p>
             <div className="mt-2 flex flex-wrap gap-1">{(link.readingTags || []).map(value => <button type="button" key={value} className="rounded-md bg-stone-100 px-2 py-1 text-[10px] text-muted" onClick={() => setTag(value)}>#{value}</button>)}</div>

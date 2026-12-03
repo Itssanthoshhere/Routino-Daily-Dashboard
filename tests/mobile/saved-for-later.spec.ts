@@ -95,6 +95,15 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.workspacePreferences[0]).toEqual({ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] });
   expect(externalRequests.some(host => /instagram|youtube/.test(host))).toBe(false);
   await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  const platforms = page.getByRole('group', { name: 'Saved link platforms', exact: true });
+  await platforms.getByRole('button', { name: /^Instagram/ }).click();
+  await expect(page.getByRole('link', { name: 'Example recipe', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toHaveCount(0);
+  await platforms.getByRole('button', { name: /^YouTube/ }).click();
+  await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  await platforms.getByRole('button', { name: /^LinkedIn/ }).click();
+  await expect(page.getByText('No links match these filters.', { exact: true })).toBeVisible();
+  await platforms.getByRole('button', { name: /^All platforms/ }).click();
   await page.getByRole('textbox', { name: 'Search saved links', exact: true }).fill('Example ');
   await page.getByRole('button', { name: 'Select visible unreviewed', exact: true }).click();
   await page.getByRole('button', { name: 'Mark selected reviewed', exact: true }).click();

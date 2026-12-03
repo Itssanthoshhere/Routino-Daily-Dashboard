@@ -31,3 +31,7 @@ assert.equal(savedLinkUrl('https://user:password@example.test'),null);
 assert.equal(savedLinkKey('https://www.instagram.com/reel/example/?igsh=abc&utm_source=share'),'https://www.instagram.com/reel/example');
 assert(duplicateSavedLink([{id:'keep',url:'https://www.instagram.com/reel/example/'}],'https://www.instagram.com/reel/example/?igsh=xyz'));
 console.log('Passed: legacy layout preserves ordering/visibility, safe URLs and shared-link duplicate detection.');
+
+const {savedLinkPlatform}=load('lib/savedLinks.ts');
+for (const [url,platform] of [['https://m.youtube.com/shorts/demo','YouTube'],['https://youtu.be/demo','YouTube'],['https://www.instagram.com/reel/demo','Instagram'],['https://www.linkedin.com/posts/demo','LinkedIn'],['https://lnkd.in/demo','LinkedIn'],['https://github.com/example/repo','GitHub'],['https://gist.github.com/example/demo','GitHub'],['https://github.com.evil.test/repo','Other links'],['https://example.test/youtube.com','Other links'],['javascript:alert(1)','Other links']]) assert.equal(savedLinkPlatform(url),platform);
+console.log('Passed: platform hostnames, subdomains, short links and lookalike rejection.');
