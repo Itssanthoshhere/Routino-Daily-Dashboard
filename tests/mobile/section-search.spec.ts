@@ -9,6 +9,8 @@ test.beforeEach(async({page})=>{
 });
 test('task project and hashtag matches show context counts and clear without saving',async({page})=>{
  await page.goto('/dashboard?tab=tasks');const search=page.getByRole('textbox',{name:'Search tasks',exact:true});
+ await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='search-task'),account)).toBe(true);
+ await expect(page.getByText('Example task',{exact:true})).toBeVisible();
  await search.fill(' Orbit ');await expect(page.getByRole('status').filter({hasText:'1 matching task'})).toBeVisible();
  await expect(page.locator('mark').filter({hasText:'Orbit'})).toBeVisible();
  await search.fill('#college');await expect(page.locator('mark').filter({hasText:'#college'})).toBeVisible();

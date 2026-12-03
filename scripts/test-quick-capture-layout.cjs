@@ -85,3 +85,13 @@ for(const query of ['train','weekend','travel','123','2027-01-02'])assert(search
 assert.equal(new Set(searchWorkspace('ticket',[],[],[],undefined,[],{'2027':expenseJournal,'2026':otherJournal}).map(row=>row.id)).size,2);
 assert.equal(searchWorkspace('ticket',[],[],[],{kind:'expense',from:'2027-01-01',to:'2027-01-31',tag:'',status:'',attachment:'all'},[],{'2027':expenseJournal,'2026':otherJournal}).length,1);
 console.log('Passed: expense item, note, category, amount/date search, cross-journal IDs and date filters.');
+
+const grouped=[{id:'done',readingStatus:'read',pinned:true,savedAt:999},{id:'open',readingStatus:'unread',savedAt:1},{id:'legacy-done',pinned:true,savedAt:1000},{id:'active',readingStatus:'reading',pinned:true,savedAt:2}];
+for(const order of ['priority','newest','oldest']) {
+ const sorted=[...grouped].sort((a,b)=>compareSavedLinks(a,b,order,['legacy-done']));
+ assert.deepEqual(new Set(sorted.slice(0,2).map(x=>x.id)),new Set(['open','active']));
+ assert.equal(sorted[0].id,'active');
+ assert.deepEqual(new Set(sorted.slice(2).map(x=>x.id)),new Set(['done','legacy-done']));
+}
+assert.equal(compareSavedLinks({id:'a',readingStatus:'unread'},{id:'b',readingStatus:'read',pinned:true},'priority'),-1);
+console.log('Passed: reviewed links follow active links for every sort, including legacy review state and pinned reviewed records.');

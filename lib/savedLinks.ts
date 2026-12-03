@@ -1,3 +1,4 @@
+import { readingStatus } from '@/lib/noteOrganization';
 import type { QuickLink } from '@/types/dashboard';
 /** Accept external web links only; never fetch third-party content. */
 export function savedLinkUrl(value: string): URL | null {
@@ -45,7 +46,9 @@ export function previewSavedLinkImport(text: string, existing: QuickLink[]) {
 }
 
 export type SavedLinkSort = 'priority' | 'newest' | 'oldest';
-export function compareSavedLinks(a: QuickLink, b: QuickLink, order: SavedLinkSort): number {
+export function compareSavedLinks(a: QuickLink, b: QuickLink, order: SavedLinkSort, legacyRead: readonly string[] = []): number {
+  const reviewed = Number(readingStatus(a, legacyRead.includes(a.id)) === 'read') - Number(readingStatus(b, legacyRead.includes(b.id)) === 'read');
+  if (reviewed) return reviewed;
   const pin = Number(!!b.pinned) - Number(!!a.pinned);
   if (pin) return pin;
   if (order === 'priority') return Number(!!b.readingFavourite) - Number(!!a.readingFavourite);
