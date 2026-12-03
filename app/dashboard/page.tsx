@@ -1,5 +1,6 @@
 "use client";
 import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
+import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { WhatsNew } from "@/components/WhatsNew";
 import { nextTimeAuditPreference, validTimeAuditCategories, type TimeAuditPreference } from "@/lib/timeAuditPreferences";
 import { withManualTrackers, isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
@@ -2487,7 +2488,7 @@ export default function Home() {
               onOpenTask={handleOpenExistingTask}
             />
           ) : activeNav === "Saved for Later" ? (
-            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? {...link, readLater:true, readingStatus:"read", read:true} : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
+            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
           ) : activeNav === "Recycle Bin" ? (
             <div className="mx-auto w-full max-w-4xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Recycle Bin</h1><p className="mt-2 text-sm text-muted">Recover deleted records from your workspace without replacing newer data.</p></div><RecycleBin email={liveData?.user?.email} expanded /></div>
           ) : activeNav === "Notes" ? (
@@ -3365,7 +3366,7 @@ export default function Home() {
                     Adjust your plan & timer <ArrowRight size={12} className="ml-1 inline" />
                   </button>
                 </section>)},
-{id:"reading",content:(<ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? {...link, readLater:true, readingStatus:"read", read:true} : link))} links={quickLinks} onAdd={() => setShowSavedLink(true)} onDelete={id => {
+{id:"reading",content:(<ReadLaterPanel onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} links={quickLinks} onAdd={() => setShowSavedLink(true)} onDelete={id => {
                   const next = quickLinks.filter(item => item.id !== id);
                   updateQuickLinks(next);
                 }} onUpdate={link => {

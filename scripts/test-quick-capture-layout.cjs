@@ -54,3 +54,13 @@ assert.deepEqual([...dated].sort((a,b)=>compareSavedLinks(a,b,'newest')).map(x=>
 assert.deepEqual([...dated].sort((a,b)=>compareSavedLinks(a,b,'oldest')).map(x=>x.id),['pin','old','new','legacy']);
 assert.equal(dated[0].savedAt,undefined);
 console.log('Passed: date sorting, pinned priority and undated legacy preservation.');
+const {withSavedLinkStatus,validSavedLinkHistory}=load('lib/savedLinkHistory.ts');
+const historical={id:'history',readingStatus:'unread'};
+const reviewed=withSavedLinkStatus(historical,'read',100);
+assert.deepEqual(reviewed.readingHistory,[{at:100,status:'read'}]);
+assert.strictEqual(withSavedLinkStatus(reviewed,'read',200),reviewed);
+assert.equal(withSavedLinkStatus(reviewed,'unread',300).readingHistory.length,2);
+assert.equal(historical.readingHistory,undefined);
+assert(!validSavedLinkHistory([{at:-1,status:'read'}]));
+assert.equal(withSavedLinkStatus({...historical,readingHistory:Array(200).fill({at:1,status:'unread'})},'read',500).readingHistory.length,200);
+console.log('Passed: review history, no-op preservation, reopening, bounds and no invented legacy dates.');

@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
+import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { SavedLinkImport } from "@/components/SavedLinkImport";
 import { SavedLinkTask } from "@/components/SavedLinkTask";
 import type { QuickLink, Task } from "@/types/dashboard";
@@ -65,7 +66,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
     const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
     const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder));
-    const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate({ ...link, readLater: true, readingStatus: value, read: value === 'read' });
+    const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate(withSavedLinkStatus(link, value, Date.now(), legacyRead.includes(link.id)));
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
     <div className="flex items-center gap-2">
@@ -118,6 +119,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             <Star size={14} fill={link.readingFavourite ? 'currentColor' : 'none'}/>
             </button>
             </div>
+            <details className="mt-3 text-[11px] text-muted"><summary className="min-h-11 cursor-pointer py-3">Review history ({link.readingHistory?.length || 0})</summary>{link.readingHistory?.length ? <ol className="max-h-40 overflow-y-auto space-y-2">{[...link.readingHistory].reverse().map((entry,index)=><li key={`${entry.at}:${index}`}>{entry.status === 'read' ? 'Reviewed' : entry.status === 'reading' ? 'Reviewing' : 'Reopened'} · {new Date(entry.at).toLocaleString()}</li>)}</ol> : <p>No recorded review history. Earlier dates are unknown.</p>}</details>
             <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
             <select aria-label={`Reading status for ${link.title}`} value={currentStatus} onChange={e => updateStatus(link, e.target.value as 'unread' | 'reading' | 'read')} className="mr-auto rounded-lg border border-line bg-white px-2 py-1.5 text-[11px]">
             <option value="unread">To review</option>
