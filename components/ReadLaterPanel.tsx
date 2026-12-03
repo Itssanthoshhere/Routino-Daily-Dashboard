@@ -1,4 +1,5 @@
 "use client";
+import {SavedLinkBulkReminders} from '@/components/SavedLinkBulkReminders';
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
 import { savedLinksCsv, savedLinksMarkdown } from "@/lib/savedLinkExport";
@@ -13,7 +14,7 @@ import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganizatio
 import { useSavedLinkView } from '@/hooks/useSavedLinkView';
 import { defaultSavedLinkView } from '@/lib/savedLinkView';
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, onImport, tasks, onCreateTask, onOpenTask, focusRequest }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, onBulkReminders, onImport, tasks, onCreateTask, onOpenTask, focusRequest }: {
     links: QuickLink[];
     onImport: (links: QuickLink[]) => void;
     tasks: Task[];
@@ -24,6 +25,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     onUpdate: (link: QuickLink) => void;
     onDelete: (id: string) => void;
     onBulkReview: (ids: string[]) => void;
+    onBulkReminders: (ids:string[],date:string)=>void;
 }) {
     const account = useContext(AccountStorageContext);
     const storage = useAccountStorage();
@@ -106,6 +108,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
  <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
  <div className="mt-2 flex flex-wrap items-center gap-2"><p className="text-[10px] text-muted">View remembered for this account on this browser. Search text and selections are temporary.</p><button type="button" className={action} onClick={()=>{updateView(defaultSavedLinkView);setSearch('');setSelected([]);}}>Reset view</button></div>{viewError&&<p role="status" className="mt-2 text-xs text-red-700">{viewError}</p>}
  <p role="status" className="mt-2 text-[11px] text-muted">{visible.length} of {readingLinks.length} saved links shown</p>
+ <div className="mt-3"><SavedLinkBulkReminders links={visible.filter(link=>selected.includes(link.id))} onApply={onBulkReminders}/></div>
  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
  <div className="mt-2 flex flex-wrap gap-2"><button type="button" className={action} disabled={!visible.length} onClick={() => setSelected(visible.map(link => link.id))}>Select all visible</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('md')}>Export selected Markdown</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('csv')}>Export selected CSV</button></div>
  <div className="mt-3 space-y-2">{visible.length ? visible.map(link => {

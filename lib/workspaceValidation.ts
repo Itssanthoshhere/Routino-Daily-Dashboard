@@ -43,7 +43,7 @@ export function validTask(v: unknown, template = false): boolean {
 }
 export function validNote(v: unknown): boolean {
   return record(v) && validNoteVersions(v.versions,!!v.isEncrypted || typeof v.content === "string" && isEncryptedPayload(v.content)) && optional(v.references, validNoteReferences) && nonempty(v.id) && text(v.title) && text(v.content) && timestamp(v.updatedAt) && optional(v.createdAt, timestamp)
-    && optionalBool(v.pinned) && optionalBool(v.isEncrypted) && optional(v.color, text) && optional(v.priority, text)
+    && optionalBool(v.archived) && optionalBool(v.pinned) && optionalBool(v.isEncrypted) && optional(v.color, text) && optional(v.priority, text)
     && optional(v.images, strings) && optional(v.imageUrl, text)
     && optional(v.checklist, x => Array.isArray(x) && x.every(y => record(y) && nonempty(y.id) && text(y.text) && typeof y.done === "boolean"));
 }

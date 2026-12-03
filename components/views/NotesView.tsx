@@ -364,6 +364,7 @@ export function NotesView({
   const handledSearchRequest = useRef<typeof searchRequest>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<"all" | KeepNotePriority>("all");
+  const [archiveView,setArchiveView]=useState('active');
   const [sortBy, setSortBy] = useState<"custom" | "priority" | "newest">("custom");
 
   // Drag and Drop State
@@ -1077,6 +1078,7 @@ export function NotesView({
     const note = notes.find(item => item.id === searchRequest.id);
     if (!note || note.isEncrypted) return;
     handledSearchRequest.current = searchRequest;
+    setArchiveView('all');
     setSearchQuery(note.title || "");
     setSelectedTag(null);
     setPriorityFilter("all");
@@ -1313,6 +1315,7 @@ export function NotesView({
 
   // Filter and sort notes
   let processedNotes = notes.filter((n) => {
+    if(archiveView==='active'&&n.archived||archiveView==='archived'&&!n.archived)return false;
     const document = noteSearchDocument(n, Boolean(sessionPin), decryptedCache[n.id]);
     const matchesSearch = noteSearchMatches(document, searchQuery);
     const matchesPriority =
@@ -1530,6 +1533,7 @@ export function NotesView({
             </select>
           </div>
 
+          <label className="text-[11px]">Note view<select aria-label="Note archive filter" value={archiveView} onChange={e=>setArchiveView(e.target.value)} className="ml-2 min-h-11 rounded-lg border border-line bg-white p-2"><option value="active">Active notes</option><option value="archived">Archived notes</option><option value="all">All notes</option></select></label>
           {/* Private Notes Security Control */}
           {!hasConfiguredVault ? (
             <button
@@ -2753,6 +2757,7 @@ export function NotesView({
           <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-4 flex flex-col sidebar-scroll">
             <NoteVersionHistory key={editingNote.id} note={notes.find(note=>note.id===editingNote.id)||editingNote} pin={sessionPin} onRestore={async value=>{if(await saveCurrentNoteChanges(false)!==true)throw new Error('Save current draft first');setEditingNote(current=>current?{...current,title:value.title??current.title}:current);setEditDecryptedContent(value.text||'');setEditDecryptedChecklist(value.checklist||[]);setEditImages(value.images|| (value.imageUrl?[value.imageUrl]:[]));setActiveTab('edit');}} />
             {!editIsEncrypted && (activeTab === "edit" ? <NoteReferenceEditor value={editingNote.references || []} onChange={references=>setEditingNote({...editingNote,references})} /> : <NoteReferenceChips references={editingNote.references} />)}
+            <button type="button" className="btn-theme my-2 min-h-11 self-start rounded-lg border border-line bg-white px-3 text-xs" onClick={async()=>{if(await saveCurrentNoteChanges(false)!==true)return;const archived=!(notes.find(n=>n.id===editingNote.id)?.archived);onUpdateNote(editingNote.id,{archived});setEditingNote(current=>current?{...current,archived}:current);}}>{(notes.find(n=>n.id===editingNote.id)||editingNote).archived?'Unarchive note':'Archive note'}</button>
             {/* Attached Images Gallery in Edit Modal */}
             {editImages.length > 0 && (
               <div className="mb-4 space-y-2 shrink-0">

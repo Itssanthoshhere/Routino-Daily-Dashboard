@@ -212,6 +212,8 @@ Task focus events are created in your primary Google Calendar with a linked work
 
 ## 📝 Notes and linked records
 
+**Archive notes:** Open a note → Archive note. Use Note view to switch between Active, Archived and All notes; Unarchive restores a note to the active list. Archiving uses existing account sync and Undo, retains content/version history, and does not delete notes. Global search still includes archived ordinary notes and opens them directly; locked-note search protections remain unchanged.
+
 **Version history:** Open a note → Version history → Preview, then explicitly **Use this version in editor** to restore earlier text, checklist and image references. The current draft saves first; normal autosave and Undo apply. New edits retain up to 20 versions within 500 KB per note, with oversized snapshots skipped. Earlier history is not invented. Vault versions contain encrypted payloads and require the current PIN for preview; encrypted versions restore body/checklist/images while retaining the current title. PIN changes re-encrypt recorded vault versions. Changing a note's lock state clears its version history to prevent retaining plaintext in a locked note.
 
 
@@ -225,11 +227,15 @@ Open **Q → microphone** to dictate into Task, Note, or Scratchpad, then review
 
 ### Saved for Later
 
+**Bulk reminder dates:** Select links in the full Saved for Later section → Set selected reminders → choose a date (blank clears) → Review reminder changes → Confirm. Only selected, currently visible links change; reviewed links remain reviewed and do not alert. Workspace Undo restores prior dates. Changed selections/records require a fresh review.
+
 Overview shows a compact summary with review counts, one next-to-review link, and shortcuts to save a link or open the full section. Filters, imports, history, bulk actions and the complete list stay in the dedicated Saved for Later sidebar section.
 
 Save Instagram reels and posts, videos, articles or any HTTP/HTTPS link from the sidebar or Quick Capture → Save link. Add an optional title, a note and tags; filter or favourite items and move them through To review, Reviewing and Reviewed. Reviewed links can be reopened. Select links (including reviewed items) and export the current visible selection as Markdown or formula-safe CSV. Exports include saved URLs and text, not the original media, and never change records. Weekly Review shows recorded saves, currently reviewed links from this week and overdue reminder counts, with a shortcut back to the list. Review history records future status changes with timestamps (up to 200 recent events per link); earlier history stays unknown and Undo restores the previous record. **Needs review** shows unreviewed links with reminder dates due today or overdue, using your local day and existing filters; pinned links remain first. Future reminders and undated links remain in All saved. Platform, status, tag, Needs review, favourites and sort controls are remembered per account on this browser. **Reset view** restores defaults; search text and selections stay temporary. Opening a link from global search or a reminder temporarily reveals it without overwriting your remembered view. These view settings do not sync across devices. Reviewed links appear below unreviewed links in every sort. Pin important links to keep them above other matches within their review group; unpinning restores the usual favourite/order ranking. Pins share the existing Quick Link record and account sync. Choose Newest first or Oldest first to sort timestamped saves beneath pinned items; legacy records stay undated and follow dated items. Existing records are never assigned fabricated dates. Select links individually or select visible unreviewed items, then confirm **Mark selected reviewed**. Only the current filtered selection changes; workspace Undo restores previous states. Existing Read Later records remain available and saved links use the normal account sync path. Only links and your text are saved: content opens in its original app or website, and private posts still require access there. Duplicate links are flagged before saving. **Import links** accepts pasted messages or URLs, previews up to 100 links, skips saved/repeated URLs, and saves only confirmed checked items. Imports use the existing sync and Undo path. **Create task** previews a task title and optional deadline with the source link attached. Existing tasks with the same link open instead of creating duplicates; saving a task does not mark the link reviewed. Global search also finds saved-link titles, notes, tags and URLs and opens the matching item. Platform chips filter Instagram, YouTube, LinkedIn, GitHub or Other links using the parsed hostname, with counts and no external content requests. The installed-app manifest includes a Saved for Later shortcut where the operating system/browser supports shortcut menus. Use **7** outside text fields or search **Saved for Later** in the command palette to open it. Set **Remind me on** when saving or editing to add an optional date to the existing Reminders inbox; clear it to remove the reminder. Reviewed items do not alert. Dates use the local calendar day. Browser alerts require existing notification permission/settings and Routino open; missed dates remain in the inbox without automatic daily browser nudges. Reminder dates sync with the link; browser notification enablement remains device-specific.
 
 Editing supports title, URL, notes, tags and optional article text for a reading-time estimate (200 words/minute). Confirmed deletion removes the shared Quick Link too. No article contents or social previews are fetched.
+
+Overview Quick Links hides reviewed Saved for Later items without deleting their shared records; reopening an item makes its shortcut eligible again. Manage still retains the complete link records.
 
 **Quick Links → Manage** supports title/URL edits, pinning, moving links up/down, and confirmed removal. Pinned links appear first; saved order and removals persist through workspace sync. Saved for Later shares the same link records.
 
@@ -272,6 +278,14 @@ Single-key shortcuts apply outside text fields. Use the sidebar for Recycle Bin 
 
 ## 🔁 Tasks and repeating schedules
 
+**Daily workload:** Tasks → Today’s workload shows estimated minutes for unfinished tasks due today (plus undated tasks explicitly marked Today), missing estimates, and remaining gaps within your focus hours from loaded calendars. It merges overlapping events, respects buffers and all-day blocks, and labels incomplete coverage; it never books or reschedules work. Estimates are whole-task amounts, without subtracting recorded sessions.
+
+**Project effort:** Tasks → Project groups adds estimates for unfinished tasks, missing estimates and recorded focus across each project's current task records. Completed-task focus stays in the recorded total; estimates are not treated as remaining effort.
+
+**Opportunity stages:** Tasks → Opportunity stages groups opportunity-tagged tasks by application stage, with a due/overdue follow-up filter. Open a role to review it in Tasks; no stage, date or completion changes automatically.
+
+**Focus history:** Focus timer → Completed focus sessions supports title/task-ID search and inclusive local-date filters, with totals and formula-safe CSV export of all matching valid sessions. Session records are unchanged.
+
 **Estimated effort:** Add/Edit task → Estimated effort accepts optional 1–360 whole minutes. Task cards compare the estimate with recorded completed focus sessions across that task's history. In Focus timer → Find focus time in Calendar, select the task and **Use task estimate** to size suggestions; review and approve any booking separately. Estimates never create sessions or change deadlines.
 
 **Weekly focus goal:** Open the focus timer → Weekly focus goal, enter minutes and Save weekly goal. Overview → Weekly review compares completed timer minutes against the goal from Monday through now in your local timezone. Calendar bookings, breaks and stopped timers are excluded. Clear and save the goal field to remove the target. Goals use existing account focus-preference sync.
@@ -298,6 +312,8 @@ Create or edit tasks with a due date, priority, checklist, and optional repeat s
 A repeating task requires a due date. Turning repeat off stops future generation. These schedules do not create operating-system notifications or external reminders.
 
 ### Optional browser reminders
+
+**Quiet hours & private text:** Preferences → Browser reminders → Quiet hours & private notification text. Save local start/end times and optionally hide record names in browser alerts. The range may cross midnight; equal times mean quiet all day. Quiet items are not marked delivered and only still-eligible reminders can appear later while the app is open. In-app reminders and source dates remain unchanged. Settings are scoped to this account on this browser and do not enable notification permission.
 
 Enable **Preferences → General → Browser reminders** to request notification permission. The preference is account-scoped on this browser; other devices need their own permission. Task due/overdue and renewal alerts require an open Routino tab and loaded workspace data. Date-only tasks are due that day; timed tasks wait until their due time. Alerts are deduplicated per item/day, with at most one delivery per minute after startup. Browser/OS settings may suppress delivery, and titles may appear on the lock screen. No background push service is configured.
 
