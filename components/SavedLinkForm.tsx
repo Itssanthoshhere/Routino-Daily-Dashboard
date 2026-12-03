@@ -20,7 +20,7 @@ export function SavedLinkForm({ links, onSave, onCancel }: { links: QuickLink[];
     if (!parsed) { setError('Enter a complete HTTP or HTTPS link without embedded credentials.'); return; }
     if (reminderDate && !isSubscriptionDate(reminderDate)) { setError('Choose a valid reminder date.'); return; }
     if (duplicate) { setError('This link is already in your workspace.'); return; }
-    onSave({ id: `saved-${crypto.randomUUID()}`, title: title.trim() || parsed.hostname.replace(/^www\./, ''), url: parsed.href, subtitle: notes.trim(), iconName: 'link', available: true, readLater: true, readingStatus: 'unread', read: false, readingTags: readingTags(tags), ...(reminderDate ? { readingReminderDate: reminderDate } : {}) });
+    onSave({ id: `saved-${crypto.randomUUID()}`, title: title.trim() || parsed.hostname.replace(/^www\./, ''), url: parsed.href, subtitle: notes.trim(), savedAt: Date.now(), iconName: 'link', available: true, readLater: true, readingStatus: 'unread', read: false, readingTags: readingTags(tags), ...(reminderDate ? { readingReminderDate: reminderDate } : {}) });
   }}>
     <p className="text-xs leading-relaxed text-muted">Save a reel, post, video or article to review later. Links open in the original app or website; private posts still need access there.</p>
     <label className="block text-xs font-medium">Link<input autoFocus required type="url" maxLength={4000} value={url} onChange={event => { setUrl(event.target.value); setError(''); }} placeholder="https://www.instagram.com/reel/…" className={field} /></label>

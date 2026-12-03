@@ -1,14 +1,16 @@
 import {emptySearchFilters,matchesSearchFilters,searchDate,type SearchFilters} from "@/lib/searchFilters";
+import { isReadingLink, readingStatus } from "@/lib/noteOrganization";
 import { isEncryptedPayload } from "@/lib/crypto";
-import type { KeepNote } from "@/types/dashboard";
+import type { KeepNote, QuickLink } from "@/types/dashboard";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 
-export type WorkspaceSearchResult = { id: string; title: string; detail: string; kind: "note" | "subscription" | "recharge" };
-export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters): WorkspaceSearchResult[] {
+export type WorkspaceSearchResult = { id: string; title: string; detail: string; kind: "note" | "subscription" | "recharge" | "saved" };
+export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = []): WorkspaceSearchResult[] {
   const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length && filters === emptySearchFilters) return [];
   const rows: (WorkspaceSearchResult & {date?:string;tags?:string[];status?:string;attachment?:boolean})[] = [
+    ...links.filter(isReadingLink).map(link => ({id:link.id,title:link.title,detail:[link.subtitle,link.url,...(link.readingTags || [])].join(" "),date:searchDate(link.savedAt),tags:link.readingTags,status:readingStatus(link),kind:"saved" as const})),
     // Never index encrypted text, including ciphertext or locked note titles.
     ...notes.filter(note => !note.isEncrypted && !isEncryptedPayload(note.content)).map(note => ({ id: note.id, title: note.title || "Untitled note", detail: [note.content, ...(note.checklist || []).map(item => item.text)].join(" "), date:searchDate(note.updatedAt),status:note.pinned?"pinned":"unpinned",attachment:!!(note.imageUrl||note.images?.length),kind: "note" as const })),
     ...subscriptions.map(item => ({ id: item.id, title: item.name, detail: `${item.planName || ""} ${item.amount} ${item.currency} ${item.category} ${item.notes} ${item.renewalDate} ${item.status}`, date:item.renewalDate,tags:[item.category],status:item.status,attachment:!!item.documents?.length,kind: "subscription" as const })),

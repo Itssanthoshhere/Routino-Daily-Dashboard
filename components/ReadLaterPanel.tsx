@@ -1,14 +1,20 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
-import type { QuickLink } from "@/types/dashboard";
+import { SavedLinkImport } from "@/components/SavedLinkImport";
+import { SavedLinkTask } from "@/components/SavedLinkTask";
+import type { QuickLink, Task } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
-import { duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
+import { compareSavedLinks, type SavedLinkSort, duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, focusRequest }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, onImport, tasks, onCreateTask, onOpenTask, focusRequest }: {
     links: QuickLink[];
+    onImport: (links: QuickLink[]) => void;
+    tasks: Task[];
+    onCreateTask: (task: Omit<Task, "id" | "checked" | "createdAt">) => void;
+    onOpenTask: (id: string) => void;
     focusRequest?: { id: string; token: number };
     onAdd: () => void;
     onUpdate: (link: QuickLink) => void;
@@ -36,6 +42,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
         document.addEventListener('visibilitychange', refresh);
         return () => { clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
     }, []);
+    const [sortOrder, setSortOrder] = useState<SavedLinkSort>('priority');
     const [status, setStatus] = useState('all');
     const [tag, setTag] = useState('all');
     const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -57,7 +64,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const readingLinks = useMemo(() => links.filter(isReadingLink), [links]);
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
     const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
-    const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(!!b.readingFavourite) - Number(!!a.readingFavourite));
+    const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder));
     const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate({ ...link, readLater: true, readingStatus: value, read: value === 'read' });
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
@@ -70,7 +77,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     <p className="mt-1 text-[11px] text-muted">{readingLinks.length} saved reels, posts, videos and links</p>
     </div>
     </div>
-    <button type="button" onClick={onAdd} className={action}>Save link</button>
+    <div className="flex flex-wrap justify-end gap-2"><SavedLinkImport links={links} onImport={onImport}/><button type="button" onClick={onAdd} className={action}>Save link</button></div>
     </div>
  <div role="group" aria-label="Saved link views" className="mt-4 flex flex-wrap gap-2"><button type="button" aria-pressed={!needsReview} className={action + (!needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => setNeedsReview(false)}>All saved</button><button type="button" aria-pressed={needsReview} className={action + (needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => { setNeedsReview(true); setStatus('all'); }}>Needs review <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
     {needsReview && <p className="mt-2 text-[11px] leading-relaxed text-muted">Unreviewed links with reminders due today or overdue. Platform, search, tags and favourites still apply.</p>}
@@ -79,6 +86,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     <select aria-label="Reading status filter" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 py-1.5 !text-xs sm:flex-none" value={status} onChange={e => setStatus(e.target.value)}>{['all', 'unread', 'reading', 'read'].map(value => <option key={value} value={value}>{value === 'all' ? 'All statuses' : value === 'reading' ? 'Reviewing' : value === 'read' ? 'Reviewed' : 'To review'}</option>)}</select>
     <select aria-label="Reading tag filter" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 py-1.5 !text-xs sm:flex-none" value={tag} onChange={e => setTag(e.target.value)}>
     <option value="all">All tags</option>{tags.map(value => <option key={value} value={value}>#{value}</option>)}</select>
+    <select aria-label="Sort saved links" value={sortOrder} onChange={event=>setSortOrder(event.target.value as SavedLinkSort)} className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 py-1.5 !text-xs sm:flex-none"><option value="priority">Pinned & favourites</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
     <button type="button" aria-pressed={favouritesOnly} className={action + (favouritesOnly ? ' bg-red-50 text-forest' : '')} onClick={() => setFavouritesOnly(!favouritesOnly)}>Favourites</button>
     </div>
  <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
@@ -99,6 +107,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             </a>
             <p className="mt-1 break-words text-xs text-muted">{link.subtitle}</p>
             <p className="mt-1 text-[10px] text-muted">{savedLinkPlatform(link.url)} · {savedLinkUrl(link.url)?.hostname}</p>
+            <p className="mt-1 text-[10px] text-muted">{link.savedAt !== undefined ? `Saved ${new Date(link.savedAt).toLocaleDateString()}` : 'Saved date unavailable'}</p>
             {link.pinned && <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-forest"><Pin size={10} aria-hidden="true"/>Pinned</span>}
             {link.readingReminderDate && <p className="mt-2 text-[11px] text-forest">Reminder: {link.readingReminderDate}{done ? ' · paused while reviewed' : ''}</p>}
             <p className="mt-1 text-[10px] text-muted">{minutes ? `${minutes} min estimated` : 'Open in the original app or website'}</p>
@@ -115,6 +124,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
             <option value="reading">Reviewing</option>
             <option value="read">Reviewed</option>
             </select>
+            <SavedLinkTask link={link} tasks={tasks} onCreate={onCreateTask} onOpen={onOpenTask}/>
             <button type="button" className={action} onClick={() => { setEditing(link); setTagDraft((link.readingTags || []).join(', ')); setMessage(''); }}>Edit</button>
             <button type="button" aria-label={`Delete ${link.title}`} className={action + ' text-red-700'} onClick={() => setDeleting(link)}>
             <Trash2 size={14}/>

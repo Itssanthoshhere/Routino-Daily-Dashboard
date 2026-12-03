@@ -31,3 +31,26 @@ export function savedLinkPlatform(value: string): SavedPlatform {
   if (matches('github.com') || matches('gist.github.com')) return 'GitHub';
   return 'Other links';
 }
+
+export function previewSavedLinkImport(text: string, existing: QuickLink[]) {
+  const candidates = (text.match(/https?:\/\/[^\s<>"']+/gi) || []).map(value => value.replace(/[.,;!?)\]}]+$/, ''));
+  const seen = new Set<string>();
+  return candidates.slice(0, 100).map(value => {
+    const url = savedLinkUrl(value);
+    const key = savedLinkKey(value);
+    const duplicate = !!duplicateSavedLink(existing, value) || seen.has(key);
+    seen.add(key);
+    return { url: url?.href || value, valid: !!url, duplicate };
+  });
+}
+
+export type SavedLinkSort = 'priority' | 'newest' | 'oldest';
+export function compareSavedLinks(a: QuickLink, b: QuickLink, order: SavedLinkSort): number {
+  const pin = Number(!!b.pinned) - Number(!!a.pinned);
+  if (pin) return pin;
+  if (order === 'priority') return Number(!!b.readingFavourite) - Number(!!a.readingFavourite);
+  const left = typeof a.savedAt === 'number' && Number.isFinite(a.savedAt) ? a.savedAt : undefined;
+  const right = typeof b.savedAt === 'number' && Number.isFinite(b.savedAt) ? b.savedAt : undefined;
+  if (left === undefined || right === undefined) return left === undefined ? (right === undefined ? 0 : 1) : -1;
+  return order === 'newest' ? right - left : left - right;
+}
