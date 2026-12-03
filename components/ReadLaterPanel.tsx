@@ -1,4 +1,5 @@
 "use client";
+import {SavedLinkReviewQueue} from "@/components/SavedLinkReviewQueue";
 import {SavedLinkBulkReminders} from '@/components/SavedLinkBulkReminders';
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
@@ -111,6 +112,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
  <div className="mt-3"><SavedLinkBulkReminders links={visible.filter(link=>selected.includes(link.id))} onApply={onBulkReminders}/></div>
  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
  <div className="mt-2 flex flex-wrap gap-2"><button type="button" className={action} disabled={!visible.length} onClick={() => setSelected(visible.map(link => link.id))}>Select all visible</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('md')}>Export selected Markdown</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('csv')}>Export selected CSV</button></div>
+ <SavedLinkReviewQueue links={visible.filter(link=>readingStatus(link,legacyRead.includes(link.id))!=='read')} onReview={link=>updateStatus(link,'read')}/>
  <div className="mt-3 space-y-2">{visible.length ? visible.map(link => {
             const currentStatus = readingStatus(link, legacyRead.includes(link.id));
             const done = currentStatus === 'read';

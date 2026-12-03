@@ -596,3 +596,11 @@ public/               Static assets
 Please use fictional data in screenshots, issues, and pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Routino is distributed under the [MIT License](LICENSE).
 
 Pull-request and main-branch CI runs TypeScript, the local regression suites in two timezones, a production build, and the production PWA check. The responsive browser suite also scans public landing states with axe for WCAG A/AA violations; automated checks complement manual keyboard and assistive-technology review. Live provider scheduling and actual permanent file deletion are not performed by CI.
+
+### Longer-term review tools
+
+- **Habits → Weekly Insights → Long-term habit trends:** choose 30 or 90 days, inspect recorded check-ins and export CSV. Current schedules/pauses provide context; historical schedules and creation dates are unknown. Weekly targets are not daily completion scores; days-since counters are excluded.
+- **Trackers → Expenses & Budget → Journal summaries → Compare journal years:** select two journals and the same month. Category amounts come from loaded ledger debits, not Summary pivots; missing rows and unavailable sources are labelled.
+- **Saved for Later → Start review queue:** applies your current filters and order. Open the original site, mark reviewed through existing sync/Undo, or skip temporarily with Next.
+- **Notes → open an ordinary note → Export note Markdown (text only):** downloads the current title, text and checklist, including unsaved draft text. Vault notes, images and attachments are excluded. Export does not edit the note.
+- **Overview → Add task:** enter an optional 1–360 minute estimate before Save current task as template. Applying that template fills the estimate alongside its title, category, priority and fresh checklist; dates and history are not copied.
