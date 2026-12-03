@@ -95,6 +95,13 @@ test('save, review, reopen and capture links without changing existing records',
   expect(remote.workspacePreferences[0]).toEqual({ id: 'quick-capture', order: ['task','note','scratchpad','focus'], hidden: ['scratchpad'] });
   expect(externalRequests.some(host => /instagram|youtube/.test(host))).toBe(false);
   await expect(page.getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Pin Example tutorial', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example tutorial').pinned).toBe(true);
+  await expect(page.getByRole('article').first().getByRole('link', { name: 'Example tutorial', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Unpin Example tutorial', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Unpin Example tutorial', exact: true }).click();
+  await expect.poll(() => remote.quickLinks.find((link: any) => link.title === 'Example tutorial').pinned).toBe(false);
   const platforms = page.getByRole('group', { name: 'Saved link platforms', exact: true });
   await platforms.getByRole('button', { name: /^Instagram/ }).click();
   await expect(page.getByRole('link', { name: 'Example recipe', exact: true })).toBeVisible();
