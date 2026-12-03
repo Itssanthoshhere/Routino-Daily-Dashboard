@@ -143,5 +143,16 @@ test('save, review, reopen and capture links without changing existing records',
   await page.keyboard.press('1');
   await page.keyboard.press('7');
   await expect(page).toHaveURL(/tab=saved/);
+  await page.getByRole('button',{name:'Import links',exact:true}).click();
+  const importer=page.getByRole('dialog',{name:'Import saved links',exact:true});
+  await importer.getByRole('textbox',{name:'Pasted links',exact:true}).fill('https://www.youtube.com/watch?v=fictional https://linkedin.com/posts/example-one https://github.com/example/repo');
+  await importer.getByRole('button',{name:'Preview import',exact:true}).click();
+  await expect(importer.getByRole('button',{name:'Confirm import (2)',exact:true})).toBeVisible();
+  await importer.getByRole('button',{name:'Cancel',exact:true}).click();expect(remote.quickLinks.length).toBe(4);
+  await page.getByRole('button',{name:'Import links',exact:true}).click();
+  await importer.getByRole('textbox',{name:'Pasted links',exact:true}).fill('https://linkedin.com/posts/example-one https://github.com/example/repo');
+  await importer.getByRole('button',{name:'Preview import',exact:true}).click();
+  await importer.getByRole('button',{name:'Confirm import (2)',exact:true}).click();
+  await expect.poll(()=>remote.quickLinks.length).toBe(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

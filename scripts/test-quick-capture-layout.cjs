@@ -40,3 +40,10 @@ const searchable={id:'saved-search',title:'Recipe idea',subtitle:'Try this weeke
 for(const query of ['recipe','weekend','cooking','instagram.com'])assert.equal(searchWorkspace(query,[],[],[],undefined,[searchable])[0].id,searchable.id);
 assert.equal(searchWorkspace('recipe',[],[],[],undefined,[{...searchable,available:false}]).length,0);
 console.log('Passed: saved-link global title, note, tag and URL search.');
+
+const {previewSavedLinkImport}=load('lib/savedLinks.ts');
+const imported=previewSavedLinkImport('Message: https://instagram.com/reel/new/?igsh=a https://instagram.com/reel/new/?igsh=b https://example.test/a. javascript:alert(1)',[]);
+assert.equal(imported.length,3);assert.equal(imported[1].duplicate,true);assert.equal(imported[2].url,'https://example.test/a');
+assert.equal(previewSavedLinkImport('https://example.test/a',[{url:'https://example.test/a'}])[0].duplicate,true);
+assert.equal(previewSavedLinkImport(Array(110).fill('https://example.test').join(' '),[]).length,100);
+console.log('Passed: bulk import extraction, repeated and existing duplicate detection, and bounded preview.');

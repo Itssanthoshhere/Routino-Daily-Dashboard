@@ -31,3 +31,15 @@ export function savedLinkPlatform(value: string): SavedPlatform {
   if (matches('github.com') || matches('gist.github.com')) return 'GitHub';
   return 'Other links';
 }
+
+export function previewSavedLinkImport(text: string, existing: QuickLink[]) {
+  const candidates = (text.match(/https?:\/\/[^\s<>"']+/gi) || []).map(value => value.replace(/[.,;!?)\]}]+$/, ''));
+  const seen = new Set<string>();
+  return candidates.slice(0, 100).map(value => {
+    const url = savedLinkUrl(value);
+    const key = savedLinkKey(value);
+    const duplicate = !!duplicateSavedLink(existing, value) || seen.has(key);
+    seen.add(key);
+    return { url: url?.href || value, valid: !!url, duplicate };
+  });
+}

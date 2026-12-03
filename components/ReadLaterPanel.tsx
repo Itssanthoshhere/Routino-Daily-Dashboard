@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
+import { SavedLinkImport } from "@/components/SavedLinkImport";
 import { SavedLinkTask } from "@/components/SavedLinkTask";
 import type { QuickLink, Task } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
@@ -8,8 +9,9 @@ import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import { duplicateSavedLink, savedLinkUrl, savedLinkPlatform, savedPlatforms, type SavedPlatform } from "@/lib/savedLinks";
 import { isReadingLink, readingStatus, readingTags } from "@/lib/noteOrganization";
 const action = "btn-theme min-h-11 rounded-lg border border-line px-2.5 py-1.5 text-[11px]";
-export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, tasks, onCreateTask, onOpenTask, focusRequest }: {
+export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview, onImport, tasks, onCreateTask, onOpenTask, focusRequest }: {
     links: QuickLink[];
+    onImport: (links: QuickLink[]) => void;
     tasks: Task[];
     onCreateTask: (task: Omit<Task, "id" | "checked" | "createdAt">) => void;
     onOpenTask: (id: string) => void;
@@ -74,7 +76,7 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     <p className="mt-1 text-[11px] text-muted">{readingLinks.length} saved reels, posts, videos and links</p>
     </div>
     </div>
-    <button type="button" onClick={onAdd} className={action}>Save link</button>
+    <div className="flex flex-wrap justify-end gap-2"><SavedLinkImport links={links} onImport={onImport}/><button type="button" onClick={onAdd} className={action}>Save link</button></div>
     </div>
  <div role="group" aria-label="Saved link views" className="mt-4 flex flex-wrap gap-2"><button type="button" aria-pressed={!needsReview} className={action + (!needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => setNeedsReview(false)}>All saved</button><button type="button" aria-pressed={needsReview} className={action + (needsReview ? ' border-forest/30 bg-forest/5 font-semibold text-forest' : '')} onClick={() => { setNeedsReview(true); setStatus('all'); }}>Needs review <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
     {needsReview && <p className="mt-2 text-[11px] leading-relaxed text-muted">Unreviewed links with reminders due today or overdue. Platform, search, tags and favourites still apply.</p>}
