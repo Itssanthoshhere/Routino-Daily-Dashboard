@@ -64,3 +64,10 @@ assert.equal(historical.readingHistory,undefined);
 assert(!validSavedLinkHistory([{at:-1,status:'read'}]));
 assert.equal(withSavedLinkStatus({...historical,readingHistory:Array(200).fill({at:1,status:'unread'})},'read',500).readingHistory.length,200);
 console.log('Passed: review history, no-op preservation, reopening, bounds and no invented legacy dates.');
+
+const {weeklySavedLinks}=load('lib/savedLinkHistory.ts');
+const weekNow=new Date('2026-12-03T12:00:00');
+const weekAt=new Date('2026-12-02T10:00:00').getTime();
+assert.deepEqual(weeklySavedLinks([{...reviewed,available:true,readLater:true,savedAt:weekAt,readingHistory:[{at:weekAt,status:'read'}]},{id:'legacy',available:true,readLater:true},{id:'overdue',available:true,readLater:true,readingReminderDate:'2026-12-01'}],weekNow),{saved:1,reviewed:1,overdue:1});
+assert.equal(weeklySavedLinks([{...reviewed,available:true,readLater:true,readingStatus:'unread',readingHistory:[{at:weekAt,status:'read'}]}],weekNow).reviewed,0);
+console.log('Passed: weekly saved-link dates, overdue reminders, reopened exclusion and legacy records.');

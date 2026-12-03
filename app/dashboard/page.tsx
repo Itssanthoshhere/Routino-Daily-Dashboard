@@ -2517,7 +2517,7 @@ export default function Home() {
               </div>
 
               <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />
-              <WeeklyReview tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
+              <WeeklyReview links={quickLinks} onSavedLinks={() => handleSelectNav("Saved for Later")} tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
 
               {/* Page heading */}
               <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
