@@ -11,6 +11,6 @@ export function validSavedSearchPreference(value: unknown): value is SavedSearch
     if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>100||ids.has(entry.id)||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>60||names.has(entry.name.trim().toLowerCase())||typeof entry.query!=='string'||entry.query.length>200)return false;
     ids.add(entry.id);names.add(entry.name.trim().toLowerCase());
     const f=entry.filters;
-    return !!f&&(!f.datePreset||searchDatePresets.includes(f.datePreset as typeof searchDatePresets[number]))&&['all','task','event','note','subscription','recharge','saved','expense','document'].includes(f.kind)&&['all','yes','no'].includes(f.attachment)&&[f.from,f.to].every(date=>date===''||isSubscriptionDate(date))&&(!f.from||!f.to||f.from<=f.to)&&[f.tag,f.status].every(text=>typeof text==='string'&&text.length<=200)&&[f.minAmount,f.maxAmount].every(text=>text===undefined||typeof text==='string'&&text.length<=30)&&!amountRangeError(f);
+    return !!f&&(!f.datePreset||searchDatePresets.includes(f.datePreset as typeof searchDatePresets[number]))&&['all','task','event','note','subscription','recharge','saved','expense','document','asset'].includes(f.kind)&&['all','yes','no'].includes(f.attachment)&&[f.from,f.to].every(date=>date===''||isSubscriptionDate(date))&&(!f.from||!f.to||f.from<=f.to)&&[f.tag,f.status].every(text=>typeof text==='string'&&text.length<=200)&&[f.minAmount,f.maxAmount].every(text=>text===undefined||typeof text==='string'&&text.length<=30)&&!amountRangeError(f);
   });
 }
