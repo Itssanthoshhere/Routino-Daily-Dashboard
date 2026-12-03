@@ -76,6 +76,8 @@ export type TrackersTabKey = "eb" | "expenses" | "tokens" | "investments" | "pla
 type TabKey = TrackersTabKey;
 
 export type TrackersViewProps = {
+  expenseRequest?: {journalKey:string;expenseId:string;token:number};
+  onExpenseRequestHandled?: (token:number) => void;
   manualTrackerRecords?: ManualTrackerRecords;
   onManualTrackerRecordsChange?: (records: ManualTrackerRecords) => boolean;
   reminderTarget?:UnifiedReminder|null; onReminderHandled?:()=>void;
@@ -330,7 +332,7 @@ function getDeviceLifecycleBadge(daysSince?: number, product = "", model = ""): 
   };
 }
 
-export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChange, reminderTarget,onReminderHandled,assetRecords = {}, onAssetRecordsChange, onAssetWarrantyReminder, assetDocuments = {}, onAssetDocumentsChange, onRenewalTask, initialTab, tabChangeKey, onTabChange, onJournalSubscriptions, subscriptions = [], onSubscriptionsChange, subscriptionsDisabled, airtel, onAirtelChange, onRechargeRenewal, trackerSyncStatus, trackerSyncMessage, onRetryTrackerSync, onReloadTrackers, onExportTrackerDraft }: TrackersViewProps = {}) {
+export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTrackerRecords, onManualTrackerRecordsChange, reminderTarget,onReminderHandled,assetRecords = {}, onAssetRecordsChange, onAssetWarrantyReminder, assetDocuments = {}, onAssetDocumentsChange, onRenewalTask, initialTab, tabChangeKey, onTabChange, onJournalSubscriptions, subscriptions = [], onSubscriptionsChange, subscriptionsDisabled, airtel, onAirtelChange, onRechargeRenewal, trackerSyncStatus, trackerSyncMessage, onRetryTrackerSync, onReloadTrackers, onExportTrackerDraft }: TrackersViewProps = {}) {
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab || "eb");
 
   useEffect(() => {
@@ -378,6 +380,9 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
 
   // Filtering states
   const [selectedJournalKey, setSelectedJournalKey] = useState<string>("");
+  const expenseSearchResultRef = useRef<HTMLDivElement>(null);
+  const [focusedExpense, setFocusedExpense] = useState<string | null>(null);
+  const appliedExpenseRequest = useRef<number | null>(null);
   const [expenseSearch, setExpenseSearch] = useState("");
   const [expenseMonthFilter, setExpenseMonthFilter] = useState("all");
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState("all");
@@ -612,10 +617,23 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
     totalSpent: 0, totalIncome: 0, expenses: data.expenses,
   }, [data.journals, effectiveJournalKey, data.expenses]);
 
+  useEffect(() => {
+    if (!expenseRequest || appliedExpenseRequest.current === expenseRequest.token) return;
+    if (!data.journals?.[expenseRequest.journalKey]?.expenses.some(row => row.id === expenseRequest.expenseId)) return;
+    appliedExpenseRequest.current = expenseRequest.token;
+    setActiveTab('expenses'); setSelectedJournalKey(expenseRequest.journalKey);
+    setExpenseSearch(''); setExpenseMonthFilter('all'); setExpenseCategoryFilter('all');
+    setExpenseVisibleCount(50); setFocusedExpense(expenseRequest.expenseId);
+    onExpenseRequestHandled?.(expenseRequest.token);
+  }, [expenseRequest, data.journals, onExpenseRequestHandled]);
+
+  useEffect(() => { if (!focusedExpense) return; const frame=requestAnimationFrame(() => expenseSearchResultRef.current?.scrollIntoView({block:"center",behavior:workspaceScrollBehavior()})); return () => cancelAnimationFrame(frame); }, [focusedExpense,effectiveJournalKey]);
+
   // Expenses filtering & robust sorting (latest on top)
   const filteredExpenses = useMemo(() => {
     const rawList = activeJournal.expenses || [];
     const list = rawList.filter((exp) => {
+      if (focusedExpense && exp.id !== focusedExpense) return false;
       const matchesSearch =
         exp.item.toLowerCase().includes(expenseSearch.toLowerCase()) ||
         exp.category.toLowerCase().includes(expenseSearch.toLowerCase()) ||
@@ -644,7 +662,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
       }
       return 0;
     });
-  }, [activeJournal.expenses, expenseSearch, expenseCategoryFilter, expenseMonthFilter]);
+  }, [activeJournal.expenses, expenseSearch, expenseCategoryFilter, expenseMonthFilter, focusedExpense]);
 
   // Category Budgets sorted (active & highest budget on top)
   const sortedCategoryBudgets = useMemo(() => {
@@ -1111,7 +1129,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
 
       {activeTab === "expenses" && <JournalSummaries journals={data.journals || {}} isLive={data.isLive} onOpen={(key,category,month)=>{
         setExpenseMonthFilter(month?String(month):"all");
-        setSelectedJournalKey(key);
+        setSelectedJournalKey(key); setFocusedExpense(null);
         setExpenseSearch("");
         setExpenseCategoryFilter(category ? data.journals?.[key]?.expenses.find(row=>row.category.trim().toLowerCase()===category.trim().toLowerCase())?.category || category : "all");
         setExpenseVisibleCount(50);
@@ -1382,7 +1400,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
                 <button
                   key={j.key}
                   onClick={() => {
-                    setSelectedJournalKey(j.key);
+                    setSelectedJournalKey(j.key);setFocusedExpense(null);
                     setExpenseMonthFilter("all");
                     setExpenseVisibleCount(50);
                     setExpenseCategoryFilter("all");
@@ -1575,7 +1593,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
                   <input
                     type="text"
                     value={expenseSearch}
-                    onChange={(e) => setExpenseSearch(e.target.value)}
+                    onChange={(e) => {setFocusedExpense(null);setExpenseSearch(e.target.value);}}
                     aria-label="Search journal transactions"
                     placeholder="Search expenses..."
                     className="h-8 w-44 rounded-xl border border-line bg-white pl-8 pr-3 text-[11px] text-ink placeholder:text-muted focus:border-forest focus:outline-none"
@@ -1607,8 +1625,9 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
               </div>
             </div>
 
+            {focusedExpense && <div ref={expenseSearchResultRef} role="status" className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-forest/5 p-3 text-xs text-forest"><span>Transaction opened from global search · {activeJournal.title}</span><button type="button" onClick={() => setFocusedExpense(null)} className="min-h-11 rounded-lg border border-line bg-white px-3">Show all journal transactions</button></div>}
             <ul className="divide-y divide-line sm:hidden" aria-label="Expense transactions">
-              {filteredExpenses.slice(0, expenseVisibleCount).map(exp => <li key={exp.id} className="p-4">
+              {filteredExpenses.slice(0, expenseVisibleCount).map(exp => <li key={exp.id} className={`p-4 ${focusedExpense === exp.id ? "bg-forest/5 ring-1 ring-inset ring-forest/20" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0"><p className="break-words text-sm font-semibold text-ink">{exp.item}</p>{exp.id.startsWith("manual-") && <span className="text-xs text-forest">Manual record</span>}<p className="mt-1 text-xs text-muted">{exp.dateStr} · {exp.category}</p></div>
                   <span className={`shrink-0 text-sm font-bold ${exp.income ? "text-[#059669]" : "text-ink"}`}>{exp.income ? "+" : ""}₹{(exp.income || exp.amount).toLocaleString()}</span>
@@ -1630,7 +1649,7 @@ export function TrackersView({ manualTrackerRecords, onManualTrackerRecordsChang
                 </thead>
                 <tbody className="divide-y divide-[#eff1ec]">
                   {filteredExpenses.slice(0, expenseVisibleCount).map((exp) => (
-                    <tr key={exp.id} className="hover:bg-[#fbfcf9] transition">
+                    <tr key={exp.id} className={focusedExpense === exp.id ? "bg-forest/5 ring-1 ring-inset ring-forest/20" : "hover:bg-[#fbfcf9] transition"}>
                       <td className="py-2.5 px-4 text-muted whitespace-nowrap">{exp.dateStr}</td>
                       <td className="py-2.5 px-4">
                         <span className="font-semibold text-ink">{exp.item}</span>{exp.id.startsWith("manual-") && <span className="ml-2 text-xs text-forest">Manual record</span>}

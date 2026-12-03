@@ -238,6 +238,8 @@ Daily habits retain their completion history and streaks. Optional elapsed-day c
 
 ## 🔎 Global workspace search
 
+Loaded expense journals across all available years are searchable by item, notes, category, amount and recorded date. Results include the journal name and open the exact transaction in Expense & Budget, with a clear control to return to the full journal. Only loaded records are searched; source journals and Summary totals are unchanged.
+
 Use `⌘ K` / `Ctrl K` or the search button to find tasks (including checklist text), calendar events, unlocked notes, subscriptions, and recharge history. Search subscriptions by service, price, currency, status, or renewal date; recharges by date, amount, notes, or payment method. Results open the relevant workspace view. Locked notes and ciphertext are excluded. Search runs locally over loaded account data, without a separate external index. Refine broad queries to narrow capped result lists.
 
 **Advanced workspace search:** Open universal search and choose **Filters** to combine record type, inclusive date range, tag/category, exact status, and attachment/reference presence. Dates use task due dates, event starts, note updates, subscription renewals, or recharge payments. Locked notes remain excluded. Filters do not edit saved records.

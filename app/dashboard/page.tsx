@@ -487,6 +487,8 @@ export default function Home() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showRoutineModal, setShowRoutineModal] = useState(false);
   const [showDeskSheet, setShowDeskSheet] = useState(false);
+  const [expenseRequest, setExpenseRequest] = useState<{journalKey:string;expenseId:string;token:number} | undefined>();
+  const consumeExpenseRequest = useCallback((token:number) => setExpenseRequest(current => current?.token === token ? undefined : current), []);
   const [savedLinkRequest, setSavedLinkRequest] = useState<{id: string; token: number} | undefined>();
   const [showSavedLink, setShowSavedLink] = useState(false);
   const [showQuickCapture, setShowQuickCapture] = useState(false);
@@ -635,7 +637,7 @@ export default function Home() {
     setTrackersRefreshError(null);
     setCoreCheckedAt(null); setCoreRefreshError(false);
     setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]); setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks);
-    setSavedLinkRequest(undefined); setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
+    setExpenseRequest(undefined); setSavedLinkRequest(undefined); setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
     setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); coreRevision.current = 0; coreSnapshot.current = {}; conflictBlocked.current = false; setCoreConflict(false);
   }, [liveData?.user?.email]);
 
@@ -2391,6 +2393,8 @@ export default function Home() {
             />
           ) : activeNav === "Trackers" ? (
             <TrackersView
+              expenseRequest={expenseRequest}
+              onExpenseRequestHandled={consumeExpenseRequest}
               reminderTarget={reminderTarget} onReminderHandled={consumeReminder}
               manualTrackerRecords={trackerWorkspace.manualTrackerRecords}
               onManualTrackerRecordsChange={records => trackerWorkspace.update({ manualTrackerRecords: records })}
@@ -3635,6 +3639,8 @@ export default function Home() {
         onAddLink={link=>{addQuickLink(addingReadingLink?{...link,readLater:true,readingStatus:"unread"}:link);setAddingReadingLink(false);}}
       />
       <CommandPalette
+        journals={withManualTrackers(trackersData.isLive ? trackersData : {...trackersData,journals:{},expenses:[]},trackerWorkspace.manualTrackerRecords).journals}
+        onOpenExpense={(journalKey,expenseId) => { setExpenseRequest({journalKey,expenseId,token:Date.now()}); handleOpenTrackersTab("expenses"); }}
         links={quickLinks}
         onOpenSavedLink={id => { setSavedLinkRequest({id,token:Date.now()}); handleSelectNav("Saved for Later"); }}
         isOpen={showCommandPalette}

@@ -1,3 +1,6 @@
+import type { TrackerExpenseJournal } from "@/types/trackers";
+import { journalMonth } from "@/lib/journalMonth";
+import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import {emptySearchFilters,matchesSearchFilters,searchDate,type SearchFilters} from "@/lib/searchFilters";
 import { isReadingLink, readingStatus } from "@/lib/noteOrganization";
 import { isEncryptedPayload } from "@/lib/crypto";
@@ -5,11 +8,16 @@ import type { KeepNote, QuickLink } from "@/types/dashboard";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 
-export type WorkspaceSearchResult = { id: string; title: string; detail: string; kind: "note" | "subscription" | "recharge" | "saved" };
-export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = []): WorkspaceSearchResult[] {
+export type WorkspaceSearchResult = { id: string; title: string; detail: string; journalKey?: string; expenseId?: string; kind: "note" | "subscription" | "recharge" | "saved" | "expense" };
+export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = [], journals: Record<string, TrackerExpenseJournal> = {}): WorkspaceSearchResult[] {
   const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length && filters === emptySearchFilters) return [];
   const rows: (WorkspaceSearchResult & {date?:string;tags?:string[];status?:string;attachment?:boolean})[] = [
+    ...Object.entries(journals).flatMap(([key,journal]) => journal.expenses.map(expense => {
+      const month=journalMonth(expense), day=expense.day;
+      const candidate=month && day ? `${expense.year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}` : expense.dateStr;
+      return {id:JSON.stringify([key,expense.id]),journalKey:key,expenseId:expense.id,title:expense.item,detail:`${journal.title} · ${expense.dateStr} · ${expense.category} · ₹${expense.amount} ${expense.income ? `Income ${expense.income}` : ''} · ${expense.notes || ''}`,date:isSubscriptionDate(candidate)?candidate:undefined,tags:[expense.category],kind:'expense' as const};
+    })),
     ...links.filter(isReadingLink).map(link => ({id:link.id,title:link.title,detail:[link.subtitle,link.url,...(link.readingTags || [])].join(" "),date:searchDate(link.savedAt),tags:link.readingTags,status:readingStatus(link),kind:"saved" as const})),
     // Never index encrypted text, including ciphertext or locked note titles.
     ...notes.filter(note => !note.isEncrypted && !isEncryptedPayload(note.content)).map(note => ({ id: note.id, title: note.title || "Untitled note", detail: [note.content, ...(note.checklist || []).map(item => item.text)].join(" "), date:searchDate(note.updatedAt),status:note.pinned?"pinned":"unpinned",attachment:!!(note.imageUrl||note.images?.length),kind: "note" as const })),
