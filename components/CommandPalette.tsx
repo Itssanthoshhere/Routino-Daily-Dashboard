@@ -1,4 +1,5 @@
 "use client";
+import { SavedSearches } from "@/components/SavedSearches";
 import { workspaceScrollBehavior } from "@/lib/workspacePreferences";
 import { taskTags } from "@/lib/taskOrganization";
 
@@ -288,7 +289,7 @@ export function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-sm p-4 pt-20 sm:pt-28">
-      <div className="relative w-full max-w-xl rounded-2xl border border-line bg-[#fbfcf8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-xl rounded-2xl border border-line bg-[#fbfcf8] shadow-2xl max-h-[calc(100dvh-7rem)] overflow-y-auto sm:max-h-[calc(100dvh-9rem)] animate-in fade-in zoom-in-95 duration-150">
         <div className="m-3 flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 transition focus-within:border-forest/40 focus-within:ring-2 focus-within:ring-forest/10">
           <Search size={18} className="text-muted shrink-0" />
           <input
@@ -305,6 +306,7 @@ export function CommandPalette({
           </kbd>
         </div>
 
+        <div className="px-3 pb-2"><SavedSearches query={query} filters={filters} onLoad={(query,filters)=>{setQuery(query);setFilters(filters);setFiltersOpen(true);}}/></div>
         <div className="px-3 pb-2"><button type="button" className="btn-theme rounded-lg border border-line px-3 py-1.5 text-xs" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}>Filters{filtering?" · active":""}</button>{filtersOpen&&<div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 text-xs"><label>Record type<select className="mt-1 w-full rounded border border-line p-2" value={filters.kind} onChange={e=>setFilters({...filters,kind:e.target.value})}>{['all','task','note','event','subscription','recharge','saved','expense'].map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label><label>Attachment<select className="mt-1 w-full rounded border border-line p-2" value={filters.attachment} onChange={e=>setFilters({...filters,attachment:e.target.value})}><option value="all">Any</option><option value="yes">Has attachment / reference</option><option value="no">No attachment</option></select></label><label>From date<input type="date" className="mt-1 w-full rounded border border-line p-2" value={filters.from} onChange={e=>setFilters({...filters,from:e.target.value})}/></label><label>Through date<input type="date" min={filters.from||undefined} className="mt-1 w-full rounded border border-line p-2" value={filters.to} onChange={e=>setFilters({...filters,to:e.target.value})}/></label><label>Tag / category<input className="mt-1 w-full rounded border border-line p-2" value={filters.tag} onChange={e=>setFilters({...filters,tag:e.target.value})}/></label><label>Minimum expense amount (₹)<input type="number" min="0" max="1000000000000" step="0.01" value={filters.minAmount || ''} onChange={e=>setFilters({...filters,minAmount:e.target.value})} className="mt-1 w-full min-w-0 rounded border border-line p-2"/></label><label>Maximum expense amount (₹)<input type="number" min="0" max="1000000000000" step="0.01" value={filters.maxAmount || ''} onChange={e=>setFilters({...filters,maxAmount:e.target.value})} className="mt-1 w-full min-w-0 rounded border border-line p-2"/></label>{amountRangeError(filters) && <p role="alert" className="col-span-2 text-xs text-red-700">{amountRangeError(filters)}</p>}<p className="col-span-2 text-[10px] text-muted">Amount ranges apply only to recorded expense debit amounts in ₹. Other record types are excluded while a range is set.</p><label>Status<input placeholder="e.g. open, active, pinned" className="mt-1 w-full rounded border border-line p-2" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})}/></label><p className="col-span-2 text-[10px] text-muted">Dates: task due date, event start, note update, subscription renewal, recharge payment, saved-link save date, expense transaction date. Undated records are excluded when dates are set. Locked notes stay excluded.</p><button type="button" className="btn-theme rounded border border-line p-2" onClick={()=>setFilters(emptySearchFilters)}>Clear filters</button></div>}</div>
         <div className="max-h-80 overflow-y-auto p-2">
           {/* Quick Actions */}

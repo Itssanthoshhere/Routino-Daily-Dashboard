@@ -238,7 +238,7 @@ Daily habits retain their completion history and streaks. Optional elapsed-day c
 
 ## 🔎 Global workspace search
 
-Loaded expense journals across all available years are searchable by item, notes, category, amount and recorded date. Results include the journal name and open the exact transaction in Expense & Budget, with a clear control to return to the full journal. Global Filters include inclusive minimum/maximum expense debit amounts in ₹; amount ranges exclude other record types. Only loaded records are searched; source journals and Summary totals are unchanged.
+Loaded expense journals across all available years are searchable by item, notes, category, amount and recorded date. Results include the journal name and open the exact transaction in Expense & Budget, with a clear control to return to the full journal. Global Filters include inclusive minimum/maximum expense debit amounts in ₹; amount ranges exclude other record types. Signed-in users can explicitly save up to 20 named searches through account preference sync, reopen their fixed query/filters and remove them with confirmation. Search history is not collected automatically. Only loaded records are searched; source journals and Summary totals are unchanged.
 
 Use `⌘ K` / `Ctrl K` or the search button to find tasks (including checklist text), calendar events, unlocked notes, subscriptions, and recharge history. Search subscriptions by service, price, currency, status, or renewal date; recharges by date, amount, notes, or payment method. Results open the relevant workspace view. Locked notes and ciphertext are excluded. Search runs locally over loaded account data, without a separate external index. Refine broad queries to narrow capped result lists.
 

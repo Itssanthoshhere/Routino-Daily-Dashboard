@@ -7,3 +7,11 @@ assert(!m({kind:'expense',amount:499},{...f,minAmount:'500'}));
 assert(!m({kind:'note'},{...f,minAmount:'0'}));
 for(const range of [{minAmount:'NaN'},{maxAmount:'-1'},{minAmount:'200',maxAmount:'100'}])assert(!m({kind:'expense',amount:150},{...f,...range}));
 console.log('Passed: inclusive expense ranges, invalid bounds and exclusion of other record types.');
+
+const {validSavedSearchPreference}=load('lib/savedSearches.ts');
+const saved={id:'saved-searches',entries:[{id:'one',name:'Travel',query:'train',filters:{...f,kind:'expense',minAmount:'500'}}]};
+assert(validSavedSearchPreference(saved));
+assert(!validSavedSearchPreference({...saved,entries:[...saved.entries,{...saved.entries[0],id:'two',name:'TRAVEL'}]}));
+assert(!validSavedSearchPreference({...saved,entries:[{...saved.entries[0],filters:{...f,from:'bad'}}]}));
+assert(!validSavedSearchPreference({...saved,entries:Array(21).fill(saved.entries[0])}));
+console.log('Passed: opt-in search preference validation, duplicate names, invalid dates and limits.');

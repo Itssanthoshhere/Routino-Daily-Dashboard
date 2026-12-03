@@ -1,3 +1,4 @@
+import { mergeCollection } from '../../lib/collectionChanges';
 import { expect, test } from '@playwright/test';
 import { SEED_TRACKERS_DATA } from '../../lib/trackersSeed';
 const account='expense-search@example.test';
@@ -25,6 +26,12 @@ test('global expense search opens the correct year and exact row without writes'
  const target=page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2025 Expense Journal'});
  await expect(target).toBeVisible();
  await expect(page.getByRole('button').filter({hasText:'Example train ticket'}).filter({hasText:'2026 Expense Journal'})).toBeVisible();
+ await page.getByRole('button',{name:/^Filters/}).click();
+ await page.getByLabel('Minimum expense amount (₹)',{exact:true}).fill('123');
+ await page.getByLabel('Maximum expense amount (₹)',{exact:true}).fill('122');
+ await expect(page.getByRole('alert').filter({hasText:'Maximum amount must be at least the minimum.'})).toBeVisible();
+ await page.getByLabel('Maximum expense amount (₹)',{exact:true}).fill('123');
+ await expect(target).toBeVisible();
  await target.click();
  await expect(page).toHaveURL(/sub=expenses/);
  await expect(page.getByRole('status').filter({hasText:'Transaction opened from global search · 2025 Expense Journal'})).toBeVisible();
@@ -33,5 +40,49 @@ test('global expense search opens the correct year and exact row without writes'
  await page.getByRole('button',{name:'Show all journal transactions',exact:true}).click();
  await expect(page.getByText('Other purchase 0',{exact:true}).filter({visible:true})).toBeVisible();
  expect(writes).toBe(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('named searches save only on request and preserve unrelated preferences',async({page})=>{
+ let preferences:any[]=[{id:'display',textSize:'standard',reduceMotion:false,contrast:'standard'}];
+ let revision=1;
+ await page.route('**/*',route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin!=='http://127.0.0.1:3198')return route.abort();
+  if(url.pathname==='/api/user-data'){
+   if(req.method()==='POST'){const body=req.postDataJSON();if(body.workspacePreferences)preferences=body.collectionChanges?.workspacePreferences ? mergeCollection(preferences,body.workspacePreferences,body.collectionChanges.workspacePreferences) : body.workspacePreferences;return route.fulfill({json:{success:true,revision:++revision,savedAt:new Date().toISOString()}});}
+   return route.fulfill({json:{authenticated:true,email:account,exists:true,data:{tasks:[],notes:[],habits:[],customEvents:[],quickLinks:[],workspacePreferences:preferences,coreRevision:revision}}});
+  }
+  if(!['GET','HEAD'].includes(req.method()))return route.abort();
+  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{name:'Demo',email:account},events:[],unread:[]}});
+  if(url.pathname==='/api/trackers/sync')return route.fulfill({json:{success:true,data}});
+  if(url.pathname==='/api/tracker-workspace')return route.fulfill({json:{email:account,data:{subscriptions:[],airtel:{plan:null,records:[],deletedIds:[]},subscriptionJournalImported:true},revision:1}});
+  return route.continue();
+ });
+ await page.goto('/dashboard?tab=overview');
+ await expect.poll(()=>page.evaluate(account=>!!localStorage.getItem(`routino_workspace_preferences:account:${account}`),account)).toBe(true);
+ await page.keyboard.press('ControlOrMeta+k');
+ const query=page.getByRole('textbox',{name:'Search workspace',exact:true});
+ await query.fill('weekend');
+ expect(preferences.some(value=>value.id==='saved-searches')).toBe(false);
+ await page.getByRole('button',{name:/^Filters/}).click();
+ await page.getByLabel('Minimum expense amount (₹)',{exact:true}).fill('100');
+ await page.getByRole('button',{name:/^Saved searches/}).click();
+ await page.getByRole('textbox',{name:'Search name',exact:true}).fill('Travel example');
+ await page.getByRole('button',{name:'Save current search',exact:true}).click();
+ await expect.poll(()=>preferences.some(value=>value.id==='saved-searches')).toBe(true);
+ expect(preferences.find(value=>value.id==='display')).toEqual({id:'display',textSize:'standard',reduceMotion:false,contrast:'standard'});
+ await page.keyboard.press('Escape');
+ await page.reload();
+ await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_workspace_preferences:account:${account}`)||'[]').some((value:any)=>value.id==='saved-searches'),account)).toBe(true);
+ await page.keyboard.press('ControlOrMeta+k');
+ await page.getByRole('button',{name:/^Saved searches/}).click();
+ await page.getByRole('button',{name:'Travel example',exact:true}).click();
+ await expect(query).toHaveValue('weekend');
+ await expect(page.getByLabel('Minimum expense amount (₹)',{exact:true})).toHaveValue('100');
+ await page.getByRole('button',{name:'Remove Travel example',exact:true}).click();
+ expect(preferences.find(value=>value.id==='saved-searches').entries).toHaveLength(1);
+ await page.getByRole('button',{name:'Confirm remove Travel example',exact:true}).click();
+ await expect.poll(()=>preferences.find(value=>value.id==='saved-searches').entries.length).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
