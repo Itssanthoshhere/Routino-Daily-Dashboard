@@ -19,7 +19,7 @@ export function weeklyReview(tasks: Task[], focus: FocusRecord[], habits: Habit[
     const overdueA = !!dueA && isSubscriptionDate(dueA) && dueA < today, overdueB = !!dueB && isSubscriptionDate(dueB) && dueB < today;
     return Number(overdueB) - Number(overdueA) || Number(b.priority) - Number(a.priority) || (dueA || '9999').localeCompare(dueB || '9999') || a.title.localeCompare(b.title);
   });
-  const habitProgress = habits.filter(habit => habit.trackingMode !== 'days-since').map(habit => {
+  const habitProgress = habits.filter(habit => !habit.archived && habit.trackingMode !== 'days-since').map(habit => {
     const week = habitWeek(habit, today);
     const days = Array.from({length: (now.getDay() + 6) % 7 + 1}, (_, i) => { const d = new Date(monday); d.setDate(d.getDate() + i); return localDay(d); });
     const active = days.filter(day => habitActive(habit, day));

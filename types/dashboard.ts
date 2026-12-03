@@ -37,6 +37,7 @@ export type Task = {
 };
 
 export type Habit = {
+  archived?: boolean;
   target?: import("@/lib/habitTargets").HabitTarget;
   pauses?: import("@/lib/habitTargets").HabitPause[];
   completionNotes?: Record<string,string>;

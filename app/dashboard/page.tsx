@@ -1568,7 +1568,7 @@ export default function Home() {
 
     setHabits(prev => {
       const next = prev.map(h => {
-        if (h.id !== id) return h;
+        if (h.id !== id || h.archived) return h;
         const isDone = h.completedDates.includes(todayStr);
         if(!habitActive(h,todayStr)&&!isDone)return h;
         let nextDates: string[];
@@ -2140,7 +2140,7 @@ export default function Home() {
       if(reference.kind==="task")handleOpenExistingTask(reference.id);
       else if(reference.kind==="meeting"){const event=allEvents.find(item=>meetingReferenceId(item)===reference.id);if(event){setViewingEvent(event);setShowEventModal(true);}}
       else handleOpenTrackersTab(reference.kind==="asset"?"purchases":"subscriptions");
-    }}><SubscriptionBudgetProvider budgets={subscriptionBudgets} onChange={budgets => { browserStore.setItem("routino_subscription_budgets", JSON.stringify(budgets)); setSubscriptionBudgets(budgets); void syncToDatabase({ subscriptionBudgets: budgets }); }}><FocusWorkspaceProvider records={focusRecords} onChange={records => { browserStore.setItem("routino_focus_records", JSON.stringify(records)); setFocusRecords(records); void syncToDatabase({ focusRecords: records }); }}><div className="min-h-screen" key={currentAccount.current || "guest"}>
+    }}><SubscriptionBudgetProvider budgets={subscriptionBudgets} onChange={budgets => { browserStore.setItem("routino_subscription_budgets", JSON.stringify(budgets)); setSubscriptionBudgets(budgets); void syncToDatabase({ subscriptionBudgets: budgets }); }}><FocusWorkspaceProvider tasks={tasks} records={focusRecords} onChange={records => { browserStore.setItem("routino_focus_records", JSON.stringify(records)); setFocusRecords(records); void syncToDatabase({ focusRecords: records }); }}><div className="min-h-screen" key={currentAccount.current || "guest"}>
       <DeviceSyncReporter email={verifiedWorkspaceAccount} signal={`${workspaceSaveError}:${isSyncing}:${trackerWorkspace.status}:${lastSyncedAt}`} />
       {coreConflict && currentAccount.current && <WorkspaceConflict account={currentAccount.current} onResolve={async (revision, useCloud, snapshot) => {
         const account = currentAccount.current;
@@ -3522,7 +3522,7 @@ export default function Home() {
         onClose={() => setShowDeskSheet(false)}
         tasks={tasks}
         events={allEvents}
-        habits={habits}
+        habits={habits.filter(h=>!h.archived)}
         scratchpadText={
           typeof window !== "undefined"
             ? browserStore.getItem("routino_scratchpad") || ""
@@ -3533,7 +3533,7 @@ export default function Home() {
         isOpen={showRoutineModal}
         onClose={() => setShowRoutineModal(false)}
         tasks={tasks}
-        habits={habits}
+        habits={habits.filter(h=>!h.archived)}
         onToggleHabit={toggleHabit}
         onAddTask={addTask}
         onSaveReflectionNote={(content) => {
@@ -3711,6 +3711,7 @@ export default function Home() {
         onClose={() => setShowShortcuts(false)}
       />
       <HabitsManagerModal
+        onUpdateHabit={updateHabit}
         isOpen={showHabitsModal}
         onClose={() => setShowHabitsModal(false)}
         habits={habits}

@@ -115,7 +115,8 @@ export function HabitTracker({
     setEditingHabit(null);
   };
 
-  const completedTodayCount = habits.filter((h) =>
+  const activeHabits=habits.filter(h=>!h.archived);
+  const completedTodayCount = activeHabits.filter((h) =>
     h.completedDates.includes(todayStr)
   ).length;
 
@@ -132,7 +133,7 @@ export function HabitTracker({
                 Habits & targets
               </h2>
               <span className="rounded-full bg-[#fdf2f2] px-2 py-0.5 text-[9px] font-bold text-forest">
-                {completedTodayCount}/{habits.length} Done Today
+                {completedTodayCount}/{activeHabits.length} Done Today
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-muted">
@@ -177,16 +178,16 @@ export function HabitTracker({
       {/* Habit Cards Grid */}
       <div
         className={`grid gap-3 ${
-          habits.length === 0
+          activeHabits.length === 0
             ? "grid-cols-1"
-            : habits.length === 1
+            : activeHabits.length === 1
             ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            : habits.length === 2
+            : activeHabits.length === 2
             ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4"
             : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
         }`}
       >
-        {habits.map((habit) => {
+        {activeHabits.map((habit) => {
           const isDoneToday = habit.completedDates.includes(todayStr);
           const IconComp = HABIT_ICON_MAP[habit.icon || "flame"] || Flame;
 
@@ -296,7 +297,7 @@ export function HabitTracker({
         })}
 
         {/* Dashed "+ Add Habit" card when 1, 2, or 3 habits are present */}
-        {habits.length > 0 && habits.length < 4 && (
+        {activeHabits.length > 0 && activeHabits.length < 4 && (
           <button
             type="button"
             onClick={handleOpenCreate}
@@ -316,7 +317,7 @@ export function HabitTracker({
       </div>
 
       {/* Collapsible 7-day Weekly Habit & Routine Insights */}
-      {showWeeklyInsights && <WeeklyInsightsPanel habits={habits} />}
+      {showWeeklyInsights && <WeeklyInsightsPanel habits={activeHabits} />}
 
       {/* Habit Create / Edit Modal */}
       <HabitModal
@@ -335,6 +336,7 @@ export function HabitTracker({
         isOpen={showManagerModal}
         onClose={() => setShowManagerModal(false)}
         habits={habits}
+        onUpdateHabit={onUpdateHabit}
         onToggleHabit={onToggleHabit}
         onEditHabit={(h) => {
           setShowManagerModal(false);

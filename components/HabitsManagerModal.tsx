@@ -48,6 +48,7 @@ type HabitsManagerModalProps = {
   onEditHabit: (habit: Habit) => void;
   onAddNewHabit: () => void;
   onDeleteHabit: (id: string) => void;
+  onUpdateHabit?: (id:string,updates:Partial<Habit>)=>void;
 };
 
 export function HabitsManagerModal({
@@ -58,18 +59,21 @@ export function HabitsManagerModal({
   onEditHabit,
   onAddNewHabit,
   onDeleteHabit,
+  onUpdateHabit,
 }: HabitsManagerModalProps) {
   const counterDate = useLocalDay();
+  const [archiveView,setArchiveView]=useState("active");
   const [filter, setFilter] = useState<"all" | "completed" | "pending">("all");
   const todayStr = getLocalDateString(counterDate);
 
   if (!isOpen) return null;
 
-  const completedTodayCount = habits.filter((h) =>
+  const scopedHabits=habits.filter(h=>archiveView==='archived'?h.archived:!h.archived);
+  const completedTodayCount = scopedHabits.filter((h) =>
     h.completedDates.includes(todayStr)
   ).length;
 
-  const filteredHabits = habits.filter((h) => {
+  const filteredHabits = scopedHabits.filter((h) => {
     const isDone = h.completedDates.includes(todayStr);
     if (filter === "completed") return isDone;
     if (filter === "pending") return !isDone;
@@ -77,10 +81,10 @@ export function HabitsManagerModal({
   });
 
   const completionRate =
-    habits.length > 0 ? Math.round((completedTodayCount / habits.length) * 100) : 0;
+    scopedHabits.length > 0 ? Math.round((completedTodayCount / scopedHabits.length) * 100) : 0;
 
   // Best streak calculation
-  const bestStreak = habits.reduce((max, h) => Math.max(max, h.streak), 0);
+  const bestStreak = scopedHabits.reduce((max, h) => Math.max(max, h.streak), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150">
@@ -95,7 +99,7 @@ export function HabitsManagerModal({
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-[15px] sm:text-[16px] font-semibold text-ink">Daily Micro-Habits</h3>
                 <span className="rounded-full bg-[#fdf2f2] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-forest">
-                  {completedTodayCount}/{habits.length} Done Today
+                  {completedTodayCount}/{scopedHabits.length} Done Today
                 </span>
               </div>
               <p className="text-[10px] sm:text-[11px] text-muted">
@@ -113,7 +117,7 @@ export function HabitsManagerModal({
         </div>
 
         {/* Stats bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 py-3 sm:py-4 shrink-0">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 py-3 sm:py-4 shrink-0">
           <div className="rounded-xl border border-line bg-white p-2.5 sm:p-3">
             <span className="text-[9px] sm:text-[10px] font-semibold text-muted uppercase">Today&apos;s Progress</span>
             <div className="mt-0.5 sm:mt-1 flex items-baseline gap-2">
@@ -122,7 +126,7 @@ export function HabitsManagerModal({
             </div>
           </div>
           <div className="rounded-xl border border-line bg-white p-2.5 sm:p-3">
-            <span className="text-[9px] sm:text-[10px] font-semibold text-muted uppercase">Best Active Streak</span>
+            <span className="text-[9px] sm:text-[10px] font-semibold text-muted uppercase">Best saved streak</span>
             <div className="mt-0.5 sm:mt-1 flex items-baseline gap-2">
               <span className="text-lg sm:text-xl font-bold text-[#c2410c] flex items-center gap-1">
                 <Flame size={15} className="fill-orange-500" /> {bestStreak}
@@ -133,8 +137,8 @@ export function HabitsManagerModal({
           <div className="rounded-xl border border-line bg-white p-2.5 sm:p-3">
             <span className="text-[9px] sm:text-[10px] font-semibold text-muted uppercase">Total Habits</span>
             <div className="mt-0.5 sm:mt-1 flex items-baseline gap-2">
-              <span className="text-lg sm:text-xl font-bold text-ink">{habits.length}</span>
-              <span className="text-[10px] sm:text-[11px] text-muted">active</span>
+              <span className="text-lg sm:text-xl font-bold text-ink">{scopedHabits.length}</span>
+              <span className="text-[10px] sm:text-[11px] text-muted">{archiveView==='archived'?'archived':'active'}</span>
             </div>
           </div>
         </div>
@@ -150,7 +154,7 @@ export function HabitsManagerModal({
                   : "bg-white border border-line text-muted hover:bg-[#f1f3ed]"
               }`}
             >
-              All ({habits.length})
+              All ({scopedHabits.length})
             </button>
             <button
               onClick={() => setFilter("pending")}
@@ -160,7 +164,7 @@ export function HabitsManagerModal({
                   : "bg-white border border-line text-muted hover:bg-[#f1f3ed]"
               }`}
             >
-              Pending ({habits.length - completedTodayCount})
+              Pending ({scopedHabits.length - completedTodayCount})
             </button>
             <button
               onClick={() => setFilter("completed")}
@@ -182,6 +186,7 @@ export function HabitsManagerModal({
           </button>
         </div>
 
+        <label className="mb-3 block text-xs">Habit view<select aria-label="Habit archive filter" value={archiveView} onChange={e=>setArchiveView(e.target.value)} className="ml-2 min-h-11 rounded-lg border border-line bg-white p-2"><option value="active">Active habits</option><option value="archived">Archived habits</option></select></label>
         {/* Habit items list */}
         <div className="overflow-y-auto flex-1 space-y-2 pr-1">
           {filteredHabits.length === 0 ? (
@@ -202,16 +207,16 @@ export function HabitsManagerModal({
               return (
                 <div
                   key={habit.id}
-                  className={`flex items-center justify-between rounded-xl border p-3.5 transition ${
+                  className={`flex flex-col items-stretch justify-between gap-3 rounded-xl sm:flex-row sm:items-center border p-3.5 transition ${
                     isDoneToday
                       ? "border-[#fecaca] bg-[#fffbfb]"
                       : "border-line bg-white hover:border-[#cbd5cc]"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-3 sm:flex-1">
                     <button
                       type="button"
-                      disabled={!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
+                      disabled={habit.archived||!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
                       onClick={() => onToggleHabit(habit.id)}
                       className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-all ${
                         isDoneToday
@@ -252,8 +257,9 @@ export function HabitsManagerModal({
                     </div>
                   </div>
 
-                  {/* Actions: Edit & Delete */}
-                  <div className="flex items-center gap-1 shrink-0 ml-3">
+                  {/* Actions: Archive, Edit & Delete */}
+                  <div className="flex shrink-0 flex-wrap items-center gap-1 sm:ml-3">
+                    {onUpdateHabit&&<button type="button" aria-label={`${habit.archived?'Restore':'Archive'} habit ${habit.name}`} className="btn-theme min-h-11 rounded-lg border border-line px-2 text-[11px]" onClick={()=>onUpdateHabit(habit.id,{archived:!habit.archived})}>{habit.archived?'Restore':'Archive'}</button>}
                     <button
                       type="button"
                       onClick={() => onEditHabit(habit)}
