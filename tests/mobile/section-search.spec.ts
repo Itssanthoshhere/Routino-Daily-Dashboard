@@ -19,6 +19,8 @@ test('task project and hashtag matches show context counts and clear without sav
 });
 test('subscription plan and literal payment-note searches preserve recorded payments',async({page})=>{
  await page.goto('/dashboard?tab=trackers&sub=subscriptions');const search=page.getByRole('textbox',{name:'Search subscriptions',exact:true});
+ await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='search-task'),account)).toBe(true);
+ await expect(page.locator('#subscription-search-plan')).toBeVisible();
  await search.fill('student');await expect(page.getByRole('status').filter({hasText:'1 matching subscription'})).toBeVisible();
  await expect(page.locator('mark').filter({hasText:/student/i}).first()).toBeVisible();
  await search.fill('ABC[12]');await expect(page.getByText('Payment note match ·',{exact:true})).toBeVisible();
