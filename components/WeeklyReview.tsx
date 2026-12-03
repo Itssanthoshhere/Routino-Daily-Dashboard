@@ -1,20 +1,23 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, CalendarRange, CheckCircle2, ChevronDown, Leaf, RotateCcw, Timer } from 'lucide-react';
-import type { Task, Habit } from '@/types/dashboard';
+import { weeklySavedLinks } from "@/lib/savedLinkHistory";
+import type { Task, Habit, QuickLink } from '@/types/dashboard';
 import type { FocusRecord } from '@/lib/focusWorkspace';
 import type { Subscription } from '@/types/subscriptions';
 import { weeklyReview } from '@/lib/weeklyReview';
 import { isSubscriptionDate } from '@/lib/subscriptionValidation';
 import { taskDueDay } from '@/lib/taskDates';
 
-export function WeeklyReview({tasks, focusRecords, habits, subscriptions, trackersReady, onTasks, onHabits, onSubscriptions, onFocus}: {
+export function WeeklyReview({tasks, focusRecords, habits, subscriptions, trackersReady, onTasks, onHabits, onSubscriptions, onFocus, links = [], onSavedLinks}: {
+  links?: QuickLink[]; onSavedLinks?: () => void;
   tasks: Task[]; focusRecords: FocusRecord[]; habits: Habit[]; subscriptions: Subscription[]; trackersReady: boolean;
   onTasks: () => void; onHabits: () => void; onSubscriptions: () => void; onFocus: () => void;
 }) {
   const [clock, setClock] = useState<number | null>(null);
   useEffect(() => { const update = () => setClock(Date.now()); update(); const timer = setInterval(update, 60000); window.addEventListener('focus', update); return () => { clearInterval(timer); window.removeEventListener('focus', update); }; }, []);
   const review = clock === null ? null : weeklyReview(tasks, focusRecords, habits, subscriptions, new Date());
+  const savedLinks = clock === null ? null : weeklySavedLinks(links, new Date(clock));
   const date = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en', {day:'numeric', month:'short'});
   const button = 'btn-theme mt-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg border border-line bg-white px-3 py-2 text-[11px] font-semibold';
   const card = 'flex min-w-0 flex-col rounded-xl border border-line bg-white p-3.5';
@@ -35,6 +38,7 @@ export function WeeklyReview({tasks, focusRecords, habits, subscriptions, tracke
         <section aria-label="Habits in weekly review" className={card}><h4 className="text-xs font-semibold text-ink">Habit consistency</h4><div className="mt-3 flex-1 text-[11px]">{review.habitProgress.length ? <><ul className="space-y-3">{review.habitProgress.slice(0,3).map(({habit,count,required,weekly,paused}) => <li key={habit.id}><p className="break-words font-medium">{habit.name}</p><p className="mt-1 text-[10px] text-muted">{paused ? 'Paused · no target due' : `${count} / ${required} ${weekly ? 'weekly target' : 'days so far'}`}</p>{!paused && <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-forest/70" style={{width:`${Math.min(100, count / required * 100)}%`}} /></div>}</li>)}</ul>{review.habitProgress.length > 3 && <p className="mt-2 text-muted">+{review.habitProgress.length - 3} more in Habits</p>}</> : <p className="text-muted">No daily or weekly habits in loaded records.</p>}</div><button type="button" className={button} onClick={onHabits}>Review habits<ArrowUpRight size={12} aria-hidden="true" /></button></section>
         <section aria-label="Renewals in weekly review" className={card}><h4 className="text-xs font-semibold text-ink">Renewals ahead</h4><p className="mt-1 text-[10px] text-muted">{date(review.today)} – {date(review.renewalEnd)} · including today</p><div className="mt-3 flex-1 text-[11px]">{!trackersReady ? <p className="text-muted">Loading saved renewal records…</p> : review.renewals.length ? <><ul className="space-y-2">{review.renewals.slice(0,3).map(plan => <li key={plan.id} className="break-words">{plan.name}<span className="mt-0.5 block text-[10px] text-muted">{date(plan.renewalDate)}</span></li>)}</ul>{review.renewals.length > 3 && <p className="mt-2 text-muted">+{review.renewals.length - 3} more in Subscriptions</p>}</> : <p className="text-muted">No renewals in the next seven days in loaded records.</p>}</div><button type="button" className={button} onClick={onSubscriptions}>Review upcoming renewals<ArrowUpRight size={12} aria-hidden="true" /></button></section>
       </div>
+      {savedLinks && <section aria-label="Saved links in weekly review" className="mt-3 rounded-xl border border-line bg-white p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="text-xs font-semibold">Saved for Later · This week</h4><p className="mt-2 text-xs text-muted">{savedLinks.saved} saved · {savedLinks.reviewed} currently reviewed · {savedLinks.overdue} overdue reminders</p><p className="mt-1 text-[10px] text-muted">Recorded dates only. Reopened links are excluded from reviewed totals; legacy dates remain unknown.</p></div>{onSavedLinks && <button type="button" className={button} onClick={onSavedLinks}>Review saved links <ArrowUpRight size={12}/></button>}</div></section>}
       <details className="mt-3 text-[10px] text-muted"><summary className="min-h-8 cursor-pointer py-2">About this week</summary><p className="mt-1 leading-relaxed">Loaded records only, Monday through now in your local timezone. Completed tasks must still be checked and have dated completion history; reopened, skipped and undated completions are excluded. Focus counts completed timer records, not breaks or calendar blocks. Daily habits use unpaused days so far; weekly targets use the full week, adjusted for pauses. Paused-day check-ins and days-since counters are excluded. Renewals use saved dates for active recurring subscriptions, today through six days ahead; overdue renewals remain in the existing reminders. Opening or reviewing this panel never changes your records.</p></details>
     </div>}
   </details>;

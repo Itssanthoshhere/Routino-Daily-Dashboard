@@ -97,6 +97,7 @@ export type DashboardMail = {
 };
 
 export type QuickLink = {
+  readingHistory?: import("@/lib/savedLinkHistory").SavedLinkReviewEvent[];
   savedAt?: number;
   readingReminderDate?: string;
   readLater?: boolean;
