@@ -71,3 +71,11 @@ const weekAt=new Date('2026-12-02T10:00:00').getTime();
 assert.deepEqual(weeklySavedLinks([{...reviewed,available:true,readLater:true,savedAt:weekAt,readingHistory:[{at:weekAt,status:'read'}]},{id:'legacy',available:true,readLater:true},{id:'overdue',available:true,readLater:true,readingReminderDate:'2026-12-01'}],weekNow),{saved:1,reviewed:1,overdue:1});
 assert.equal(weeklySavedLinks([{...reviewed,available:true,readLater:true,readingStatus:'unread',readingHistory:[{at:weekAt,status:'read'}]}],weekNow).reviewed,0);
 console.log('Passed: weekly saved-link dates, overdue reminders, reopened exclusion and legacy records.');
+
+const {savedLinksCsv,savedLinksMarkdown}=load('lib/savedLinkExport.ts');
+const exportLink={...searchable,title:'=SUM(1,2)',subtitle:'Line one\nLine two',savedAt:undefined};
+assert(savedLinksCsv([exportLink]).includes('"\'=SUM(1,2)"'));
+assert(savedLinksCsv([exportLink]).includes('Line one\nLine two'));
+assert(savedLinksMarkdown([exportLink]).includes('Saved: Unknown'));
+assert.equal(exportLink.savedAt,undefined);
+console.log('Passed: literal CSV formulas, multiline notes, Markdown and unknown dates.');

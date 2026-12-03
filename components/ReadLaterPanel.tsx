@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
+import { savedLinksCsv, savedLinksMarkdown } from "@/lib/savedLinkExport";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { SavedLinkImport } from "@/components/SavedLinkImport";
 import { SavedLinkTask } from "@/components/SavedLinkTask";
@@ -66,6 +67,14 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
     const tags = Array.from(new Set(readingLinks.flatMap(link => link.readingTags || []))).sort();
     const dueForReview = (link: QuickLink) => readingStatus(link, legacyRead.includes(link.id)) !== 'read' && isSubscriptionDate(link.readingReminderDate) && link.readingReminderDate <= reviewDay;
     const visible = readingLinks.filter(link => (!needsReview || dueForReview(link)) && (platform === 'all' || savedLinkPlatform(link.url) === platform) && (status === 'all' || readingStatus(link, legacyRead.includes(link.id)) === status) && (tag === 'all' || link.readingTags?.includes(tag)) && (!favouritesOnly || link.readingFavourite) && `${link.title} ${link.subtitle} ${link.url} ${(link.readingTags || []).join(' ')}`.toLowerCase().includes(search.toLowerCase())).sort((a, b) => compareSavedLinks(a, b, sortOrder));
+    const exportSelection = (format: 'csv' | 'md') => {
+        const rows = visible.filter(link => selected.includes(link.id)).map(link => ({...link, readingStatus: readingStatus(link, legacyRead.includes(link.id))}));
+        if (!rows.length) return;
+        const blob = new Blob([format === 'csv' ? savedLinksCsv(rows) : savedLinksMarkdown(rows)], {type: format === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8'});
+        const url = URL.createObjectURL(blob), anchor = document.createElement('a');
+        anchor.href = url; anchor.download = `routino-saved-links.${format}`; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setMessage(`Export requested for ${rows.length} selected visible links. Check your download; records are unchanged.`);
+    };
     const updateStatus = (link: QuickLink, value: 'unread' | 'reading' | 'read') => onUpdate(withSavedLinkStatus(link, value, Date.now(), legacyRead.includes(link.id)));
     return <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
     <div className="flex items-start justify-between gap-3">
@@ -93,12 +102,13 @@ export function ReadLaterPanel({ links, onAdd, onUpdate, onDelete, onBulkReview,
  <div role="group" aria-label="Saved link platforms" className="mt-3 flex flex-wrap gap-2">{(['all', ...savedPlatforms] as const).map(value => <button type="button" key={value} aria-pressed={platform === value} onClick={() => setPlatform(value)} className={`${action} ${platform === value ? 'border-forest/30 bg-forest/5 font-semibold text-forest' : 'text-muted hover:border-forest/30'}`}>{value === 'all' ? 'All platforms' : value}<span className="ml-1.5 text-[10px]">{readingLinks.filter(link => value === 'all' || savedLinkPlatform(link.url) === value).length}</span></button>)}</div>
  <p role="status" className="mt-2 text-[11px] text-muted">{visible.length} of {readingLinks.length} saved links shown</p>
  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"><button type="button" className={action} disabled={!visible.some(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setSelected(visible.filter(link => readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id))}>Select visible unreviewed</button><span className="text-[11px] text-muted">{selected.filter(id => visible.some(link => link.id === id) && readingStatus(links.find(link => link.id === id)!, legacyRead.includes(id)) !== 'read').length} selected in this view</span>{!!selected.length && <><button type="button" className={action} onClick={() => setSelected([])}>Clear selection</button><button type="button" className={action + ' text-forest'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => setBulkOpen(true)}>Mark selected reviewed</button></>}</div>
+ <div className="mt-2 flex flex-wrap gap-2"><button type="button" className={action} disabled={!visible.length} onClick={() => setSelected(visible.map(link => link.id))}>Select all visible</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('md')}>Export selected Markdown</button><button type="button" className={action} disabled={!visible.some(link => selected.includes(link.id))} onClick={() => exportSelection('csv')}>Export selected CSV</button></div>
  <div className="mt-3 space-y-2">{visible.length ? visible.map(link => {
             const currentStatus = readingStatus(link, legacyRead.includes(link.id));
             const done = currentStatus === 'read';
             const minutes = link.readingText?.trim() ? Math.max(1, Math.ceil(link.readingText.trim().split(/\s+/).length / 200)) : null;
             return <article key={link.id} className={`rounded-xl border p-3 ${focusRequest?.id === link.id ? 'border-forest ring-1 ring-forest/20' : done ? 'border-[#dce8dc] bg-[#f5faf5]' : 'border-line'}`}>
-            <label className="mb-2 flex min-h-11 w-fit items-center gap-2 text-[11px] text-muted"><input type="checkbox" aria-label={`Select ${link.title}`} disabled={done} checked={!done && selected.includes(link.id)} onChange={event => setSelected(ids => event.target.checked ? [...ids.filter(id => id !== link.id), link.id] : ids.filter(id => id !== link.id))} className="h-4 w-4 accent-forest" />Select for review</label>
+            <label className="mb-2 flex min-h-11 w-fit items-center gap-2 text-[11px] text-muted"><input type="checkbox" aria-label={`Select ${link.title}`} checked={selected.includes(link.id)} onChange={event => setSelected(ids => event.target.checked ? [...ids.filter(id => id !== link.id), link.id] : ids.filter(id => id !== link.id))} className="h-4 w-4 accent-forest" />Select link</label>
             <div className="flex items-start gap-2">
             <button type="button" onClick={() => updateStatus(link, done ? 'unread' : 'read')} aria-label={`Mark ${link.title} ${done ? 'to review' : 'reviewed'}`} className={`mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full border ${done ? 'border-forest bg-forest text-white' : 'border-line text-transparent'}`}>
             <Check size={13}/>
