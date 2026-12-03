@@ -1,4 +1,5 @@
 "use client";
+import { SavedSearches } from "@/components/SavedSearches";
 import { workspaceScrollBehavior } from "@/lib/workspacePreferences";
 import { taskTags } from "@/lib/taskOrganization";
 
@@ -25,8 +26,8 @@ import {
   Wallet,
   Briefcase,
 } from "lucide-react";
-import { emptySearchFilters,hasSearchFilters,matchesSearchFilters,type SearchFilters } from "@/lib/searchFilters";
-import { searchWorkspace } from "@/lib/workspaceSearch";
+import { amountRangeError,emptySearchFilters,hasSearchFilters,matchesSearchFilters,type SearchFilters } from "@/lib/searchFilters";
+import { matchingExpenseTotals, searchWorkspace } from "@/lib/workspaceSearch";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 import { Task, KeepNote, DashboardEvent } from "@/types/dashboard";
@@ -111,6 +112,7 @@ export function CommandPalette({
     `${t.title} ${t.meta} ${t.dueDate || ""} ${t.category || ""} ${taskTags(t).join(" ")} ${t.projectName || ""} ${t.milestone || ""} ${(t.documents || []).map(doc=>doc.name).join(" ")} ${(t.subtasks || []).map(item => item.title).join(" ")}`.toLowerCase().includes(query.toLowerCase())
   );
   const workspaceResults = searchWorkspace(query, notes, subscriptions, recharges, filters, links, journals);
+  const expenseTotals = matchingExpenseTotals(workspaceResults);
   const filteredEvents = events.filter((e) => matchesSearchFilters({kind:"event",date:(e.start?.date||e.start?.dateTime||"").slice(0,10),tags:e.tag?[e.tag]:[],status:e.source||"google"},filters) &&
     (e.summary || "").toLowerCase().includes(query.toLowerCase())
   );
@@ -288,7 +290,7 @@ export function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-sm p-4 pt-20 sm:pt-28">
-      <div className="relative w-full max-w-xl rounded-2xl border border-line bg-[#fbfcf8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-xl rounded-2xl border border-line bg-[#fbfcf8] shadow-2xl max-h-[calc(100dvh-7rem)] overflow-y-auto sm:max-h-[calc(100dvh-9rem)] animate-in fade-in zoom-in-95 duration-150">
         <div className="m-3 flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 transition focus-within:border-forest/40 focus-within:ring-2 focus-within:ring-forest/10">
           <Search size={18} className="text-muted shrink-0" />
           <input
@@ -305,7 +307,8 @@ export function CommandPalette({
           </kbd>
         </div>
 
-        <div className="px-3 pb-2"><button type="button" className="btn-theme rounded-lg border border-line px-3 py-1.5 text-xs" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}>Filters{filtering?" · active":""}</button>{filtersOpen&&<div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 text-xs"><label>Record type<select className="mt-1 w-full rounded border border-line p-2" value={filters.kind} onChange={e=>setFilters({...filters,kind:e.target.value})}>{['all','task','note','event','subscription','recharge','saved','expense'].map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label><label>Attachment<select className="mt-1 w-full rounded border border-line p-2" value={filters.attachment} onChange={e=>setFilters({...filters,attachment:e.target.value})}><option value="all">Any</option><option value="yes">Has attachment / reference</option><option value="no">No attachment</option></select></label><label>From date<input type="date" className="mt-1 w-full rounded border border-line p-2" value={filters.from} onChange={e=>setFilters({...filters,from:e.target.value})}/></label><label>Through date<input type="date" min={filters.from||undefined} className="mt-1 w-full rounded border border-line p-2" value={filters.to} onChange={e=>setFilters({...filters,to:e.target.value})}/></label><label>Tag / category<input className="mt-1 w-full rounded border border-line p-2" value={filters.tag} onChange={e=>setFilters({...filters,tag:e.target.value})}/></label><label>Status<input placeholder="e.g. open, active, pinned" className="mt-1 w-full rounded border border-line p-2" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})}/></label><p className="col-span-2 text-[10px] text-muted">Dates: task due date, event start, note update, subscription renewal, recharge payment, saved-link save date, expense transaction date. Undated records are excluded when dates are set. Locked notes stay excluded.</p><button type="button" className="btn-theme rounded border border-line p-2" onClick={()=>setFilters(emptySearchFilters)}>Clear filters</button></div>}</div>
+        <div className="px-3 pb-2"><SavedSearches query={query} filters={filters} onLoad={(query,filters)=>{setQuery(query);setFilters(filters);setFiltersOpen(true);}}/></div>
+        <div className="px-3 pb-2"><button type="button" className="btn-theme rounded-lg border border-line px-3 py-1.5 text-xs" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}>Filters{filtering?" · active":""}</button>{filtersOpen&&<div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 text-xs"><label>Record type<select className="mt-1 w-full rounded border border-line p-2" value={filters.kind} onChange={e=>setFilters({...filters,kind:e.target.value})}>{['all','task','note','event','subscription','recharge','saved','expense'].map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label><label>Attachment<select className="mt-1 w-full rounded border border-line p-2" value={filters.attachment} onChange={e=>setFilters({...filters,attachment:e.target.value})}><option value="all">Any</option><option value="yes">Has attachment / reference</option><option value="no">No attachment</option></select></label><label>From date<input type="date" className="mt-1 w-full rounded border border-line p-2" value={filters.from} onChange={e=>setFilters({...filters,from:e.target.value})}/></label><label>Through date<input type="date" min={filters.from||undefined} className="mt-1 w-full rounded border border-line p-2" value={filters.to} onChange={e=>setFilters({...filters,to:e.target.value})}/></label><label>Tag / category<input className="mt-1 w-full rounded border border-line p-2" value={filters.tag} onChange={e=>setFilters({...filters,tag:e.target.value})}/></label><label>Minimum expense amount (₹)<input type="number" min="0" max="1000000000000" step="0.01" value={filters.minAmount || ''} onChange={e=>setFilters({...filters,minAmount:e.target.value})} className="mt-1 w-full min-w-0 rounded border border-line p-2"/></label><label>Maximum expense amount (₹)<input type="number" min="0" max="1000000000000" step="0.01" value={filters.maxAmount || ''} onChange={e=>setFilters({...filters,maxAmount:e.target.value})} className="mt-1 w-full min-w-0 rounded border border-line p-2"/></label>{amountRangeError(filters) && <p role="alert" className="col-span-2 text-xs text-red-700">{amountRangeError(filters)}</p>}<p className="col-span-2 text-[10px] text-muted">Amount ranges apply only to recorded expense debit amounts in ₹. Other record types are excluded while a range is set.</p><label>Status<input placeholder="e.g. open, active, pinned" className="mt-1 w-full rounded border border-line p-2" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})}/></label><p className="col-span-2 text-[10px] text-muted">Dates: task due date, event start, note update, subscription renewal, recharge payment, saved-link save date, expense transaction date. Undated records are excluded when dates are set. Locked notes stay excluded.</p><button type="button" className="btn-theme rounded border border-line p-2" onClick={()=>setFilters(emptySearchFilters)}>Clear filters</button></div>}</div>
         <div className="max-h-80 overflow-y-auto p-2">
           {/* Quick Actions */}
           {filteredActions.length > 0 && (
@@ -354,7 +357,7 @@ export function CommandPalette({
             </div>
           )}
 
-          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p><div className="space-y-1">{workspaceResults.slice(0, 30).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
+          {(query.trim() || filtering) && <div className="mt-3"><p className="px-2 py-1 text-[10px] text-muted">Workspace results ({workspaceResults.length}) · Loaded records only · Locked notes are excluded</p>{(expenseTotals.count > 0 || filters.kind === 'expense' || filters.minAmount || filters.maxAmount) && <section aria-label="Matching expense totals" className="my-2 rounded-xl border border-forest/15 bg-forest/5 p-3"><p className="text-xs font-semibold text-ink">{expenseTotals.count} matching expense {expenseTotals.count === 1 ? 'row' : 'rows'} · {new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(expenseTotals.total)}</p><p className="mt-1 text-[10px] leading-relaxed text-muted">Recorded expense amounts across all matches in loaded journals, including matches beyond the first 30 shown. Income fields are excluded. This is not a Summary-sheet or consolidated spending total; repeated entries across journals remain separate.{expenseTotals.missingAmounts ? ` ${expenseTotals.missingAmounts} rows lack a numeric amount and are excluded from the sum.` : ''}</p></section>}<div className="space-y-1">{workspaceResults.slice(0, 30).map(item => <button key={`${item.kind}:${item.id}`} className="btn-theme workspace-search-result flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs" onClick={() => handleAction(() => {
             if (item.kind === "expense") { if(onOpenExpense && item.journalKey && item.expenseId) onOpenExpense(item.journalKey,item.expenseId); else onOpenTrackerTab?.("expenses"); }
             else if (item.kind === "saved") { if(onOpenSavedLink) onOpenSavedLink(item.id); else onNavigate("Saved for Later"); }
             else if (item.kind === "note") { if (onOpenNote) onOpenNote(item.id); else onNavigate("Notes"); }

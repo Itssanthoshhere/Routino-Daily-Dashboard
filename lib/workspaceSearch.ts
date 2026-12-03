@@ -8,7 +8,7 @@ import type { KeepNote, QuickLink } from "@/types/dashboard";
 import type { Subscription } from "@/types/subscriptions";
 import type { AirtelRecharge } from "@/types/airtel";
 
-export type WorkspaceSearchResult = { id: string; title: string; detail: string; journalKey?: string; expenseId?: string; kind: "note" | "subscription" | "recharge" | "saved" | "expense" };
+export type WorkspaceSearchResult = { id: string; title: string; detail: string; journalKey?: string; expenseId?: string; amount?: number; kind: "note" | "subscription" | "recharge" | "saved" | "expense" };
 export function searchWorkspace(query: string, notes: KeepNote[], subscriptions: Subscription[], recharges: AirtelRecharge[], filters: SearchFilters = emptySearchFilters, links: QuickLink[] = [], journals: Record<string, TrackerExpenseJournal> = {}): WorkspaceSearchResult[] {
   const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length && filters === emptySearchFilters) return [];
@@ -16,7 +16,7 @@ export function searchWorkspace(query: string, notes: KeepNote[], subscriptions:
     ...Object.entries(journals).flatMap(([key,journal]) => journal.expenses.map(expense => {
       const month=journalMonth(expense), day=expense.day;
       const candidate=month && day ? `${expense.year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}` : expense.dateStr;
-      return {id:JSON.stringify([key,expense.id]),journalKey:key,expenseId:expense.id,title:expense.item,detail:`${journal.title} · ${expense.dateStr} · ${expense.category} · ₹${expense.amount} ${expense.income ? `Income ${expense.income}` : ''} · ${expense.notes || ''}`,date:isSubscriptionDate(candidate)?candidate:undefined,tags:[expense.category],kind:'expense' as const};
+      return {id:JSON.stringify([key,expense.id]),journalKey:key,expenseId:expense.id,amount:expense.amount,title:expense.item,detail:`${journal.title} · ${expense.dateStr} · ${expense.category} · ₹${expense.amount} ${expense.income ? `Income ${expense.income}` : ''} · ${expense.notes || ''}`,date:isSubscriptionDate(candidate)?candidate:undefined,tags:[expense.category],kind:'expense' as const};
     })),
     ...links.filter(isReadingLink).map(link => ({id:link.id,title:link.title,detail:[link.subtitle,link.url,...(link.readingTags || [])].join(" "),date:searchDate(link.savedAt),tags:link.readingTags,status:readingStatus(link),kind:"saved" as const})),
     // Never index encrypted text, including ciphertext or locked note titles.
@@ -25,4 +25,11 @@ export function searchWorkspace(query: string, notes: KeepNote[], subscriptions:
     ...recharges.map(item => ({ id: item.id, title: `Airtel · ${item.amount} · ${item.date}`, detail: `${item.notes} ${item.method || ""} ${item.kind} ${item.status || "success"}`, date:item.date,tags:[item.kind],status:item.status||"success",kind: "recharge" as const })),
   ];
   return rows.filter(row => matchesSearchFilters(row,filters) && tokens.every(token => `${row.title} ${row.detail}`.toLocaleLowerCase().includes(token)));
+}
+
+/** Sum matched journal rows only; never write or substitute for Summary-sheet totals. */
+export function matchingExpenseTotals(results: WorkspaceSearchResult[]) {
+  const expenses=results.filter(row=>row.kind==='expense');
+  const amounts=expenses.filter(row=>typeof row.amount==='number'&&Number.isFinite(row.amount));
+  return { count:expenses.length, total:Math.round(amounts.reduce((sum,row)=>sum+row.amount!,0)*100)/100, missingAmounts:expenses.length-amounts.length };
 }
