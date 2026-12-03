@@ -90,6 +90,9 @@ import { SavedLinksOverview } from '@/components/SavedLinksOverview';
 import { ReadLaterPanel } from "@/components/ReadLaterPanel";
 import { NotificationsPopover } from "@/components/NotificationsPopover";
 import { UserMenuPopover } from "@/components/UserMenuPopover";
+import {changeSavedCollection} from "@/lib/savedCollections";
+import {documentLibrary} from "@/lib/documentLibrary";
+import {SearchDocumentPreview} from "@/components/SearchDocumentPreview";
 import { CommandPalette } from "@/components/CommandPalette";
 import { MobileSidebar } from "@/components/MobileSidebar";
 import { GoogleSetupModal } from "@/components/GoogleSetupModal";
@@ -97,6 +100,7 @@ import { GoogleDriveFilesCard } from "@/components/GoogleDriveFilesCard";
 import { UpNextMeetingBanner } from "@/components/UpNextMeetingBanner";
 import { FlightTravelCard } from "@/components/FlightTravelCard";
 import { DayTimelineBar } from "@/components/DayTimelineBar";
+import {MonthlyReview} from "@/components/MonthlyReview";
 import { WeeklyReview } from "@/components/WeeklyReview";
 import { DailyReview } from "@/components/DailyReview";
 import { DailyRoutineModal } from "@/components/DailyRoutineModal";
@@ -466,6 +470,7 @@ export default function Home() {
   const [showQuickLinkModal, setShowQuickLinkModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [searchDocumentId,setSearchDocumentId]=useState<string|null>(null);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const [showGoogleSetup, setShowGoogleSetup] = useState(false);
@@ -2498,7 +2503,7 @@ export default function Home() {
               onOpenTask={handleOpenExistingTask}
             />
           ) : activeNav === "Saved for Later" ? (
-            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onBulkReminders={(ids,date)=>{const next=changeSavedLinkReminders(quickLinks,ids,date);browserStore.setItem('routino_links',JSON.stringify(next));updateQuickLinks(next);}} onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
+            <div className="mx-auto max-w-5xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Saved for Later</h1><p className="mt-2 text-sm text-muted">Keep reels, posts, videos and articles in one place. Review them when you have time.</p></div><ReadLaterPanel onCollections={(ids,name)=>{const next=changeSavedCollection(quickLinks,ids,name);browserStore.setItem("routino_links",JSON.stringify(next));updateQuickLinks(next);}} onBulkReminders={(ids,date)=>{const next=changeSavedLinkReminders(quickLinks,ids,date);browserStore.setItem('routino_links',JSON.stringify(next));updateQuickLinks(next);}} onImport={links => updateQuickLinks([...quickLinks,...links])} tasks={tasks} onCreateTask={addTask} onOpenTask={handleOpenExistingTask} onBulkReview={ids => updateQuickLinks(quickLinks.map(link => ids.includes(link.id) ? withSavedLinkStatus(link,"read") : link))} focusRequest={savedLinkRequest} links={quickLinks} onAdd={() => setShowSavedLink(true)} onUpdate={link => updateQuickLinks(quickLinks.map(item => item.id === link.id ? link : item))} onDelete={id => updateQuickLinks(quickLinks.filter(item => item.id !== id))} /></div>
           ) : activeNav === "Recycle Bin" ? (
             <div className="mx-auto w-full max-w-4xl space-y-5"><div><h1 className="text-2xl font-bold text-ink">Recycle Bin</h1><p className="mt-2 text-sm text-muted">Recover deleted records from your workspace without replacing newer data.</p></div><RecycleBin email={liveData?.user?.email} expanded /></div>
           ) : activeNav === "Notes" ? (
@@ -2528,6 +2533,7 @@ export default function Home() {
 
               <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />
               <WeeklyReview links={quickLinks} onSavedLinks={() => handleSelectNav("Saved for Later")} tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
+              <MonthlyReview tasks={tasks} focus={focusRecords} habits={habits} journals={withManualTrackers(trackersData.isLive?trackersData:{...trackersData,journals:{},expenses:[]},trackerWorkspace.manualTrackerRecords).journals}/>
 
               {/* Page heading */}
               <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -3638,7 +3644,10 @@ export default function Home() {
         onClose={() => {setShowQuickLinkModal(false);setAddingReadingLink(false);}}
         onAddLink={link=>{addQuickLink(addingReadingLink?{...link,readLater:true,readingStatus:"unread"}:link);setAddingReadingLink(false);}}
       />
+      <SearchDocumentPreview document={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions).find(row=>row.id===searchDocumentId)||null:null} onClose={()=>setSearchDocumentId(null)}/>
       <CommandPalette
+        documents={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions):[]}
+        onOpenDocument={setSearchDocumentId}
         journals={withManualTrackers(trackersData.isLive ? trackersData : {...trackersData,journals:{},expenses:[]},trackerWorkspace.manualTrackerRecords).journals}
         onOpenExpense={(journalKey,expenseId) => { setExpenseRequest({journalKey,expenseId,token:Date.now()}); handleOpenTrackersTab("expenses"); }}
         links={quickLinks}
