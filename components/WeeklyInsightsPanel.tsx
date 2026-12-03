@@ -1,6 +1,6 @@
 "use client";
 
-import { habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
+import { habitActive, habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
 import { useMemo } from "react";
 import { TrendingUp, Flame, CheckCircle2, Award, Calendar } from "lucide-react";
 import type { Habit } from "@/types/dashboard";
@@ -30,23 +30,24 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
 
       let completedCount = 0;
       habits.forEach((h) => {
-        if (h.completedDates.includes(dateStr)) completedCount++;
+        if (habitActive(h,dateStr)&&h.completedDates.includes(dateStr)) completedCount++;
       });
 
-      const percentage = habits.length > 0 ? Math.round((completedCount / habits.length) * 100) : 0;
+      const scheduled=habits.filter(h=>habitActive(h,dateStr)).length;
+      const percentage = scheduled > 0 ? Math.round((completedCount / scheduled) * 100) : 0;
 
       return {
         dateStr,
         dayName,
         completedCount,
-        totalHabits: habits.length,
+        totalHabits: scheduled,
         percentage,
         isToday: i === 6,
       };
     });
 
     const totalCheckins = days.reduce((acc, d) => acc + d.completedCount, 0);
-    const expected=habits.map(h=>{const active=days.filter(day=>!habitPaused(h,day.dateStr));const target=h.target?.frequency==="weekly"?Math.min(h.target.count,active.length):active.length;const actual=active.filter(day=>h.completedDates.includes(day.dateStr)).length;return {target,met:Math.min(target,actual)};});
+    const expected=habits.map(h=>{const active=days.filter(day=>habitActive(h,day.dateStr));const target=h.target?.frequency==="weekly"?Math.min(h.target.count,active.length):active.length;const actual=active.filter(day=>h.completedDates.includes(day.dateStr)).length;return {target,met:Math.min(target,actual)};});
     const maxPossibleCheckins = expected.reduce((sum,item)=>sum+item.target,0);
     const overallPercentage =
       maxPossibleCheckins > 0 ? Math.round((expected.reduce((sum,item)=>sum+item.met,0) / maxPossibleCheckins) * 100) : 0;
@@ -62,7 +63,7 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
         maxCompletions = countInLast7;
         topHabit = h;
       }
-      const daily=h.target?.frequency==="weekly"?0:h.pauses?.length?pauseAwareStreak(h,getLocalDateString()):h.streak;
+      const daily=h.target?.frequency==="weekly"?0:h.pauses?.length||h.target?.frequency==='weekdays'?pauseAwareStreak(h,getLocalDateString()):h.streak;
       if (daily > bestStreak) bestStreak = daily;
     });
 

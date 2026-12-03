@@ -1,6 +1,6 @@
 "use client";
 
-import { FocusHistory, useFocusWorkspace } from "@/components/FocusWorkspace";
+import { FocusGoalEditor, FocusHistory, useFocusWorkspace } from "@/components/FocusWorkspace";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarClock,
@@ -554,7 +554,7 @@ export function FocusTimerModal({ isOpen, onClose, onSessionComplete, events = [
             </button>
           </div>
         </div>}
-        <FocusHistory />
+        <FocusGoalEditor /><FocusHistory />
       </div>
     </div>
   );

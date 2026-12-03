@@ -1,5 +1,5 @@
 "use client";
-import { habitPaused } from "@/lib/habitTargets";
+import { habitActive, habitPaused } from "@/lib/habitTargets";
 import { habitCounter } from "@/lib/habitCounter";
 import { useLocalDay } from "@/hooks/useLocalDay";
 
@@ -211,7 +211,7 @@ export function HabitsManagerModal({
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <button
                       type="button"
-                      disabled={habitPaused(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
+                      disabled={!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
                       onClick={() => onToggleHabit(habit.id)}
                       className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-all ${
                         isDoneToday

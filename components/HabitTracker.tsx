@@ -1,6 +1,6 @@
 "use client";
 import { HabitQuickContext, type HabitPlanning } from "@/components/HabitPlanning";
-import { habitPaused } from "@/lib/habitTargets";
+import { habitActive } from "@/lib/habitTargets";
 import { habitCounter } from "@/lib/habitCounter";
 import { useLocalDay } from "@/hooks/useLocalDay";
 
@@ -203,7 +203,7 @@ export function HabitTracker({
               <div className="flex items-start gap-2.5">
                 <button
                   type="button"
-                  disabled={habitPaused(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
+                  disabled={!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
                     onClick={() => onToggleHabit(habit.id)}
                   aria-label={`Toggle habit ${habit.name}`}
                   className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-all ${

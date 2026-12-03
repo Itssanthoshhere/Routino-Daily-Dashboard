@@ -5,6 +5,7 @@ import type { Subscription } from "@/types/subscriptions";
 import { assetDocumentKey } from "@/lib/assetDocuments";
 export type LibraryDocument = {
     id: string;
+    ownerKey?: string;
     document: SavedDocument;
     owner: string;
     context: string;
@@ -13,7 +14,7 @@ export type LibraryDocument = {
 export function documentLibrary(purchases: TrackerPurchase[], assets: AssetDocuments, records: AssetRecords, subscriptions: Subscription[]): LibraryDocument[] {
     const rows: LibraryDocument[] = [];
     const names = new Map(purchases.map(p => [assetDocumentKey(p), `${p.product} ${p.model}`.trim()]));
-    const add = (documents: SavedDocument[] | undefined, owner: string, context: string, kind: LibraryDocument['kind'], key: string) => documents?.forEach(document => rows.push({ id: JSON.stringify([kind, key, document.id]), document, owner, context, kind }));
+    const add = (documents: SavedDocument[] | undefined, owner: string, context: string, kind: LibraryDocument['kind'], key: string, ownerKey=key) => documents?.forEach(document => rows.push({ ownerKey, id: JSON.stringify([kind, key, document.id]), document, owner, context, kind }));
     const name = (key: string) => { if (names.has(key))
         return names.get(key)!; try {
         const fields = JSON.parse(key);
@@ -26,9 +27,9 @@ export function documentLibrary(purchases: TrackerPurchase[], assets: AssetDocum
         add(docs, name(key), 'Asset receipts', 'asset', key);
     for (const [key, record] of Object.entries(records)) {
         for (const service of record.services || [])
-            add(service.documents, name(key), `${service.title} · ${service.provider} · ${service.date}`, 'service', `${key}:${service.id}`);
+            add(service.documents, name(key), `${service.title} · ${service.provider} · ${service.date}`, 'service', `${key}:${service.id}`,key);
         for (const claim of record.claims || [])
-            add(claim.documents, name(key), `${claim.title} · ${claim.contact} · ${claim.reference}`, 'claim', `${key}:${claim.id}`);
+            add(claim.documents, name(key), `${claim.title} · ${claim.contact} · ${claim.reference}`, 'claim', `${key}:${claim.id}`,key);
     }
     for (const plan of subscriptions)
         add(plan.documents, plan.name, `${plan.category} · ${plan.planName || ''}`, 'subscription', plan.id);

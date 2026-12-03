@@ -1,3 +1,5 @@
+import { isEncryptedPayload } from '@/lib/crypto';
+import { validNoteVersions } from '@/lib/noteVersions';
 import { validSavedLinkHistory } from "@/lib/savedLinkHistory";
 import { validOpportunityProgress } from "@/lib/opportunityProgress";
 import { validHabitPlanning } from "@/lib/habitTargets";
@@ -25,6 +27,7 @@ const optionalBool = (v: unknown) => optional(v, x => typeof x === "boolean");
 export function validTask(v: unknown, template = false): boolean {
   if (!record(v)) return false;
   return (template || (nonempty(v.id) && typeof v.checked === "boolean" && timestamp(v.createdAt))) && nonempty(v.title) && text(v.meta) && typeof v.priority === "boolean"
+    && optional(v.estimatedMinutes, x => typeof x === "number" && Number.isInteger(x) && x >= 1 && x <= 360)
     && optionalBool(v.inbox) && !(v.inbox === true && (v.dueDate || v.recurrence))
     && optional(v.tags, x => Array.isArray(x) && x.length <= 20 && new Set(x).size === x.length && x.every(tag => text(tag) && new RegExp("^[\\p{L}\\p{M}\\p{N}_-]{1,40}$", "u").test(tag)))
     && optional(v.projectName, x => text(x) && !!x.trim() && x.length <= 100)
@@ -39,7 +42,7 @@ export function validTask(v: unknown, template = false): boolean {
     && optional(v.subtasks, x => Array.isArray(x) && x.every(y => record(y) && nonempty(y.id) && text(y.title) && typeof y.completed === "boolean" && optional(y.link, safeUrl)));
 }
 export function validNote(v: unknown): boolean {
-  return record(v) && optional(v.references, validNoteReferences) && nonempty(v.id) && text(v.title) && text(v.content) && timestamp(v.updatedAt) && optional(v.createdAt, timestamp)
+  return record(v) && validNoteVersions(v.versions,!!v.isEncrypted || typeof v.content === "string" && isEncryptedPayload(v.content)) && optional(v.references, validNoteReferences) && nonempty(v.id) && text(v.title) && text(v.content) && timestamp(v.updatedAt) && optional(v.createdAt, timestamp)
     && optionalBool(v.pinned) && optionalBool(v.isEncrypted) && optional(v.color, text) && optional(v.priority, text)
     && optional(v.images, strings) && optional(v.imageUrl, text)
     && optional(v.checklist, x => Array.isArray(x) && x.every(y => record(y) && nonempty(y.id) && text(y.text) && typeof y.done === "boolean"));

@@ -2,7 +2,7 @@ import type { Task, Habit } from '@/types/dashboard';
 import type { Subscription } from '@/types/subscriptions';
 import { validFocusRecord, type FocusRecord, type FocusSession } from '@/lib/focusWorkspace';
 import { localDay, taskDueDay } from '@/lib/taskDates';
-import { habitPaused, habitWeek } from '@/lib/habitTargets';
+import { habitActive, habitPaused, habitWeek } from '@/lib/habitTargets';
 import { isSubscriptionDate } from '@/lib/subscriptionValidation';
 
 /** Read-only week-to-date summary. Calendar-day arithmetic preserves local DST boundaries. */
@@ -22,7 +22,7 @@ export function weeklyReview(tasks: Task[], focus: FocusRecord[], habits: Habit[
   const habitProgress = habits.filter(habit => habit.trackingMode !== 'days-since').map(habit => {
     const week = habitWeek(habit, today);
     const days = Array.from({length: (now.getDay() + 6) % 7 + 1}, (_, i) => { const d = new Date(monday); d.setDate(d.getDate() + i); return localDay(d); });
-    const active = days.filter(day => !habitPaused(habit, day));
+    const active = days.filter(day => habitActive(habit, day));
     const count = new Set(habit.completedDates.filter(day => isSubscriptionDate(day) && active.includes(day))).size;
     const weekly = habit.target?.frequency === 'weekly';
     return { habit, count, required: weekly ? week.required : active.length, weekly, paused: weekly ? week.excused : active.length === 0 };
