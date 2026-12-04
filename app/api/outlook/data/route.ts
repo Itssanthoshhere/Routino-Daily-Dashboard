@@ -1,12 +1,11 @@
+import { outlookAccessToken, OutlookReconnectError } from "@/lib/outlookAccess";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getOutlookAccount, saveOutlookAccount } from "@/lib/db";
+import { getOutlookAccount } from "@/lib/db";
 import {
   fetchOutlookRecentUnreadCount,
   fetchOutlookEvents,
   fetchOutlookMessages,
-  getOutlookRedirectUri,
-  refreshOutlookToken,
 } from "@/lib/outlook";
 
 export async function GET() {
@@ -43,27 +42,11 @@ export async function GET() {
       });
     }
 
-    let accessToken = account.accessToken;
-    const isExpired = account.expiresAt && Date.now() >= account.expiresAt - 60_000;
-
-    // Refresh token if expired or about to expire
-    if (isExpired && account.refreshToken) {
-      try {
-        const refreshed = await refreshOutlookToken(
-          account.refreshToken,
-          getOutlookRedirectUri()
-        );
-        accessToken = refreshed.access_token;
-        const updatedAccount = {
-          ...account,
-          accessToken: refreshed.access_token,
-          refreshToken: refreshed.refresh_token || account.refreshToken,
-          expiresAt: Date.now() + refreshed.expires_in * 1000,
-        };
-        await saveOutlookAccount(userEmail, updatedAccount);
-      } catch (refreshErr) {
-        console.error("[outlook] Failed to refresh token:", refreshErr);
-      }
+    let accessToken: string;
+    try { accessToken = await outlookAccessToken(userEmail, account); }
+    catch (error) {
+      const needsReconnect = error instanceof OutlookReconnectError;
+      return NextResponse.json({ error: needsReconnect ? "Reconnect Outlook to continue." : "Outlook is temporarily unavailable. Try again later.", needsReconnect, connected: true }, { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } });
     }
 
     const [eventsResult, messagesResult, inboxCountResult] = await Promise.allSettled([

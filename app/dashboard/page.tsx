@@ -15,7 +15,7 @@ import { WorkspaceTools } from "@/components/WorkspaceTools";
 import { ResumeSyncStatus } from "@/components/ResumeSyncStatus";
 import { mergeTrackerSync } from "@/lib/trackerSyncState";
 import { journalBudgetUsage } from "@/lib/journalBudget";
-import { habitActive, habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
+import { habitActive, habitPaused, pauseAwareStreak, weeklyHabitStreak } from "@/lib/habitTargets";
 import type { HabitPlanning } from "@/components/HabitPlanning";
 import { guestQuickCaptureRecords } from "@/lib/quickCapturePreferences";
 import { WorkspacePreferencesProvider, OverviewLayout } from "@/components/WorkspacePreferences";
@@ -1485,7 +1485,7 @@ export default function Home() {
 
   const offerCoreUndo = <T extends {id:string},>(message:string,before:T[],after:T[],collection:"notes"|"habits"|"quickLinks",setter:React.Dispatch<React.SetStateAction<T[]>>,cacheKey:string) => {
     if(JSON.stringify(before)===JSON.stringify(after))return;const account=currentAccount.current;
-    toast(message,"info",{label:"Undo",onClick:()=>{if(currentAccount.current!==account)return;setter(current=>{const restored=undoRecords(current,before,after);if(!restored){toast("Record changed since that action; Undo skipped to preserve newer edits.","info");return current;}try{browserStore.setItem(cacheKey,JSON.stringify(restored));}catch{toast("Browser storage unavailable. Undo was not applied.","info");return current;}void syncToDatabase({[collection]:restored} as Parameters<typeof syncToDatabase>[0],undefined,{[collection]:current});return restored;});}});
+    toast(message,"info",{label:"Undo",onClick:()=>{if(currentAccount.current!==account)return;setter(current=>{const restored=undoRecords(current,before,after);if(!restored){toast("Record changed since that action; Undo skipped to preserve newer edits.","info");return current;}try{browserStore.setItem(cacheKey,JSON.stringify(restored));}catch{toast("Browser storage unavailable. Undo was not applied.","info");return current;}void syncToDatabase({[collection]:restored,...(collection==="habits"?{replaceHabitIds:collectionDiff(current,restored).replaceIds}:{})} as Parameters<typeof syncToDatabase>[0],undefined,{[collection]:current});return restored;});}});
   };
 
   const toggleTask = (id: string) => {
@@ -1585,7 +1585,7 @@ export default function Home() {
           playTick();
           toast(`Habit "${h.name}" completed for today! 🔥`);
         }
-        return { ...h, completedDates: nextDates, streak: h.pauses?.length||h.target?.frequency==='weekdays'?pauseAwareStreak({...h,completedDates:nextDates},todayStr):nextStreak };
+        return { ...h, completedDates: nextDates, streak: h.target?.frequency==='weekly'?weeklyHabitStreak({...h,completedDates:nextDates},todayStr):h.pauses?.length||h.target?.frequency==='weekdays'?pauseAwareStreak({...h,completedDates:nextDates},todayStr):nextStreak };
       });
       try { browserStore.setItem("routino_habits", JSON.stringify(next)); } catch {}
       syncToDatabase({ habits: next, replaceHabitIds: [id] });

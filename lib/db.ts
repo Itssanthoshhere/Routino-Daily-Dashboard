@@ -368,6 +368,7 @@ export async function saveUserWorkspace(
           WHERE email = ${normalizedEmail} AND COALESCE((data->>'coreRevision')::integer, 0) = ${expectedCoreRevision} RETURNING email`;
         return { success: rows.length > 0, conflict: rows.length === 0, source: "neon-postgres" };
       }
+      // Compatibility path for non-revision callers. Revision writes above already receive merged tasks.
       if (taskMerge) {
         const untouched = { ...patch }; delete (untouched as Partial<UserWorkspaceData>).tasks;
         const excludedIds = Array.from(new Set([...taskMerge.replacedIds, ...taskMerge.deletedIds]));

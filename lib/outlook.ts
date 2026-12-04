@@ -63,6 +63,10 @@ export async function exchangeOutlookCode(code: string, redirectUri: string) {
   };
 }
 
+export class OutlookTokenRefreshError extends Error {
+  constructor(public readonly needsReconnect: boolean) { super("Outlook token refresh failed."); }
+}
+
 /**
  * Refresh an expired Microsoft Graph access token.
  */
@@ -83,11 +87,12 @@ export async function refreshOutlookToken(refreshToken: string, redirectUri: str
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: params.toString(),
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Failed to refresh Microsoft token: ${errorText}`);
+    const body = await res.json().catch(() => ({}));
+    throw new OutlookTokenRefreshError(["invalid_grant", "interaction_required", "consent_required"].includes(body.error));
   }
 
   return (await res.json()) as {

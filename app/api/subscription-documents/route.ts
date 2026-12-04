@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { put, get } from "@vercel/blob";
 import { documentPath, documentType, ownsDocument, MAX_DOCUMENT_BYTES } from "@/lib/subscriptionDocuments";
 
-const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store", "X-Frame-Options": "DENY" } });
 export async function POST(request: Request) {
   const email = (await auth())?.user?.email;
   if (!email) return json({ error: "Sign in before uploading documents." }, 401);

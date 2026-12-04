@@ -1,3 +1,4 @@
+import { mergeHabitRecords } from "@/lib/habitMerge";
 import { coreCollections, mergeCollection, type CollectionChanges } from "@/lib/collectionChanges";
 import { workspaceValidationError } from "@/lib/workspaceValidation";
 import { isTaskActivity } from "@/lib/taskActivity";
@@ -52,7 +53,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    let body;
+    try { body = await req.json(); }
+    catch { return NextResponse.json({ error: "Invalid workspace payload." }, { status: 400, headers: { "Cache-Control": "private, no-store" } }); }
     const invalid = workspaceValidationError(body);
     if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
     if (typeof body.expectedAccount !== "string" || body.expectedAccount.toLowerCase() !== email.toLowerCase()) return NextResponse.json({ error: "The signed-in account changed. Refresh before saving.", conflict: true }, { status: 409 });
@@ -88,53 +91,10 @@ export async function POST(req: NextRequest) {
     if (subscriptions !== undefined && existingWorkspace?.trackerRevision !== undefined) {
       return NextResponse.json({ error: "Tracker records were updated. Refresh this tab and use tracker sync to save subscriptions." }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
     }
-    let savedHabits = existingWorkspace?.habits;
-    if (Array.isArray(habits)) {
-      if (replaceAllHabits === true) {
-        savedHabits = habits;
-      } else {
-        const deletedIds = new Set(
-          Array.isArray(deletedHabitIds)
-            ? deletedHabitIds.filter((id: unknown): id is string => typeof id === "string")
-            : []
-        );
-        const replacedIds = new Set(
-          Array.isArray(replaceHabitIds)
-            ? replaceHabitIds.filter((id: unknown): id is string => typeof id === "string")
-            : []
-        );
-        const merged = new Map(
-          (existingWorkspace?.habits ?? [])
-            .filter((habit) => !deletedIds.has(habit.id))
-            .map((habit) => [habit.id, habit])
-        );
-
-        for (const habit of habits) {
-          if (!habit || typeof habit.id !== "string" || deletedIds.has(habit.id)) continue;
-          const existing = merged.get(habit.id);
-          if (!existing || replacedIds.has(habit.id)) {
-            merged.set(habit.id, habit);
-            continue;
-          }
-
-          const completedDates = Array.from(
-            new Set([
-              ...(Array.isArray(existing.completedDates) ? existing.completedDates : []),
-              ...(Array.isArray(habit.completedDates) ? habit.completedDates : []),
-            ])
-          ).sort();
-
-          merged.set(habit.id, {
-            ...existing,
-            ...habit,
-            completedDates,
-            streak: Math.max(existing.streak || 0, habit.streak || 0),
-          });
-        }
-
-        savedHabits = Array.from(merged.values());
-      }
-    }
+    const savedHabits = Array.isArray(habits) ? mergeHabitRecords(existingWorkspace?.habits || [], habits, {
+      deletedHabitIds, replaceHabitIds, replaceAllHabits,
+      change: (body.collectionChanges as CollectionChanges | undefined)?.habits,
+    }) : existingWorkspace?.habits;
 
     if (subscriptions !== undefined && !isSubscriptionList(subscriptions)) {
       return NextResponse.json({ error: "Invalid subscriptions." }, { status: 400 });
@@ -161,6 +121,7 @@ export async function POST(req: NextRequest) {
     };
 
     for (const field of coreCollections) {
+      if (field === "habits") continue; // Habit history and explicit unchecks use one merge path above.
       const change = (body.collectionChanges as CollectionChanges | undefined)?.[field];
       if (change && Array.isArray(body[field])) (workspaceData as Record<string, unknown>)[field] = mergeCollection((existingWorkspace?.[field] || []) as {id:string}[], body[field], change);
     }
@@ -169,7 +130,7 @@ export async function POST(req: NextRequest) {
 
     if (result.conflict) return NextResponse.json({ error: "Another device saved changes. Your local draft is preserved.", conflict: true }, { status: 409 });
     return NextResponse.json({
-      revision: revision + 1,
+      ...(result.success ? { revision: revision + 1 } : {}),
       success: result.success,
       source: result.source,
       savedAt: result.success ? workspaceData.updatedAt : undefined,
@@ -178,6 +139,6 @@ export async function POST(req: NextRequest) {
     }, { status: result.success ? 200 : 503, headers: { "Cache-Control": "private, no-store" } });
   } catch (err: unknown) {
     console.error("[user-data] Workspace write failed", err);
-    return NextResponse.json({ error: "Invalid workspace payload." }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ error: "Workspace storage is temporarily unavailable. Your local draft is preserved." }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
   }
 }

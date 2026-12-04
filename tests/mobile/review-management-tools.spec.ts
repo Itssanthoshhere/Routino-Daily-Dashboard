@@ -47,3 +47,28 @@ test('collection merge previews hidden source links and preserves statuses remin
 test('upcoming targets sort saved dates and retain missing sources without changing tasks',async({page},info)=>{
  const {remote}=await setup(page,'tasks');const before=JSON.stringify(remote);await page.getByText(/^Project groups ·/).click();await page.getByText('Upcoming project targets',{exact:true}).click();const panel=page.getByText('Upcoming project targets',{exact:true}).locator('xpath=ancestor::details[1]');await expect(panel).toContainText('Source unavailable or renamed');await expect(panel.locator('li').first()).toContainText('2026-12-01');await page.getByLabel('Target period',{exact:true}).selectOption('overdue');await expect(panel.locator('li')).toHaveCount(2);await page.getByLabel('Target period',{exact:true}).selectOption('week');await expect(panel.locator('li')).toHaveCount(1);await expect(panel).toContainText('First draft');await capture(page,info,'targets',panel);expect(JSON.stringify(remote)).toBe(before);await panel.getByRole('button',{name:'View project tasks',exact:true}).click();await expect(page.getByLabel('Filter project group',{exact:true})).toHaveValue('demo project');
 });
+
+test('weekly habit checks and unchecks use week streaks without changing prior history',async({page})=>{
+ const {remote}=await setup(page);
+ const habitWrites:any[]=[];
+ page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/user-data'){const body=request.postDataJSON();if(body.habits)habitWrites.push(body);}});
+ remote.habits[0]={...remote.habits[0],target:{frequency:'weekly',count:2},completedDates:['2026-12-02'],streak:0};
+ const unrelated=JSON.stringify(remote.tasks);
+ await page.reload();
+ const toggle=page.getByRole('button',{name:'Toggle habit Read a chapter',exact:true});
+ await expect(toggle).toBeVisible();
+ await toggle.click();
+ await expect.poll(()=>remote.habits[0].streak).toBe(1);
+ expect(remote.habits[0].completedDates).toEqual(['2026-12-02','2026-12-03']);
+ await page.getByRole('button',{name:'Undo',exact:true}).click();
+ await expect.poll(()=>remote.habits[0].completedDates).toEqual(['2026-12-02']);
+ expect(habitWrites[habitWrites.length-1].replaceHabitIds).toContain('demo-habit');
+ await toggle.click();
+ await expect.poll(()=>remote.habits[0].completedDates).toEqual(['2026-12-02','2026-12-03']);
+ await toggle.click();
+ await expect.poll(()=>remote.habits[0].streak).toBe(0);
+ expect(remote.habits[0].completedDates).toEqual(['2026-12-02']);
+ expect(remote.habits[0].completionNotes).toEqual(habit.completionNotes);
+ expect(remote.habits[0].pauses).toEqual(habit.pauses);
+ expect(JSON.stringify(remote.tasks)).toBe(unrelated);
+});
