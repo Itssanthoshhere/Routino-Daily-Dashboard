@@ -3421,6 +3421,7 @@ export default function Home() {
                             iconName === "drive" ? "bg-[#edf3ff] text-[#4285f4]" :
                             iconName === "keep" ? "bg-[#fef9c3] text-[#ca8a04]" :
                             iconName === "github" ? "bg-[#f0f1f3] text-[#24292f]" :
+                            iconName === "linkedin" ? "bg-[#eaf3fc] text-[#0a66c2]" :
                             (iconName === "portfolio" || iconName === "globe") ? "bg-[#fef7ee] text-[#d97706]" :
                             "bg-[#fdf2f2] text-forest"
                           }`}><IconComponent size={14} aria-hidden="true" data-shortcut-icon={iconName}/></span>
