@@ -1,4 +1,8 @@
 "use client";
+import {localDay} from "@/lib/taskDates";
+import {withHabitScheduleHistory} from "@/lib/habitScheduleHistory";
+import {renameProject,saveProjectRenameDraft} from "@/lib/projectRename";
+import {validProjectTargets,type ProjectTargetsPreference} from "@/lib/projectTargets";
 import {quickLinkIconName} from "@/lib/quickLinkIcons";
 import {overviewQuickLinks,replaceQuickLinkShortcuts} from '@/lib/quickLinkVisibility';
 import {changeSavedLinkReminders} from '@/lib/savedLinkReminders';
@@ -439,6 +443,7 @@ export default function Home() {
   const [googleMail, setGoogleMail] = useState<DashboardMail[]>([]);
   const [outlookData, setOutlookData] = useState<{
     connected: boolean;
+    calendarCoverage?:import("@/components/CalendarCoverage").CalendarCoverageInfo;
     profile?: { email: string; name?: string };
     recentUnreadCount?: number | null;
     events: DashboardEvent[];
@@ -907,6 +912,7 @@ export default function Home() {
             return {
               connected: true,
               profile: data.profile,
+              calendarCoverage:data.calendarCoverage,
               recentUnreadCount: data.recentUnreadCount ?? null,
               events: data.events || [],
               unread: [...freshUnread, ...deeper],
@@ -1615,7 +1621,7 @@ export default function Home() {
 
   const updateHabit = (id: string, updates: Partial<Habit>) => {
     setHabits(prev => {
-      const next = prev.map(h => (h.id === id ? { ...h, ...updates } : h));
+      const next = prev.map(h => (h.id === id ? withHabitScheduleHistory(h,updates,localDay(new Date())) : h));
       try { browserStore.setItem("routino_habits", JSON.stringify(next)); } catch {}
       syncToDatabase({ habits: next, replaceHabitIds: [id] });
       offerCoreUndo("Habit changed",prev,next,"habits",setHabits,"routino_habits");
@@ -2286,7 +2292,7 @@ export default function Home() {
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks)} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
-              <SyncCenter exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
+              <SyncCenter key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
               <Link
@@ -2375,6 +2381,7 @@ export default function Home() {
           {/* ─── CONDITIONAL VIEWS BASED ON ACTIVE NAV ─── */}
           {activeNav === "Calendar" ? (
             <CalendarView
+              coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}
               onColorized={() => { void fetchDashboard(false); }}
               events={allEvents}
@@ -2469,6 +2476,30 @@ export default function Home() {
             <TasksView events={allEvents}
               tasks={tasks}
               onBulkAction={(ids, action) => { setTasks(previous=>{const changed=bulkUpdateTasks(previous,ids,action,new Intl.DateTimeFormat("en-CA").format(new Date()));if(changed===previous)return previous;const next=withTaskActivity(previous,changed);try{browserStore.setItem("routino_tasks",JSON.stringify(next));}catch{toast("Browser storage unavailable. Bulk changes were not applied.");return previous;}void syncToDatabase({tasks:next},previous);offerTaskUndo("Selected tasks updated",previous,next);return next;});}}
+              onRenameProject={(source,name,snapshot)=>{
+                const target=workspacePreferences.find((r):r is ProjectTargetsPreference=>r.id==='project-targets'&&validProjectTargets(r));
+                if(snapshot!==JSON.stringify([tasks,target]))throw Error('Records changed. Preview again.');
+                const result=renameProject(tasks,target,source,name);
+                const previousTasks=tasks,previousPreferences=workspacePreferences;
+                const nextPreferences=[...workspacePreferences.filter(r=>r.id!=='project-targets'),result.targets];
+                saveProjectRenameDraft((key,value)=>browserStore.setItem(key,value),result.tasks,nextPreferences,previousTasks);
+                setTasks(result.tasks);setWorkspacePreferences(nextPreferences);
+                void syncToDatabase({tasks:result.tasks,workspacePreferences:nextPreferences},previousTasks,{workspacePreferences:previousPreferences});
+                const account=currentAccount.current;
+                toast('Project renamed; check sync status.','info',{label:'Undo',onClick:()=>{
+                  if(currentAccount.current!==account)return;
+                  try{
+                    const currentTasks=JSON.parse(browserStore.getItem('routino_tasks')||'[]');
+                    const currentPreferences=JSON.parse(browserStore.getItem('routino_workspace_preferences')||'[]');
+                    const restored=undoRecords(currentTasks,previousTasks,result.tasks);
+                    const currentTarget=currentPreferences.find((r:WorkspacePreference)=>r.id==='project-targets');
+                    if(!restored||JSON.stringify(currentTarget)!==JSON.stringify(result.targets)){toast('Project changed. Undo skipped.','info');return;}
+                    const restoredPreferences=[...currentPreferences.filter((r:WorkspacePreference)=>r.id!=='project-targets'),...(target?[target]:[])];
+                    saveProjectRenameDraft((key,value)=>browserStore.setItem(key,value),restored,restoredPreferences,currentTasks);
+                    setTasks(restored);setWorkspacePreferences(restoredPreferences);void syncToDatabase({tasks:restored,workspacePreferences:restoredPreferences},currentTasks,{workspacePreferences:currentPreferences});
+                  }catch{toast('Undo could not save. Check sync status.','info');}
+                }});
+              }}
               onUpdateTask={(id,updates)=>{setTasks(previous=>{if(!previous.some(task=>task.id===id))return previous;const next=withTaskActivity(previous,previous.map(task=>task.id===id?{...task,...updates}:task));try{browserStore.setItem("routino_tasks",JSON.stringify(next));}catch{toast("Browser storage unavailable. Task changes were not applied.");return previous;}void syncToDatabase({tasks:next},previous);offerTaskUndo("Task updated",previous,next);return next;});}}
               onToggleTask={toggleTask}
               onDeleteTask={deleteTask}

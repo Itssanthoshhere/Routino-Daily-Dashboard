@@ -49,8 +49,10 @@ export async function GET() {
       return NextResponse.json({ error: needsReconnect ? "Reconnect Outlook to continue." : "Outlook is temporarily unavailable. Try again later.", needsReconnect, connected: true }, { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } });
     }
 
+    const rangeStart=new Date(),rangeEnd=new Date(rangeStart);rangeEnd.setDate(rangeEnd.getDate()+7);
+    const range={start:rangeStart.toISOString(),end:rangeEnd.toISOString()};
     const [eventsResult, messagesResult, inboxCountResult] = await Promise.allSettled([
-      fetchOutlookEvents(accessToken),
+      fetchOutlookEvents(accessToken,range),
       fetchOutlookMessages(accessToken),
       fetchOutlookRecentUnreadCount(accessToken),
     ]);
@@ -82,6 +84,7 @@ export async function GET() {
         email: account.email,
         name: account.name,
       },
+      calendarCoverage:{source:"Outlook Calendar",...range,checkedAt:new Date().toISOString(),complete:eventsOk},
       events,
       unread,
       unreadNextLink: unreadPage.nextLink,

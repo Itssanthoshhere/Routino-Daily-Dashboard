@@ -1,4 +1,5 @@
 "use client";
+import {ExpenseDuplicates} from "@/components/ExpenseDuplicates";
 import { journalExpensesCsv } from "@/lib/journalCsv";
 import { withManualTrackers, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { primaryJournalKey } from "@/lib/journalCatalog";
@@ -1127,6 +1128,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
         ))}
       </div>
 
+      {activeTab === "expenses" && <ExpenseDuplicates journals={data.journals||{}} onOpen={(key,id)=>{setSelectedJournalKey(key);setExpenseMonthFilter('all');setExpenseCategoryFilter('all');setExpenseSearch('');setExpenseVisibleCount(50);setFocusedExpense(id);}}/>}
       {activeTab === "expenses" && <JournalSummaries journals={data.journals || {}} isLive={data.isLive} onOpen={(key,category,month)=>{
         setExpenseMonthFilter(month?String(month):"all");
         setSelectedJournalKey(key); setFocusedExpense(null);

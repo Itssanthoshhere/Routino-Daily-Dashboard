@@ -37,6 +37,7 @@ export type Task = {
 };
 
 export type Habit = {
+  scheduleHistory?:import("@/lib/habitScheduleHistory").HabitScheduleVersion[];
   archived?: boolean;
   target?: import("@/lib/habitTargets").HabitTarget;
   pauses?: import("@/lib/habitTargets").HabitPause[];
@@ -226,6 +227,7 @@ export type DashboardData = {
   unread48hStatus?: "ok" | "failed" | "not_queried";
   nextPageToken?: string | null;
   lastSyncedAt?: string;
+  calendarCoverage?: import("@/components/CalendarCoverage").CalendarCoverageInfo;
   calendarsChecked?: CalendarCheckInfo[];
   sourcesStatus?: SourcesStatus;
   error?: string;
