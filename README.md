@@ -65,7 +65,6 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Mobile layout checks:** CI runs Playwright against iPhone 15 browser/home-screen dimensions, iPad Pro portrait/landscape, a small phone, and desktop. Checks cover main-screen overflow, navigation, and key dialog boundaries and reachable controls using anonymous preview data. Failed screenshots and traces are retained for seven days. See [running and extending the layout checks](docs/mobile-layout-tests.md); physical Safari keyboard and home-screen testing are still needed.
 
-**Screen-sharing privacy:** Choose **Privacy** in the header (inside **Workspace tools** on compact screens), or press **Alt+Shift+P**, to hide the entire workspace behind an opaque screen. **Reveal workspace** restores your place and open drafts; Escape does not reveal it. This is a temporary visual shield for the current open tab, not a vault lock or sign-out. Reloading ends privacy mode. Saved records, background sync, downloads, and operating-system notifications are unchanged; other tabs are not covered.
 
 **Section search:** Notes searches titles, text, checklists and inline hashtags, excluding locked notes until unlocked. Tasks searches titles, details, projects, milestones and tags. Subscriptions searches providers, plan names, categories, notes and recorded payment notes. Literal, case-insensitive matches show highlighted context, filtered result counts and a Clear control. Searches stay local and never change records or spending totals.
 

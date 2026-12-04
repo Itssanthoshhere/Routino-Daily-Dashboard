@@ -12,7 +12,6 @@ import { writeBrowserStorage } from "@/lib/accountStorage";
 import { useWorkspaceResume } from "@/hooks/useWorkspaceResume";
 import { resumeSections, resumeTrackers } from "@/lib/workspaceResume";
 import { WorkspaceTools } from "@/components/WorkspaceTools";
-import { PrivacyModeProvider, PrivacyModeToggle } from "@/components/PrivacyMode";
 import { ResumeSyncStatus } from "@/components/ResumeSyncStatus";
 import { mergeTrackerSync } from "@/lib/trackerSyncState";
 import { journalBudgetUsage } from "@/lib/journalBudget";
@@ -2133,7 +2132,7 @@ export default function Home() {
 
   /* ── Render ── */
   return (
-    <PrivacyModeProvider><AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
+    <AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
       ...tasks.map(task=>({kind:"task" as const,id:task.id,label:task.title})),
       ...Array.from(new Map(allEvents.map(event=>[meetingReferenceId(event),event])).values()).map(event=>({kind:"meeting" as const,id:meetingReferenceId(event),label:event.summary||"Untitled meeting"})),
       ...subscriptions.map(plan=>({kind:"subscription" as const,id:plan.id,label:plan.name})),
@@ -2284,7 +2283,6 @@ export default function Home() {
             </button>
             <WorkspaceTools>
               <div className="workspace-header-tools flex flex-wrap items-center gap-2">
-              <PrivacyModeToggle />
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks)} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
@@ -3758,6 +3756,6 @@ export default function Home() {
         }}
         onDeleteHabit={deleteHabit}
       />
-    </div></FocusWorkspaceProvider></SubscriptionBudgetProvider></NoteConnectionsProvider></WorkspacePreferencesProvider></AccountStorageContext.Provider></PrivacyModeProvider>
+    </div></FocusWorkspaceProvider></SubscriptionBudgetProvider></NoteConnectionsProvider></WorkspacePreferencesProvider></AccountStorageContext.Provider>
   );
 }
