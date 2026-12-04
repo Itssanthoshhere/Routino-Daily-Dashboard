@@ -15,4 +15,9 @@ export function noteTemplate(kind: 'meeting' | 'journal' | 'project', today: str
 }
 export function readingStatus(link: QuickLink, legacyRead = false): 'unread' | 'reading' | 'read' { return link.readingStatus || (link.read ?? legacyRead ? 'read' : 'unread'); }
 export function readingTags(value: string | string[]): string[] { const tags = Array.isArray(value) ? value : value.split(/[,\s]+/); return Array.from(new Set(tags.map(t => t.replace(/^#/, '').trim().toLowerCase()).filter(t => new RegExp('^[\\p{L}\\p{M}\\p{N}_-]{1,40}$', 'u').test(t)))).slice(0, 20); }
-export function isReadingLink(link: QuickLink) { return link.available && (link.readLater || !!link.readingStatus || !!link.readingTags?.length || link.readingFavourite || /github|docs|developer|tech|read|repo/i.test(`${link.title} ${link.subtitle} ${link.url}`)); }
+/** Ownership uses explicit saved metadata, never a URL/title guess. Existing records are not rewritten. */
+export function isSavedLinkRecord(link: QuickLink): boolean {
+  if(link.readLater===false)return false;
+  return link.readLater===true || link.readingStatus!==undefined || !!link.readingTags?.length || link.readingFavourite===true || !!link.readingCollection || !!link.readingText || !!link.readingReminderDate || !!link.readingHistory?.length || link.savedAt!==undefined || link.read===true;
+}
+export function isReadingLink(link: QuickLink) { return link.available && isSavedLinkRecord(link); }

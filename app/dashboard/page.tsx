@@ -1,5 +1,6 @@
 "use client";
-import {overviewQuickLinks} from '@/lib/quickLinkVisibility';
+import {quickLinkIconName} from "@/lib/quickLinkIcons";
+import {overviewQuickLinks,replaceQuickLinkShortcuts} from '@/lib/quickLinkVisibility';
 import {changeSavedLinkReminders} from '@/lib/savedLinkReminders';
 import { updateNoteWithVersion } from '@/lib/noteVersions';
 import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
@@ -23,7 +24,7 @@ import { workspaceScrollBehavior, launchShortcut, validWorkspacePreference, type
 import { DeviceSyncReporter } from "@/components/DeviceSyncActivity";
 import { recordDeviceSave } from "@/lib/deviceSync";
 import { NoteConnectionsProvider } from "@/components/NoteConnections";
-import { meetingReferenceId, type NoteReference } from "@/lib/noteOrganization";
+import { isReadingLink, meetingReferenceId, type NoteReference } from "@/lib/noteOrganization";
 import { assetDocumentKey } from "@/lib/assetDocuments";
 import { SubscriptionBudgetProvider } from "@/components/SubscriptionBudgets";
 import type { SubscriptionBudget } from "@/lib/subscriptionPlanning";
@@ -65,7 +66,7 @@ import type { Subscription } from "@/types/subscriptions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check,
-  ChevronDown, ChevronUp, CheckCircle2, CheckSquare, Circle, Clock3, ExternalLink, FileText, Focus, FolderOpen, Github, Globe,
+  ChevronDown, ChevronUp, CheckCircle2, CheckSquare, Circle, Clock3, ExternalLink, FileText, Focus, FolderOpen, Github, Linkedin, Globe,
   Inbox, Keyboard, Lightbulb, Link2, ListTodo, Mail, MapPin, Menu, MoreHorizontal, Plane, Plus, Printer, Search, Shuffle, Sparkles,
   StickyNote, Target, Timer, Trash2, TriangleAlert, Video, X, PieChart, Gauge,
   Key, Zap, Wallet, Briefcase, Copy, ShieldCheck, HardDrive, RefreshCw,
@@ -365,6 +366,7 @@ const linkIcons: Record<string, typeof CalendarDays> = {
   mail: Mail,
   outlook: Mail,
   github: Github,
+  linkedin: Linkedin,
   portfolio: Globe,
   globe: Globe,
   drive: FolderOpen,
@@ -1860,7 +1862,7 @@ export default function Home() {
       offerCoreUndo("Quick link changed",prev,next,"quickLinks",setQuickLinks,"routino_links");
       return next;
     });
-    toast(`"${link.title}" added to quick links`);
+    toast(`"${link.title}" added to ${isReadingLink(link)?"Saved for Later":"Quick Links"}`);
   };
 
   const updateQuickLinks = (next: QuickLink[]) => {
@@ -3392,16 +3394,17 @@ export default function Home() {
                     icon={Link2}
                     title="Quick links"
                     sub="Your frequently used places"
-                    right={<div className="flex items-center gap-2"><QuickLinkManager links={quickLinks} onChange={updateQuickLinks} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
+                    right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {overviewQuickLinks(quickLinks,legacyReadingIds).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
-                      const IconComponent = linkIcons[link.iconName] || Link2;
+                      const iconName=quickLinkIconName(link);
+                      const IconComponent = linkIcons[iconName] || Link2;
                       const key = `${link.id}-${index}`;
                       if (!link.available) {
                         return (
                           <div key={key} className="flex items-center gap-2.5 rounded-xl border border-dashed border-[#e5e9e2] p-3 opacity-70">
-                            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#f1f2ee] text-[#969f96]"><IconComponent size={14} /></span>
+                            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#f1f2ee] text-[#969f96]"><IconComponent size={14} aria-hidden="true" data-shortcut-icon={iconName}/></span>
                             <span>
                               <span className="block text-[10px] font-semibold">{link.title}</span>
                               <span className="mt-0.5 block text-[9px] text-[#98a198]">{link.subtitle}</span>
@@ -3410,17 +3413,18 @@ export default function Home() {
                         );
                       }
                       return (
-                        <a key={key} href={link.title.trim().toLowerCase() === "outlook" || link.iconName === "outlook" ? "https://outlook.cloud.microsoft/mail/" : link.url} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 rounded-xl border border-[#edf0e9] p-3 hover:bg-[#fafbf8] hover:border-forest/20 transition group">
+                        <a key={key} href={link.title.trim().toLowerCase() === "outlook" || iconName === "outlook" ? "https://outlook.cloud.microsoft/mail/" : link.url} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 rounded-xl border border-[#edf0e9] p-3 hover:bg-[#fafbf8] hover:border-forest/20 transition group">
                           <span className={`grid h-7 w-7 place-items-center rounded-lg shadow-sm ${
-                            link.iconName === "calendar" ? "bg-[#edf3ff] text-[#6088d1]" :
-                            link.iconName === "mail" ? "bg-[#fbefeb] text-[#d16b5b]" :
-                            link.iconName === "outlook" ? "bg-[#ebf3fc] text-[#0078d4]" :
-                            link.iconName === "drive" ? "bg-[#edf3ff] text-[#4285f4]" :
-                            link.iconName === "keep" ? "bg-[#fef9c3] text-[#ca8a04]" :
-                            link.iconName === "github" ? "bg-[#f0f1f3] text-[#24292f]" :
-                            (link.iconName === "portfolio" || link.iconName === "globe") ? "bg-[#fef7ee] text-[#d97706]" :
+                            iconName === "calendar" ? "bg-[#edf3ff] text-[#6088d1]" :
+                            iconName === "mail" ? "bg-[#fbefeb] text-[#d16b5b]" :
+                            iconName === "outlook" ? "bg-[#ebf3fc] text-[#0078d4]" :
+                            iconName === "drive" ? "bg-[#edf3ff] text-[#4285f4]" :
+                            iconName === "keep" ? "bg-[#fef9c3] text-[#ca8a04]" :
+                            iconName === "github" ? "bg-[#f0f1f3] text-[#24292f]" :
+                            iconName === "linkedin" ? "bg-[#eaf3fc] text-[#0a66c2]" :
+                            (iconName === "portfolio" || iconName === "globe") ? "bg-[#fef7ee] text-[#d97706]" :
                             "bg-[#fdf2f2] text-forest"
-                          }`}><IconComponent size={14} /></span>
+                          }`}><IconComponent size={14} aria-hidden="true" data-shortcut-icon={iconName}/></span>
                           <span className="min-w-0">
                             <span className="block truncate text-[10px] font-semibold">{link.title}</span>
                             <span className="mt-0.5 block text-[9px] text-[#98a198]">{link.subtitle}</span>

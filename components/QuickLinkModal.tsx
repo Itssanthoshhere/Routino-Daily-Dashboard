@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Link2, X, Plus } from "lucide-react";
+import {quickLinkIconName} from "@/lib/quickLinkIcons";
 import { QuickLink } from "@/types/dashboard";
 
 type QuickLinkModalProps = {
@@ -42,10 +43,11 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
 
     onAddLink({
       id: "link-" + Date.now(),
+      readLater: false,
       title: title.trim(),
       subtitle: subtitle.trim() || "Custom link",
       url: formattedUrl,
-      iconName: detectedIcon,
+      iconName: quickLinkIconName({url:formattedUrl,iconName:detectedIcon}),
       available: true,
     });
 
