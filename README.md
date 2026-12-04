@@ -170,6 +170,8 @@ Preferences → General offers **Accessible display** scaling (Standard, Large 1
 
 **What’s new** in the header (inside **Workspace tools** on compact screens) lists recent updates and the release marker included in the currently loaded app. It opens on demand and does not alter account data or check for newer deployments. Release entries and their marker are maintained together in `lib/releaseNotes.ts`; refresh or reopen the app after deployment to load an updated version.
 
+Highlights show at most six short updates, newest first; their date range and count come automatically from the displayed release entries. The list follows the loaded release rather than the current day.
+
 Below the release highlights, a dated product timeline follows Routino from its first repository version to the current release. Milestones summarise features and fixes by development day; these dates are not deployment timestamps.
 
 **Search the timeline** filters milestone titles, descriptions and dates locally, ignoring case. Multiple words must all match the same milestone. The result count updates as you type; **Clear** restores every milestone. Search resets when the panel reopens and does not change the release highlights or saved account data.

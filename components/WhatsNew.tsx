@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Gauge, EyeOff, Smartphone, Sparkles, TrendingUp, X } from "lucide-react";
-import { currentRelease, releaseTimeline } from "@/lib/releaseNotes";
+import { currentRelease, releaseTimeline, getReleaseHighlights } from "@/lib/releaseNotes";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
 const updateIcons = [EyeOff, TrendingUp, Smartphone, Gauge];
@@ -11,6 +11,7 @@ const timelineSummaries: Record<string, string> = {
   '2026-12-02': 'Daily and weekly reviews, task-linked focus, repeat-date previews and clearer search. Quick Capture customisation, calendar booking previews and safer exports round out the day.',
   '2026-12-03': 'Morning opportunity check-ins and application progress, plus a refreshed landing page with an interactive fictional dashboard, day-flow explorer and FAQ shortcuts.',
 };
+const highlights = getReleaseHighlights(currentRelease.updates);
 const seenReleaseKey = "routino_seen_release_v1";
 
 function highlightMatches(text: string, terms: string[]) {
@@ -58,7 +59,7 @@ export function WhatsNew() {
         <div className="relative pr-10">
           <p className="mb-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-forest"><Sparkles size={14} /> Routino updates</p>
           <h2 id="whats-new-title" className="text-3xl font-bold tracking-tight sm:text-4xl">A little better,<br />every day.</h2>
-          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Major updates from December 1–3: morning opportunities, planning, privacy and a refreshed public landing page.</p>
+          <p id="whats-new-description" className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Recent improvements, at a glance. Explore the timeline below for the full story.</p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-lg bg-forest px-2.5 py-1 font-semibold text-white">Release {currentRelease.version}</span>
             <span className="text-muted">{currentRelease.date}</span>
@@ -66,8 +67,8 @@ export function WhatsNew() {
         </div>
       </header>
       <section className="px-4 py-5 sm:px-6 sm:py-6" aria-labelledby="release-highlights-title">
-        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">Highlights · December 1–3</h3><span className="text-[10px] text-muted">{currentRelease.updates.length} improvements</span></div>
-        <ul className="grid gap-3 sm:grid-cols-2">{currentRelease.updates.map((update, index) => {
+        <div className="mb-3 flex items-center justify-between px-1"><h3 id="release-highlights-title" className="text-xs font-semibold text-muted">Highlights{highlights.dateRange && ` · ${highlights.dateRange}`}</h3><span className="text-[10px] text-muted">{highlights.count} {highlights.count === 1 ? "highlight" : "highlights"}</span></div>
+        <ul className="grid gap-3 sm:grid-cols-2">{highlights.items.map((update, index) => {
           const Icon = updateIcons[index] || Sparkles;
           return <li key={update.title} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f8eded] text-forest"><Icon size={17} strokeWidth={1.7} /></span><span aria-hidden="true" className="text-[10px] font-medium text-muted">0{index + 1}</span></div>
