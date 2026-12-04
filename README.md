@@ -63,6 +63,8 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 **Automated security checks:** GitHub Actions scans Git history for exposed credentials and audits production/development dependencies on pull requests, `main` pushes, and a weekly schedule. High/critical dependency advisories or detected secrets fail the checks. Dependabot proposes npm and GitHub Actions updates weekly, grouping minor/patch updates and leaving major upgrades separate for review. See [Security](SECURITY.md) for coverage and merge-protection setup.
 
+**Habit manager:** The dialog scrolls as one panel on smaller screens, keeping Archive, Restore and footer controls reachable without overlapping rows.
+
 **Mobile layout checks:** CI runs Playwright against iPhone 15 browser/home-screen dimensions, iPad Pro portrait/landscape, a small phone, and desktop. Checks cover main-screen overflow, navigation, and key dialog boundaries and reachable controls using anonymous preview data. Failed screenshots and traces are retained for seven days. See [running and extending the layout checks](docs/mobile-layout-tests.md); physical Safari keyboard and home-screen testing are still needed.
 
 

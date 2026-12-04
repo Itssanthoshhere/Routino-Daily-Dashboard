@@ -110,7 +110,8 @@ test("quick capture fits a shortened viewport", async ({ page }) => {
   if (!await toggle.isVisible()) return;
   await toggle.click();
   const buttons = page.locator(".workspace-header-tools > button");
-  expect(await buttons.count()).toBe(5);
+  await expect(buttons).toHaveCount(4);
+  await expect(page.getByRole("button", {name:"Enable privacy mode", exact:true})).toHaveCount(0);
   for (const button of await buttons.all()) {
     await expect(button).toBeVisible();
     const fit = await button.evaluate(element => ({scroll:element.scrollWidth, width:element.clientWidth, height:element.getBoundingClientRect().height}));

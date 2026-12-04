@@ -88,7 +88,7 @@ export function HabitsManagerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150">
-      <div role="dialog" aria-modal="true" aria-label="Manage habits" className="relative w-full max-w-2xl rounded-2xl border border-line bg-[#fbfcf8] p-4 sm:p-6 shadow-2xl max-h-[92dvh] flex flex-col">
+      <div role="dialog" aria-modal="true" aria-label="Manage habits" className="relative w-full max-w-2xl rounded-2xl border border-line bg-[#fbfcf8] p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line pb-3 sm:pb-4 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -188,7 +188,7 @@ export function HabitsManagerModal({
 
         <label className="mb-3 block text-xs">Habit view<select aria-label="Habit archive filter" value={archiveView} onChange={e=>setArchiveView(e.target.value)} className="ml-2 min-h-11 rounded-lg border border-line bg-white p-2"><option value="active">Active habits</option><option value="archived">Archived habits</option></select></label>
         {/* Habit items list */}
-        <div className="overflow-y-auto flex-1 space-y-2 pr-1">
+        <div className="space-y-2 pr-1">
           {filteredHabits.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-[12px] font-medium text-muted">

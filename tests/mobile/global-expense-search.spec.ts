@@ -129,7 +129,8 @@ test('named searches save only on request and preserve unrelated preferences',as
  await page.keyboard.press('Escape');
  await page.reload();
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_workspace_preferences:account:${account}`)||'[]').some((value:any)=>value.id==='saved-searches'),account)).toBe(true);
- await page.keyboard.press('ControlOrMeta+k');
+ await page.getByRole('button',{name:'Search or command palette',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'Search workspace',exact:true})).toBeVisible();
  await page.getByRole('button',{name:/^Saved searches/}).click();
  await page.getByRole('button',{name:'Travel example',exact:true}).click();
  await expect(query).toHaveValue('weekend');
