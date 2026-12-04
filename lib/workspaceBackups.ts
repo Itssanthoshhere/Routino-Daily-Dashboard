@@ -1,12 +1,14 @@
+import { backupSignal } from "@/lib/backupDeadline";
+import { retainRestoreRecycleBin } from "@/lib/restoreRecycleBin";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 
-function database() {
+function database(deadline?: number) {
   if (!process.env.DATABASE_URL) throw new Error("Automatic backups require Neon Postgres.");
-  return neon(process.env.DATABASE_URL);
+  return neon(process.env.DATABASE_URL, deadline === undefined ? undefined : { fetchOptions: { signal: backupSignal(deadline, 50_000) } });
 }
-async function prepare() {
-  const sql = database();
+async function prepare(deadline?: number) {
+  const sql = database(deadline);
   await sql`CREATE TABLE IF NOT EXISTS routino_workspace_backups (
     id TEXT PRIMARY KEY, email TEXT NOT NULL, bucket TEXT UNIQUE NOT NULL,
     data JSONB NOT NULL, reason TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -27,8 +29,8 @@ export async function backupWorkspace(email: string, reason: "daily" | "manual" 
   return rows[0]?.id as string | undefined;
 }
 
-export async function backupAllWorkspaces() {
-  const sql = await prepare();
+export async function backupAllWorkspaces(deadline?: number) {
+  const sql = await prepare(deadline);
   const day = new Date().toISOString().slice(0, 10);
   const rows = await sql`INSERT INTO routino_workspace_backups (id, email, bucket, data, reason)
     SELECT 'daily:' || md5(email || ${day}), email, email || ':daily:' || ${day}, data, 'daily' FROM routino_workspaces
@@ -55,6 +57,9 @@ export async function restoreWorkspaceBackup(email: string, id: string, expected
   const normalized = email.trim().toLowerCase();
   const source = await readWorkspaceBackup(normalized, id);
   if (!source) return { success: false, missing: true };
+  const [current] = await sql`SELECT data FROM routino_workspaces WHERE email = ${normalized} AND data->>'updatedAt' = ${expectedUpdatedAt}`;
+  if (!current) return { success: false, conflict: true };
+  const restoredData = { ...source.data, recycleBin: retainRestoreRecycleBin(current.data?.recycleBin, source.data?.recycleBin) };
   // Preserve the current version in the same transaction as replacement, even on concurrent restores.
   const beforeId = randomUUID();
   const updatedAt = new Date().toISOString();
@@ -63,14 +68,14 @@ export async function restoreWorkspaceBackup(email: string, id: string, expected
     ), saved AS (
       INSERT INTO routino_workspace_backups (id, email, bucket, data, reason)
       SELECT ${beforeId}, email, ${beforeId}, data, 'before-restore' FROM target RETURNING id
-    ) UPDATE routino_workspaces SET data = ${JSON.stringify(source.data)}::jsonb || jsonb_build_object(
+    ) UPDATE routino_workspaces SET data = ${JSON.stringify(restoredData)}::jsonb || jsonb_build_object(
       'updatedAt', ${updatedAt}::text, 'coreRevision', COALESCE((routino_workspaces.data->>'coreRevision')::integer, 0) + 1, 'trackerRevision', COALESCE((routino_workspaces.data->>'trackerRevision')::integer, 0) + 1
-    ) || CASE WHEN ${JSON.stringify(source.data)}::jsonb ? 'calendarColorState' OR routino_workspaces.data ? 'calendarColorState'
+    ) || CASE WHEN ${JSON.stringify(restoredData)}::jsonb ? 'calendarColorState' OR routino_workspaces.data ? 'calendarColorState'
       THEN jsonb_build_object('calendarColorState',
-        (COALESCE(${JSON.stringify(source.data)}::jsonb->'calendarColorState', routino_workspaces.data->'calendarColorState') - 'pendingRunId' - 'operationStartedAt')
+        (COALESCE(${JSON.stringify(restoredData)}::jsonb->'calendarColorState', routino_workspaces.data->'calendarColorState') - 'pendingRunId' - 'operationStartedAt')
         || jsonb_build_object('revision', GREATEST(
           COALESCE((routino_workspaces.data->'calendarColorState'->>'revision')::integer, 0),
-          COALESCE((${JSON.stringify(source.data)}::jsonb->'calendarColorState'->>'revision')::integer, 0)
+          COALESCE((${JSON.stringify(restoredData)}::jsonb->'calendarColorState'->>'revision')::integer, 0)
         ) + 1)) ELSE '{}'::jsonb END,
     updated_at = NOW() WHERE email IN (SELECT email FROM target) AND EXISTS (SELECT 1 FROM saved) RETURNING data`;
   return result.length ? { success: true, data: result[0].data } : { success: false, conflict: true };

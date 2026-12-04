@@ -79,7 +79,6 @@ export async function GET(request: Request) {
       {
         success: false,
         error: "Could not load tracker data.",
-        data: SEED_TRACKERS_DATA,
       },
       { status: 500 }
     );

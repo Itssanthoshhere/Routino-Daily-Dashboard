@@ -1,3 +1,4 @@
+import { googleSessionCookie } from "@/lib/googleSessionCookie";
 import { createHash } from "node:crypto";
 import { GoogleTokenRefreshCache } from "@/lib/googleTokenRefresh";
 import { getToken } from "next-auth/jwt";
@@ -9,9 +10,7 @@ async function getGoogleToken() {
   const jar = await cookies();
   const allCookies = jar.getAll();
   const cookie = allCookies.map(({ name, value }) => `${name}=${value}`).join("; ");
-  const sessionCookie = allCookies.find(({ name }) =>
-    /^(?:__Secure-)?(?:authjs|next-auth)\.session-token$/.test(name)
-  );
+  const sessionCookie = googleSessionCookie(allCookies);
 
   const token = await getToken({
     req: { headers: { cookie } } as never,

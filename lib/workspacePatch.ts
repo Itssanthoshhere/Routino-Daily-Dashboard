@@ -28,6 +28,14 @@ export function queueWorkspacePatch(previous: Patch, incoming: Patch): Patch {
     for (const id of incomingChange.deletedIds) replaced.delete(id);
     result[field] = mergeCollection((previous[field] || []) as {id:string}[], incoming[field] as {id:string}[], incomingChange);
     changes[field] = { replaceIds: Array.from(replaced), deletedIds: Array.from(removed), orderIds: incomingChange.orderIds ?? prior?.orderIds };
+    if (field === "habits") {
+      const legacyDeleted = new Set(result.deletedHabitIds as string[] || []);
+      const legacyReplaced = new Set(result.replaceHabitIds as string[] || []);
+      for (const id of incomingChange.replaceIds) legacyDeleted.delete(id);
+      for (const id of incomingChange.deletedIds) { legacyDeleted.add(id); legacyReplaced.delete(id); }
+      result.deletedHabitIds = Array.from(legacyDeleted);
+      result.replaceHabitIds = Array.from(legacyReplaced);
+    }
   }
   if (Object.keys(changes).length) result.collectionChanges = changes;
   return result;

@@ -1,3 +1,4 @@
+import { csvTextCell } from "@/lib/csv";
 import { accountStorageKey, writeBrowserStorage } from "@/lib/accountStorage";
 import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboard";
 
@@ -383,10 +384,7 @@ export function generateAuditCSV(events: AuditedEvent[]): string {
     "Calendar",
   ];
 
-  const escapeCell = (val: string | number) => {
-    const str = String(val ?? "").replace(/"/g, '""');
-    return `"${str}"`;
-  };
+  const escapeCell = (value: string | number) => typeof value === "number" ? `"${value}"` : csvTextCell(value);
 
   const rows = events.map((ev) => {
     const dateStr = ev.start.toLocaleDateString("en-CA"); // YYYY-MM-DD

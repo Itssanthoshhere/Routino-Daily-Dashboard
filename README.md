@@ -105,7 +105,7 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 | Tasks, notes, habits, focus timer, and quick links | Browser workspace; locally saved data can be used offline after loading the app. |
 | The same saved workspace on multiple devices | Same signed-in account and a configured durable database. Browser storage alone stays on one device. |
 | Google Calendar, Gmail previews, and Drive file listings | Your Google sign-in and the requested permissions. Drive listings show metadata, not document contents. |
-| Outlook mail and calendar previews | Optional Microsoft connection; Outlook access is read-only. |
+| Outlook mail and calendar previews | Optional Microsoft connection; Outlook access is read-only; concurrent refreshes share work within each server process and revoked access returns a reconnect status. |
 | Spreadsheet journals, budgets, and other sheet-backed trackers | Optional configured spreadsheet source. A **journal** here means a table of recorded financial transactions. |
 | Deleted-record recovery and database snapshots | Neon Postgres; optional private Blob storage adds encrypted external copies. |
 
@@ -129,7 +129,7 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 | **Database & Sync** | Save status, pending edits, conflict handling, backup history, recovery, and health checks | Configured storage and optional private Vercel Blob |
 | **Time audit** | Calendar categorization and spreadsheet reports | Optional Google Apps Script |
 
-**Time Audit rules:** Customize Categories & Keywords → **Save Rules** saves categories, colours and keywords to your signed-in account. Other devices using the same account load them through normal workspace refresh. Offline changes stay in the local sync queue until reconnection; check the category sync status or Sync Center. Existing local rules are adopted when the account has no saved rules, with the original local copy retained. An open editor preserves its draft and asks you to reopen if newer rules arrive before saving. These settings apply to the dashboard; Apps Script rules remain separately configured.
+**Time Audit rules:** Customize Categories & Keywords → **Save Rules** saves categories, colours and keywords to your signed-in account. Other devices using the same account load them through normal workspace refresh. Offline changes stay in the local sync queue until reconnection; check the category sync status or Sync Center. Existing local rules are adopted when the account has no saved rules, with the original local copy retained. An open editor preserves its draft and asks you to reopen if newer rules arrive before saving. These settings apply to the dashboard; Apps Script rules remain separately configured. Time Audit CSV exports treat formula-like event titles and calendar/category names as literal text.
 
 **Keyword preview:** In **Time Audit → Customize Rules**, enter an event title under **Test an event title** to see its category and matching keyword using your current draft rules. The first matching category wins. Testing does not create events or save edits.
 
@@ -514,19 +514,19 @@ The header’s **Sync Center → Data health** shows database reachability, late
 
 Core workspace records refresh every 30 seconds and on browser focus. Pending edits are merged before refresh; older reads cannot replace newer edits. Empty saved arrays remain empty rather than being reseeded with demos.
 
-Core saves patch submitted fields, preserving unrelated records. Neon task saves merge touched IDs atomically, including concurrent additions. Tracker saves validate records and reject stale revisions. Account-scoped local drafts support retries; conflicting tracker changes require review with download/reload options. Browser or filesystem fallback alone cannot sync across devices.
+Core saves patch submitted fields, preserving unrelated records. Invalid input and temporary storage failures have distinct responses; only successful saves advance the reported revision. Habit history merges preserve explicit unchecks, deletions and ordering. Neon task saves merge touched IDs atomically, including concurrent additions. Tracker saves validate records and reject stale revisions. Account-scoped local drafts support retries; conflicting tracker changes require review with download/reload options. Browser or filesystem fallback alone cannot sync across devices.
 
 **Preferences → Database & Sync → Sync health** shows connectivity, pending edits, save/conflict status, last database update, and backup timestamps. Retry pending saves respects conflicts. Server checks run when opened or requested; local draft counts do not trigger storage calls.
 
 ### Database snapshots
 
-Neon captures the first pre-change state each UTC day. Database backup controls provide manual snapshots, counts, download, and restore. Restores require the unchanged workspace version and atomically create a safety copy first. Save or export pending drafts before restoring.
+Neon captures the first pre-change state each UTC day. Database backup controls provide manual snapshots, counts, download, and restore. Restores require the unchanged workspace version and atomically create a safety copy first. Current and snapshot Recycle Bin entries are retained, with current entries winning duplicate IDs. Save or export pending drafts before restoring.
 
 Snapshots are in a separate table in the **same Neon database**. Other storage providers do not provide this history. Keep an external copy for protection against database loss. Scheduled snapshots retain up to 30 days.
 
 ### Encrypted external backups
 
-Optional **private Vercel Blob** copies provide storage outside Neon. The job compresses and encrypts saved workspace data with AES-256-GCM, writes one immutable snapshot per account per UTC day, then reads it back to verify it. Snapshots have a 2 MB size limit and 30-day retention. A same-day manual run verifies the existing copy rather than replacing it.
+Optional **private Vercel Blob** copies provide storage outside Neon. The job compresses and encrypts saved workspace data with AES-256-GCM, writes one immutable snapshot per account per UTC day, then reads it back to verify it. Snapshots have a 2 MB size limit and 30-day retention. A same-day manual run verifies the existing copy rather than replacing it. Workspace snapshots are verified before attachment catch-up; the scheduled job prioritises snapshots across accounts, bounds Blob operations by its time budget and reports incomplete or deferred work. Expired snapshots are cleaned even when the daily copy already exists.
 
 Configure Blob credentials and `WORKSPACE_BACKUP_KEY`. Keep a secure copy of the key outside Vercel: replacing it makes older snapshots unreadable. Encrypted notes also retain their separate passphrase requirement. Authenticated recovery downloads can be imported through workspace restore. Backup failures do not alter live data or database snapshots; unsynced browser drafts are not included.
 

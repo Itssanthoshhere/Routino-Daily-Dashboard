@@ -36,7 +36,7 @@ export function renderLinkedText(text: string, directLink?: string): React.React
     );
   }
 
-  if (directLink) {
+  if (directLink && /^https?:\/\//i.test(directLink)) {
     return (
       <span className="inline-flex items-center flex-wrap gap-1">
         <span>{text}</span>

@@ -6,6 +6,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // The authenticated document route chooses SAMEORIGIN only for safe previews.
+        source: "/:path((?!api/subscription-documents$).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },
@@ -17,7 +22,6 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
