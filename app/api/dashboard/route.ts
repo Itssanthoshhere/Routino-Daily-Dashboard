@@ -222,6 +222,7 @@ export async function GET() {
       unread48hStatus,
       nextPageToken: mailData.nextPageToken || null,
       lastSyncedAt: new Date().toISOString(),
+      calendarCoverage: {source:"Google Calendar",start:pastWindow.toISOString(),end:futureWindow.toISOString(),checkedAt:new Date().toISOString(),complete:calendarListComplete&&calendarResults.every(calendar=>calendar.status==="checked")},
       calendarsChecked: calendarResults,
       sourcesStatus: {
         gmail: mail.ok ? "checked" : "failed",

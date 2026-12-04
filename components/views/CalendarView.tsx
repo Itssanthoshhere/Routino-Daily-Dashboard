@@ -1,4 +1,5 @@
 "use client";
+import {CalendarCoverage,type CalendarCoverageInfo} from "@/components/CalendarCoverage";
 import {CalendarMonth} from "@/components/CalendarMonth";
 import { eventOverlapsLocalDay } from "@/lib/meeting";
 
@@ -31,6 +32,7 @@ import { connectGoogle } from "@/app/actions";
 import { getMeetingUrl, findScheduleConflicts, isBananaYellowColor } from "@/lib/meeting";
 
 type CalendarViewProps = {
+  coverage?:CalendarCoverageInfo[];
   account: string | null;
   events: DashboardEvent[];
   onOpenAddEvent: () => void;
@@ -45,6 +47,7 @@ const hues = ["#7b8df4", "#e7a15a", "#5fa77d", "#d16b5b"];
 
 export function CalendarView({
   account,
+  coverage,
   events,
   onOpenAddEvent,
   onSelectEvent,
@@ -363,7 +366,7 @@ export function CalendarView({
 
   return (
     <>
-    {showFocusFinder && <div className="mb-4"><FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFocusFinder(false); }} onClose={() => setShowFocusFinder(false)} /></div>}
+    <CalendarCoverage sources={coverage}/>{showFocusFinder && <div className="mb-4"><FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFocusFinder(false); }} onClose={() => setShowFocusFinder(false)} /></div>}
 
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Calendar Header */}

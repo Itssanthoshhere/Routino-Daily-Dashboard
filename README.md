@@ -602,7 +602,7 @@ Pull-request and main-branch CI runs TypeScript, the local regression suites in 
 
 ### Longer-term review tools
 
-- **Habits → Weekly Insights → Long-term habit trends:** choose 30 or 90 days, inspect recorded check-ins and export CSV. Current schedules/pauses provide context; historical schedules and creation dates are unknown. Weekly targets are not daily completion scores; days-since counters are excluded.
+- **Habits → Weekly Insights → Long-term habit trends:** choose 30 or 90 days, inspect recorded check-ins and export CSV. Recorded schedule changes provide context from their effective day; earlier schedules and creation dates remain unknown. Weekly targets are not daily completion scores; days-since counters are excluded.
 - **Trackers → Expenses & Budget → Journal summaries → Compare journal years:** select two journals and the same month. Category amounts come from loaded ledger debits, not Summary pivots; missing rows and unavailable sources are labelled.
 - **Saved for Later → Start review queue:** applies your current filters and order. Open the original site, mark reviewed through existing sync/Undo, or skip temporarily with Next.
 - **Notes → open an ordinary note → Export note Markdown (text only):** downloads the current title, text and checklist, including unsaved draft text. Vault notes, images and attachments are excluded. Export does not edit the note.
@@ -637,3 +637,12 @@ Pull-request and main-branch CI runs TypeScript, the local regression suites in 
 **Quick Links** holds frequently used shortcuts. Its Add and Manage controls affect shortcuts only. GitHub/docs links do not become reading items just because of their URL or title. LinkedIn shortcuts show a blue LinkedIn icon, including older entries saved with the generic link icon.
 
 **Saved for Later** holds explicitly saved items with review states, collections and reminders. These never appear in Quick Links, including unreviewed or reopened items. Use Save link or Quick Capture → Save link to add them. The same URL can exist independently in each section; saved-link duplicate checks apply only within Saved for Later. Existing records and history are retained without rewriting account data.
+
+### Record review and history upgrades
+
+1. **Sync Center → Pending change preview:** inspect Add/Edit/Delete records in the local core queue. Unknown earlier states say Save, protected-note titles are masked, and tracker queues remain separate. Refresh local preview rereads this device without sending changes.
+2. **Notes → Edit Note → Version history → Preview:** compare the saved version against the current draft. Changed text appears side by side, with title/checklist differences. Cancel leaves the draft intact; Use this version retains the existing save/restore flow. Images are not compared; long text comparisons are bounded.
+3. **Tasks → Project groups → Rename project safely:** enter a name, Preview, then Confirm. Tasks, recurring templates and project/milestone target dates move together. Existing project destinations and conflicting targets are refused. Due dates, milestone names and activity stay unchanged; the normal Undo toast reverses the rename if affected records are unchanged.
+4. **Calendar → Calendar coverage:** expand to see actual provider query ranges and partial failures. Empty dates outside those windows are not verified availability. Missing metadata says not reported; custom events do not establish provider coverage.
+5. **Habits → edit a target or pause → Save Changes:** schedule changes are recorded from that local day onward. **Weekly Insights → Long-term habit trends → Schedule changes** shows retained changes. Earlier dates remain unknown and use current settings only as context; CSV labels the schedule basis. Same-day changes retain the latest state, up to 100 dated settings; no old check-ins are rewritten.
+6. **Trackers → Expenses & Budget → Possible duplicate expenses:** inspect rows with matching valid dates, item names and debit amounts. Review opens the identified journal row. Repeated purchases or overlapping journals can be legitimate; nothing is automatically removed or excluded from totals.

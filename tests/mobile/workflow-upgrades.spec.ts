@@ -59,6 +59,8 @@ test('ordinary note versions preview cancel and restore preserve the previous dr
  await body.fill('Updated project outline.');await expect.poll(()=>remote.notes.find((n:any)=>n.id===note.id).content).toBe('Updated project outline.');
  await page.getByText(/^Version history ·/).click();await page.getByRole('button',{name:/^Preview /}).first().click();
  await expect(page.getByRole('region',{name:'Note version preview',exact:true})).toContainText('Original project outline.');
+ await expect(page.getByRole('region',{name:'Note version comparison',exact:true})).toContainText('Updated project outline.');
+ await expect(page.getByRole('region',{name:'Note version comparison',exact:true})).toContainText('Original project outline.');
  await page.getByRole('button',{name:'Cancel version preview',exact:true}).click();expect(remote.notes.find((n:any)=>n.id===note.id).content).toBe('Updated project outline.');
  await page.getByRole('button',{name:/^Preview /}).first().click();await capture(page,info,'note-history');
  await page.getByRole('button',{name:'Use this version in editor',exact:true}).click();
@@ -72,8 +74,9 @@ test('specific habit weekdays save without replacing completion history',async({
  const editor=page.getByRole('dialog',{name:'Habit editor',exact:true});await editor.getByLabel('Habit target frequency',{exact:true}).selectOption('weekdays');
  await expect(editor.getByRole('group',{name:'Scheduled habit weekdays',exact:true})).toBeVisible();await capture(page,info,'habit-weekdays');
  await editor.getByRole('button',{name:'Save Changes',exact:true}).click();
- await expect.poll(()=>remote.habits[0].target?.days).toEqual([1,3,5]);expect(remote.habits[0].completedDates).toEqual(habit.completedDates);
+ await expect.poll(()=>remote.habits[0].target?.days).toEqual([1,3,5]);expect(remote.habits[0].scheduleHistory?.[0].from).toBe('2026-12-03');expect(remote.habits[0].scheduleHistory?.[0].target.frequency).toBe('weekdays');expect(remote.habits[0].completedDates).toEqual(habit.completedDates);
  await expect(page.getByText('Not scheduled today',{exact:true})).toBeVisible();
+ await page.getByTitle('Toggle weekly habit consistency insights',{exact:true}).click();await page.getByText('Long-term habit trends',{exact:true}).click();await page.getByText(/^Schedule changes ·/).click();await expect(page.getByText(/2026-12-03 · weekdays/)).toBeVisible();await page.getByText(/^Schedule changes ·/).scrollIntoViewIfNeeded();await capture(page,info,'habit-schedule-history');
 });
 
 test('forecast scenarios compare without changing payment or plan records',async({page},info)=>{

@@ -125,13 +125,13 @@ export async function fetchOutlookUser(accessToken: string) {
 /**
  * Fetch upcoming events from Microsoft Outlook Calendar via Microsoft Graph.
  */
-export async function fetchOutlookEvents(accessToken: string): Promise<DashboardEvent[]> {
+export async function fetchOutlookEvents(accessToken: string, range?: {start:string;end:string}): Promise<DashboardEvent[]> {
   const now = new Date();
   const week = new Date(now);
   week.setDate(week.getDate() + 7);
 
-  const startStr = now.toISOString();
-  const endStr = week.toISOString();
+  const startStr = range?.start || now.toISOString();
+  const endStr = range?.end || week.toISOString();
 
   const url = `https://graph.microsoft.com/v1.0/me/calendarView?startDateTime=${encodeURIComponent(startStr)}&endDateTime=${encodeURIComponent(endStr)}&$top=25&$orderby=start/dateTime`;
 
