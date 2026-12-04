@@ -12,6 +12,7 @@ type QuickLinkModalProps = {
 };
 
 export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalProps) {
+  const [group,setGroup]=useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [url, setUrl] = useState("");
@@ -44,6 +45,7 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
     onAddLink({
       id: "link-" + Date.now(),
       readLater: false,
+      ...(group.trim()?{shortcutGroup:group.trim()}:{}),
       title: title.trim(),
       subtitle: subtitle.trim() || "Custom link",
       url: formattedUrl,
@@ -51,6 +53,7 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
       available: true,
     });
 
+    setGroup("");
     setTitle("");
     setSubtitle("");
     setUrl("");
@@ -79,6 +82,7 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
           </button>
         </div>
 
+        <label className="mt-4 block text-xs">Shortcut group (optional)<input aria-label="New shortcut group" list="new-shortcut-groups" maxLength={40} value={group} onChange={e=>setGroup(e.target.value)} placeholder="Work, College or Personal" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2"/><datalist id="new-shortcut-groups"><option value="Work"/><option value="College"/><option value="Personal"/></datalist></label>
         {/* Quick Presets */}
         <div className="mt-4">
           <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted mb-1.5">

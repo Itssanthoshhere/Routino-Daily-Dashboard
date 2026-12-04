@@ -1,4 +1,7 @@
 "use client";
+import {QuickLinkGroups} from "@/components/QuickLinkGroups";
+import {groupedQuickLinks} from "@/lib/quickLinkGroups";
+import {sharedLinkDraft,type SharedLinkDraft} from "@/lib/sharedLink";
 import {localDay} from "@/lib/taskDates";
 import {withHabitScheduleHistory} from "@/lib/habitScheduleHistory";
 import {renameProject,saveProjectRenameDraft} from "@/lib/projectRename";
@@ -508,6 +511,16 @@ export default function Home() {
   const consumeExpenseRequest = useCallback((token:number) => setExpenseRequest(current => current?.token === token ? undefined : current), []);
   const [savedLinkRequest, setSavedLinkRequest] = useState<{id: string; token: number} | undefined>();
   const [showSavedLink, setShowSavedLink] = useState(false);
+  const [quickLinkGroup,setQuickLinkGroup]=useState("all");
+  useEffect(()=>setQuickLinkGroup("all"),[verifiedWorkspaceAccount]);
+  const [sharedDraft,setSharedDraft]=useState<SharedLinkDraft|undefined>();
+  const pendingSharedLink=useRef(false);
+  const sharedWorkspaceAccount=useRef<string|null>(null);
+  useEffect(()=>{
+    const receive=()=>{const params=new URLSearchParams(window.location.hash.slice(1));if(!params.has('share'))return;const draft=sharedLinkDraft({url:params.get('url')||'',title:params.get('title')||'',text:params.get('notes')||''});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);pendingSharedLink.current=true;setSharedDraft(draft||{url:'',title:'',notes:''});};
+    receive();window.addEventListener('hashchange',receive);return()=>window.removeEventListener('hashchange',receive);
+  },[]);
+
   const [showQuickCapture, setShowQuickCapture] = useState(false);
   const [expandedOverviewTasks, setExpandedOverviewTasks] = useState<Record<string, boolean>>({});
   const [overviewTasksTab, setOverviewTasksTab] = useState<"active" | "completed">("active");
@@ -650,11 +663,12 @@ export default function Home() {
   const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
 
   useEffect(() => {
+    sharedWorkspaceAccount.current=null;
     setTrackersData(SEED_TRACKERS_DATA);
     setTrackersRefreshError(null);
     setCoreCheckedAt(null); setCoreRefreshError(false);
     setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]); setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks);
-    setExpenseRequest(undefined); setSavedLinkRequest(undefined); setShowSavedLink(false); setShowQuickCapture(false); setShowTaskModal(false);
+    setExpenseRequest(undefined); setSavedLinkRequest(undefined); setShowSavedLink(false); if(!pendingSharedLink.current)setSharedDraft(undefined); setShowQuickCapture(false); setShowTaskModal(false);
     setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); coreRevision.current = 0; coreSnapshot.current = {}; conflictBlocked.current = false; setCoreConflict(false);
   }, [liveData?.user?.email]);
 
@@ -1379,6 +1393,7 @@ export default function Home() {
       return fetch("/api/user-data", { cache: "no-store" })
       .then(async (r) => {
         if (r.status === 401 && active) {
+          sharedWorkspaceAccount.current="guest";
           setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); currentAccount.current = null;
           setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]);
           try { setWorkspacePreferences(guestQuickCaptureRecords(browserStore.getItem("routino_workspace_preferences"))); } catch { setWorkspacePreferences([]); }
@@ -1389,6 +1404,7 @@ export default function Home() {
       })
       .then((res) => {
         if (!active || !res || !res.authenticated || readVersion !== coreSyncVersion.current || sequence !== readSequence) return;
+        sharedWorkspaceAccount.current=res.email.toLowerCase();
         setCoreCheckedAt(Date.now());
         setCoreRefreshError(false);
         try { migrateAccountCache(localStorage, res.email.toLowerCase()); } catch { setWorkspaceSaveError(true); }
@@ -1474,6 +1490,13 @@ export default function Home() {
   };
 
   /* ── Handlers ── */
+  useEffect(()=>{
+    const account=liveData?.connected?liveData.user?.email?.toLowerCase():"guest";
+    if(pendingSharedLink.current&&hydrated&&liveData&&!coreRefreshing&&sharedWorkspaceAccount.current===account&&(!liveData.connected||workspaceSyncReady&&verifiedWorkspaceAccount===account)){
+      pendingSharedLink.current=false;setShowSavedLink(true);
+    }
+  },[hydrated,liveData?.connected,liveData?.user?.email,workspaceSyncReady,verifiedWorkspaceAccount,coreRefreshing,sharedDraft]);
+
   const offerTaskUndo = (message: string, before: Task[], after: Task[]) => {
     const account = currentAccount.current;
     toast(message, "info", { label: "Undo", onClick: () => {
@@ -2291,7 +2314,7 @@ export default function Home() {
               <div className="workspace-header-tools flex flex-wrap items-center gap-2">
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
-              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks)} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
+              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks,trackerWorkspace.assetDocuments||{})} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
               <SyncCenter key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
@@ -3425,8 +3448,8 @@ export default function Home() {
                     sub="Your frequently used places"
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {overviewQuickLinks(quickLinks,legacyReadingIds).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
+                  <QuickLinkGroups links={quickLinks} value={quickLinkGroup} onChange={setQuickLinkGroup}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {groupedQuickLinks(quickLinks,quickLinkGroup).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
                       const iconName=quickLinkIconName(link);
                       const IconComponent = linkIcons[iconName] || Link2;
                       const key = `${link.id}-${index}`;
@@ -3489,7 +3512,7 @@ export default function Home() {
       </main>
 
       {/* ─── Modals & overlays ─── */}
-      {showSavedLink && <SavedLinkDialog key={`saved-link:${currentAccount.current || 'guest'}`} links={quickLinks} onSave={link => { addQuickLink(link); setShowSavedLink(false); }} onClose={() => setShowSavedLink(false)} />}
+      {showSavedLink && <SavedLinkDialog key={`saved-link:${currentAccount.current || 'guest'}`} initial={sharedDraft} links={quickLinks} onSave={link => { addQuickLink(link); setShowSavedLink(false);setSharedDraft(undefined); }} onClose={() => {setShowSavedLink(false);setSharedDraft(undefined);}} />}
       <QuickCaptureModal
         links={quickLinks}
         onSaveLink={addQuickLink}

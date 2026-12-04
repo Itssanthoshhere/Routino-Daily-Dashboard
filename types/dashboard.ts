@@ -100,6 +100,7 @@ export type DashboardMail = {
 };
 
 export type QuickLink = {
+  shortcutGroup?:string;
   readingCollection?: string;
   readingHistory?: import("@/lib/savedLinkHistory").SavedLinkReviewEvent[];
   savedAt?: number;
