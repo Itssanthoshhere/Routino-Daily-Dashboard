@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { QuickLink } from '@/types/dashboard';
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
-import { readingTags } from '@/lib/noteOrganization';
+import { isSavedLinkRecord, readingTags } from '@/lib/noteOrganization';
 import { duplicateSavedLink, savedLinkUrl } from '@/lib/savedLinks';
 
 export function SavedLinkForm({ links, onSave, onCancel }: { links: QuickLink[]; onSave: (link: QuickLink) => void; onCancel: () => void }) {
@@ -13,13 +13,13 @@ export function SavedLinkForm({ links, onSave, onCancel }: { links: QuickLink[];
   const [reminderDate, setReminderDate] = useState('');
   const [error, setError] = useState('');
   const field = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base sm:text-sm';
-  const duplicate = savedLinkUrl(url) ? duplicateSavedLink(links, url) : undefined;
+  const duplicate = savedLinkUrl(url) ? duplicateSavedLink(links.filter(isSavedLinkRecord), url) : undefined;
   return <form className="space-y-4" onSubmit={event => {
     event.preventDefault();
     const parsed = savedLinkUrl(url);
     if (!parsed) { setError('Enter a complete HTTP or HTTPS link without embedded credentials.'); return; }
     if (reminderDate && !isSubscriptionDate(reminderDate)) { setError('Choose a valid reminder date.'); return; }
-    if (duplicate) { setError('This link is already in your workspace.'); return; }
+    if (duplicate) { setError('This link is already in Saved for Later.'); return; }
     onSave({ id: `saved-${crypto.randomUUID()}`, title: title.trim() || parsed.hostname.replace(/^www\./, ''), url: parsed.href, subtitle: notes.trim(), savedAt: Date.now(), iconName: 'link', available: true, readLater: true, readingStatus: 'unread', read: false, readingTags: readingTags(tags), ...(reminderDate ? { readingReminderDate: reminderDate } : {}) });
   }}>
     <p className="text-xs leading-relaxed text-muted">Save a reel, post, video or article to review later. Links open in the original app or website; private posts still need access there.</p>
@@ -29,7 +29,7 @@ export function SavedLinkForm({ links, onSave, onCancel }: { links: QuickLink[];
     <label className="block text-xs font-medium">Tags (optional)<input maxLength={500} value={tags} onChange={event => setTags(event.target.value)} placeholder="learning, ideas, recipes" className={field} /></label>
     <label className="block text-xs font-medium">Remind me on (optional)<input type="date" value={reminderDate} onChange={event => setReminderDate(event.target.value)} className={field} /></label>
     <p className="text-[11px] leading-relaxed text-muted">Appears in Reminders on this date. Browser alerts require reminders enabled and Routino open; closed-app push is not supported. Leave blank for no reminder.</p>
-    {duplicate && <p role="status" className="text-xs text-amber-800">Already saved: {duplicate.title}. Find it in Saved for Later or Quick links.</p>}
+    {duplicate && <p role="status" className="text-xs text-amber-800">Already saved: {duplicate.title}. Find it in Saved for Later. Quick Links is managed separately.</p>}
     {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     <div className="flex flex-wrap gap-2"><button disabled={!!duplicate} className="min-h-11 rounded-xl bg-forest px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">Save for later</button><button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-line px-4 py-2 text-xs">Cancel</button></div>
   </form>;

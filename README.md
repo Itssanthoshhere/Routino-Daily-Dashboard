@@ -628,3 +628,9 @@ Pull-request and main-branch CI runs TypeScript, the local regression suites in 
 - **Overview → Weekly/Monthly review:** expand the report and choose Export weekly/monthly review Markdown. Downloads retain the displayed counting rules, source states and separate journal/Summary figures. Review these private reports before sharing; exports do not modify saved records.
 - **Saved for Later:** selected-link CSV exports append Collection after existing columns; Markdown includes Collection (Unfiled for absent values). CSV remains formula-safe.
 - **Global search (⌘/Ctrl K):** search loaded gadget product/model, brand, seller or source date metadata; record type Asset narrows results. Opens the existing Gadgets & Assets detail. Serial identifiers, care notes and private document contents are not indexed. Missing or ambiguous sources are not opened automatically.
+
+### Quick Links and Saved for Later are separate
+
+**Quick Links** holds frequently used shortcuts. Its Add and Manage controls affect shortcuts only. GitHub/docs links do not become reading items just because of their URL or title. LinkedIn shortcuts show a blue LinkedIn icon, including older entries saved with the generic link icon.
+
+**Saved for Later** holds explicitly saved items with review states, collections and reminders. These never appear in Quick Links, including unreviewed or reopened items. Use Save link or Quick Capture → Save link to add them. The same URL can exist independently in each section; saved-link duplicate checks apply only within Saved for Later. Existing records and history are retained without rewriting account data.
