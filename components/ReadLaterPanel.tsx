@@ -1,11 +1,12 @@
 "use client";
+import {SavedInstagramPreview} from "@/components/SavedInstagramPreview";
 import {SavedLinkReminder} from "@/components/SavedLinkReminder";
 import {CollectionManager} from "@/components/CollectionManager";
 import {SavedLinkCollections} from "@/components/SavedLinkCollections";
 import {SavedLinkReviewQueue} from "@/components/SavedLinkReviewQueue";
 import {SavedLinkBulkReminders} from '@/components/SavedLinkBulkReminders';
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ExternalLink, Trash2, Star, Pin } from "lucide-react";
+import { BookOpen, Check, ExternalLink, Trash2, Star, Pin, Pencil } from "lucide-react";
 import { savedLinksCsv, savedLinksMarkdown } from "@/lib/savedLinkExport";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { SavedLinkImport } from "@/components/SavedLinkImport";
@@ -43,6 +44,9 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
     useEffect(() => { if (bulkOpen) bulkDialog.current?.showModal(); }, [bulkOpen]);
     const [legacyRead, setLegacyRead] = useState<string[]>([]);
     const [editing, setEditing] = useState<QuickLink | null>(null);
+    const editDialog=useRef<HTMLDialogElement>(null);
+    const editTrigger=useRef<HTMLButtonElement|null>(null);
+    useEffect(()=>{if(!editing)return;const dialog=editDialog.current;dialog?.showModal();return()=>dialog?.close();},[editing?.id]);
     const [tagDraft, setTagDraft] = useState('');
     const [deleting, setDeleting] = useState<QuickLink | null>(null);
     const [message, setMessage] = useState('');
@@ -64,7 +68,7 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
     }, []);
     const [search, setSearch] = useState('');
     const confirm = useRef<HTMLDialogElement>(null);
-    useEffect(() => { setCollection('all'); setSelected([]); try {
+    useEffect(() => { setCollection('all'); setSelected([]); setEditing(null); setTagDraft(''); setMessage(''); try {
         const value = JSON.parse(storage.getItem('routino_read_later') || '[]');
         if (Array.isArray(value))
             setLegacyRead(value.filter(id => typeof id === 'string'));
@@ -143,8 +147,9 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
             </a>
             <p className="mt-1 line-clamp-2 break-words text-xs text-muted">{link.subtitle}</p>
             <p className="mt-1 text-[10px] text-muted">{savedLinkPlatform(link.url)} · {savedLinkUrl(link.url)?.hostname}</p>
+            </div><div className="flex shrink-0 gap-0.5"><button type="button" aria-label={`Edit ${link.title}`} title="Edit" className="btn-theme grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-stone-100 hover:text-forest" onClick={event=>{editTrigger.current=event.currentTarget;setEditing({...link});setTagDraft((link.readingTags||[]).join(', '));setMessage('');}}><Pencil size={15} aria-hidden="true"/></button><button type="button" aria-label={`Delete ${link.title}`} title="Delete" className="btn-theme grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-700" onClick={()=>setDeleting(link)}><Trash2 size={15} aria-hidden="true"/></button></div>
             </div>
-            </div>
+            <SavedInstagramPreview key={`${link.id}:${link.url}`} url={link.url} title={link.title}/>
             <SavedLinkReminder link={link} today={reviewDay} reviewed={done} onChange={date=>onUpdate({...link,readingReminderDate:date})}/>
             <details className="mt-2 text-[11px] text-muted"><summary className="min-h-11 cursor-pointer py-3">Details & actions</summary><p className="mt-1 text-[10px] text-muted">{link.savedAt !== undefined ? `Saved ${new Date(link.savedAt).toLocaleDateString()}` : 'Saved date unavailable'}</p>
             {link.pinned && <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-forest"><Pin size={10} aria-hidden="true"/>Pinned</span>}
@@ -163,16 +168,14 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
             <option value="read">Reviewed</option>
             </select>
             <SavedLinkTask link={link} tasks={tasks} onCreate={onCreateTask} onOpen={onOpenTask}/>
-            <button type="button" className={action} onClick={() => { setEditing(link); setTagDraft((link.readingTags || []).join(', ')); setMessage(''); }}>Edit</button>
-            <button type="button" aria-label={`Delete ${link.title}`} className={action + ' text-red-700'} onClick={() => setDeleting(link)}>
-            <Trash2 size={14}/>
-            </button>
+
+
             </div>
             </details></article>;
         }) : <p className="rounded-xl bg-stone-50 p-4 text-xs text-muted">{readingLinks.length ? (needsReview ? 'No due links match this view. Future reminders and links without dates stay in All saved.' : 'No links match these filters.') : 'Save a reel, post, video or article to review later.'}</p>}</div>}
- {editing && <form className="mt-4 space-y-3 rounded-xl border border-line p-4" onSubmit={event => { event.preventDefault(); try {
+ {editing && <dialog ref={editDialog} aria-label="Edit saved link" onCancel={()=>{setEditing(null);setMessage('');}} onClose={event=>{if(editDialog.current===event.currentTarget&&!event.currentTarget.open){setEditing(null);if(editTrigger.current?.isConnected)editTrigger.current.focus();}}} className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl border border-line bg-white p-4 text-ink backdrop:bg-black/40"><h3 className="font-semibold">Edit saved link</h3><form className="mt-4 space-y-3 rounded-xl border border-line p-4" onSubmit={event => { event.preventDefault(); try {
             const parsed = savedLinkUrl(editing.url);
-            if (!parsed || !editing.title.trim() || (editing.readingReminderDate && !isSubscriptionDate(editing.readingReminderDate)) || duplicateSavedLink(links.filter(link => link.id !== editing.id), editing.url))
+            if (!parsed || !editing.title.trim() || (editing.readingReminderDate && !isSubscriptionDate(editing.readingReminderDate)) || duplicateSavedLink(links.filter(link => link.id !== editing.id && isReadingLink(link)), editing.url))
                 throw new Error();
             const current = links.find(link => link.id === editing.id);
             if (!current)
@@ -184,24 +187,24 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
         catch {
             setMessage('Enter a title and a valid, unique HTTP or HTTPS link.');
         } }}>
-        <label className="block text-xs">Title<input required className="mt-1 w-full rounded-lg border border-line p-2" value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })}/>
+        <label className="block text-xs">Title<input autoFocus required maxLength={200} className="mt-1 w-full rounded-lg border border-line p-2" value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })}/>
         </label>
         <label className="block text-xs">URL<input required type="url" className="mt-1 w-full rounded-lg border border-line p-2" value={editing.url} onChange={e => setEditing({ ...editing, url: e.target.value })}/>
         </label>
         <label className="block text-xs">Remind me on (optional)<input type="date" className="mt-1 w-full rounded-lg border border-line p-2" value={editing.readingReminderDate || ''} onChange={e => setEditing({ ...editing, readingReminderDate: e.target.value || undefined })}/></label>
         <p className="text-[11px] text-muted">Clear the date to remove the reminder. Reviewed links do not alert.</p>
-        <label className="block text-xs">Notes (optional)<textarea maxLength={2000} className="mt-1 w-full rounded-lg border border-line p-2" rows={2} value={editing.subtitle} onChange={e => setEditing({ ...editing, subtitle: e.target.value })}/></label>
+        <label className="block text-xs">Notes (optional)<textarea aria-label="Notes (optional)" maxLength={2000} className="mt-1 w-full rounded-lg border border-line p-2" rows={2} value={editing.subtitle} onChange={e => setEditing({ ...editing, subtitle: e.target.value })}/></label>
         <label className="block text-xs">Tags (comma separated)<input className="mt-1 w-full rounded-lg border border-line p-2" value={tagDraft} onChange={e => setTagDraft(e.target.value)} placeholder="react, learning, reference"/>
         </label>
-        <label className="block text-xs">Article text (optional, for reading time)<textarea className="mt-1 w-full rounded-lg border border-line p-2" rows={4} value={editing.readingText || ''} onChange={e => setEditing({ ...editing, readingText: e.target.value })}/>
+        <label className="block text-xs">Article text (optional, for reading time)<textarea aria-label="Article text (optional, for reading time)" className="mt-1 w-full rounded-lg border border-line p-2" rows={4} value={editing.readingText || ''} onChange={e => setEditing({ ...editing, readingText: e.target.value })}/>
         </label>
-        <div className="flex gap-2">
+        {message&&<p role="alert" className="text-xs text-red-700">{message}</p>}<div className="flex gap-2">
         <button className={action}>Save changes</button>
-        <button type="button" className={action} onClick={() => setEditing(null)}>Cancel</button>
+        <button type="button" className={action} onClick={() => {setEditing(null);setMessage('');}}>Cancel</button>
         </div>
-        </form>}
+        </form></dialog>}
  {bulkOpen && <dialog ref={bulkDialog} aria-labelledby="bulk-review-title" onCancel={() => setBulkOpen(false)} onClose={() => setBulkOpen(false)} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-white p-5 text-ink backdrop:bg-black/40"><h3 id="bulk-review-title" className="font-semibold">Mark selected links reviewed?</h3><p className="mt-2 text-xs text-muted">Only selected, unreviewed links in the current filtered view will change. Their reminders stop alerting. Use workspace Undo to restore their previous states.</p><ul className="my-3 max-h-48 overflow-y-auto text-xs">{visible.filter(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => <li key={link.id} className="border-b border-line py-2">{link.title}</li>)}</ul><div className="flex flex-wrap justify-end gap-2"><button autoFocus type="button" className={action} onClick={() => setBulkOpen(false)}>Cancel</button><button type="button" className={action + ' bg-forest text-white'} disabled={!visible.some(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read')} onClick={() => { const ids = visible.filter(link => selected.includes(link.id) && readingStatus(link, legacyRead.includes(link.id)) !== 'read').map(link => link.id); onBulkReview(ids); setSelected([]); setBulkOpen(false); setMessage(`${ids.length} links marked reviewed. Use workspace Undo to restore them.`); }}>Confirm reviewed</button></div></dialog>}
- <p role="status" className="mt-2 text-xs text-muted">{message}</p>{deleting && <dialog ref={confirm} aria-label="Delete saved link" onCancel={() => setDeleting(null)} className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-white p-5 backdrop:bg-black/40">
+ <p role="status" className="mt-2 text-xs text-muted">{!editing&&message}</p>{deleting && <dialog ref={confirm} aria-label="Delete saved link" onCancel={() => setDeleting(null)} className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-white p-5 backdrop:bg-black/40">
         <h3 className="font-semibold">Delete saved link?</h3>
         <p className="mt-2 text-xs text-muted">{deleting.title} will be removed from Saved for Later. Quick Links stays separate.</p>
         <div className="mt-4 flex justify-end gap-2">

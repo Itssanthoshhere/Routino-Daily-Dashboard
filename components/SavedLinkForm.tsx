@@ -1,4 +1,5 @@
 "use client";
+import {useSavedLinkTitle} from "@/hooks/useSavedLinkTitle";
 import {sharedLinkDraft,type SharedLinkDraft} from '@/lib/sharedLink';
 import { useState } from 'react';
 import type { QuickLink } from '@/types/dashboard';
@@ -8,7 +9,7 @@ import { duplicateSavedLink, savedLinkUrl } from '@/lib/savedLinks';
 
 export function SavedLinkForm({ links, initial, onSave, onCancel }: { links: QuickLink[]; initial?:SharedLinkDraft; onSave: (link: QuickLink) => void; onCancel: () => void }) {
   const [url, setUrl] = useState(initial?.url||'');
-  const [title, setTitle] = useState(initial?.title||'');
+  const {title,status:titleStatus,editTitle}=useSavedLinkTitle(url,initial?.title||'');
   const [notes, setNotes] = useState(initial?.notes||'');
   const [tags, setTags] = useState('');
   const [reminderDate, setReminderDate] = useState('');
@@ -26,7 +27,8 @@ export function SavedLinkForm({ links, initial, onSave, onCancel }: { links: Qui
     <p className="text-xs leading-relaxed text-muted">Save a reel, post, video or article to review later. Links open in the original app or website; private posts still need access there.</p>
     <button type="button" className="btn-theme min-h-11 rounded-xl border border-line px-3 text-xs" onClick={async()=>{try{const text=await navigator.clipboard.readText();const draft=sharedLinkDraft({text});if(!draft)throw Error();setUrl(draft.url);if(!notes)setNotes(draft.notes);setError('');}catch{setError('Clipboard access unavailable or no valid link found. Paste the link into the Link field.');}}}>Paste copied link</button><p className="text-[11px] text-muted">On iPhone: copy the link, then use Quick Capture → Save link. Share-sheet receiving depends on the installed browser.</p>
     <label className="block text-xs font-medium">Link<input autoFocus required type="url" maxLength={4000} value={url} onChange={event => { setUrl(event.target.value); setError(''); }} placeholder="https://www.instagram.com/reel/…" className={field} /></label>
-    <label className="block text-xs font-medium">Title (optional)<input maxLength={200} value={title} onChange={event => setTitle(event.target.value)} placeholder="What did you save?" className={field} /></label>
+    <label className="block text-xs font-medium">Title (optional)<input maxLength={200} value={title} onChange={event => editTitle(event.target.value)} placeholder="What did you save?" className={field} /></label>
+    <p role="status" className="text-[11px] text-muted">{titleStatus==='loading'?'Looking for a public page title…':titleStatus==='suggested'?'Suggested title — edit if needed.':titleStatus==='unavailable'?'Title unavailable. Enter one, or save with the website name.':'For signed-in users, pasting a link looks up its public title.'}</p>
     <label className="block text-xs font-medium">Why save this? (optional)<textarea maxLength={2000} rows={2} value={notes} onChange={event => setNotes(event.target.value)} placeholder="A reminder for later…" className={field} /></label>
     <label className="block text-xs font-medium">Tags (optional)<input maxLength={500} value={tags} onChange={event => setTags(event.target.value)} placeholder="learning, ideas, recipes" className={field} /></label>
     <label className="block text-xs font-medium">Remind me on (optional)<input type="date" value={reminderDate} onChange={event => setReminderDate(event.target.value)} className={field} /></label>
