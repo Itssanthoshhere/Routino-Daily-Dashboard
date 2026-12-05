@@ -113,3 +113,43 @@ export function categoryBudgetScenario(items:FinanceSnapshot['fire']['items'],ov
  }
  return Number.isFinite(total)?total:null;
 }
+
+export type FinanceHoldingSearch = {id:string;name:string;symbol:string;category:string;owner:'my'|'mother'};
+export type FinanceSearchIndex = {account:string;holdings:FinanceHoldingSearch[]};
+export type FinanceHoldingRequest = {account:string;id:string;name:string;symbol:string;owner:'my'|'mother';token:number};
+export function financeSearchIndex(data:FinanceSnapshot):FinanceSearchIndex {
+ const project=(owner:'my'|'mother')=>data[owner].holdings.map(({id,name,symbol,category})=>({id,name,symbol,category,owner}));
+ return {account:data.account,holdings:[...project('my'),...project('mother')]};
+}
+export function snapshotAllocations(data:FinanceSnapshot){
+ const assets=data.allocation.filter(row=>row.type==='Asset');
+ const dates=Array.from(new Set(data.history.flatMap(row=>row.date?[row.date]:[]))).sort();
+ return dates.map(date=>{
+  const source=data.history.filter(row=>row.date===date);
+  const rows=assets.map(asset=>{const matches=source.filter(row=>key(row.item)===key(asset.item)&&key(row.category)===key(asset.category));return {item:asset.item,value:matches.length===1&&matches[0].amount!==null&&matches[0].amount>=0?matches[0].amount:null};});
+  const total=rows.reduce((sum,row)=>sum+(row.value??0),0);
+  const known=rows.filter(row=>row.value!==null).length;
+  const unexpected=source.some(row=>!data.allocation.some(item=>key(item.item)===key(row.item)&&key(item.category)===key(row.category)));
+  const complete=assets.length>0&&known===assets.length&&Number.isFinite(total)&&total>0&&!unexpected;
+  return {date,complete,known,expected:assets.length,rows:rows.map(row=>({...row,share:complete&&row.value!==null?row.value/total:null}))};
+ });
+}
+export type FinanceValueChange={key:string;label:string;owner:string;before:number|null;after:number|null;kind:'added'|'removed'|'changed';field:'Value'|'Unit price'|'Units'};
+export function financeValueChanges(before:FinanceSnapshot,after:FinanceSnapshot):FinanceValueChange[]{
+ if(before.account!==after.account)return [];
+ const entries=(data:FinanceSnapshot)=>(['my','mother'] as const).flatMap(owner=>data[owner].holdings.map(h=>({key:`${owner}:${h.sheet}:${h.row}:${h.symbol}:${h.name}`,label:h.name,owner:owner==='my'?'My portfolio':'Mother’s portfolio',value:h.value,price:h.price,units:h.units})));
+ const oldRows=new Map(entries(before).map(row=>[row.key,row])),newRows=new Map(entries(after).map(row=>[row.key,row]));
+ const changes:FinanceValueChange[]=[];
+ for(const [key,row] of Array.from(newRows.entries())){const old=oldRows.get(key);
+  if(!old)changes.push({key,label:row.label,owner:row.owner,before:null,after:row.value,kind:'added',field:'Value'});
+  else for(const field of ['value','price','units'] as const)if(old[field]!==row[field])changes.push({key:key+':'+field,label:row.label,owner:row.owner,before:old[field],after:row[field],kind:'changed',field:field==='value'?'Value':field==='price'?'Unit price':'Units'});
+ }
+ for(const [key,row] of Array.from(oldRows.entries()))if(!newRows.has(key))changes.push({key,label:row.label,owner:row.owner,before:row.value,after:null,kind:'removed',field:'Value'});
+ return changes;
+}
+
+export function resolveFinanceHolding(data:FinanceSnapshot,request:FinanceHoldingRequest):Holding|null {
+ if(data.account!==request.account)return null;
+ const matches=data[request.owner].holdings.filter(row=>row.symbol===request.symbol&&row.name===request.name);
+ return matches.find(row=>row.id===request.id)??(matches.length===1?matches[0]:null);
+}

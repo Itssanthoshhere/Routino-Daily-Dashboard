@@ -485,6 +485,12 @@ export default function Home() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [searchDocumentId,setSearchDocumentId]=useState<string|null>(null);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [financeIndex,setFinanceIndex]=useState<import('@/lib/finance').FinanceSearchIndex|null>(null);
+  const [financeHoldingRequest,setFinanceHoldingRequest]=useState<import('@/lib/finance').FinanceHoldingRequest|null>(null);
+  const receiveFinanceIndex=useCallback((index:import('@/lib/finance').FinanceSearchIndex|null)=>setFinanceIndex(index),[]);
+  const consumeFinanceHolding=useCallback(()=>setFinanceHoldingRequest(null),[]);
+  useEffect(()=>{setFinanceIndex(null);setFinanceHoldingRequest(null);},[verifiedWorkspaceAccount]);
+
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const [showGoogleSetup, setShowGoogleSetup] = useState(false);
   const [syncCenterOpenRequest, setSyncCenterOpenRequest] = useState(0);
@@ -2410,7 +2416,7 @@ export default function Home() {
 
 
           {/* ─── CONDITIONAL VIEWS BASED ON ACTIVE NAV ─── */}
-          {activeNav === "Finance" ? (<FinanceView account={verifiedWorkspaceAccount}/>) : activeNav === "Calendar" ? (
+          {activeNav === "Finance" ? (<FinanceView account={verifiedWorkspaceAccount} onSearchIndex={receiveFinanceIndex} holdingRequest={financeHoldingRequest} onHoldingOpened={consumeFinanceHolding}/>) : activeNav === "Calendar" ? (
             <CalendarView
               coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}
@@ -3710,6 +3716,8 @@ export default function Home() {
       />
       <SearchDocumentPreview document={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions).find(row=>row.id===searchDocumentId)||null:null} onClose={()=>setSearchDocumentId(null)}/>
       <CommandPalette
+        financeHoldings={verifiedWorkspaceAccount&&financeIndex?.account===verifiedWorkspaceAccount?financeIndex.holdings:[]}
+        onOpenFinanceHolding={holding=>{if(!verifiedWorkspaceAccount||financeIndex?.account!==verifiedWorkspaceAccount)return;setFinanceHoldingRequest({account:verifiedWorkspaceAccount,id:holding.id,name:holding.name,symbol:holding.symbol,owner:holding.owner,token:Date.now()});handleSelectNav('Finance');}}
         assets={workspaceSyncReady&&trackersData.isLive?trackersData.purchases:[]}
         onOpenAsset={key=>{const matches=(trackersData.isLive?trackersData.purchases:[]).filter(asset=>assetDocumentKey(asset)===key);if(matches.length!==1){toast("This asset is missing or ambiguous. Review Gadgets & Assets.","info");return;}setReminderTarget({id:`asset-search:${Date.now()}`,title:matches[0].product,date:getLocalDateString(),kind:"warranty",target:"purchases",assetKey:key,detail:"Opened from global search"});handleOpenTrackersTab("purchases");}}
         documents={workspaceSyncReady && trackerWorkspace.ready ? documentLibrary(trackersData.isLive?trackersData.purchases:[],trackerWorkspace.assetDocuments||{},trackerWorkspace.assetRecords||{},subscriptions):[]}
