@@ -105,7 +105,8 @@ export function CalendarView({
       if (position) {
         setWeekOffset(position.weekOffset);
         setSelectedDayIndex(position.dayIndex);
-        setViewMode(saved.viewMode === "month" ? "month" : saved.viewMode === "week" ? "week" : "day");
+        // Keep the familiar day/week opening view; Month is an explicit secondary view.
+        setViewMode(saved.viewMode === "week" ? "week" : "day");
         if (["ALL", "ENTERTAINMENT", "GAMING", "MEAL", "ROUTINE", "TYPING", "PROJECT", "TRAVEL", "BANANA", "WORK", "MEETING", "PERSONAL", "OUTLOOK"].includes(saved.tag)) setSelectedTag(saved.tag);
       }
     } catch { /* Unavailable or invalid preferences leave the default view intact. */ }
@@ -366,7 +367,7 @@ export function CalendarView({
 
   return (
     <>
-    <CalendarCoverage sources={coverage}/>{showFocusFinder && <div className="mb-4"><FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFocusFinder(false); }} onClose={() => setShowFocusFinder(false)} /></div>}
+    {showFocusFinder && <div className="mb-4"><FocusSlotFinder events={events} tasks={tasks} onScheduleTask={async (task, slot) => { await onScheduleTask(task, slot); setShowFocusFinder(false); }} onClose={() => setShowFocusFinder(false)} /></div>}
 
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Calendar Header */}
@@ -410,6 +411,7 @@ export function CalendarView({
             <span>Find focus time</span>
           </button>
           <CalendarColorManager connected={isConnected} onChanged={onColorized} />
+          <button type="button" onClick={()=>setViewMode("month")} aria-pressed={viewMode==="month"} className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-[12px] font-medium text-[#5c6960] transition hover:bg-[#f1f3ed]"><CalendarDays size={14}/>Month</button>
           <a
             href="https://calendar.google.com"
             target="_blank"
@@ -646,7 +648,6 @@ export function CalendarView({
           >
             All 7 Days ({weekFilteredEvents.length})
           </button>
-          <button type="button" onClick={()=>setViewMode("month")} aria-pressed={viewMode==="month"} className="btn-theme min-h-11 rounded-lg px-3 text-xs">Month</button>
         </div>
       </div>
 
@@ -857,6 +858,7 @@ export function CalendarView({
         )}
       </div>
       </>}
+      <CalendarCoverage sources={coverage}/>
     </div>
     </>
   );
