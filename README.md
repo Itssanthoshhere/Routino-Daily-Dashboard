@@ -707,3 +707,11 @@ This first Finance version covers current holdings and allocation. Insurance rec
 5. **History** lists recorded Snapshot category values newest first, with category filtering and source-row links. Different dates are kept separate; records are not added together into a portfolio history or performance calculation. Unrecognised dates remain labelled and sort last. Refreshing does not write snapshots.
 
 All tools are read-only. Scenario inputs live only in the current view, and no portfolio values enter browser storage or workspace sync.
+
+### Finance insights and display controls
+
+- **Overview → Largest holdings** lists the five largest positions for the selected owner. Percentages use that owner’s complete reconciled portfolio; incomplete data withholds shares.
+- **History → Compare recorded snapshots**: select an earlier and later row for the same category and item. The difference is a nominal recorded-value change, not investment return; deposits, withdrawals and price changes are not separated.
+- **Overview → FIRE target → Try a category budget scenario**: edit planned categories and the multiplier temporarily. This totals the categories, rather than silently using a differing sheet Total. **Reset category scenario** restores source figures.
+- **Health → Source health** lists each tab and its read time for the last complete snapshot. When refresh fails, previous timestamps stay explicitly labelled as previous successful reads. These are retrieval times, not market quote times.
+- **Hide amounts / Show amounts** masks amounts, units and scenario inputs only within Finance, keeping controls and layout in place. Scenarios are disabled while hidden and recover their temporary values when revealed. This is a visual display control, not encryption or access control; links still open the actual spreadsheet. The preference is not persisted or synced.

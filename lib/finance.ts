@@ -5,7 +5,7 @@ export type Holding = { id: string; name: string; symbol: string; category: stri
 export type Portfolio = { holdings: Holding[]; knownValue: number; total: number | null; missing: number; reportedTotal: number | null; reconciled: boolean };
 export type FinanceAllocation = { item: string; category: string; type: 'Asset' | 'Liability'; target: number | null; value: number | null };
 export type FinanceHistoryRow = {id:string;category:string;item:string;amount:number|null;date:string|null;dateLabel:string;row:number};
-export type FinanceSnapshot = { account: string; fetchedAt: string; spreadsheetUrl: string; my: Portfolio; mother: Portfolio; allocation: FinanceAllocation[]; sheetTotal: number | null; sheetDate: string | null; history: FinanceHistoryRow[]; fire: { items: {name:string;amount:number|null;row:number}[]; monthlyBudget: number | null; annualBudget: number | null; target: number | null; multiplier: number | null }; notices: string[] };
+export type FinanceSnapshot = { account: string; fetchedAt: string; spreadsheetUrl: string; my: Portfolio; mother: Portfolio; allocation: FinanceAllocation[]; sheetTotal: number | null; sheetDate: string | null; sources: {sheet:string;checkedAt:string}[]; history: FinanceHistoryRow[]; fire: { items: {name:string;amount:number|null;row:number}[]; monthlyBudget: number | null; annualBudget: number | null; target: number | null; multiplier: number | null }; notices: string[] };
 export function financeNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value !== 'string' || !value.trim()) return null;
@@ -59,7 +59,7 @@ export function buildFinance(tables: Record<'Stocks'|'MF'|'Mummy MF '|'Ideal All
   if(!parent.reconciled && !parent.missing)notices.push('Mother’s holdings do not reconcile with the sheet total.');
   if(allocation.some(a=>a.value===null))notices.push('Some net-worth categories are blank or unavailable. Allocation coverage is incomplete.');
   const history=financeHistory(tables.Snapshot);
-  return {history,fire,account,fetchedAt:now.toISOString(),spreadsheetUrl:`https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`,my,mother:parent,allocation,sheetTotal:number(net[0]?.[8]),sheetDate:net[0]?.[2]?.f || text(net[0]?.[2]) || null,notices};
+  return {sources:[],history,fire,account,fetchedAt:now.toISOString(),spreadsheetUrl:`https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`,my,mother:parent,allocation,sheetTotal:number(net[0]?.[8]),sheetDate:net[0]?.[2]?.f || text(net[0]?.[2]) || null,notices};
 }
 export function allocationSummary(rows: FinanceAllocation[]) {
   const assets=rows.filter(r=>r.type==='Asset');const known=assets.reduce((sum,r)=>sum+(r.value??0),0);
@@ -93,4 +93,23 @@ export function fireScenario(monthly:string,multiplier:string):number|null {
 }
 export function allocationGap(actual:number|null,target:number|null):number|null {
  return actual!==null&&target!==null&&Number.isFinite(actual)&&Number.isFinite(target)&&target>=0&&target<=1?(actual-target)*100:null;
+}
+
+export function holdingConcentration(portfolio:Portfolio){
+ const complete=portfolio.total!==null&&portfolio.total>0&&portfolio.reconciled;
+ return portfolio.holdings.slice().sort((a,b)=>(b.value??-1)-(a.value??-1)).map(h=>({...h,share:complete&&h.value!==null?h.value/portfolio.total!:null}));
+}
+export function snapshotDifference(rows:FinanceHistoryRow[],earlierId:string,laterId:string):number|null {
+ const earlier=rows.find(row=>row.id===earlierId),later=rows.find(row=>row.id===laterId);
+ if(!earlier||!later||earlier.id===later.id||!earlier.date||!later.date||earlier.date>=later.date||key(earlier.category)!==key(later.category)||key(earlier.item)!==key(later.item)||earlier.amount===null||later.amount===null)return null;
+ const difference=later.amount-earlier.amount;return Number.isFinite(difference)?difference:null;
+}
+export function categoryBudgetScenario(items:FinanceSnapshot['fire']['items'],overrides:Record<number,string>):number|null {
+ if(!items.length)return null;
+ let total=0;
+ for(const item of items){const raw=overrides[item.row];let value=item.amount;
+  if(raw!==undefined){if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw.trim()))return null;value=Number(raw);}
+  if(value===null||!Number.isFinite(value)||value<0)return null;total+=value;
+ }
+ return Number.isFinite(total)?total:null;
 }
