@@ -520,7 +520,7 @@ export default function Home() {
   const sharedWorkspaceAccount=useRef<string|null>(null);
   useEffect(()=>{
     const receive=()=>{const params=new URLSearchParams(window.location.hash.slice(1));if(!params.has('share'))return;const draft=sharedLinkDraft({url:params.get('url')||'',title:params.get('title')||'',text:params.get('notes')||''});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);pendingSharedLink.current=true;setSharedDraft(draft||{url:'',title:'',notes:''});};
-    receive();window.addEventListener('hashchange',receive);return()=>window.removeEventListener('hashchange',receive);
+    receive();window.addEventListener('hashchange',receive);window.addEventListener('popstate',receive);window.addEventListener('pageshow',receive);return()=>{window.removeEventListener('hashchange',receive);window.removeEventListener('popstate',receive);window.removeEventListener('pageshow',receive);};
   },[]);
 
   const [showQuickCapture, setShowQuickCapture] = useState(false);
