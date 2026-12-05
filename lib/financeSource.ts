@@ -21,9 +21,10 @@ export async function loadFinance(account:string,sheetId:string,force=false):Pro
       const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000),redirect:'error'});
       if(!response.ok)throw new Error('Sheet unavailable');
       const text=await response.text();if(text.length>1500000)throw new Error('Sheet response too large');
-      return [sheet,parseFinanceResponse(text)] as const;
+      return [sheet,parseFinanceResponse(text),new Date().toISOString()] as const;
     }));
     const snapshot=buildFinance(Object.fromEntries(entries) as Record<typeof sources[number],FinanceRows>,identity,sheetId);
+    snapshot.sources=entries.map(([sheet,,checkedAt])=>({sheet,checkedAt}));
     if(cache.size>=4&&!cache.has(key))cache.delete(cache.keys().next().value!);
     cache.set(key,snapshot);return snapshot;
   })();
