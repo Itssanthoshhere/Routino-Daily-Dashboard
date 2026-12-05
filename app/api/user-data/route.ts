@@ -1,3 +1,4 @@
+import { validAwaySession } from "@/lib/timeAway";
 import { mergeHabitRecords } from "@/lib/habitMerge";
 import { coreCollections, mergeCollection, type CollectionChanges } from "@/lib/collectionChanges";
 import { workspaceValidationError } from "@/lib/workspaceValidation";
@@ -125,6 +126,7 @@ export async function POST(req: NextRequest) {
       const change = (body.collectionChanges as CollectionChanges | undefined)?.[field];
       if (change && Array.isArray(body[field])) (workspaceData as Record<string, unknown>)[field] = mergeCollection((existingWorkspace?.[field] || []) as {id:string}[], body[field], change);
     }
+    if ((workspaceData.workspacePreferences || []).filter((r: unknown) => validAwaySession(r) && !r.returnedAt).length > 1) return NextResponse.json({error: "Another outing is already active. Compare your copies before saving.", conflict: true}, {status: 409});
     const fields = ["tasks", "customEvents", "quickLinks", "focusMinutes", "soundEnabled", "habits", "notes", "activeNav", "subscriptions", "workspacePreferences", "subscriptionBudgets", "focusRecords", "taskTemplates"].filter(key => Object.prototype.hasOwnProperty.call(body, key));
     const result = await saveUserWorkspace(email, workspaceData, [...fields, "updatedAt"], mergingTasks ? { incoming: tasks, replacedIds: taskIds(replaceTaskIds), deletedIds: taskIds(deletedTaskIds) } : undefined, revision);
 

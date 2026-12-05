@@ -1,4 +1,5 @@
 "use client";
+import { TimeAwayProvider, TimeAwayControl } from "@/components/TimeAway";
 import {QuickLinkTools} from "@/components/QuickLinkTools";
 import {searchQuickLinks} from "@/lib/quickLinkLaunch";
 import {sharedLinkDraft,type SharedLinkDraft} from "@/lib/sharedLink";
@@ -2162,7 +2163,7 @@ export default function Home() {
 
   /* ── Render ── */
   return (
-    <AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
+    <AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><TimeAwayProvider key={currentAccount.current || "guest"} account={currentAccount.current} ready={hydrated && !!currentAccount.current && !coreConflict && (workspaceSyncReady || (typeof navigator !== "undefined" && !navigator.onLine))} flush={() => syncToDatabase()} onCalendarEvent={addEvent}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
       ...tasks.map(task=>({kind:"task" as const,id:task.id,label:task.title})),
       ...Array.from(new Map(allEvents.map(event=>[meetingReferenceId(event),event])).values()).map(event=>({kind:"meeting" as const,id:meetingReferenceId(event),label:event.summary||"Untitled meeting"})),
       ...subscriptions.map(plan=>({kind:"subscription" as const,id:plan.id,label:plan.name})),
@@ -2368,7 +2369,8 @@ export default function Home() {
               </div>
             </WorkspaceTools>
           </div>
-          <ResumeSyncStatus
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line/60 pt-2">
+          <div className="min-w-0 flex-1"><ResumeSyncStatus
             onOpenSyncCenter={() => setSyncCenterOpenRequest(value => value + 1)}
             account={verifiedWorkspaceAccount}
             checking={coreRefreshing || trackerWorkspace.refreshing || trackerWorkspace.status === "loading"}
@@ -2377,7 +2379,9 @@ export default function Home() {
             localOnly={trackerWorkspace.status === "local"}
             checkedAt={coreCheckedAt}
             trackerCheckedAt={trackerWorkspace.checkedAt}
-          />
+          /></div>
+          <TimeAwayControl compact/>
+          </div>
         </header>
 
         {/* Content */}
@@ -3811,6 +3815,6 @@ export default function Home() {
         }}
         onDeleteHabit={deleteHabit}
       />
-    </div></FocusWorkspaceProvider></SubscriptionBudgetProvider></NoteConnectionsProvider></WorkspacePreferencesProvider></AccountStorageContext.Provider>
+    </div></FocusWorkspaceProvider></SubscriptionBudgetProvider></NoteConnectionsProvider></TimeAwayProvider></WorkspacePreferencesProvider></AccountStorageContext.Provider>
   );
 }

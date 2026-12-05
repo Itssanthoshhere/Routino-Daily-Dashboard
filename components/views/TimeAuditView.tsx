@@ -1,4 +1,5 @@
 "use client";
+import { TimeAwayHistory } from "@/components/TimeAway";
 import { useContext, useRef } from "react";
 import { appendTimeAuditKeywords, summarizeTimeAuditChanges, timeAuditKeywordOverlaps, validTimeAuditCategories } from "@/lib/timeAuditPreferences";
 import { AccountStorageContext } from "@/components/AccountStorage";
@@ -384,7 +385,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   const dailyAverageMinutes = Math.round(categoryStats.totalMinutes / daysInRange);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
       {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">
         <p role="status" className="text-sm text-ink">{categorySaveStatus === "conflict" ? "Changes kept locally. Resolve the sync conflict in Sync Center." : categorySaveStatus === "pending" ? "Changes saved on this device. Account sync pending." : categorySaveStatus === "saving" ? "Changes saved on this device. Syncing to your account…" : ruleSaveNotice === "restored" ? "Previous rules restored." : "Changes saved."}</p>
