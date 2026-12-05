@@ -1,4 +1,5 @@
 "use client";
+import {SavedLinkReminder} from "@/components/SavedLinkReminder";
 import {CollectionManager} from "@/components/CollectionManager";
 import {SavedLinkCollections} from "@/components/SavedLinkCollections";
 import {SavedLinkReviewQueue} from "@/components/SavedLinkReviewQueue";
@@ -50,7 +51,7 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
     const setPlatform=(platform:SavedPlatform|'all')=>updateView({platform});
     const setNeedsReview=(needsReview:boolean)=>updateView({needsReview});
     const setSortOrder=(sortOrder:SavedLinkSort)=>updateView({sortOrder});
-    const setStatus=(status:string)=>updateView({status});
+    const setStatus=(status:string)=>updateView({status,needsReview:false});
     const setTag=(tag:string)=>updateView({tag});
     const setFavouritesOnly=(favouritesOnly:boolean)=>updateView({favouritesOnly});
     const [reviewDay, setReviewDay] = useState(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
@@ -103,7 +104,8 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
     <div className="flex flex-wrap justify-end gap-2"><button type="button" onClick={onAdd} className={action}>Save link</button></div>
     </div>
  <div className="mt-4 flex flex-wrap gap-2"><input aria-label="Search saved links" placeholder="Search saved links…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-base sm:text-xs" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className={action} aria-pressed={selecting} onClick={()=>{setSelecting(!selecting);setSelected([]);}}>{selecting?'Done selecting':'Select'}</button></div>
- <div role="group" aria-label="Saved link status" className="mt-3 flex flex-wrap gap-2">{[['all','All'],['unread','To review'],['reading','In progress'],['read','Completed']].map(([value,label])=><button type="button" key={value} aria-pressed={status===value} className={action+(status===value?' border-forest/30 bg-forest/5 font-semibold text-forest':'')} onClick={()=>setStatus(value)}>{label} <span className="ml-1 text-muted">{readingLinks.filter(link=>value==='all'||readingStatus(link,legacyRead.includes(link.id))===value).length}</span></button>)}</div>
+ <div role="group" aria-label="Saved link status" className="mt-3 flex flex-wrap gap-2">{[['all','All'],['unread','To review'],['reading','In progress'],['read','Completed']].map(([value,label])=><button type="button" key={value} aria-pressed={!needsReview&&status===value} className={action+(!needsReview&&status===value?' border-forest/30 bg-forest/5 font-semibold text-forest':'')} onClick={()=>setStatus(value)}>{label} <span className="ml-1 text-muted">{readingLinks.filter(link=>value==='all'||readingStatus(link,legacyRead.includes(link.id))===value).length}</span></button>)}<button type="button" aria-pressed={needsReview} className={action+(needsReview?' border-forest/30 bg-forest/5 font-semibold text-forest':'')} onClick={()=>updateView({needsReview:!needsReview,status:'all'})}>Due today <span className="ml-1">{readingLinks.filter(dueForReview).length}</span></button></div>
+ {needsReview&&<p className="mt-2 text-[11px] text-muted">Today and overdue reminders, excluding completed links. Your other filters still apply. Start review session below to review only these due links.</p>}
  <div className="mt-3 flex flex-wrap items-start gap-2"><details className="min-w-0 basis-[calc(50%-0.25rem)] rounded-xl border border-line p-2 open:basis-full sm:basis-0 sm:flex-1 sm:open:basis-0"><summary className="cursor-pointer text-xs font-semibold">Filters{platform!=='all'||tag!=='all'||favouritesOnly||needsReview||collection!=='all'?' · Active':''}</summary><div className="mt-3 flex flex-wrap gap-2">
  <button type="button" aria-pressed={needsReview} className={action} onClick={()=>updateView({needsReview:!needsReview,status:'all'})}>Needs review · {readingLinks.filter(dueForReview).length}</button>
     <select aria-label="Reading status filter" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 py-1.5 !text-xs sm:flex-none" value={status} onChange={e => setStatus(e.target.value)}>{['all', 'unread', 'reading', 'read'].map(value => <option key={value} value={value}>{value === 'all' ? 'All statuses' : value === 'reading' ? 'Reviewing' : value === 'read' ? 'Reviewed' : 'To review'}</option>)}</select>
@@ -143,6 +145,7 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
             <p className="mt-1 text-[10px] text-muted">{savedLinkPlatform(link.url)} · {savedLinkUrl(link.url)?.hostname}</p>
             </div>
             </div>
+            <SavedLinkReminder link={link} today={reviewDay} reviewed={done} onChange={date=>onUpdate({...link,readingReminderDate:date})}/>
             <details className="mt-2 text-[11px] text-muted"><summary className="min-h-11 cursor-pointer py-3">Details & actions</summary><p className="mt-1 text-[10px] text-muted">{link.savedAt !== undefined ? `Saved ${new Date(link.savedAt).toLocaleDateString()}` : 'Saved date unavailable'}</p>
             {link.pinned && <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-forest"><Pin size={10} aria-hidden="true"/>Pinned</span>}
             {link.readingReminderDate && <p className="mt-2 text-[11px] text-forest">Reminder: {link.readingReminderDate}{done ? ' · paused while reviewed' : ''}</p>}
