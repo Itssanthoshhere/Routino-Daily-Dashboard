@@ -4,7 +4,8 @@ export type FinanceRows = FinanceCell[][];
 export type Holding = { id: string; name: string; symbol: string; category: string; subcategory: string; units: number | null; price: number | null; value: number | null; reportedValue: number | null; issue: string | null; sheet: 'Stocks' | 'MF' | 'Mummy MF '; row: number };
 export type Portfolio = { holdings: Holding[]; knownValue: number; total: number | null; missing: number; reportedTotal: number | null; reconciled: boolean };
 export type FinanceAllocation = { item: string; category: string; type: 'Asset' | 'Liability'; target: number | null; value: number | null };
-export type FinanceSnapshot = { account: string; fetchedAt: string; spreadsheetUrl: string; my: Portfolio; mother: Portfolio; allocation: FinanceAllocation[]; sheetTotal: number | null; sheetDate: string | null; fire: { monthlyBudget: number | null; annualBudget: number | null; target: number | null; multiplier: number | null }; notices: string[] };
+export type FinanceHistoryRow = {id:string;category:string;item:string;amount:number|null;date:string|null;dateLabel:string;row:number};
+export type FinanceSnapshot = { account: string; fetchedAt: string; spreadsheetUrl: string; my: Portfolio; mother: Portfolio; allocation: FinanceAllocation[]; sheetTotal: number | null; sheetDate: string | null; history: FinanceHistoryRow[]; fire: { items: {name:string;amount:number|null;row:number}[]; monthlyBudget: number | null; annualBudget: number | null; target: number | null; multiplier: number | null }; notices: string[] };
 export function financeNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value !== 'string' || !value.trim()) return null;
@@ -31,7 +32,7 @@ export function financePortfolio(holdings: Holding[], reportedTotal: number | nu
   if (!Number.isFinite(knownValue)) throw new Error('Invalid portfolio total');
   return { holdings, knownValue, missing, total: missing ? null : knownValue, reportedTotal, reconciled: !missing && reportedTotal !== null && Math.abs(knownValue-reportedTotal) <= 0.02 };
 }
-export function buildFinance(tables: Record<'Stocks'|'MF'|'Mummy MF '|'Ideal Allocation'|'Current Networth'|'Monthly Budget', FinanceRows>, account: string, spreadsheetId: string, now = new Date()): FinanceSnapshot {
+export function buildFinance(tables: Record<'Stocks'|'MF'|'Mummy MF '|'Ideal Allocation'|'Current Networth'|'Monthly Budget'|'Snapshot', FinanceRows>, account: string, spreadsheetId: string, now = new Date()): FinanceSnapshot {
   const stocks=tables.Stocks, mf=tables.MF, mother=tables['Mummy MF '], ideal=tables['Ideal Allocation'], net=tables['Current Networth'];
   if(text(ideal[0]?.[0])!=='Item'||text(ideal[0]?.[1])!=='Type'||text(net[0]?.[0])!=='Category'||text(net[0]?.[1])!=='Item') throw new Error('Summary layout changed');
   const reportedMyStocks=number(stocks[0]?.[10]),reportedMyMf=number(mf[0]?.[10]);
@@ -48,7 +49,8 @@ export function buildFinance(tables: Record<'Stocks'|'MF'|'Mummy MF '|'Ideal All
   const monthlyBudget=validAmount(number(budget.find(row=>key(text(row[0]))==='total')?.[1]));
   const fireRow=budget.find(row=>/^fire number\s*\(\d+(?:\.\d+)?x\)$/i.test(text(row[0])));
   const multiplier=fireRow?Number(text(fireRow[0]).match(/\((\d+(?:\.\d+)?)x\)/i)?.[1]):null;
-  const fire={monthlyBudget,annualBudget:monthlyBudget===null?null:monthlyBudget*12,target:validAmount(number(fireRow?.[1])),multiplier:multiplier&&Number.isFinite(multiplier)?multiplier:null};
+  const budgetItems=budget.slice(1).flatMap((row,index)=>{const name=text(row[0]);return name&&key(name)!=='total'&&!/^fire number/i.test(name)?[{name,amount:validAmount(number(row[1])),row:index+2}]:[];});
+  const fire={items:budgetItems,monthlyBudget,annualBudget:monthlyBudget===null?null:monthlyBudget*12,target:validAmount(number(fireRow?.[1])),multiplier:multiplier&&Number.isFinite(multiplier)?multiplier:null};
   const notices:string[]=[];
   if(fire.monthlyBudget===null||fire.target===null)notices.push('Budget or FIRE target is unavailable in Monthly Budget. Missing amounts are not treated as zero.');
 
@@ -56,10 +58,39 @@ export function buildFinance(tables: Record<'Stocks'|'MF'|'Mummy MF '|'Ideal All
   if(!my.reconciled && !my.missing)notices.push('My holdings do not reconcile with the sheet totals. Review the source before using the summary.');
   if(!parent.reconciled && !parent.missing)notices.push('Mother’s holdings do not reconcile with the sheet total.');
   if(allocation.some(a=>a.value===null))notices.push('Some net-worth categories are blank or unavailable. Allocation coverage is incomplete.');
-  return {fire,account,fetchedAt:now.toISOString(),spreadsheetUrl:`https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`,my,mother:parent,allocation,sheetTotal:number(net[0]?.[8]),sheetDate:net[0]?.[2]?.f || text(net[0]?.[2]) || null,notices};
+  const history=financeHistory(tables.Snapshot);
+  return {history,fire,account,fetchedAt:now.toISOString(),spreadsheetUrl:`https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`,my,mother:parent,allocation,sheetTotal:number(net[0]?.[8]),sheetDate:net[0]?.[2]?.f || text(net[0]?.[2]) || null,notices};
 }
 export function allocationSummary(rows: FinanceAllocation[]) {
   const assets=rows.filter(r=>r.type==='Asset');const known=assets.reduce((sum,r)=>sum+(r.value??0),0);
   const complete=assets.length>0&&assets.every(r=>r.value!==null&&r.value>=0)&&known>0;
   return {known,complete,rows:assets.map(r=>({...r,actual:complete&&r.value!==null?r.value/known:null}))};
+}
+
+/** Dates are source calendar dates, never inferred from fetch time or local timezone. */
+export function financeHistoryDate(cell:FinanceCell|undefined):string|null {
+ const raw=typeof cell?.v==='string'?cell.v:'';
+ const gviz=raw.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})(?:,[\d,]+)?\)$/);
+ const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ const named=(cell?.f||raw).match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+ let y:number,m:number,d:number;
+ if(gviz){y=+gviz[1];m=+gviz[2]+1;d=+gviz[3];}
+ else if(iso){y=+iso[1];m=+iso[2];d=+iso[3];}
+ else if(named){y=+named[3];m=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(named[2].toLowerCase())+1;d=+named[1];}
+ else return null;
+ const date=new Date(Date.UTC(y,m-1,d));
+ return y>=1900&&y<=9999&&date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null;
+}
+export function financeHistory(rows:FinanceRows):FinanceHistoryRow[]{
+ if(text(rows?.[0]?.[0])!=='Category'||text(rows?.[0]?.[1])!=='Item')throw new Error('Snapshot layout changed');
+ return rows.slice(1).flatMap((row,index)=>{const item=text(row[1]);if(!item)return [];return [{id:`snapshot:${index+2}`,category:text(row[0]),item,amount:number(row[2]),date:financeHistoryDate(row[3]),dateLabel:row[3]?.f||text(row[3])||'Date unavailable',row:index+2}];});
+}
+export function fireScenario(monthly:string,multiplier:string):number|null {
+ const numeric=/^(?:\d+(?:\.\d*)?|\.\d+)$/;
+ if(!numeric.test(monthly.trim())||!numeric.test(multiplier.trim()))return null;
+ const spending=Number(monthly),factor=Number(multiplier),target=spending*12*factor;
+ return Number.isFinite(target)&&spending>=0&&factor>0?target:null;
+}
+export function allocationGap(actual:number|null,target:number|null):number|null {
+ return actual!==null&&target!==null&&Number.isFinite(actual)&&Number.isFinite(target)&&target>=0&&target<=1?(actual-target)*100:null;
 }
