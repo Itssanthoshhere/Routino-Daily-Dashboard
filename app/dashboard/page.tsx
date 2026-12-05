@@ -520,7 +520,7 @@ export default function Home() {
   const sharedWorkspaceAccount=useRef<string|null>(null);
   useEffect(()=>{
     const receive=()=>{const params=new URLSearchParams(window.location.hash.slice(1));if(!params.has('share'))return;const draft=sharedLinkDraft({url:params.get('url')||'',title:params.get('title')||'',text:params.get('notes')||''});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);pendingSharedLink.current=true;setSharedDraft(draft||{url:'',title:'',notes:''});};
-    receive();window.addEventListener('hashchange',receive);return()=>window.removeEventListener('hashchange',receive);
+    receive();window.addEventListener('hashchange',receive);window.addEventListener('popstate',receive);window.addEventListener('pageshow',receive);return()=>{window.removeEventListener('hashchange',receive);window.removeEventListener('popstate',receive);window.removeEventListener('pageshow',receive);};
   },[]);
 
   const [showQuickCapture, setShowQuickCapture] = useState(false);
@@ -3453,7 +3453,7 @@ export default function Home() {
                     sub="Your frequently used places"
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
-                  <QuickLinkTools key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <QuickLinkTools ready={hydrated && (liveData?.connected === false || workspaceSyncReady && !!verifiedWorkspaceAccount)} key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {searchQuickLinks(quickLinks,quickLinkGroup,quickLinkQuery).map((link, index) => {
                       const iconName=quickLinkIconName(link);
                       const IconComponent = linkIcons[iconName] || Link2;

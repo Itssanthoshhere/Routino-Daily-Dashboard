@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {revealSavedTools} from './helpers/saved-tools';
 import {readFile} from 'node:fs/promises';
 import {SEED_TRACKERS_DATA} from '../../lib/trackersSeed';
@@ -32,7 +33,7 @@ async function setup(page:Page,tab='overview'){
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='demo-task'),account)).toBe(true);
  return {remote,getTrackerWrites:()=>trackerWrites};
 }
-async function capture(page:Page,info:TestInfo,name:string,target?:any){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){if(target)await target.screenshot({style:'.workspace-header {visibility:hidden !important;}',path:`/private/tmp/routino-portable-${name}-${info.project.name}.png`});else await page.screenshot({path:`/private/tmp/routino-portable-${name}-${info.project.name}.png`});}}
+async function capture(page:Page,info:TestInfo,name:string,target?:any){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){if(target)await target.screenshot({style:'.workspace-header {visibility:hidden !important;}',path:`${tmpdir()}/routino-portable-${name}-${info.project.name}.png`});else await page.screenshot({path:`${tmpdir()}/routino-portable-${name}-${info.project.name}.png`});}}
 async function routine(page:Page){await page.keyboard.press('ControlOrMeta+k');await page.getByLabel('Search workspace',{exact:true}).fill('Daily Routine');await page.getByRole('button',{name:'Daily Routine: Morning Plan / Evening Wrap-up',exact:true}).click();return page.getByRole('dialog',{name:'Daily routine',exact:true});}
 test('evening reflection counts dated today completions rather than all checked tasks',async({page},info)=>{
  const {remote}=await setup(page);const before=JSON.stringify(remote.tasks);const dialog=await routine(page);await dialog.getByRole('button',{name:'Evening Reflection',exact:true}).click();const stat=dialog.getByText('Tasks completed today',{exact:true}).locator('..');await expect(stat).toContainText('1');await expect(dialog.getByText(/Undated legacy completions/)).toBeVisible();await capture(page,info,'evening',dialog);expect(JSON.stringify(remote.tasks)).toBe(before);

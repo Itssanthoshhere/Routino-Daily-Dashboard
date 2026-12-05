@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {SEED_TRACKERS_DATA} from '../../lib/trackersSeed';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
 import {mergeCollection} from '../../lib/collectionChanges';
@@ -36,7 +37,7 @@ test('manual outing persists, edits overnight and exports only after confirmatio
  const {remote,getExports}=await setup(page);
  const leaving=page.locator('header').getByRole('button',{name:'Leaving',exact:true});await expect(leaving).toBeEnabled();
  const before=JSON.stringify({tasks:remote.tasks,notes:remote.notes,quickLinks:remote.quickLinks});
- if(['desktop','iphone-15-safari'].includes(info.project.name))await page.locator('.workspace-header').screenshot({path:`/private/tmp/routino-time-away-header-${info.project.name}.png`});
+ if(['desktop','iphone-15-safari'].includes(info.project.name))await page.locator('.workspace-header').screenshot({path:`${tmpdir()}/routino-time-away-header-${info.project.name}.png`});
  await leaving.click();await expect.poll(()=>remote.workspacePreferences.filter((r:any)=>r.kind==='away-session').length).toBe(1);
  const departure=remote.workspacePreferences.find((r:any)=>r.kind==='away-session').departureAt;
  await page.reload();await expect(page.locator('header').getByRole('button',{name:'I’m back',exact:true})).toBeEnabled();
@@ -50,7 +51,7 @@ test('manual outing persists, edits overnight and exports only after confirmatio
  await dialog.getByLabel('Departure',{exact:true}).fill('2026-12-02T23:30:00');await dialog.getByLabel('Return',{exact:true}).fill('2026-12-02T22:00:00');await dialog.getByRole('button',{name:'Save outing',exact:true}).click();await expect(dialog.getByRole('alert')).toContainText('Use past times');
  await dialog.getByLabel('Return',{exact:true}).fill('2026-12-03T01:15:00');await dialog.getByRole('button',{name:'Save outing',exact:true}).click();await expect(dialog).toContainText('1h 45m 0s');
  await dialog.getByRole('button',{name:'Add to calendar',exact:true}).click();await dialog.getByRole('button',{name:'Cancel',exact:true}).click();expect(getExports()).toBe(0);
- if(['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`/private/tmp/routino-time-away-${info.project.name}.png`});
+ if(['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`${tmpdir()}/routino-time-away-${info.project.name}.png`});
  await dialog.getByRole('button',{name:'Add to calendar',exact:true}).click();await dialog.getByRole('button',{name:'Confirm calendar export',exact:true}).click();await expect(dialog.getByRole('link',{name:'View calendar copy ↗',exact:true})).toBeVisible();expect(getExports()).toBe(1);await expect.poll(()=>!!remote.workspacePreferences.find((r:any)=>r.kind==='away-session').calendar).toBe(true);
  await dialog.getByRole('button',{name:'Close time away',exact:true}).click();await page.goto('/dashboard?tab=time-audit');await expect(page.getByRole('button',{name:'Review outings',exact:true})).toBeVisible();await page.getByRole('button',{name:'Review outings',exact:true}).click();await expect(page.getByRole('dialog',{name:'Time away',exact:true})).toContainText('Demo gym');
  expect(JSON.stringify({tasks:remote.tasks,notes:remote.notes,quickLinks:remote.quickLinks})).toBe(before);
