@@ -1,6 +1,6 @@
 "use client";
-import {QuickLinkGroups} from "@/components/QuickLinkGroups";
-import {groupedQuickLinks} from "@/lib/quickLinkGroups";
+import {QuickLinkTools} from "@/components/QuickLinkTools";
+import {searchQuickLinks} from "@/lib/quickLinkLaunch";
 import {sharedLinkDraft,type SharedLinkDraft} from "@/lib/sharedLink";
 import {localDay} from "@/lib/taskDates";
 import {withHabitScheduleHistory} from "@/lib/habitScheduleHistory";
@@ -512,7 +512,8 @@ export default function Home() {
   const [savedLinkRequest, setSavedLinkRequest] = useState<{id: string; token: number} | undefined>();
   const [showSavedLink, setShowSavedLink] = useState(false);
   const [quickLinkGroup,setQuickLinkGroup]=useState("all");
-  useEffect(()=>setQuickLinkGroup("all"),[verifiedWorkspaceAccount]);
+  const [quickLinkQuery,setQuickLinkQuery]=useState("");
+  useEffect(()=>{setQuickLinkGroup("all");setQuickLinkQuery("");},[verifiedWorkspaceAccount]);
   const [sharedDraft,setSharedDraft]=useState<SharedLinkDraft|undefined>();
   const pendingSharedLink=useRef(false);
   const sharedWorkspaceAccount=useRef<string|null>(null);
@@ -3448,8 +3449,8 @@ export default function Home() {
                     sub="Your frequently used places"
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
-                  <QuickLinkGroups links={quickLinks} value={quickLinkGroup} onChange={setQuickLinkGroup}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {groupedQuickLinks(quickLinks,quickLinkGroup).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((link, index) => {
+                  <QuickLinkTools key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {searchQuickLinks(quickLinks,quickLinkGroup,quickLinkQuery).map((link, index) => {
                       const iconName=quickLinkIconName(link);
                       const IconComponent = linkIcons[iconName] || Link2;
                       const key = `${link.id}-${index}`;
@@ -3478,14 +3479,14 @@ export default function Home() {
                             "bg-[#fdf2f2] text-forest"
                           }`}><IconComponent size={14} aria-hidden="true" data-shortcut-icon={iconName}/></span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[10px] font-semibold">{link.title}</span>
+                            <span className="block truncate text-[10px] font-semibold">{link.title}{link.pinned&&<span aria-hidden="true" className="ml-1 text-[9px] text-forest">· Pinned</span>}</span>
                             <span className="mt-0.5 block text-[9px] text-[#98a198]">{link.subtitle}</span>
                           </span>
                           <ExternalLink className="ml-auto shrink-0 text-[#b0b8b0] group-hover:text-forest transition" size={11} />
                         </a>
                       );
                     })}
-                  </div>
+                  </div>{!searchQuickLinks(quickLinks,quickLinkGroup,quickLinkQuery).length&&<p role="status" className="mt-2 text-xs text-muted">No shortcuts match. Clear search or choose another group.</p>}
                 </section>)},
 {id:"drive",content:(<GoogleDriveFilesCard googleConnected={Boolean(liveData?.connected)} />)},
 {id:"scratchpad",content:(<QuickScratchpadCard
