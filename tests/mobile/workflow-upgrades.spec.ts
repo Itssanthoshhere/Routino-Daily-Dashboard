@@ -1,3 +1,4 @@
+import {revealSavedTools} from './helpers/saved-tools';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
 import {mergeCollection} from '../../lib/collectionChanges';
 import {mergeTaskRecords} from '../../lib/taskMerge';
@@ -119,7 +120,7 @@ test('overview saved links stay compact and open full management without record 
  const before=JSON.stringify(remote.quickLinks);
  await card.scrollIntoViewIfNeeded();if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await card.screenshot({path:`/private/tmp/routino-upgrade-compact-saved-${info.project.name}.png`});
  await card.getByRole('button',{name:'Save a link from Overview',exact:true}).click();const save=page.getByRole('dialog',{name:'Save for later',exact:true});await expect(save).toBeVisible();await save.getByRole('button',{name:'Cancel',exact:true}).click();
- await card.getByRole('button',{name:'Open Saved for Later',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Import links',exact:true})).toBeVisible();
+ await card.getByRole('button',{name:'Open Saved for Later',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toBeVisible();await revealSavedTools(page);await expect(page.getByRole('button',{name:'Import links',exact:true})).toBeVisible();
  await page.keyboard.press('1');await expect(card).toBeVisible();await card.getByRole('button',{name:'Review Saved item 0',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toHaveValue('Saved item 0');
  expect(JSON.stringify(remote.quickLinks)).toBe(before);
 });
