@@ -1,4 +1,5 @@
 "use client";
+import { FinanceView } from "@/components/views/FinanceView";
 import { TimeAwayProvider, TimeAwayControl } from "@/components/TimeAway";
 import {QuickLinkTools} from "@/components/QuickLinkTools";
 import {searchQuickLinks} from "@/lib/quickLinkLaunch";
@@ -158,6 +159,7 @@ const TAB_TO_PARAM: Record<string, string> = {
   Calendar: "calendar",
   "Time Audit": "time-audit",
   Trackers: "trackers",
+  Finance: "finance",
   Inbox: "inbox",
   Tasks: "tasks",
   Notes: "notes",
@@ -171,6 +173,7 @@ const PARAM_TO_TAB: Record<string, string> = {
   "time-audit": "Time Audit",
   timeaudit: "Time Audit",
   trackers: "Trackers",
+  finance: "Finance",
   inbox: "Inbox",
   tasks: "Tasks",
   notes: "Notes",
@@ -2407,7 +2410,7 @@ export default function Home() {
 
 
           {/* ─── CONDITIONAL VIEWS BASED ON ACTIVE NAV ─── */}
-          {activeNav === "Calendar" ? (
+          {activeNav === "Finance" ? (<FinanceView account={verifiedWorkspaceAccount}/>) : activeNav === "Calendar" ? (
             <CalendarView
               coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}

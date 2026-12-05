@@ -195,6 +195,7 @@ export function CommandPalette({
       action: () => onNavigate("Notes"),
       keywords: ["notes", "scratchpad", "keep"],
     },
+    {id:"finance",label:"Open Finance",icon:Wallet,iconColor:"text-forest",action:()=>onNavigate("Finance"),keywords:["finance","portfolio","stocks","mutual funds","mother","allocation"]},
     { id: "saved", label: "Open Saved for Later", icon: StickyNote, iconColor: "text-forest", action: () => onNavigate("Saved for Later"), keywords: ["saved", "later", "reels", "posts", "links", "review"] },
     {
       id: "trackers",

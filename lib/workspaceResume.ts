@@ -1,4 +1,4 @@
-export const resumeSections = ["Overview", "Calendar", "Time Audit", "Trackers", "Inbox", "Tasks", "Notes", "Saved for Later", "Recycle Bin"] as const;
+export const resumeSections = ["Overview", "Calendar", "Time Audit", "Trackers", "Finance", "Inbox", "Tasks", "Notes", "Saved for Later", "Recycle Bin"] as const;
 export const resumeTrackers = ["airtel", "subscriptions", "eb", "expenses", "tokens", "investments", "placements", "life", "purchases"] as const;
 export type WorkspacePosition = { section: string; tracker: string; scrollY: number };
 export function readWorkspacePosition(raw: string | null): WorkspacePosition | null {
