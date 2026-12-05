@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {revealSavedTools} from './helpers/saved-tools';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
 import {mergeCollection} from '../../lib/collectionChanges';
@@ -28,7 +29,7 @@ async function setup(page:Page,tab='overview'){
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='demo-task'),account)).toBe(true);
  return {remote,getTrackerWrites:()=>trackerWrites};
 }
-async function capture(page:Page,info:TestInfo,name:string){if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`/private/tmp/routino-upgrade-${name}-${info.project.name}.png`});}
+async function capture(page:Page,info:TestInfo,name:string){if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`${tmpdir()}/routino-upgrade-${name}-${info.project.name}.png`});}
 async function openFocus(page:Page){await page.keyboard.press('f');return page.getByRole('dialog',{name:'Focus timer',exact:true});}
 
 test('task estimate saves and explicitly sizes calendar suggestions',async({page},info)=>{
@@ -118,9 +119,9 @@ test('overview saved links stay compact and open full management without record 
  await expect(card.getByRole('textbox')).toHaveCount(0);await expect(card.getByRole('button',{name:'Import links',exact:true})).toHaveCount(0);await expect(card.getByRole('button',{name:/^Review Saved item/})).toHaveCount(1);
  expect((await card.boundingBox())!.height).toBeLessThan(280);
  const before=JSON.stringify(remote.quickLinks);
- await card.scrollIntoViewIfNeeded();if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await card.screenshot({path:`/private/tmp/routino-upgrade-compact-saved-${info.project.name}.png`});
+ await card.scrollIntoViewIfNeeded();if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await card.screenshot({path:`${tmpdir()}/routino-upgrade-compact-saved-${info.project.name}.png`});
  await card.getByRole('button',{name:'Save a link from Overview',exact:true}).click();const save=page.getByRole('dialog',{name:'Save for later',exact:true});await expect(save).toBeVisible();await save.getByRole('button',{name:'Cancel',exact:true}).click();
- await card.getByRole('button',{name:'Open Saved for Later',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toBeVisible();await revealSavedTools(page);await expect(page.getByRole('button',{name:'Import links',exact:true})).toBeVisible();
+ await card.getByRole('button',{name:'Open Saved for Later',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toBeVisible();await revealSavedTools(page,{expandItems:false});await expect(page.getByRole('button',{name:'Import links',exact:true})).toBeVisible();
  await page.keyboard.press('1');await expect(card).toBeVisible();await card.getByRole('button',{name:'Review Saved item 0',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search saved links',exact:true})).toHaveValue('Saved item 0');
  expect(JSON.stringify(remote.quickLinks)).toBe(before);
 });

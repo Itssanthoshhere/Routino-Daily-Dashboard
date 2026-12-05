@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {revealSavedTools} from './helpers/saved-tools';
 import {readFile} from 'node:fs/promises';
 import {SEED_TRACKERS_DATA} from '../../lib/trackersSeed';
@@ -32,7 +33,7 @@ async function setup(page:Page,tab='overview'){
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='demo-task'),account)).toBe(true);
  return {remote,getTrackerWrites:()=>trackerWrites};
 }
-async function capture(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){const target=name==='calendar'?page.getByRole('region',{name:'Monthly calendar',exact:true}):name==='project-targets'?page.getByText('Project & milestone targets',{exact:true}).locator('..'):name==='collections'?page.getByText('Move selected to collection',{exact:true}).locator('..'):name==='review'?page.getByText('Monthly review',{exact:true}).locator('xpath=ancestor::details[1]'):null;if(target)await target.screenshot({style:".workspace-header { visibility: hidden !important; }",path:`/private/tmp/routino-monthly-${name}-${info.project.name}.png`});else await page.screenshot({path:`/private/tmp/routino-monthly-${name}-${info.project.name}.png`});}}
+async function capture(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){const target=name==='calendar'?page.getByRole('region',{name:'Monthly calendar',exact:true}):name==='project-targets'?page.getByText('Project & milestone targets',{exact:true}).locator('..'):name==='collections'?page.getByText('Move selected to collection',{exact:true}).locator('..'):name==='review'?page.getByText('Monthly review',{exact:true}).locator('xpath=ancestor::details[1]'):null;if(target)await target.screenshot({style:".workspace-header { visibility: hidden !important; }",path:`${tmpdir()}/routino-monthly-${name}-${info.project.name}.png`});else await page.screenshot({path:`${tmpdir()}/routino-monthly-${name}-${info.project.name}.png`});}}
 async function openFocus(page:Page){await page.keyboard.press('f');return page.getByRole('dialog',{name:'Focus timer',exact:true});}
 
 

@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {revealSavedTools} from './helpers/saved-tools';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
 import {mergeCollection} from '../../lib/collectionChanges';
@@ -28,7 +29,7 @@ async function setup(page:Page,tab='overview'){
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='demo-task'),account)).toBe(true);
  return {remote,getTrackerWrites:()=>trackerWrites};
 }
-async function capture(page:Page,info:TestInfo,name:string){if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`/private/tmp/routino-upgrade-${name}-${info.project.name}.png`});}
+async function capture(page:Page,info:TestInfo,name:string){if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`${tmpdir()}/routino-upgrade-${name}-${info.project.name}.png`});}
 async function openFocus(page:Page){await page.keyboard.press('f');return page.getByRole('dialog',{name:'Focus timer',exact:true});}
 
 

@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os';
 import {readFile} from 'node:fs/promises';
 import {SEED_TRACKERS_DATA} from '../../lib/trackersSeed';
 import {expect,test,type Page,type TestInfo} from '@playwright/test';
@@ -31,13 +32,13 @@ async function setup(page:Page,tab='overview'){
  await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_tasks:account:${account}`)||'[]').some((item:any)=>item.id==='demo-task'),account)).toBe(true);
  return {remote,getTrackerWrites:()=>trackerWrites};
 }
-async function capture(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){const target=name==='calendar'?page.getByRole('region',{name:'Monthly calendar',exact:true}):name==='project-targets'?page.getByText('Project & milestone targets',{exact:true}).locator('..'):name==='collections'?page.getByText('Move selected to collection',{exact:true}).locator('..'):name==='review'?page.getByText('Monthly review',{exact:true}).locator('xpath=ancestor::details[1]'):null;if(target)await target.screenshot({style:".workspace-header { visibility: hidden !important; }",path:`/private/tmp/routino-monthly-${name}-${info.project.name}.png`});else await page.screenshot({path:`/private/tmp/routino-monthly-${name}-${info.project.name}.png`});}}
+async function capture(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name)){const target=name==='calendar'?page.getByRole('region',{name:'Monthly calendar',exact:true}):name==='project-targets'?page.getByText('Project & milestone targets',{exact:true}).locator('..'):name==='collections'?page.getByText('Move selected to collection',{exact:true}).locator('..'):name==='review'?page.getByText('Monthly review',{exact:true}).locator('xpath=ancestor::details[1]'):null;if(target)await target.screenshot({style:".workspace-header { visibility: hidden !important; }",path:`${tmpdir()}/routino-monthly-${name}-${info.project.name}.png`});else await page.screenshot({path:`${tmpdir()}/routino-monthly-${name}-${info.project.name}.png`});}}
 async function openFocus(page:Page){await page.keyboard.press('f');return page.getByRole('dialog',{name:'Focus timer',exact:true});}
 
 
 
 
-async function preview(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`/private/tmp/routino-everyday-${name}-${info.project.name}.png`});}
+async function preview(page:Page,info:TestInfo,name:string){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);if(['desktop','iphone-15-safari'].includes(info.project.name))await page.screenshot({path:`${tmpdir()}/routino-everyday-${name}-${info.project.name}.png`});}
 test('shared links open confirmed drafts and do not save on cancel',async({page},info)=>{
  const {remote}=await setup(page,'overview');const before=JSON.stringify(remote.quickLinks);
  const response=await page.request.post('/api/share-link',{form:{url:'https://www.instagram.com/reel/fictional-demo',title:'Demo idea',text:'Review this fictional example'},maxRedirects:0});expect(response.status()).toBe(303);const destination=response.headers()['location'];expect(destination).toContain('#');await page.goto(destination);const dialog=page.getByRole('dialog',{name:'Save for later',exact:true});await expect(dialog.getByLabel('Link',{exact:true})).toHaveValue('https://www.instagram.com/reel/fictional-demo');await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('');expect(JSON.stringify(remote.quickLinks)).toBe(before);await preview(page,info,'share');await dialog.getByRole('button',{name:'Cancel',exact:true}).click();expect(JSON.stringify(remote.quickLinks)).toBe(before);
