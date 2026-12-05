@@ -1,6 +1,6 @@
 import 'server-only';
 import {buildFinance,type FinanceRows,type FinanceSnapshot} from '@/lib/finance';
-const sources = ['Stocks','MF','Mummy MF ','Ideal Allocation','Current Networth','Monthly Budget'] as const;
+const sources = ['Stocks','MF','Mummy MF ','Ideal Allocation','Current Networth','Monthly Budget','Snapshot'] as const;
 const cache = new Map<string,FinanceSnapshot>();
 const pending = new Map<string,Promise<FinanceSnapshot>>();
 export function financeConfig(){return {sheetId:process.env.FINANCE_SPREADSHEET_ID?.trim()||'',owner:(process.env.FINANCE_OWNER_EMAIL||process.env.TRACKERS_OWNER_EMAIL||'').trim().toLowerCase()};}
@@ -16,7 +16,7 @@ export async function loadFinance(account:string,sheetId:string,force=false):Pro
   const running=pending.get(key);if(running)return running;
   const request=(async()=>{
     const entries=await Promise.all(sources.map(async sheet=>{
-      const range=sheet==='Monthly Budget'?'A1:B50':sheet==='Ideal Allocation'?'A1:D30':sheet==='Current Networth'?'A1:M30':'A1:K500';
+      const range=sheet==='Snapshot'?'A1:D500':sheet==='Monthly Budget'?'A1:B50':sheet==='Ideal Allocation'?'A1:D30':sheet==='Current Networth'?'A1:M30':'A1:K500';
       const url=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?${new URLSearchParams({tqx:'out:json',headers:'0',sheet,range})}`;
       const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000),redirect:'error'});
       if(!response.ok)throw new Error('Sheet unavailable');
