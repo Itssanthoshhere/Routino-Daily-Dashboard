@@ -9,12 +9,12 @@ import {allocationSummary,resolveFinanceHolding,financeSearchIndex,financeValueC
 const button='inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold transition hover:border-red-200 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50';
 const percent=(value:number|null)=>value===null?'—':new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1}).format(value);
 const tabs=['Overview','My holdings','Mother’s holdings','Allocation','Health','History'] as const;
-type FinanceViewProps={account:string|null;onSearchIndex?:(index:FinanceSearchIndex|null)=>void;holdingRequest?:FinanceHoldingRequest|null;onHoldingOpened?:()=>void};
+type FinanceViewProps={account:string|null;onReadStatus?:(account:string,success:boolean,at?:string)=>void;onSearchIndex?:(index:FinanceSearchIndex|null)=>void;holdingRequest?:FinanceHoldingRequest|null;onHoldingOpened?:()=>void};
 export function FinanceView({account,...props}:FinanceViewProps){
  const [hidden,setHidden]=useState(false);
  return <FinanceDisplayContext.Provider value={hidden}><FinanceAccount {...props} hidden={hidden} setHidden={setHidden} key={account||'guest'} account={account}/></FinanceDisplayContext.Provider>;
 }
-function FinanceAccount({account,hidden,setHidden,onSearchIndex,holdingRequest,onHoldingOpened}:FinanceViewProps&{hidden:boolean;setHidden:(value:boolean)=>void}){
+function FinanceAccount({account,hidden,setHidden,onSearchIndex,holdingRequest,onHoldingOpened,onReadStatus}:FinanceViewProps&{hidden:boolean;setHidden:(value:boolean)=>void}){
  const {money}=useFinanceDisplay();
  const [expanded,setExpanded]=useState(true),[selectedHolding,setSelectedHolding]=useState<string|null>(null),[comparison,setComparison]=useState<{from:string;to:string;rows:FinanceValueChange[]}|null>(null);
  const previousSnapshot=useRef<FinanceSnapshot|null>(null);
@@ -25,8 +25,8 @@ function FinanceAccount({account,hidden,setHidden,onSearchIndex,holdingRequest,o
    if(!account)return;const id=++sequence.current;controller.current?.abort();const abort=new AbortController();controller.current=abort;inFlight.current=true;setBusy(true);setError('');
    try{const response=await fetch('/api/finance'+(force?'?force=true':''),{cache:'no-store',signal:abort.signal});const result=await response.json();if(id!==sequence.current||abort.signal.aborted)return;
     if(!response.ok){if(response.status===401||response.status===403){setData(null);previousSnapshot.current=null;setComparison(null);onSearchIndex?.(null);}throw new Error(result.error||'Finance refresh failed.');}
-    if(result.data?.account!==account.toLowerCase())throw new Error('Account changed. Reload Finance to continue.');lastSuccess.current=Date.now();const snapshot=result.data as FinanceSnapshot;const previous=previousSnapshot.current;if(previous)setComparison({from:previous.fetchedAt,to:snapshot.fetchedAt,rows:financeValueChanges(previous,snapshot)});previousSnapshot.current=snapshot;setData(snapshot);onSearchIndex?.(financeSearchIndex(snapshot));
-   }catch(e){if(!abort.signal.aborted&&id===sequence.current)setError(e instanceof Error?e.message:'Finance refresh failed.');}
+    if(result.data?.account!==account.toLowerCase())throw new Error('Account changed. Reload Finance to continue.');lastSuccess.current=Date.now();const snapshot=result.data as FinanceSnapshot;const previous=previousSnapshot.current;if(previous)setComparison({from:previous.fetchedAt,to:snapshot.fetchedAt,rows:financeValueChanges(previous,snapshot)});onReadStatus?.(snapshot.account,true,snapshot.fetchedAt);previousSnapshot.current=snapshot;setData(snapshot);onSearchIndex?.(financeSearchIndex(snapshot));
+   }catch(e){if(!abort.signal.aborted&&id===sequence.current){onReadStatus?.(account,false);setError(e instanceof Error?e.message:'Finance refresh failed.');}}
    finally{if(!abort.signal.aborted&&id===sequence.current){inFlight.current=false;setBusy(false);}}
  }
  useEffect(()=>{
