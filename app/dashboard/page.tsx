@@ -3453,7 +3453,7 @@ export default function Home() {
                     sub="Your frequently used places"
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
-                  <QuickLinkTools key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <QuickLinkTools ready={hydrated && (liveData?.connected === false || workspaceSyncReady && !!verifiedWorkspaceAccount)} key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {searchQuickLinks(quickLinks,quickLinkGroup,quickLinkQuery).map((link, index) => {
                       const iconName=quickLinkIconName(link);
                       const IconComponent = linkIcons[iconName] || Link2;
