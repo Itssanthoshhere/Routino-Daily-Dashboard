@@ -7,10 +7,13 @@ export function amountRangeError(filters: SearchFilters): string | null {
   if (filters.minAmount && filters.maxAmount && Number(filters.minAmount) > Number(filters.maxAmount)) return 'Maximum amount must be at least the minimum.';
   return null;
 }
-export const searchDatePresets = ['this-month', 'last-month', 'this-year'] as const;
+export const searchDatePresets = ['this-month', 'last-month', 'this-year', 'today', 'overdue', 'next-week'] as const;
 /** Resolve calendar ranges in the browser's local timezone; saved presets stay relative. */
 export function resolveSearchDates(filters: SearchFilters, now = new Date()): SearchFilters {
   if (!searchDatePresets.includes(filters.datePreset as typeof searchDatePresets[number])) return filters;
+  if(filters.datePreset==='today')return {...filters,from:searchDate(now.getTime()),to:searchDate(now.getTime())};
+  if(filters.datePreset==='overdue'){const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);return {...filters,from:'',to:searchDate(yesterday.getTime())};}
+  if(filters.datePreset==='next-week'){const monday=new Date(now);const advance=(8-monday.getDay())%7||7;monday.setDate(monday.getDate()+advance);const end=new Date(monday);end.setDate(end.getDate()+6);return {...filters,from:searchDate(monday.getTime()),to:searchDate(end.getTime())};}
   const year = now.getFullYear(), month = now.getMonth();
   const start = filters.datePreset === 'this-year' ? new Date(year, 0, 1) : new Date(year, month - (filters.datePreset === 'last-month' ? 1 : 0), 1);
   const end = filters.datePreset === 'this-year' ? new Date(year, 11, 31) : new Date(year, month + (filters.datePreset === 'last-month' ? 0 : 1), 0);
