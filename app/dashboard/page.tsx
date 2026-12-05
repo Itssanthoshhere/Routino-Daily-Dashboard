@@ -95,6 +95,8 @@ import { MeetingFollowUps } from "@/components/MeetingFollowUps";
 import { SyncCenter } from "@/components/SyncCenter";
 import { hasMeetingAction, meetingActionKey } from "@/lib/meetingActions";
 import { SavedLinkDialog } from "@/components/SavedLinkDialog";
+import {TodayQueue} from '@/components/WorkspacePlanning';
+import {weeklyPlanning,planningSelectionUnchanged} from '@/lib/workspacePlanning';
 import { SavedLinksOverview } from '@/components/SavedLinksOverview';
 import { ReadLaterPanel } from "@/components/ReadLaterPanel";
 import { NotificationsPopover } from "@/components/NotificationsPopover";
@@ -841,6 +843,7 @@ export default function Home() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
+  const openWorkspaceReminder=(item:UnifiedReminder)=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}};
   /* ── Toast helper ── */
   const toast = useCallback((message: string, type: "success" | "info" = "success", action?: ToastMessage["action"]) => {
     const id = `toast-${Date.now()}-${++globalToastSeq}-${Math.random().toString(36).slice(2, 7)}`;
@@ -2172,7 +2175,7 @@ export default function Home() {
 
   /* ── Render ── */
   return (
-    <AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><TimeAwayProvider key={currentAccount.current || "guest"} account={currentAccount.current} ready={hydrated && !!currentAccount.current && !coreConflict && (workspaceSyncReady || (typeof navigator !== "undefined" && !navigator.onLine))} flush={() => syncToDatabase()} onCalendarEvent={addEvent}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
+    <AccountStorageContext.Provider value={currentAccount.current}><WorkspacePreferencesProvider records={workspacePreferences} onUndo={(message,run)=>toast(message,"info",{label:"Undo",onClick:()=>{try{run();}catch(error){toast(error instanceof Error?error.message:"Undo could not be applied.","info");}}})} onChange={records=>{browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));setWorkspacePreferences(records);void syncToDatabase({workspacePreferences:records});}}><TimeAwayProvider key={currentAccount.current || "guest"} account={currentAccount.current} ready={hydrated && !!currentAccount.current && !coreConflict && (workspaceSyncReady || (typeof navigator !== "undefined" && !navigator.onLine))} flush={() => syncToDatabase()} onCalendarEvent={addEvent}><NoteConnectionsProvider key={currentAccount.current || "guest"} notes={notes} entities={[
       ...tasks.map(task=>({kind:"task" as const,id:task.id,label:task.title})),
       ...Array.from(new Map(allEvents.map(event=>[meetingReferenceId(event),event])).values()).map(event=>({kind:"meeting" as const,id:meetingReferenceId(event),label:event.summary||"Untitled meeting"})),
       ...subscriptions.map(plan=>({kind:"subscription" as const,id:plan.id,label:plan.name})),
@@ -2325,7 +2328,7 @@ export default function Home() {
               <div className="workspace-header-tools flex flex-wrap items-center gap-2">
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
-              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks,trackerWorkspace.assetDocuments||{})} onOpen={item=>{if(item.target==='saved'){if(item.savedLinkId)setSavedLinkRequest({id:item.savedLinkId,token:Date.now()});handleSelectNav('Saved for Later');}else if(item.target==='tasks'){const task=tasks.find(t=>t.id===item.taskId);if(task){setReminderTarget(null);handleSelectNav('Tasks');editTask(task);}else toast('This task is no longer available.','info');}else{setReminderTarget({...item});handleOpenTrackersTab(item.target);}}}/>
+              <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks,trackerWorkspace.assetDocuments||{})} onOpen={openWorkspaceReminder}/>
               <SyncCenter key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
@@ -2600,7 +2603,7 @@ export default function Home() {
               </div>
 
               <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />
-              <WeeklyReview links={quickLinks} onSavedLinks={() => handleSelectNav("Saved for Later")} tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
+              <WeeklyReview key={verifiedWorkspaceAccount||"guest"} onPlanTasks={(ids,date,baseline)=>{try{const current=JSON.parse(browserStore.getItem('routino_tasks')||'[]');const plan=weeklyPlanning(tasks);if(currentAccount.current!==verifiedWorkspaceAccount||!Array.isArray(current)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<plan.from||date>plan.through||!planningSelectionUnchanged(current,baseline,ids)){toast('Tasks changed. Preview the weekly plan again.','info');return false;}const next=withTaskActivity(current,bulkUpdateTasks(current,ids,{type:'date',date},plan.today));browserStore.setItem('routino_tasks',JSON.stringify(next));setTasks(next);void syncToDatabase({tasks:next},current);offerTaskUndo('Weekly plan applied',current,next);return true;}catch{toast('Weekly plan could not be saved. No changes applied.','info');return false;}}} links={quickLinks} onSavedLinks={() => handleSelectNav("Saved for Later")} tasks={tasks} focusRecords={focusRecords} habits={habits} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onHabits={() => setShowHabitsModal(true)} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} onFocus={() => setShowFocusTimer(true)} />
               <MonthlyReview tasks={tasks} focus={focusRecords} habits={habits} journals={withManualTrackers(trackersData.isLive?trackersData:{...trackersData,journals:{},expenses:[]},trackerWorkspace.manualTrackerRecords).journals}/>
 
               {/* Page heading */}
@@ -2709,6 +2712,7 @@ export default function Home() {
 
               {/* ─── Summary cards ─── */}
               <OverviewLayout widgets={[
+{id:'today-queue',content:<TodayQueue tasks={tasks} today={notificationDay} trackersReady={trackerWorkspace.ready} items={unifiedReminders(tasks,trackerWorkspace.ready?subscriptions:[],trackerWorkspace.ready?trackerWorkspace.airtel:{plan:null,records:[],deletedIds:[]},{},notificationDay,0,quickLinks)} onOpen={openWorkspaceReminder}/>},
 {id:"intention",content:(<div className="rounded-2xl bg-forest p-5 text-white shadow-card hover:shadow-lg transition-shadow flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
