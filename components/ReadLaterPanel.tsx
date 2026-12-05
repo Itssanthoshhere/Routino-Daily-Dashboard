@@ -11,6 +11,7 @@ import { savedLinksCsv, savedLinksMarkdown } from "@/lib/savedLinkExport";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import { SavedLinkImport } from "@/components/SavedLinkImport";
 import { SavedLinkTask } from "@/components/SavedLinkTask";
+import {SavedReviewNote} from './SavedReviewNote';
 import type { QuickLink, Task } from "@/types/dashboard";
 import { AccountStorageContext, useAccountStorage } from "@/components/AccountStorage";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
@@ -150,6 +151,7 @@ export function ReadLaterPanel({ onCollections, links, onAdd, onUpdate, onDelete
             </div><div className="flex shrink-0 gap-0.5"><button type="button" aria-label={`Edit ${link.title}`} title="Edit" className="btn-theme grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-stone-100 hover:text-forest" onClick={event=>{editTrigger.current=event.currentTarget;setEditing({...link});setTagDraft((link.readingTags||[]).join(', '));setMessage('');}}><Pencil size={15} aria-hidden="true"/></button><button type="button" aria-label={`Delete ${link.title}`} title="Delete" className="btn-theme grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-red-50 hover:text-red-700" onClick={()=>setDeleting(link)}><Trash2 size={15} aria-hidden="true"/></button></div>
             </div>
             <SavedInstagramPreview key={`${link.id}:${link.url}`} url={link.url} title={link.title}/>
+            <SavedReviewNote key={link.id} link={link} onSave={onUpdate}/>
             <SavedLinkReminder link={link} today={reviewDay} reviewed={done} onChange={date=>onUpdate({...link,readingReminderDate:date})}/>
             <details className="mt-2 text-[11px] text-muted"><summary className="min-h-11 cursor-pointer py-3">Details & actions</summary><p className="mt-1 text-[10px] text-muted">{link.savedAt !== undefined ? `Saved ${new Date(link.savedAt).toLocaleDateString()}` : 'Saved date unavailable'}</p>
             {link.pinned && <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-forest"><Pin size={10} aria-hidden="true"/>Pinned</span>}

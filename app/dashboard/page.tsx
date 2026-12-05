@@ -95,6 +95,7 @@ import { MeetingFollowUps } from "@/components/MeetingFollowUps";
 import { SyncCenter } from "@/components/SyncCenter";
 import { hasMeetingAction, meetingActionKey } from "@/lib/meetingActions";
 import { SavedLinkDialog } from "@/components/SavedLinkDialog";
+import {recordSubscriptionDecisions} from '@/lib/workspaceInsights';
 import {TodayQueue} from '@/components/WorkspacePlanning';
 import {weeklyPlanning,planningSelectionUnchanged} from '@/lib/workspacePlanning';
 import { SavedLinksOverview } from '@/components/SavedLinksOverview';
@@ -424,7 +425,13 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [notice, setNotice] = useState(true);
   const [liveData, setLiveData] = useState<DashboardData | null>(null);
+  const [sourceReads,setSourceReads]=useState<import('@/components/SourceFreshness').SourceRead[]>([]);
+  const reportSourceRead=useCallback((name:string,account:string,status:import('@/components/SourceFreshness').SourceRead['status'],at?:string)=>{setSourceReads(rows=>{const previous=rows.find(row=>row.name===name&&row.account===account);return [...rows.filter(row=>row.name!==name),{name,account,status,lastSuccess:status==='loaded'?(at||new Date().toISOString()):previous?.lastSuccess||null}];});},[]);
+  const reportFinanceRead=useCallback((account:string,success:boolean,at?:string)=>reportSourceRead('Finance',account,success?'loaded':'failed',at),[reportSourceRead]);
+
   const [verifiedWorkspaceAccount, setVerifiedWorkspaceAccount] = useState<string | null>(null);
+  useEffect(()=>{const account=liveData?.connected?liveData.user?.email?.trim().toLowerCase():null;setSourceReads(rows=>rows.filter(row=>row.account===account));},[liveData?.connected,liveData?.user?.email]);
+
   const trackerWorkspace = useTrackerWorkspace(liveData?.connected ? liveData.user?.email : null);
   const subscriptions = trackerWorkspace.subscriptions;
   const coreSnapshot = useRef<Record<string, unknown>>({});
@@ -565,13 +572,15 @@ export default function Home() {
       const json = await res.json();
       if (sequence !== trackerFetchSequence.current || trackerAccount.current !== account || (json?.data?.isLive && json.data.syncAccount !== account)) return;
       if (json?.success && json?.data) {
+        reportSourceRead('Trackers',account,'loaded',new Date().toISOString());
         setTrackersData(previous => mergeTrackerSync(previous, json.data));
         setTrackersRefreshError(null);
       } else {
+        reportSourceRead('Trackers',account,'failed');
         setTrackersRefreshError(json.error || "Spreadsheet refresh failed. Previously loaded data is unchanged.");
       }
     } catch {
-      if (sequence === trackerFetchSequence.current && trackerAccount.current === account) setTrackersRefreshError("Spreadsheet refresh failed. Previously loaded data is unchanged.");
+      if (sequence === trackerFetchSequence.current && trackerAccount.current === account){reportSourceRead('Trackers',account,'failed');setTrackersRefreshError("Spreadsheet refresh failed. Previously loaded data is unchanged.");}
     }
   }, [liveData?.connected, liveData?.user?.email]);
 
@@ -866,7 +875,9 @@ export default function Home() {
     try {
       const r = await fetch("/api/dashboard", { cache: "no-store" });
       const result = await r.json();
-      if (result.connected) {
+      if(!r.ok&&currentAccount.current){reportSourceRead('Gmail',currentAccount.current,'failed');reportSourceRead('Google Calendar',currentAccount.current,'failed');}
+      if (r.ok && result.connected) {
+        const sourceAccount=result.user?.email?.trim().toLowerCase();if(sourceAccount){reportSourceRead('Gmail',sourceAccount,result.sourcesStatus?.gmail==='checked'?'loaded':result.sourcesStatus?.gmail==='failed'?'failed':'unknown',result.lastSyncedAt);reportSourceRead('Google Calendar',sourceAccount,result.calendarCoverage?.complete===true?'loaded':result.calendarCoverage?.complete===false?'partial':'unknown',result.calendarCoverage?.checkedAt||result.lastSyncedAt);}
         setLiveData(result as DashboardData);
         const freshUnread: DashboardMail[] = result.unread || [];
         setGoogleMail((prev) => {
@@ -894,6 +905,7 @@ export default function Home() {
         }
       }
     } catch {
+      if(currentAccount.current){reportSourceRead('Gmail',currentAccount.current,'failed');reportSourceRead('Google Calendar',currentAccount.current,'failed');}
       if (notify) toast("Could not refresh Google data", "info");
     } finally {
       setIsSyncingGoogle(false);
@@ -933,6 +945,7 @@ export default function Home() {
       if (res.ok) {
         const data = await res.json();
         if (data.connected) {
+          if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,data.syncStatus?.overall==='checked'?'loaded':data.syncStatus?.overall==='partial'?'partial':'failed');
           const freshUnread: DashboardMail[] = data.unread || [];
           setOutlookData((prev) => {
             const freshIds = new Set(freshUnread.map((m) => m.id));
@@ -955,6 +968,7 @@ export default function Home() {
             setOutlookNextLink((prev) => (outlookExhausted ? null : prev ?? nextLink));
           }
         } else {
+          if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'not connected');
           setOutlookData({
             connected: false,
             events: [],
@@ -965,12 +979,14 @@ export default function Home() {
           setOutlookExhausted(true);
         }
       } else {
+        if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'failed');
         setOutlookData((prev) => ({
           ...prev,
           syncStatus: { calendar: "failed", mail: "failed", overall: "failed" },
         }));
       }
     } catch {
+      if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'failed');
       setOutlookData((prev) => ({
         ...prev,
         syncStatus: { calendar: "failed", mail: "failed", overall: "failed" },
@@ -2329,7 +2345,7 @@ export default function Home() {
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks,trackerWorkspace.assetDocuments||{})} onOpen={openWorkspaceReminder}/>
-              <SyncCenter key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
+              <SyncCenter sourceReads={['Gmail','Google Calendar','Outlook','Trackers','Finance'].map(name=>sourceReads.find(row=>row.name===name&&row.account===verifiedWorkspaceAccount)||{name,account:verifiedWorkspaceAccount||'',status:'unknown' as const,lastSuccess:null})} key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
               <Link
@@ -2419,7 +2435,7 @@ export default function Home() {
 
 
           {/* ─── CONDITIONAL VIEWS BASED ON ACTIVE NAV ─── */}
-          {activeNav === "Finance" ? (<FinanceView account={verifiedWorkspaceAccount} onSearchIndex={receiveFinanceIndex} holdingRequest={financeHoldingRequest} onHoldingOpened={consumeFinanceHolding}/>) : activeNav === "Calendar" ? (
+          {activeNav === "Finance" ? (<FinanceView onReadStatus={reportFinanceRead} account={verifiedWorkspaceAccount} onSearchIndex={receiveFinanceIndex} holdingRequest={financeHoldingRequest} onHoldingOpened={consumeFinanceHolding}/>) : activeNav === "Calendar" ? (
             <CalendarView
               coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}
@@ -2475,6 +2491,7 @@ export default function Home() {
               subscriptionsDisabled={!trackerWorkspace.ready || trackerWorkspace.status === "conflict"}
               onSubscriptionsChange={(next) => {
                 const before = subscriptions;
+                try{next=recordSubscriptionDecisions(before,next);}catch(error){toast(error instanceof Error?error.message:"Decision could not be recorded.","info");return false;}
                 const account = currentAccount.current;
                 const undoable = JSON.stringify(before)!==JSON.stringify(next);
                 const updated = trackerWorkspace.update({ subscriptions: next });

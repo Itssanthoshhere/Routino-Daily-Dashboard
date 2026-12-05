@@ -1,5 +1,7 @@
 import type { SavedDocument } from "@/types/documents";
 export type Subscription = {
+  renewalDecisionReason?: string;
+  decisionHistory?: import("@/lib/workspaceInsights").RenewalDecisionEvent[];
   cancellationFollowUp?: import("@/lib/subscriptionFollowUp").CancellationEntry[];
   expiryRecords?: import("@/lib/subscriptionFollowUp").SubscriptionExpiry[];
   sharedExpenses?: import("@/lib/subscriptionPlanning").SharedExpense[];
