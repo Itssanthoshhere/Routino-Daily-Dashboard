@@ -2988,7 +2988,7 @@ export default function Home() {
                   onDeleteHabit={deleteHabit}
                 />
               </div>)},
-{id:"schedule",content:(<section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+{id:"schedule",content:(<section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
                   <SectionHeading
                     icon={CalendarDays}
                     title="Today's schedule"
@@ -3006,7 +3006,7 @@ export default function Home() {
                     <Sparkles size={13} />
                     <span><strong>{isConnected ? "Your calendar:" : "Sample data:"}</strong> {isConnected ? "Events for today and the coming week are synced from Google Calendar." : "Connect Google to see your real schedule and events."}</span>
                   </div>
-                  <div className="space-y-0 max-h-[460px] overflow-y-auto pr-1.5 sidebar-scroll">
+                  <div role="region" aria-label="Today’s schedule events" tabIndex={0} className="overview-card-scroll mb-5 space-y-0 pr-1.5 sidebar-scroll">
                     {displaySchedule.length ? displaySchedule.map((item, idx) => (
                       <div
                         key={item.time + item.name + idx}
@@ -3077,13 +3077,13 @@ export default function Home() {
                       </div>
                     )) : <p className="py-5 text-center text-[11px] text-muted">No more events on your calendar today.</p>}
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[10px] text-muted">
+                  <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-[10px] text-muted">
                     <span>{isConnected ? todayEvents.length + " events today · From Google Calendar" : displaySchedule.length + " sample events · Connect Google for real data"}</span>
                     <button onClick={() => handleSelectNav("Calendar")} className="font-semibold text-[#648170] hover:text-forest">Full 7-day view <ArrowDownRight size={12} className="ml-1 inline" /></button>
                   </div>
                 </section>)},
-{id:"tasks",content:(<section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 flex flex-col justify-between">
-                  <div>
+{id:"tasks",content:(<section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 flex flex-col justify-between">
+                  <div className="overview-task-main">
                     <SectionHeading
                       icon={ListTodo}
                       title="Your priorities"
@@ -3145,7 +3145,7 @@ export default function Home() {
                         <p className="mt-1 text-[10px] text-muted">Click below to add a focus task or daily goal.</p>
                       </div>
                     ) : (
-                      <div className="max-h-[460px] overflow-y-auto pr-1 sidebar-scroll space-y-1">
+                      <div role="region" aria-label="Overview priorities" tabIndex={0} className="overview-card-scroll pr-1 sidebar-scroll space-y-1">
                         {overviewTasksTab === "active" ? (
                           activeOverviewTasks.length === 0 ? (
                             <div className="rounded-xl border border-dashed border-[#dce3d8] bg-[#fafbf7] p-5 text-center my-2">
@@ -3343,14 +3343,14 @@ export default function Home() {
                     </button>
                   </div>
                 </section>)},
-{id:"week",content:(<section className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 overflow-hidden">
+{id:"week",content:(<section className="overview-standard-card min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 overflow-hidden">
                   <SectionHeading
                     icon={CalendarDays}
                     title="The week ahead"
                     sub="Today + the next 6 days"
                     right={<button onClick={() => handleSelectNav("Calendar")} className="rounded-lg bg-[#f4f5f0] px-2.5 py-1.5 text-[10px] text-[#77837a] hover:bg-[#eef2ea] transition">{new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date())} – {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(rangeEnd)} <ChevronDown size={12} className="ml-1 inline" /></button>}
                   />
-                  <div id="week" className="overflow-x-auto pb-1">
+                  <div id="week" role="region" aria-label="Week ahead events" tabIndex={0} className="overview-card-scroll pb-1">
                     <div className="grid grid-cols-7 gap-1.5 min-w-[420px]">
                       {weekDays.map((day, index) => (
                         <div
@@ -3380,7 +3380,7 @@ export default function Home() {
                     <span><i className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#85b08c]" />Personal</span>
                   </div>
                 </section>)},
-{id:"inbox",content:(<section className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+{id:"inbox",content:(<section className="overview-standard-card min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
                   <SectionHeading
                     icon={Mail}
                     title="Worth a look"
@@ -3401,7 +3401,7 @@ export default function Home() {
                       </div>
                     }
                   />
-                  <div className="divide-y divide-[#eff1ec]">
+                  <div role="region" aria-label="Overview inbox messages" tabIndex={0} className="overview-card-scroll divide-y divide-[#eff1ec]">
                     {mailItems.length ? mailItems.slice(0, 3).map((mail, index) => {
                       const actionBadge = classifyEmail(mail);
                       return (
@@ -3442,14 +3442,14 @@ export default function Home() {
                     <button onClick={() => handleSelectNav("Inbox")} className="text-[10px] font-semibold text-forest hover:underline">View all inbox →</button>
                   </div>
                 </section>)},
-{id:"focus",content:(<section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+{id:"focus",content:(<section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
                   <SectionHeading
                     icon={Clock3}
                     title="Make room for focus"
                     sub="A gentle shape for the rest of your day"
                     right={<button onClick={() => setShowFocusTimer(true)} aria-label="Start focus timer" className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[10px] font-semibold text-forest hover:bg-[#fdf2f2] transition"><Focus size={12} className="mr-1 inline" /> Timer</button>}
                   />
-                  <div className="space-y-2">
+                  <div role="region" aria-label="Overview focus plan" tabIndex={0} className="overview-card-scroll space-y-2">
                     <button onClick={() => setShowFocusTimer(true)} className="flex w-full items-center gap-3 rounded-xl bg-[#f4f7ef] px-3 py-3 text-left hover:bg-[#fdf2f2] transition group">
                       <span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-[#7d9b68] group-hover:text-forest transition"><Focus size={15} /></span>
                       <div className="min-w-0 flex-1">
@@ -3467,7 +3467,7 @@ export default function Home() {
                       <span className="text-[9px] font-medium text-[#929d92]">1:00 PM</span>
                     </div>
                   </div>
-                  <button onClick={() => setShowFocusTimer(true)} className="mt-3 text-[10px] font-semibold text-[#648170] hover:text-forest transition">
+                  <button onClick={() => setShowFocusTimer(true)} className="self-start max-w-full text-left mt-3 text-[10px] font-semibold text-[#648170] hover:text-forest transition">
                     Adjust your plan & timer <ArrowRight size={12} className="ml-1 inline" />
                   </button>
                 </section>)},
@@ -3476,14 +3476,14 @@ export default function Home() {
                   if (hasMeetingAction(tasks, note.id, id)) return;
                   addTask({ title: text, meta: `Meeting note: ${note.id} · Action: ${id}`, meetingActionKey: meetingActionKey(note.id, id), category: "meeting", priority: false });
                 }} />)},
-{id:"links",content:(<section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+{id:"links",content:(<section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
                   <SectionHeading
                     icon={Link2}
                     title="Quick links"
                     sub="Your frequently used places"
                     right={<div className="flex items-center gap-2"><QuickLinkManager links={overviewQuickLinks(quickLinks)} onChange={shortcuts=>updateQuickLinks(replaceQuickLinkShortcuts(quickLinks,shortcuts))} /><button onClick={() => {setAddingReadingLink(false);setShowQuickLinkModal(true);}} aria-label="Add link" className="grid h-7 w-7 place-items-center rounded-lg border border-line text-[#7c887e] hover:bg-[#fdf2f2] hover:text-forest transition"><Plus size={14} /></button></div>}
                   />
-                  <QuickLinkTools ready={hydrated && (liveData?.connected === false || workspaceSyncReady && !!verifiedWorkspaceAccount)} key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <QuickLinkTools ready={hydrated && (liveData?.connected === false || workspaceSyncReady && !!verifiedWorkspaceAccount)} key={verifiedWorkspaceAccount||"guest"} links={quickLinks} group={quickLinkGroup} onGroup={setQuickLinkGroup} query={quickLinkQuery} onQuery={setQuickLinkQuery}/><div role="region" aria-label="Overview shortcuts" tabIndex={0} className="overview-card-scroll grid grid-cols-1 sm:grid-cols-2 auto-rows-max gap-2.5">
                     {searchQuickLinks(quickLinks,quickLinkGroup,quickLinkQuery).map((link, index) => {
                       const iconName=quickLinkIconName(link);
                       const IconComponent = linkIcons[iconName] || Link2;
