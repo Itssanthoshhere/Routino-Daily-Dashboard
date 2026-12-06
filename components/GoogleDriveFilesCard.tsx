@@ -87,7 +87,7 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
   }, [files, activeFilter]);
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+    <section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#edf3ff] text-[#6088d1]">
@@ -175,7 +175,7 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
 
       {files.length > 0 ? (
         filteredFiles.length > 0 ? (
-          <div className="space-y-2">
+          <div role="region" aria-label="Recent Drive files" tabIndex={0} className="overview-card-scroll space-y-2">
             {filteredFiles.map((file) => (
               <a
                 key={file.id}

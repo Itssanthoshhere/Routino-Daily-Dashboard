@@ -741,3 +741,5 @@ All tools are read-only. Scenario inputs live only in the current view, and no p
 - **Sync Center → Data freshness** shows observed Gmail, Calendar, Outlook, Trackers and Finance reads during the visit, separately from the last workspace save. Partial/failed reads do not advance last-success time. Unknown means no verified successful read was observed. Finance loads only when opened, and no source is fetched merely to populate the panel. Times describe retrieval, not market quote age or complete calendar/mail coverage.
 
 Google error responses preserve the last loaded connected account/data; freshness reports the failed attempt without replacing successful-source timestamps.
+
+Overview keeps its original content in matching 440-pixel list cards for Schedule, Priorities, Week ahead, Inbox, Focus, Saved for Later, Meeting follow-ups, Quick Links, Drive and Scratchpad. Long lists scroll inside each card while headings and footer actions stay visible. Scroll regions support touch, mouse and keyboard focus; phone cards remain stacked.

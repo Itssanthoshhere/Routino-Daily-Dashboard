@@ -105,8 +105,7 @@ export function QuickScratchpadCard({
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 flex flex-col justify-between">
-      <div>
+    <section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 flex flex-col justify-between">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#fefce8] text-[#ca8a04]">
@@ -141,6 +140,7 @@ export function QuickScratchpadCard({
           </div>
         </div>
 
+      <div role="region" aria-label="Scratchpad editor" tabIndex={0} className="overview-card-scroll">
         {/* Textarea */}
         <div className="relative">
           <textarea
