@@ -1628,7 +1628,7 @@ export default function Home() {
 
     setHabits(prev => {
       const next = prev.map(h => {
-        if (h.id !== id || h.archived) return h;
+        if (h.id !== id || h.archived || h.trackingMode === "days-since") return h;
         const isDone = h.completedDates.includes(todayStr);
         if(!habitActive(h,todayStr)&&!isDone)return h;
         let nextDates: string[];

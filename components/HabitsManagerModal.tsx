@@ -1,6 +1,7 @@
 "use client";
 import { habitActive, habitPaused } from "@/lib/habitTargets";
-import { habitCounter } from "@/lib/habitCounter";
+import { DaysSinceHabitControls } from "@/components/DaysSinceHabitControls";
+import { habitCounter, isTypingHabit, typingPracticeSummary } from "@/lib/habitCounter";
 import { useLocalDay } from "@/hooks/useLocalDay";
 
 import { useState } from "react";
@@ -69,22 +70,23 @@ export function HabitsManagerModal({
   if (!isOpen) return null;
 
   const scopedHabits=habits.filter(h=>archiveView==='archived'?h.archived:!h.archived);
-  const completedTodayCount = scopedHabits.filter((h) =>
+  const dailyHabits=scopedHabits.filter(h=>h.trackingMode!=="days-since");
+  const completedTodayCount = dailyHabits.filter((h) =>
     h.completedDates.includes(todayStr)
   ).length;
 
   const filteredHabits = scopedHabits.filter((h) => {
     const isDone = h.completedDates.includes(todayStr);
-    if (filter === "completed") return isDone;
-    if (filter === "pending") return !isDone;
+    if (filter === "completed") return h.trackingMode!=="days-since" && isDone;
+    if (filter === "pending") return h.trackingMode!=="days-since" && !isDone;
     return true;
   });
 
   const completionRate =
-    scopedHabits.length > 0 ? Math.round((completedTodayCount / scopedHabits.length) * 100) : 0;
+    dailyHabits.length > 0 ? Math.round((completedTodayCount / dailyHabits.length) * 100) : 0;
 
   // Best streak calculation
-  const bestStreak = scopedHabits.reduce((max, h) => Math.max(max, h.streak), 0);
+  const bestStreak = dailyHabits.reduce((max, h) => Math.max(max, h.streak), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150">
@@ -99,7 +101,7 @@ export function HabitsManagerModal({
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-[15px] sm:text-[16px] font-semibold text-ink">Daily Micro-Habits</h3>
                 <span className="rounded-full bg-[#fdf2f2] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-forest">
-                  {completedTodayCount}/{scopedHabits.length} Done Today
+                  {completedTodayCount}/{dailyHabits.length} Done Today
                 </span>
               </div>
               <p className="text-[10px] sm:text-[11px] text-muted">
@@ -164,7 +166,7 @@ export function HabitsManagerModal({
                   : "bg-white border border-line text-muted hover:bg-[#f1f3ed]"
               }`}
             >
-              Pending ({scopedHabits.length - completedTodayCount})
+              Pending ({dailyHabits.length - completedTodayCount})
             </button>
             <button
               onClick={() => setFilter("completed")}
@@ -201,7 +203,8 @@ export function HabitsManagerModal({
             </div>
           ) : (
             filteredHabits.map((habit) => {
-              const isDoneToday = habit.completedDates.includes(todayStr);
+              const daysSince=habit.trackingMode==="days-since";
+              const isDoneToday = daysSince?habit.counterStartDate===todayStr:habit.completedDates.includes(todayStr);
               const IconComp = iconMap[habit.icon || "flame"] || Flame;
 
               return (
@@ -214,7 +217,7 @@ export function HabitsManagerModal({
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3 sm:flex-1">
-                    <button
+                    {!daysSince && <button
                       type="button"
                       disabled={habit.archived||!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
                       onClick={() => onToggleHabit(habit.id)}
@@ -225,7 +228,7 @@ export function HabitsManagerModal({
                       }`}
                     >
                       <Check size={13} className={isDoneToday ? "opacity-100" : "opacity-0"} />
-                    </button>
+                    </button>}
 
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#f4f6f1] text-[#4d5b51]">
                       <IconComp size={16} />
@@ -248,12 +251,13 @@ export function HabitsManagerModal({
                           }`}
                         >
                           <Flame size={10} className={`mt-0.5 shrink-0 ${habit.streak > 0 ? "fill-orange-500 text-orange-500" : ""}`} />
-                          <span className="min-w-0 leading-relaxed">{habitCounter(habit, counterDate)}{habitPaused(habit,todayStr)?" · Paused today":""}</span>
+                          <span className="min-w-0 leading-relaxed">{habitCounter(habit, counterDate)}{isTypingHabit(habit)&&<span className="block font-normal text-muted">This week: {typingPracticeSummary(habit,counterDate).week} days · Current streak: {typingPracticeSummary(habit,counterDate).streak} days</span>}{habitPaused(habit,todayStr)?" · Paused today":""}</span>
                         </span>
                         <span className="text-[10px] text-muted">
-                          {habit.completedDates.length} total logged
+                          {!daysSince && `${habit.completedDates.length} total logged`}
                         </span>
                       </div>
+                      {daysSince && !habit.archived && onUpdateHabit && <DaysSinceHabitControls habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
                     </div>
                   </div>
 

@@ -743,3 +743,7 @@ All tools are read-only. Scenario inputs live only in the current view, and no p
 Google error responses preserve the last loaded connected account/data; freshness reports the failed attempt without replacing successful-source timestamps.
 
 Overview keeps its original content in matching 440-pixel list cards for Schedule, Priorities, Week ahead, Inbox, Focus, Saved for Later, Meeting follow-ups, Quick Links, Drive and Scratchpad. Long lists scroll inside each card while headings and footer actions stay visible. Scroll regions support touch, mouse and keyboard focus; phone cards remain stacked.
+
+Typing habits show **total practice days** first, **This week** (Monday through today), and a smaller current streak. Use **Check in** to record today; **Practised today** reverses today’s check-in through the existing habit sync. Counts derive from unique valid saved dates through today; history and other habits stay unchanged. This presentation applies to habits named Typing (case-insensitive), except explicit days-since counters.
+
+Days-since habits such as Haircut show elapsed calendar days and the last recorded date. Use **Got a haircut today** to reset the counter or **Correct date** to fix it. They stay outside daily completion totals; previous completion history is preserved.
