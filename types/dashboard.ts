@@ -37,6 +37,9 @@ export type Task = {
 };
 
 export type Habit = {
+  typingSourceSummaries?: import("@/lib/typingStats").TypingSourceSummary[];
+  typingSessions?: import("@/lib/typingPractice").TypingSession[];
+  occurrenceDates?: string[];
   scheduleHistory?:import("@/lib/habitScheduleHistory").HabitScheduleVersion[];
   archived?: boolean;
   target?: import("@/lib/habitTargets").HabitTarget;

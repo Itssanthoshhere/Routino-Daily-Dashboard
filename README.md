@@ -747,3 +747,14 @@ Overview keeps its original content in matching 440-pixel list cards for Schedul
 Typing habits show **total practice days** first, **This week** (Monday through today), and a smaller current streak. Use **Check in** to record today; **Practised today** reverses today’s check-in through the existing habit sync. Counts derive from unique valid saved dates through today; history and other habits stay unchanged. This presentation applies to habits named Typing (case-insensitive), except explicit days-since counters.
 
 Days-since habits such as Haircut show elapsed calendar days and the last recorded date. Use **Got a haircut today** to reset the counter or **Correct date** to fix it. They stay outside daily completion totals; previous completion history is preserved.
+
+### Practice tools
+
+On the Typing habit, open **Practice tools**:
+
+1. **Calendar**: choose a month and day, then Add or Remove the selected check-in. Imported metrics and dated notes remain intact.
+2. **Weekly goal**: choose 1–7 days and save. Existing pauses apply; previous history stays intact.
+3. **Progress**: review WPM, accuracy and recorded practice time separately by website, across all imported records or the selected calendar month. Missing metrics stay unavailable; averages state their record counts.
+4. **Import**: select source and timestamp timezone, choose JSON/CSV, inspect new records, days, duplicates and rejected rows, then Confirm import. Discarding saves nothing. Keybr JSON is supported directly; speed converts from characters/minute to WPM and time from milliseconds to seconds. Other imports accept `date` (YYYY-MM-DD) or `timestamp` (ISO with offset / epoch milliseconds), plus optional `wpm`, `accuracy` (0–100), `durationSeconds`. Explicit dates are preserved; timestamp days use the selected timezone. No website is automatically connected or scraped. Limits: 10 MB, 10,000 input rows and 10,000 saved records per habit.
+
+Typing **Progress** uses source tabs for Keybr, Monkeytype and Edclub, with large metric cards, a daily WPM chart and an accessible day selector. Missing values stay unavailable. Dated website snapshots show reported figures separately from imported session averages and month filters; they never create sessions or practice days. Coverage notes identify metric counts and partial imports.

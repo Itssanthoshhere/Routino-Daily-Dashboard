@@ -1,11 +1,12 @@
 "use client";
 import { HabitQuickContext, type HabitPlanning } from "@/components/HabitPlanning";
-import { habitActive } from "@/lib/habitTargets";
+import { habitActive, habitWeek } from "@/lib/habitTargets";
 import { habitCounter, isTypingHabit, typingPracticeSummary } from "@/lib/habitCounter";
 import { DaysSinceHabitControls } from "@/components/DaysSinceHabitControls";
+import { TypingPracticeDialog } from "@/components/TypingPracticeDialog";
 import { useLocalDay } from "@/hooks/useLocalDay";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Plus,
   Check,
@@ -66,6 +67,9 @@ export function HabitTracker({
   onDeleteHabit,
 }: HabitTrackerProps) {
   const counterDate = useLocalDay();
+  const practiceTrigger=useRef<HTMLButtonElement|null>(null);
+  const [practiceHabitId,setPracticeHabitId]=useState<string|null>(null);
+  const practiceHabit=habits.find(h=>h.id===practiceHabitId&&!h.archived);
   const [showHabitModal, setShowHabitModal] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [showManagerModal, setShowManagerModal] = useState(false);
@@ -272,6 +276,8 @@ export function HabitTracker({
                   {practice && <div className="mt-2 space-y-2">
                     <p className="text-[10px] text-muted">This week: {practice.week} {practice.week===1?'day':'days'} <span title="Monday through today">· Mon–Sun</span></p>
                     <button type="button" aria-pressed={isDoneToday} title={isDoneToday?'Undo today’s typing check-in':'Record typing practice for today'} disabled={!habitActive(habit,todayStr)&&!isDoneToday} onClick={()=>onToggleHabit(habit.id)} className="btn-theme inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-forest disabled:opacity-40"><Check size={13}/>{isDoneToday?'Practised today':'Check in'}</button>
+                    {onUpdateHabit&&<button type="button" onClick={event=>{practiceTrigger.current=event.currentTarget;setPracticeHabitId(habit.id);}} className="btn-theme min-h-11 rounded-lg border border-line px-3 text-xs">Practice tools</button>}
+                    {habit.target?.frequency==='weekly'&&<p className="text-[10px] text-muted">Weekly goal: {habitWeek(habit,todayStr).count}/{habitWeek(habit,todayStr).required} eligible days</p>}
                     <p className="text-[9px] text-muted">Current streak: {practice.streak} {practice.streak===1?'day':'days'}</p>
                   </div>}
                 </div>
@@ -330,6 +336,7 @@ export function HabitTracker({
       {/* Collapsible 7-day Weekly Habit & Routine Insights */}
       {showWeeklyInsights && <WeeklyInsightsPanel habits={dailyHabits} />}
 
+      {practiceHabit && onUpdateHabit && <TypingPracticeDialog returnFocus={practiceTrigger.current} key={practiceHabit.id} habit={practiceHabit} today={todayStr} onChange={updates=>onUpdateHabit(practiceHabit.id,updates)} onClose={()=>setPracticeHabitId(null)}/>}
       {/* Habit Create / Edit Modal */}
       <HabitModal
         isOpen={showHabitModal}
