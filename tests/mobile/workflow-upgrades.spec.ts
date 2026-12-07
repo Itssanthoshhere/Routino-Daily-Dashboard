@@ -117,7 +117,8 @@ test('overview saved links stay compact and open full management without record 
  remote.quickLinks=Array.from({length:50},(_,i)=>({id:`saved-${i}`,title:`Saved item ${i}`,url:`https://example.test/article/${i}`,subtitle:'Fictional saved article',iconName:'link',available:true,readLater:true,readingStatus:i<40?'unread':'read',pinned:i===0||i===49}));
  await page.reload();const card=page.getByRole('region',{name:'Saved for Later overview',exact:true});await expect(card).toContainText('40 to review · 10 reviewed');
  await expect(card.getByRole('textbox')).toHaveCount(0);await expect(card.getByRole('button',{name:'Import links',exact:true})).toHaveCount(0);await expect(card.getByRole('button',{name:/^Review Saved item/})).toHaveCount(1);
- expect((await card.boundingBox())!.height).toBeLessThan(280);
+ expect((await card.boundingBox())!.height).toBe(440);
+ await expect(card.locator('.overview-card-scroll')).toHaveCSS('overflow-y','auto');
  const before=JSON.stringify(remote.quickLinks);
  await card.scrollIntoViewIfNeeded();if(process.env.ROUTINO_UPGRADE_PREVIEWS&&['desktop','iphone-15-safari'].includes(info.project.name))await card.screenshot({path:`${tmpdir()}/routino-upgrade-compact-saved-${info.project.name}.png`});
  await card.getByRole('button',{name:'Save a link from Overview',exact:true}).click();const save=page.getByRole('dialog',{name:'Save for later',exact:true});await expect(save).toBeVisible();await save.getByRole('button',{name:'Cancel',exact:true}).click();
