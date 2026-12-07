@@ -42,17 +42,21 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
 
   useEffect(() => {
     if (!googleConnected) {
+      setLoading(false);
       setFiles([]);
       setMessage("Connect Google to see recent Drive files.");
       return;
     }
 
     let cancelled = false;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
     setLoading(true);
     setMessage("");
-    fetch("/api/drive/files", { cache: "no-store" })
+    fetch("/api/drive/files", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const result = (await response.json()) as DriveResponse;
+        controller.signal.throwIfAborted();
         if (cancelled) return;
         if (response.ok) {
           setFiles(result.files ?? []);
@@ -67,11 +71,14 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
         if (!cancelled) setMessage("Could not load Drive metadata. Try again shortly.");
       })
       .finally(() => {
+        window.clearTimeout(timeout);
         if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
     };
   }, [googleConnected]);
 

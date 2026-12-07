@@ -1,3 +1,4 @@
+import { createServerTiming } from "@/lib/serverTiming";
 import { validAwaySession } from "@/lib/timeAway";
 import { mergeHabitRecords } from "@/lib/habitMerge";
 import { coreCollections, mergeCollection, type CollectionChanges } from "@/lib/collectionChanges";
@@ -11,8 +12,9 @@ import { auth } from "@/lib/auth";
 import { getUserWorkspace, getWorkspaceForSync, saveUserWorkspace, getDatabaseStatus } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
+  const timing = createServerTiming();
   try {
-    const session = await auth();
+    const session = await timing.measure("auth", () => auth());
     const email = session?.user?.email;
     const dbStatus = getDatabaseStatus();
 
@@ -23,12 +25,12 @@ export async function GET(req: NextRequest) {
           dbStatus,
           message: "Sign in with Google to sync your workspace with the database.",
         },
-        { status: 401, headers: { "Cache-Control": "private, no-store" } }
+        { status: 401, headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header() } }
       );
     }
 
-    const result = await getWorkspaceForSync(email, req?.headers.get("If-None-Match"));
-    const headers={"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{})};
+    const result = await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match")));
+    const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{})};
     if(result.unchanged)return new NextResponse(null,{status:304,headers});
     const data=result.data;
     return NextResponse.json({
@@ -40,7 +42,7 @@ export async function GET(req: NextRequest) {
     }, { headers });
   } catch (err: unknown) {
     console.error("[user-data] Workspace read failed", err);
-    return NextResponse.json({ error: "Could not load workspace data." }, { status: 500, headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json({ error: "Could not load workspace data." }, { status: 500, headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header() } });
   }
 }
 

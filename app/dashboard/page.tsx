@@ -1,4 +1,5 @@
 "use client";
+import { createSourceRefreshGate } from "@/lib/sourceRefresh";
 import { FinanceView } from "@/components/views/FinanceView";
 import { TimeAwayProvider, TimeAwayControl } from "@/components/TimeAway";
 import {QuickLinkTools} from "@/components/QuickLinkTools";
@@ -869,19 +870,32 @@ export default function Home() {
     setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), action ? 15000 : 3500);
   }, []);
 
+  const googleRefresh = useRef(createSourceRefreshGate());
+  const outlookRefresh = useRef(createSourceRefreshGate());
+  const gmailExhaustedRef = useRef(gmailExhausted);
+  const outlookExhaustedRef = useRef(outlookExhausted);
+  gmailExhaustedRef.current = gmailExhausted;
+  outlookExhaustedRef.current = outlookExhausted;
+  useEffect(() => {
+    const google = googleRefresh.current, outlook = outlookRefresh.current;
+    return () => { google.cancel(); outlook.cancel(); };
+  }, []);
+
   /* ── Fetch live data from Google OAuth ── */
-  const fetchDashboard = useCallback(async (notify = false, resetPages = false) => {
+  const fetchDashboard = useCallback((notify = false, resetPages = false, force = false) => googleRefresh.current.run(async request => {
     setIsSyncingGoogle(true);
     try {
-      const r = await fetch("/api/dashboard", { cache: "no-store" });
+      const r = await fetch("/api/dashboard", { cache: "no-store", signal: request.signal });
       const result = await r.json();
+      request.signal.throwIfAborted();
+      if (!request.isCurrent()) return;
       if(!r.ok&&currentAccount.current){reportSourceRead('Gmail',currentAccount.current,'failed');reportSourceRead('Google Calendar',currentAccount.current,'failed');}
       if (r.ok && result.connected) {
         const sourceAccount=result.user?.email?.trim().toLowerCase();if(sourceAccount){reportSourceRead('Gmail',sourceAccount,result.sourcesStatus?.gmail==='checked'?'loaded':result.sourcesStatus?.gmail==='failed'?'failed':'unknown',result.lastSyncedAt);reportSourceRead('Google Calendar',sourceAccount,result.calendarCoverage?.complete===true?'loaded':result.calendarCoverage?.complete===false?'partial':'unknown',result.calendarCoverage?.checkedAt||result.lastSyncedAt);}
         setLiveData(result as DashboardData);
         const freshUnread: DashboardMail[] = result.unread || [];
         setGoogleMail((prev) => {
-          if (resetPages || prev.length <= freshUnread.length) {
+          if (request.flags.resetPages || prev.length <= freshUnread.length) {
             return freshUnread;
           }
           // Preserve loaded deeper pages while updating/refreshing the top items
@@ -889,31 +903,32 @@ export default function Home() {
           const deeper = prev.filter((m) => !freshIds.has(m.id));
           return [...freshUnread, ...deeper];
         });
-        if (resetPages) {
+        if (request.flags.resetPages) {
           setGmailExhausted(!result.nextPageToken);
           setGmailNextPageToken(result.nextPageToken || null);
         } else {
           setGmailNextPageToken((prev) => {
-            if (gmailExhausted) return null;
+            if (gmailExhaustedRef.current) return null;
             return prev ?? result.nextPageToken ?? null;
           });
         }
         const syncDate = result.lastSyncedAt ? new Date(result.lastSyncedAt) : new Date();
         setLastSyncedTime(syncDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-        if (notify) {
+        if (request.flags.notify) {
           toast("Google calendars & inbox refreshed", "info");
         }
       }
     } catch {
+      if (!request.isCurrent()) return;
       if(currentAccount.current){reportSourceRead('Gmail',currentAccount.current,'failed');reportSourceRead('Google Calendar',currentAccount.current,'failed');}
-      if (notify) toast("Could not refresh Google data", "info");
+      if (request.flags.notify) toast("Could not refresh Google data", "info");
     } finally {
-      setIsSyncingGoogle(false);
+      if (request.isCurrent()) setIsSyncingGoogle(false);
     }
-  }, [toast, gmailExhausted]);
+  }, { notify, resetPages, force: force || resetPages }), [toast]);
 
   useEffect(() => {
-    const refreshColors = () => { void fetchDashboard(false); };
+    const refreshColors = () => { void fetchDashboard(false, false, true); };
     window.addEventListener("routino:calendar-colors-changed", refreshColors);
     return () => window.removeEventListener("routino:calendar-colors-changed", refreshColors);
   }, [fetchDashboard]);
@@ -939,17 +954,19 @@ export default function Home() {
   }, [fetchDashboard]);
 
   /* ── Fetch live data from Microsoft Outlook ── */
-  const fetchOutlookData = useCallback(async (resetPages = false) => {
+  const fetchOutlookData = useCallback((resetPages = false) => outlookRefresh.current.run(async request => {
     try {
-      const res = await fetch("/api/outlook/data", { cache: "no-store" });
+      const res = await fetch("/api/outlook/data", { cache: "no-store", signal: request.signal });
       if (res.ok) {
         const data = await res.json();
+        request.signal.throwIfAborted();
+        if (!request.isCurrent()) return;
         if (data.connected) {
           if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,data.syncStatus?.overall==='checked'?'loaded':data.syncStatus?.overall==='partial'?'partial':'failed');
           const freshUnread: DashboardMail[] = data.unread || [];
           setOutlookData((prev) => {
             const freshIds = new Set(freshUnread.map((m) => m.id));
-            const deeper = resetPages ? [] : prev.unread.filter((m) => !freshIds.has(m.id));
+            const deeper = request.flags.resetPages ? [] : prev.unread.filter((m) => !freshIds.has(m.id));
             return {
               connected: true,
               profile: data.profile,
@@ -961,11 +978,11 @@ export default function Home() {
             };
           });
           const nextLink = typeof data.unreadNextLink === "string" ? data.unreadNextLink : null;
-          if (resetPages) {
+          if (request.flags.resetPages) {
             setOutlookExhausted(!nextLink);
             setOutlookNextLink(nextLink);
           } else {
-            setOutlookNextLink((prev) => (outlookExhausted ? null : prev ?? nextLink));
+            setOutlookNextLink((prev) => (outlookExhaustedRef.current ? null : prev ?? nextLink));
           }
         } else {
           if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'not connected');
@@ -979,6 +996,7 @@ export default function Home() {
           setOutlookExhausted(true);
         }
       } else {
+        if (!request.isCurrent()) return;
         if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'failed');
         setOutlookData((prev) => ({
           ...prev,
@@ -986,13 +1004,14 @@ export default function Home() {
         }));
       }
     } catch {
+      if (!request.isCurrent()) return;
       if(currentAccount.current)reportSourceRead('Outlook',currentAccount.current,'failed');
       setOutlookData((prev) => ({
         ...prev,
         syncStatus: { calendar: "failed", mail: "failed", overall: "failed" },
       }));
     }
-  }, [outlookExhausted]);
+  }, { resetPages, force: resetPages }), []);
 
   useEffect(() => {
     void fetchOutlookData();
@@ -2449,7 +2468,7 @@ export default function Home() {
             <CalendarView
               coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}
-              onColorized={() => { void fetchDashboard(false); }}
+              onColorized={() => { void fetchDashboard(false, false, true); }}
               events={allEvents}
               onOpenAddEvent={() => { setViewingEvent(null); setShowEventModal(true); }}
               onSelectEvent={(ev) => { setViewingEvent(ev); setShowEventModal(true); }}
