@@ -9,6 +9,7 @@ export function CalendarHistoryStatus({
   connected,
   onStart,
   onResume,
+  onRetry,
 }: {
   coverage: HistoryCoverage | null;
   enrolled: boolean;
@@ -18,6 +19,7 @@ export function CalendarHistoryStatus({
   connected: boolean;
   onStart: () => void;
   onResume: () => void;
+  onRetry: () => void;
 }) {
   const date = (value: string | null) =>
     value
@@ -38,7 +40,9 @@ export function CalendarHistoryStatus({
           <p role="status" className="mt-1 text-muted">
             {!loaded
               ? "Reading saved history…"
-              : !enrolled
+              : error
+                ? "Saved history needs attention"
+                : !enrolled
                 ? "Recent dashboard events only · full history has not been loaded."
                 : coverage?.complete
                   ? "History backfill complete"
@@ -49,12 +53,14 @@ export function CalendarHistoryStatus({
         <button
           type="button"
           disabled={!connected || busy || !loaded}
-          onClick={enrolled ? onResume : onStart}
+          onClick={error ? onRetry : enrolled ? onResume : onStart}
           className="btn-theme min-h-11 rounded-xl border border-line px-4 py-2 font-semibold disabled:opacity-50"
         >
           {busy
             ? "Syncing…"
-            : enrolled
+            : error
+              ? "Retry loading history"
+              : enrolled
               ? "Resume / check changes"
               : "Load full Google history"}
         </button>
