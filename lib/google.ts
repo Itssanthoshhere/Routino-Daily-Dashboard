@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 
 const refreshedTokens = new GoogleTokenRefreshCache();
 
-async function getGoogleToken() {
+async function getGoogleSessionToken() {
   const jar = await cookies();
   const allCookies = jar.getAll();
   const cookie = allCookies.map(({ name, value }) => `${name}=${value}`).join("; ");
@@ -19,6 +19,17 @@ async function getGoogleToken() {
     secureCookie: sessionCookie ? sessionCookie.name.startsWith("__Secure-") : undefined,
   });
 
+  return token;
+}
+
+export async function googleHistoryRefreshToken(email:string) {
+  const token=await getGoogleSessionToken();
+  if(token?.email?.toLowerCase()!==email.toLowerCase()||!token.googleRefreshToken)throw Error("Reconnect Google to enable resumable calendar history.");
+  return token.googleRefreshToken;
+}
+
+async function getGoogleToken() {
+  const token=await getGoogleSessionToken();
   if (!token?.googleAccessToken) throw new Error("Google account is not connected.");
   const expiresAt = token.googleExpiresAt ?? 0;
   if (expiresAt * 1000 > Date.now() + 60_000) return token.googleAccessToken;

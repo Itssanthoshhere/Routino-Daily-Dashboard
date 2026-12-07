@@ -2478,6 +2478,7 @@ export default function Home() {
             />
           ) : activeNav === "Time Audit" ? (
             <TimeAuditView
+              googleConnected={!!liveData?.connected}
               savedCategories={workspacePreferences.find((record): record is TimeAuditPreference => record.id === "time-audit")?.categories}
               categoriesReady={hydrated && (workspaceSyncReady || liveData?.connected === false || (typeof navigator !== "undefined" && !navigator.onLine))}
               categorySyncReady={workspaceSyncReady && !!verifiedWorkspaceAccount}

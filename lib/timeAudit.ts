@@ -1,3 +1,5 @@
+import { isHolidayOrBirthday } from "@/lib/timeAuditExclusions";
+export { isHolidayOrBirthday } from "@/lib/timeAuditExclusions";
 import { csvTextCell } from "@/lib/csv";
 import { accountStorageKey, writeBrowserStorage } from "@/lib/accountStorage";
 import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboard";
@@ -278,48 +280,6 @@ export function categorizeEventTitle(title: string, categories: TimeAuditCategor
   return previewCategoryMatch(title, categories).category;
 }
 
-export function isHolidayOrBirthday(
-  title: string,
-  calendarSummary?: string,
-  isAllDay?: boolean
-): boolean {
-  // All-day events are reminders/holidays/birthdays, not tracked duration
-  if (isAllDay) return true;
-
-  const t = (title || "").toLowerCase();
-  const c = (calendarSummary || "").toLowerCase();
-
-  // Exclude birthday keywords
-  if (
-    t.includes("birthday") ||
-    t.includes("b'day") ||
-    t.includes("bday") ||
-    t.includes("anniversary")
-  ) {
-    return true;
-  }
-
-  // Exclude holiday keywords
-  if (
-    t.includes("holiday") ||
-    t.includes("public holiday") ||
-    t.includes("bank holiday")
-  ) {
-    return true;
-  }
-
-  // Exclude dedicated Google Birthday / Holiday calendar sources
-  if (
-    c.includes("holiday") ||
-    c.includes("birthday") ||
-    c.includes("anniversar")
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
 export function processEventForAudit(
   event: DashboardEvent,
   categories: TimeAuditCategory[]
@@ -413,6 +373,8 @@ export function generateAuditCSV(events: AuditedEvent[]): string {
 export const CLEAN_GOOGLE_APPS_SCRIPT = `/**
  * Google Apps Script for Calendar → Google Sheets Sync & Time Audit
  *
+ * Optional recent-data Sheets export only. Routino full history uses its database archive.
+ * This export does not control archive coverage or checkpoints.
  * Setup Instructions:
  * 1. Open Google Sheets (create a blank spreadsheet)
  * 2. Click "Extensions" → "Apps Script"

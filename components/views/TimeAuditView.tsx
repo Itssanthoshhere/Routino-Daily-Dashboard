@@ -1,4 +1,6 @@
 "use client";
+import { useCalendarHistory } from "@/hooks/useCalendarHistory";
+import { CalendarHistoryStatus } from "@/components/CalendarHistoryStatus";
 import { TimeAwayHistory } from "@/components/TimeAway";
 import { useContext, useRef } from "react";
 import { appendTimeAuditKeywords, summarizeTimeAuditChanges, timeAuditKeywordOverlaps, validTimeAuditCategories } from "@/lib/timeAuditPreferences";
@@ -55,6 +57,7 @@ type TimeAuditViewProps = {
   onSaveCategories?: (categories: TimeAuditCategory[], undo?: boolean) => Promise<void>;
   events: DashboardEvent[];
   isConnected: boolean;
+  googleConnected?: boolean;
 };
 
 type DateFilterPreset =
@@ -66,8 +69,10 @@ type DateFilterPreset =
   | "thisMonth"
   | "all";
 
-export function TimeAuditView({ events, isConnected, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
+export function TimeAuditView({ events, isConnected, googleConnected = false, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
   const account = useContext(AccountStorageContext);
+  const archive = useCalendarHistory(account, googleConnected);
+  const auditSourceEvents = useMemo(() => archive.enrolled ? [...archive.events, ...events.filter(event => event.source === "outlook" || event.isCustom || event.source === "custom")] : events, [archive.enrolled, archive.events, events]);
   // Category Rules state
   const [categories, setCategories] = useState<TimeAuditCategory[]>(
     DEFAULT_TIME_AUDIT_CATEGORIES
@@ -78,6 +83,9 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   const [datePreset, setDatePreset] = useState<DateFilterPreset>("7days");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [eventOrder, setEventOrder] = useState("newest");
+  const [visibleEventCount, setVisibleEventCount] = useState(100);
+  useEffect(() => setVisibleEventCount(100), [datePreset, selectedCategoryFilter, searchQuery, eventOrder]);
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
 
   // Modals state
@@ -202,9 +210,8 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
         start.setHours(0, 0, 0, 0);
         break;
       case "all":
-        start.setFullYear(2000, 0, 1);
-        start.setHours(0, 0, 0, 0);
-        end.setFullYear(2099, 11, 31);
+        start.setTime(-8640000000000000);
+        end.setTime(8640000000000000);
         break;
     }
 
@@ -215,7 +222,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
   const auditedEvents = useMemo(() => {
     const processed: AuditedEvent[] = [];
 
-    for (const ev of events) {
+    for (const ev of auditSourceEvents) {
       const audited = processEventForAudit(ev, categories);
       if (!audited) continue;
 
@@ -230,7 +237,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
 
     // Sort by start date desc
     return processed.sort((a, b) => b.start.getTime() - a.start.getTime());
-  }, [events, categories, dateRangeBounds]);
+  }, [auditSourceEvents, categories, dateRangeBounds]);
 
   // Category stats aggregation
   const categoryStats = useMemo(() => {
@@ -312,8 +319,8 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
         ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         ev.category.name.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
-    });
-  }, [auditedEvents, selectedCategoryFilter, searchQuery]);
+    }).sort((a,b) => eventOrder === "oldest" ? a.start.getTime()-b.start.getTime() : b.start.getTime()-a.start.getTime());
+  }, [auditedEvents, selectedCategoryFilter, searchQuery, eventOrder]);
 
   // CSV Export handler
   const handleExportCsv = () => {
@@ -377,15 +384,18 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
         return 30;
       case "thisMonth":
         return new Date().getDate();
-      default:
-        return 30;
+      default: {
+        const bounds = auditedEvents.reduce((value,event) => ({first:Math.min(value.first,event.start.getTime()),last:Math.max(value.last,event.start.getTime())}), {first:Infinity,last:-Infinity});
+        return auditedEvents.length ? Math.max(1, Math.ceil((Math.min(Date.now(), bounds.last) - bounds.first) / 86400000) + 1) : 1;
+      }
     }
-  }, [datePreset]);
+  }, [datePreset, auditedEvents]);
 
   const dailyAverageMinutes = Math.round(categoryStats.totalMinutes / daysInRange);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
+      <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume}/>
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
       {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">
         <p role="status" className="text-sm text-ink">{categorySaveStatus === "conflict" ? "Changes kept locally. Resolve the sync conflict in Sync Center." : categorySaveStatus === "pending" ? "Changes saved on this device. Account sync pending." : categorySaveStatus === "saving" ? "Changes saved on this device. Syncing to your account…" : ruleSaveNotice === "restored" ? "Previous rules restored." : "Changes saved."}</p>
@@ -494,15 +504,9 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
         <div className="flex items-center gap-1.5 text-[11px] text-muted font-medium bg-[#fcfdfa] border border-line px-3 py-1 rounded-xl">
           <Calendar size={12} className="text-forest" />
           <span>
-            {dateRangeBounds.start.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            })}{" "}
-            –{" "}
-            {dateRangeBounds.end.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            })}
+            {datePreset === "all"
+              ? auditedEvents.length ? new Intl.DateTimeFormat("en-IN",{dateStyle:"medium"}).formatRange(auditedEvents[auditedEvents.length-1].start,auditedEvents[0].start) : "No activity loaded"
+              : new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric"}).formatRange(dateRangeBounds.start,dateRangeBounds.end)}
           </span>
           <span className="text-[#a2aaa2]">·</span>
           <span className="font-semibold text-ink">
@@ -907,7 +911,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
       </div>
 
       {/* ─── Detailed Event Activity Log ─── */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs">
+      <div role="region" aria-label="Activity event log" className="rounded-2xl border border-line bg-white p-5 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/5">
           <div>
             <h3 className="text-[13px] font-bold text-ink">
@@ -943,6 +947,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
               )}
             </div>
 
+<select aria-label="Sort events" value={eventOrder} onChange={event => setEventOrder(event.target.value)} className="rounded-xl border border-line bg-[#fafbf8] px-3 py-1.5 text-[11px] font-semibold text-ink"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
             {/* Category Filter Selector */}
             <select
               value={selectedCategoryFilter}
@@ -962,11 +967,12 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
         {/* Event List Table */}
         {displayedEvents.length > 0 ? (
           <div className="divide-y divide-black/[0.04] overflow-x-auto">
-            {displayedEvents.slice(0, 100).map((ev) => {
+            {displayedEvents.slice(0, visibleEventCount).map((ev) => {
               const dateStr = ev.start.toLocaleDateString("en-US", {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
+                year: "numeric",
               });
               const timeStr = ev.isAllDay
                 ? "All Day"
@@ -1014,9 +1020,9 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
                 </div>
               );
             })}
-            {displayedEvents.length > 100 && (
+            {displayedEvents.length > visibleEventCount && (
               <div className="py-3 text-center text-[11px] text-muted">
-                Showing first 100 of {displayedEvents.length} events. Export to CSV to see all.
+                Showing {visibleEventCount} of {displayedEvents.length} events. <button type="button" onClick={() => setVisibleEventCount(count => count+100)} className="btn-theme ml-2 min-h-11 rounded-lg border border-line px-3 font-semibold">Load 100 more events</button>
               </div>
             )}
           </div>
@@ -1238,7 +1244,7 @@ export function TimeAuditView({ events, isConnected, savedCategories, previousCa
                     Google Apps Script for Google Sheets
                   </h3>
                   <p className="text-[10px] text-muted">
-                    Sync calendar events directly to Google Sheets with automated charts and dashboard
+                    Optional 90-day Sheets export. Full Google history is stored and synced separately in Routino.
                   </p>
                 </div>
               </div>
