@@ -1,7 +1,8 @@
 "use client";
 import { HabitQuickContext, type HabitPlanning } from "@/components/HabitPlanning";
 import { habitActive } from "@/lib/habitTargets";
-import { habitCounter } from "@/lib/habitCounter";
+import { habitCounter, isTypingHabit, typingPracticeSummary } from "@/lib/habitCounter";
+import { DaysSinceHabitControls } from "@/components/DaysSinceHabitControls";
 import { useLocalDay } from "@/hooks/useLocalDay";
 
 import { useState } from "react";
@@ -116,7 +117,8 @@ export function HabitTracker({
   };
 
   const activeHabits=habits.filter(h=>!h.archived);
-  const completedTodayCount = activeHabits.filter((h) =>
+  const dailyHabits = activeHabits.filter(h=>h.trackingMode!=="days-since");
+  const completedTodayCount = dailyHabits.filter((h) =>
     h.completedDates.includes(todayStr)
   ).length;
 
@@ -133,7 +135,7 @@ export function HabitTracker({
                 Habits & targets
               </h2>
               <span className="rounded-full bg-[#fdf2f2] px-2 py-0.5 text-[9px] font-bold text-forest">
-                {completedTodayCount}/{activeHabits.length} Done Today
+                {completedTodayCount}/{dailyHabits.length} Done Today
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-muted">
@@ -188,7 +190,10 @@ export function HabitTracker({
         }`}
       >
         {activeHabits.map((habit) => {
-          const isDoneToday = habit.completedDates.includes(todayStr);
+          const typing = isTypingHabit(habit);
+          const practice = typing ? typingPracticeSummary(habit, counterDate) : null;
+          const daysSince = habit.trackingMode === "days-since";
+          const isDoneToday = daysSince ? habit.counterStartDate===todayStr : habit.completedDates.includes(todayStr);
           const IconComp = HABIT_ICON_MAP[habit.icon || "flame"] || Flame;
 
           return (
@@ -202,7 +207,7 @@ export function HabitTracker({
             >
               {/* Top row: Check toggle & Title */}
               <div className="flex items-start gap-2.5">
-                <button
+                {!typing && !daysSince && <button
                   type="button"
                   disabled={!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
                     onClick={() => onToggleHabit(habit.id)}
@@ -214,7 +219,7 @@ export function HabitTracker({
                   }`}
                 >
                   <Check size={12} className={isDoneToday ? "opacity-100" : "opacity-0"} />
-                </button>
+                </button>}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
@@ -252,24 +257,30 @@ export function HabitTracker({
                   <div className="mt-1 flex items-center gap-1.5">
                     <span
                       className={`inline-flex items-start gap-1.5 rounded px-2 py-1 text-[9px] font-bold ${
-                        habit.streak > 0
+                        typing ? "bg-[#eef8f0] text-[#326345]" : habit.streak > 0
                           ? "bg-[#fff7ed] text-[#c2410c]"
                           : "bg-[#f1f3ed] text-muted"
                       }`}
                     >
                       <IconComp
                         size={10}
-                        className={`mt-0.5 shrink-0 ${habit.streak > 0 ? "fill-orange-500 text-orange-500" : ""}`}
+                        className={`mt-0.5 shrink-0 ${!typing && habit.streak > 0 ? "fill-orange-500 text-orange-500" : ""}`}
                       />
                       <span className="min-w-0 leading-relaxed">{habitCounter(habit, counterDate)}</span>
                     </span>
                   </div>
+                  {practice && <div className="mt-2 space-y-2">
+                    <p className="text-[10px] text-muted">This week: {practice.week} {practice.week===1?'day':'days'} <span title="Monday through today">· Mon–Sun</span></p>
+                    <button type="button" aria-pressed={isDoneToday} title={isDoneToday?'Undo today’s typing check-in':'Record typing practice for today'} disabled={!habitActive(habit,todayStr)&&!isDoneToday} onClick={()=>onToggleHabit(habit.id)} className="btn-theme inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-forest disabled:opacity-40"><Check size={13}/>{isDoneToday?'Practised today':'Check in'}</button>
+                    <p className="text-[9px] text-muted">Current streak: {practice.streak} {practice.streak===1?'day':'days'}</p>
+                  </div>}
                 </div>
               </div>
 
-              {onUpdateHabit&&<HabitQuickContext key={`${habit.id}:${todayStr}`} habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
+              {daysSince && onUpdateHabit && <DaysSinceHabitControls habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
+              {!daysSince && onUpdateHabit&&<HabitQuickContext key={`${habit.id}:${todayStr}`} habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
               {/* Bottom row: Weekly 7-day mini progress dots */}
-              <div className="mt-3 flex items-center justify-between border-t border-[#f1f3ed] pt-2">
+              {!daysSince && <div className="mt-3 flex items-center justify-between border-t border-[#f1f3ed] pt-2">
                 <span className="text-[9px] font-medium text-[#929c93]">Past 7 days</span>
                 <div className="flex items-center gap-1">
                   {last7Days.map((day) => {
@@ -291,7 +302,7 @@ export function HabitTracker({
                     );
                   })}
                 </div>
-              </div>
+              </div>}
             </div>
           );
         })}
@@ -317,7 +328,7 @@ export function HabitTracker({
       </div>
 
       {/* Collapsible 7-day Weekly Habit & Routine Insights */}
-      {showWeeklyInsights && <WeeklyInsightsPanel habits={activeHabits} />}
+      {showWeeklyInsights && <WeeklyInsightsPanel habits={dailyHabits} />}
 
       {/* Habit Create / Edit Modal */}
       <HabitModal
