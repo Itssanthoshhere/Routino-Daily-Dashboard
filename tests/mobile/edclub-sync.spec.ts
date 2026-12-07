@@ -19,7 +19,7 @@ test('Edclub receiver confirms the account, saves through existing sync, and pre
  await expect(page.getByText('fictional@example.test',{exact:true})).toBeVisible();
  await expect(page.getByText('1 new practice date',{exact:true})).toBeVisible();expect(writes).toBe(0);
  const colors=await page.getByRole('button',{name:'Confirm Edclub update',exact:true}).evaluate(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundColor}));expect(colors.color).not.toBe(colors.background);
- if(['desktop','iphone-15-safari'].includes(info.project.name))await page.getByRole('region',{name:'Edclub confirmation preview'}).screenshot({path:`/private/tmp/routino-edclub-preview-${info.project.name}.png`});
+ if(['desktop','iphone-15-safari'].includes(info.project.name))await page.getByRole('region',{name:'Edclub confirmation preview'}).screenshot({path:info.outputPath(`edclub-preview-${info.project.name}.png`)});
  await page.getByRole('button',{name:'Confirm Edclub update',exact:true}).click();
  await expect(page.getByRole('alert').filter({hasText:'Another device'})).toContainText('Another device');expect(habit.completedDates).toEqual(['2026-12-05']);
  await expect(page.getByText('Edclub update saved',{exact:true})).toHaveCount(0);

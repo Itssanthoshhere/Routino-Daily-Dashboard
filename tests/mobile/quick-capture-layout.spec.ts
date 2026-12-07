@@ -83,6 +83,8 @@ test("a newer remote layout blocks a stale editor",async({page})=>{
  const dialog=page.getByRole("dialog",{name:"Quick capture",exact:true});
  await dialog.getByRole("button",{name:"Customise Quick Capture",exact:true}).click();
  remote.workspacePreferences=[display,{id:"quick-capture",order:["note","task","focus","scratchpad"],hidden:["scratchpad"]}];remote.coreRevision++;
+ // Focus refreshes coalesce within one second of the initial workspace read.
+ await page.waitForTimeout(1100);
  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
  const settings=dialog.getByRole("region",{name:"Quick Capture settings",exact:true});
  await expect(settings.getByRole("alert")).toContainText("Settings changed elsewhere");

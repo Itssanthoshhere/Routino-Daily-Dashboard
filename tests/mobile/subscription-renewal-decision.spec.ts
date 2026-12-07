@@ -25,7 +25,7 @@ test("renewal choices preserve payments and unrelated plans across reload", asyn
   await card.getByRole("button", { name: "Cancel before renewal", exact: true }).click();
   await expect(card.getByRole("button", { name: "Cancel before renewal", exact: true })).toHaveAttribute("aria-pressed", "true");
   const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).data.subscriptions, cacheKey);
-  expect(after).toEqual(before.map((item: typeof plan) => item.id === plan.id ? { ...item, renewalDecision: "cancel", renewalDecisionDate: item.renewalDate } : item));
+  expect(after).toEqual(before.map((item: typeof plan) => item.id === plan.id ? { ...item, renewalDecision: "cancel", renewalDecisionDate: item.renewalDate, renewalDecisionReason: "", decisionHistory: [{ id: expect.any(String), at: expect.any(String), decision: "cancel", reason: "", renewalDate: item.renewalDate }] } : item));
   await expect(card.getByText("This choice does not stop billing", { exact: false })).toBeVisible();
   await page.reload();
   await expect(card.getByRole("button", { name: "Cancel before renewal", exact: true })).toHaveAttribute("aria-pressed", "true");
