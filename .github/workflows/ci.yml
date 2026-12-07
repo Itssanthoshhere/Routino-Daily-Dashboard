@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   core:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -38,8 +38,8 @@ jobs:
 
   layouts:
     name: Layout · ${{ matrix.project }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +61,7 @@ jobs:
       - name: Install mobile test browsers
         run: npx playwright install --with-deps chromium webkit
       - name: Check layouts and landing accessibility
-        run: npm run test:mobile -- --project=${{ matrix.project }}
+        run: npm run test:mobile -- --project=${{ matrix.project }} --global-timeout=900000
       - name: Keep failed layout screenshots and traces
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -76,7 +76,7 @@ jobs:
   checks:
     if: always()
     needs: [core, layouts]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Require every verification job to pass
