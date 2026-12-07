@@ -3,6 +3,7 @@ import {useRef,useState} from 'react';
 import type {Habit} from '@/types/dashboard';
 import {calendarDays,parseTypingImport,practiceDatesUpdate,typingImportPreview,typingSources,type TypingSource} from '@/lib/typingPractice';
 import {typingPracticeSummary} from '@/lib/habitCounter';
+import Link from 'next/link';
 import {TypingProgress} from './TypingProgress';
 import {habitWeek} from '@/lib/habitTargets';
 const action='btn-theme min-h-11 rounded-lg border border-line px-3 text-xs disabled:opacity-40';
@@ -23,7 +24,7 @@ export function TypingPracticePanel({habit,today,onChange}:{habit:Habit;today:st
  const changeTab=(value:string)=>{setTab(value);setNotice('');};
  const moveMonth=(amount:number)=>{const d=new Date(month+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+amount);const next=d.toISOString().slice(0,7);if(next>='1000-01'&&next<=today.slice(0,7))setMonth(next);};
  return <div className="space-y-4 text-xs">
-  <div className="flex flex-wrap gap-2" role="group" aria-label="Typing tools">{['Calendar','Weekly goal','Progress','Import'].map(value=><button key={value} type="button" aria-pressed={tab===value} className={action+(tab===value?' bg-forest text-white':'')} onClick={()=>changeTab(value)}>{value}</button>)}</div>
+  <div className="flex flex-wrap gap-2" role="group" aria-label="Typing tools">{['Calendar','Weekly goal','Progress','Import'].map(value=><button key={value} type="button" aria-pressed={tab===value} className={action+(tab===value?' bg-forest text-white':'')} onClick={()=>changeTab(value)}>{value}</button>)}<Link href="/typing-sync" className={action+" inline-flex items-center"}>Edclub sync ↗</Link></div>
   <p className="text-muted">{summary.total} practice days · {summary.week} this week. All edits save through your existing account sync.</p>
   {notice&&<p role="status" className="rounded-lg bg-green-50 p-2 text-green-900">{notice}</p>}
   {tab==='Calendar'&&<section aria-label="Practice calendar" className="space-y-3">

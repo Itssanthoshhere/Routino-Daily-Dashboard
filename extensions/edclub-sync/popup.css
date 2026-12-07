@@ -1,0 +1,89 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 350px;
+  margin: 0;
+  padding: 22px;
+  background: #24272c;
+  color: #ece8df;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+small {
+  color: #f1c85a;
+  letter-spacing: 0.12em;
+  font:
+    10px ui-monospace,
+    monospace;
+}
+h1 {
+  font-size: 24px;
+  line-height: 1.15;
+  margin: 14px 0;
+}
+h2 {
+  font-size: 15px;
+}
+p {
+  color: #c4c6cc;
+}
+button,
+select {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 10px;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #f1c85a;
+  background: #f1c85a;
+  color: #24272c;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+select {
+  background: #303640;
+  color: #ece8df;
+  border: 1px solid #555b66;
+}
+label {
+  display: block;
+  color: #c4c6cc;
+  font-size: 11px;
+}
+dt {
+  color: #c4c6cc;
+}
+dd {
+  font:
+    22px ui-monospace,
+    monospace;
+  margin: 0 0 10px;
+}
+section {
+  margin-top: 14px;
+  border-top: 1px solid #555b66;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.note {
+  font-size: 10px;
+  margin-bottom: 0;
+}
+#status {
+  white-space: pre-wrap;
+}
+[hidden] {
+  display: none !important;
+}
