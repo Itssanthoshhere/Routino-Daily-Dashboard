@@ -1,6 +1,8 @@
 /**
  * Google Apps Script for Automatic Calendar → Google Sheets Sync & Time Audit
  *
+ * Optional recent-data Sheets export only. Routino full history uses its database archive.
+ * This export does not control archive coverage or checkpoints.
  * Setup Instructions:
  * 1. Open Google Sheets (create a blank spreadsheet)
  * 2. Click "Extensions" → "Apps Script"
