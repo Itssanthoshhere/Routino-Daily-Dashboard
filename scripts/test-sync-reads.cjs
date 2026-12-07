@@ -15,8 +15,8 @@ try{
  let email='owner@example.test',reads=0,unchanged=false;
  class NextResponse extends Response{static json(body,options){return Response.json(body,options);}}
  const route=loader({'next/server':{NextResponse},'@/lib/auth':{auth:async()=>({user:{email}})},'@/lib/db':{getDatabaseStatus:()=>({configured:true}),getWorkspaceForSync:async(account,token)=>{reads++;assert.equal(account,email);if(unchanged)assert.equal(token,full.etag);return {data,unchanged,etag:full.etag};}}})('app/api/user-data/route.ts');
- let response=await route.GET(new Request('http://localhost/api/user-data'));assert.equal(response.status,200);assert.equal(response.headers.get('ETag'),full.etag);assert.deepEqual((await response.json()).data,data);
- unchanged=true;response=await route.GET(new Request('http://localhost/api/user-data',{headers:{'If-None-Match':full.etag}}));assert.equal(response.status,304);assert.equal(await response.text(),'');assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+ let response=await route.GET(new Request('http://localhost/api/user-data'));assert.equal(response.status,200);assert.match(response.headers.get('Server-Timing'),/auth;dur=[\d.]+, database;dur=[\d.]+, total;dur=[\d.]+/);assert.equal(response.headers.get('ETag'),full.etag);assert.deepEqual((await response.json()).data,data);
+ unchanged=true;response=await route.GET(new Request('http://localhost/api/user-data',{headers:{'If-None-Match':full.etag}}));assert.equal(response.status,304);assert.match(response.headers.get('Server-Timing'),/database;dur=/);assert.equal(await response.text(),'');assert.equal(response.headers.get('Cache-Control'),'private, no-store');
  email=null;response=await route.GET(new Request('http://localhost/api/user-data'));assert.equal(response.status,401);assert.equal(reads,2);
  console.log('Passed: account-bound conditional reads, one lightweight SELECT per unchanged check, changed-data delivery, missing records, outage preservation and authenticated 304 responses.');
 }finally{if(prior===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=prior;}
