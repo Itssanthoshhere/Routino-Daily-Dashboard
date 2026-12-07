@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Routino Edclub Sync</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body><small>ROUTINO · EDCLUB</small>
+    <h1>Bring your practice home.</h1>
+    <p>Read the selected typing layout’s visible stats. Review in Routino before anything is saved.</p><label>Send
+        preview to<select id="destination">
+            <option value="http://localhost:3000">Local Routino preview</option>
+            <option value="https://getroutino.vercel.app">Published Routino</option>
+        </select></label><button id="read">Read this Edclub page</button>
+    <p id="status" role="status"></p>
+    <section id="preview" hidden>
+        <h2 id="scope"></h2>
+        <dl id="metrics"></dl>
+        <p id="dates"></p>
+        <p>Summary only. No session averages are reconstructed. Practice dates require a visible dated WPM attempt.</p>
+        <button id="send">Open Routino preview</button>
+    </section>
+    <p class="note">One-click reading only · No background sync · No password or cookie access</p>
+    <script src="popup.js"></script>
+</body>
+
+</html>

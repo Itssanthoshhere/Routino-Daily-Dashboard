@@ -4,7 +4,7 @@ const originalFetch=global.fetch, originals={localStorage:Object.getOwnPropertyD
 (async()=>{
  let email='owner@example.test',patch,writeCount=0;
  const manual={expenses:[],readings:[{id:'manual-1',meterReading:100,takenAt:'2026-11-21T00:00:00Z',billingCycle:'Nov'}]};
- const load=loader({'next/server':{NextResponse:{json:(data,init={})=>({data,status:init.status||200})}},'@/lib/auth':{auth:async()=>({user:email?{email}:null})},'@/lib/db':{getDatabaseStatus:()=>({configured:true}),getUserWorkspace:async()=>({manualTrackerRecords:manual,trackerRevision:4,subscriptions:[]}),saveTrackerWorkspace:async(account,next,revision)=>{writeCount++;patch=next;assert.equal(account,email);assert.equal(revision,4);return {success:true,data:{trackerRevision:5}};}}});
+ const load=loader({'next/server':{NextResponse:{json:(data,init={})=>({data,status:init.status||200})}},'@/lib/auth':{auth:async()=>({user:email?{email}:null})},'@/lib/db':{getDatabaseStatus:()=>({configured:true}),getUserWorkspace:async()=>({manualTrackerRecords:manual,trackerRevision:4,subscriptions:[]}),getTrackersForSync:async()=>({manualTrackerRecords:manual,trackerRevision:4,subscriptions:[]}),saveTrackerWorkspace:async(account,next,revision)=>{writeCount++;patch=next;assert.equal(account,email);assert.equal(revision,4);return {success:true,data:{trackerRevision:5}};}}});
  const route=load('app/api/tracker-workspace/route.ts');assert.deepEqual((await route.GET()).data.data.manualTrackerRecords,manual);
  const request=body=>({json:async()=>body});const body={revision:4,expectedAccount:email,patch:{manualTrackerRecords:manual}};
  assert.equal((await route.PATCH(request(body))).status,200);assert.deepEqual(patch,{manualTrackerRecords:manual});assert.equal(writeCount,1);

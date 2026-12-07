@@ -8,9 +8,9 @@ import { isTaskRecurrence } from "@/lib/taskRecurrence";
 import { mergeTaskRecords } from "@/lib/taskMerge";
 import { isSubscriptionDate, isSubscriptionList } from "@/lib/subscriptionValidation";
 import { auth } from "@/lib/auth";
-import { getUserWorkspace, saveUserWorkspace, getDatabaseStatus } from "@/lib/db";
+import { getUserWorkspace, getWorkspaceForSync, saveUserWorkspace, getDatabaseStatus } from "@/lib/db";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const session = await auth();
     const email = session?.user?.email;
@@ -27,14 +27,17 @@ export async function GET() {
       );
     }
 
-    const data = await getUserWorkspace(email);
+    const result = await getWorkspaceForSync(email, req?.headers.get("If-None-Match"));
+    const headers={"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{})};
+    if(result.unchanged)return new NextResponse(null,{status:304,headers});
+    const data=result.data;
     return NextResponse.json({
       authenticated: true,
       email,
       exists: !!data,
       data,
       dbStatus,
-    }, { headers: { "Cache-Control": "private, no-store" } });
+    }, { headers });
   } catch (err: unknown) {
     console.error("[user-data] Workspace read failed", err);
     return NextResponse.json({ error: "Could not load workspace data." }, { status: 500, headers: { "Cache-Control": "private, no-store" } });

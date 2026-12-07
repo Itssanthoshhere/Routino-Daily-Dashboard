@@ -48,7 +48,8 @@
     "lint": "tsc --noEmit",
     "test": "node scripts/test.cjs",
     "test:pwa": "node scripts/test-pwa.cjs",
-    "test:mobile": "playwright test"
+    "test:mobile": "playwright test",
+    "package:edclub-extension": "node scripts/package-edclub-extension.cjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",

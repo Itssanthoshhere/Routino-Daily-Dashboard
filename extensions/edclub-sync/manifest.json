@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Routino · Edclub Sync",
+  "version": "0.1.0",
+  "description": "Preview visible Edclub typing statistics and send a confirmed snapshot to your Routino workspace.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_popup": "popup.html", "default_title": "Preview Edclub stats for Routino"}
+}

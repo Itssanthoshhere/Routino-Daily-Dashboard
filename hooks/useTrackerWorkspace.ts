@@ -28,6 +28,8 @@ export function useTrackerWorkspace(email?: string | null) {
   const [refreshing, setRefreshing] = useState(false);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const refreshSequence = useRef(0);
+  const refreshRead=useRef<{generation:number;controller:AbortController}|null>(null);
+  const refreshStarted=useRef(0);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const state = useRef({ data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: 0 });
   const key = `routino_trackers_v2:${email?.trim().toLowerCase() || "guest"}`;
@@ -74,15 +76,19 @@ export function useTrackerWorkspace(email?: string | null) {
     } finally { current.busy = false; }
   }, [email, cache]);
 
-  const refresh = useCallback(async (replaceLocal = false) => {
+  const refresh = useCallback(async (replaceLocal = false, force=false) => {
     const current = state.current;
     if (!email || current.busy || (current.pending && !replaceLocal)) return;
     const generation = current.generation;
+    if(!replaceLocal&&!force&&(refreshRead.current?.generation===generation||Date.now()-refreshStarted.current<1000))return;
+    refreshRead.current?.controller.abort();
+    const controller=new AbortController();refreshRead.current={generation,controller};refreshStarted.current=Date.now();
+    const timeout=window.setTimeout(()=>controller.abort(),20000);
     const sequence = ++refreshSequence.current;
     const revision = current.revision;
     setRefreshing(true);
     try {
-      const response = await fetch("/api/tracker-workspace", { cache: "no-store" });
+      const response = await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal });
       const result = await response.json();
       if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return;
       if (!response.ok) throw new Error(result.error || "Could not load saved records.");
@@ -113,6 +119,7 @@ export function useTrackerWorkspace(email?: string | null) {
         setMessage(error instanceof Error ? error.message : "Could not load records; local data preserved.");
       }
     } finally {
+      window.clearTimeout(timeout);if(refreshRead.current?.controller===controller)refreshRead.current=null;
       if (generation === state.current.generation && sequence === refreshSequence.current) setRefreshing(false);
     }
   }, [email, key, cache]);
@@ -120,7 +127,7 @@ export function useTrackerWorkspace(email?: string | null) {
   useEffect(() => {
     state.current = { data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: state.current.generation + 1 };
     const current = state.current;
-    refreshSequence.current++;
+    refreshSequence.current++;refreshRead.current?.controller.abort();refreshRead.current=null;refreshStarted.current=0;
     setRefreshing(false); setCheckedAt(null);
     setData(current.data); setReady(false); setStatus("loading");
     try {
@@ -146,11 +153,12 @@ export function useTrackerWorkspace(email?: string | null) {
     } else { void refresh(); }
     const onFocus = () => { if (current.pending) void flush(); else void refresh(); };
     const onVisible = () => { if (document.visibilityState === "visible") onFocus(); };
+    const onRestored=()=>{if(current.pending)void flush();else void refresh(false,true);};
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible(); };
     const interval = window.setInterval(onVisible, 30000);
     window.addEventListener("pageshow", onPageShow);
-    window.addEventListener("focus", onFocus); window.addEventListener("routino:workspace-restored", onFocus); window.addEventListener("online", onFocus); document.addEventListener("visibilitychange", onVisible);
-    return () => { current.generation += 1; clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("focus", onFocus); window.removeEventListener("routino:workspace-restored", onFocus); window.removeEventListener("online", onFocus); document.removeEventListener("visibilitychange", onVisible); };
+    window.addEventListener("focus", onFocus); window.addEventListener("routino:workspace-restored", onRestored); window.addEventListener("online", onFocus); document.addEventListener("visibilitychange", onVisible);
+    return () => { current.generation += 1; if(refreshRead.current?.generation===current.generation-1)refreshRead.current.controller.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("focus", onFocus); window.removeEventListener("routino:workspace-restored", onRestored); window.removeEventListener("online", onFocus); document.removeEventListener("visibilitychange", onVisible); };
   }, [key, email, refresh, flush]);
 
   const update = useCallback((patch: Partial<Data>) => {
