@@ -45,3 +45,31 @@ test('public landing reflects implemented features and keeps demos and searchabl
  // while still rejecting real horizontal overflow.
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('release dates hydrate consistently and hero preview stays interactive', async ({page}) => {
+ const errors: string[] = [];
+ page.on('pageerror', error => errors.push(error.message));
+ page.on('console', message => { if(message.type() === 'error') errors.push(message.text()); });
+ await page.goto('/');
+ const response = await page.reload();
+ const serverHTML = await response!.text();
+ const serverHeading = await page.evaluate(html => new DOMParser().parseFromString(html, 'text/html').querySelector('#release-highlights-title')?.textContent, serverHTML);
+ expect(serverHeading).toBe('Highlights · Dec 7–8, 2026');
+ const preview = page.getByRole('link', {name:'Try the live preview',exact:true});
+ await preview.click();
+ await expect(page).toHaveURL(/#live-preview$/);
+ await expect(page.getByRole('heading',{name:'Try your next small step',exact:true})).toBeInViewport();
+ const task = page.getByRole('checkbox',{name:'Demo task: Prepare a project outline',exact:true});
+ await task.check(); await expect(task).toBeChecked();
+ await page.getByRole('button',{name:'Reset demo',exact:true}).click();
+ await expect(task).not.toBeChecked();
+ await page.getByRole('button',{name:/What’s new/}).click();
+ const dialog = page.getByRole('dialog');
+ await expect(dialog.locator('#release-highlights-title')).toHaveText('Highlights · Dec 7–8, 2026');
+ expect(await dialog.locator('#release-highlights-title').textContent()).toBe(serverHeading);
+ await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('Edclub');
+ await expect(dialog.locator('ol')).toContainText('Edclub');
+ await expect(dialog.locator('ol mark').first()).toBeVisible();
+ expect(errors.filter(error => /hydrat|didn.t match|server rendered/i.test(error))).toEqual([]);
+});

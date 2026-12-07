@@ -57,7 +57,9 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 ## 🧭 Getting started
 
-**Try the interface:** Open the [live dashboard](https://getroutino.vercel.app) and enter the workspace. Disconnected preview records are fictional; connected calendars, mail, and spreadsheet reports require their corresponding setup. For your own installation, follow [Run locally](#-run-locally) or [Deploy to Vercel](#-deploy-to-vercel).
+**Try the interface:** Use **Try the live preview** on the landing page to jump to the interactive fictional dashboard without signing in; try tasks, navigation and the demo timer.
+
+**Open your workspace:** Open the [live dashboard](https://getroutino.vercel.app) and enter the workspace. Disconnected preview records are fictional; connected calendars, mail, and spreadsheet reports require their corresponding setup. For your own installation, follow [Run locally](#-run-locally) or [Deploy to Vercel](#-deploy-to-vercel).
 
 **Mobile polish and privacy:** Compact workspace tools use two columns so labels and the New badge have room without overlapping. Forms use compact placeholder hints while keeping normal mobile input text readable. The expanded notes editor follows the available viewport height on phones and tablets. Signing out clears the offline account selection without deleting saved records; it does not revoke provider permissions. API and authentication responses carry private, no-store cache headers. See the [security and mobile review](docs/security-mobile-review.md) for verified coverage and remaining checks.
 
