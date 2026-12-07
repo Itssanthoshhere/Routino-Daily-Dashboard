@@ -57,6 +57,8 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 ## 🧭 Getting started
 
+**Calendar history recovery:** Saved history appears progressively during archive reads. Failed or stalled reads offer **Retry loading history**, which reads saved data without enrolling or starting an import.
+
 **Try the interface:** Use **Try the live preview** on the landing page to jump to the interactive fictional dashboard without signing in; try tasks, navigation and the demo timer.
 
 **Open your workspace:** Open the [live dashboard](https://getroutino.vercel.app) and enter the workspace. Disconnected preview records are fictional; connected calendars, mail, and spreadsheet reports require their corresponding setup. For your own installation, follow [Run locally](#-run-locally) or [Deploy to Vercel](#-deploy-to-vercel).

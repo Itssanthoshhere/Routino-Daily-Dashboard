@@ -96,7 +96,7 @@ export function WhatsNew() {
           <p role="status" aria-live="polite" className="mt-2 text-[11px] text-muted">{filteredTimeline.length} of {releaseTimeline.length} milestones{searchTerms.length ? " match your search" : " shown"}</p>
         </div>
         {!filteredTimeline.length && <p className="mt-5 rounded-xl border border-dashed border-line p-4 text-sm text-muted">No matching milestones. Try a different feature or date, or clear your search.</p>}
-        <ol className="relative mt-7 ml-1 border-l border-line">{filteredTimeline.map(milestone => <li key={`${milestone.date}:${milestone.title}`} className="relative pb-7 pl-6 last:pb-0">
+        <ol className="relative mt-7 ml-1 border-l border-line">{filteredTimeline.map(milestone => <li key={milestone.id} className="relative pb-7 pl-6 last:pb-0">
           <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${milestone.date === releaseTimeline[releaseTimeline.length - 1].date ? "bg-forest" : "bg-[#c8b6ac]"}`} />
           <time dateTime={milestone.date} className="text-[10px] font-semibold uppercase tracking-wider text-muted">{highlightMatches(new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}), searchTerms)}</time>
           <h4 className="mt-1 text-sm font-bold text-ink">{highlightMatches(milestone.title, searchTerms)}</h4>
