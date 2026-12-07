@@ -1416,12 +1416,20 @@ export default function Home() {
     setWorkspaceSyncReady(false);
     let active = true;
     let readSequence = 0;
-    const loadWorkspace = () => {
+    let reading=false,readTag:string|null=null,lastStarted=0;
+    let readController:AbortController|null=null;
+    const loadWorkspace = (force=false) => {
+      if(force){readController?.abort();reading=false;lastStarted=0;readTag=null;}
+      if(!active||reading||Date.now()-lastStarted<1000)return Promise.resolve();
+      reading=true;lastStarted=Date.now();
+      const controller=new AbortController();readController=controller;
+      const timeout=window.setTimeout(()=>controller.abort(),20000);
       const readVersion = coreSyncVersion.current;
       const sequence = ++readSequence;
       setCoreRefreshing(true);
-      return fetch("/api/user-data", { cache: "no-store" })
+      return fetch("/api/user-data", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
       .then(async (r) => {
+        if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);}return null;}
         if (r.status === 401 && active) {
           sharedWorkspaceAccount.current="guest";
           setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); currentAccount.current = null;
@@ -1430,10 +1438,11 @@ export default function Home() {
           try { localStorage.removeItem("routino_verified_workspace_account"); } catch {}
         }
         if (!r.ok) { if (r.status !== 401) throw new Error("Workspace refresh failed"); return null; }
-        return r.json();
+        return {...await r.json(),readETag:r.headers.get("ETag")};
       })
       .then((res) => {
         if (!active || !res || !res.authenticated || readVersion !== coreSyncVersion.current || sequence !== readSequence) return;
+        readTag=res.readETag;
         sharedWorkspaceAccount.current=res.email.toLowerCase();
         setCoreCheckedAt(Date.now());
         setCoreRefreshError(false);
@@ -1501,15 +1510,16 @@ export default function Home() {
         }
       })
       .catch(() => { if (active && sequence === readSequence) setCoreRefreshError(true); })
-      .finally(() => { if (active && sequence === readSequence) setCoreRefreshing(false); });
+      .finally(() => { window.clearTimeout(timeout);if(readController===controller){reading=false;readController=null;}if (active && sequence === readSequence) setCoreRefreshing(false); });
     };
     void loadWorkspace();
     const onVisible = () => { if (document.visibilityState === "visible") void loadWorkspace(); };
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible(); };
+    const onRestored=()=>void loadWorkspace(true);
     const interval = window.setInterval(onVisible, 30000);
     window.addEventListener("pageshow", onPageShow); window.addEventListener("online", onVisible);
-    window.addEventListener("focus", onVisible); window.addEventListener("routino:workspace-restored", onVisible); document.addEventListener("visibilitychange", onVisible);
-    return () => { active = false; clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("online", onVisible); window.removeEventListener("focus", onVisible); window.removeEventListener("routino:workspace-restored", onVisible); document.removeEventListener("visibilitychange", onVisible); };
+    window.addEventListener("focus", onVisible); window.addEventListener("routino:workspace-restored", onRestored); document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false;readController?.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("online", onVisible); window.removeEventListener("focus", onVisible); window.removeEventListener("routino:workspace-restored", onRestored); document.removeEventListener("visibilitychange", onVisible); };
   }, [liveData?.connected, liveData?.user?.email]);
 
   const handleManualSync = async () => {

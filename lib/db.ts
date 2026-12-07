@@ -3,7 +3,7 @@ import type { RecycleEntry } from "@/lib/recycleBin";
 import { backupWorkspace } from "@/lib/workspaceBackups";
 import fs from "fs/promises";
 import path from "path";
-import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { Task, DashboardEvent, QuickLink, Habit, KeepNote } from "@/types/dashboard";
 
@@ -336,6 +336,45 @@ export async function getUserWorkspace(email: string): Promise<UserWorkspaceData
   } catch {
     return null;
   }
+}
+
+/** Tracker checks select their own fields, never the typing/session archive. */
+export async function getTrackersForSync(email:string):Promise<Partial<UserWorkspaceData>|null>{
+  const normalized=email.toLowerCase().trim(),sql=getNeonClient();
+  if(!sql)return getUserWorkspace(normalized);
+  try{
+    const rows=await sql`SELECT (SELECT jsonb_object_agg(key,value) FROM jsonb_each(data)
+      WHERE key IN ('subscriptions','airtel','subscriptionJournalImported','manualTrackerRecords',
+      'assetRecords','assetDocuments','trackerRevision')) AS data
+      FROM routino_workspaces WHERE email=${normalized} LIMIT 1`;
+    return rows[0]?(rows[0].data as Partial<UserWorkspaceData>||{}):null;
+
+  }catch(error){if((error as {code?:string})?.code==='42P01')return getUserWorkspace(normalized);throw new Error('Workspace database is temporarily unavailable.');}
+}
+
+/** Conditional sync reads avoid transferring a large unchanged JSONB workspace. */
+export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | null): Promise<{data: UserWorkspaceData|null; unchanged:boolean; etag?:string}> {
+  const normalized=email.toLowerCase().trim();
+  const account=createHash('sha256').update(normalized).digest('hex').slice(0,16);
+  const tag=(version:string)=>`W/"rw-${account}-${Buffer.from(version).toString('base64url')}"`;
+  const match=ifNoneMatch?.match(/^W\/"rw-([a-f0-9]{16})-([A-Za-z0-9_-]{1,180})"$/);
+  const known=match?.[1]===account?Buffer.from(match[2],'base64url').toString('utf8'):'';
+  const sql=getNeonClient();
+  if(sql){
+    try {
+      const rows=await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
+        CASE WHEN updated_at::text = ${known} THEN NULL ELSE data END AS data
+        FROM routino_workspaces WHERE email = ${normalized} LIMIT 1`;
+      if(!rows[0])return {data:null,unchanged:false};
+      return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(rows[0].version)};
+    }catch(error){
+      if((error as {code?:string})?.code==='42P01')return {data:await getUserWorkspace(normalized),unchanged:false};
+      throw new Error('Workspace database is temporarily unavailable.');
+    }
+  }
+  const data=await getUserWorkspace(normalized);
+  const etag=tag(createHash('sha256').update(JSON.stringify(data)).digest('hex'));
+  return {data,unchanged:etag===ifNoneMatch,etag};
 }
 
 /**

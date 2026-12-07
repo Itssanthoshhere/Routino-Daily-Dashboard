@@ -1,7 +1,7 @@
 import { isManualTrackerRecords } from "@/lib/manualTrackers";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getDatabaseStatus, getUserWorkspace, saveTrackerWorkspace, type TrackerPatch } from "@/lib/db";
+import { getDatabaseStatus, getTrackersForSync, saveTrackerWorkspace, type TrackerPatch } from "@/lib/db";
 import { isSubscriptionList } from "@/lib/subscriptionValidation";
 import { isAirtelData } from "@/lib/airtelValidation";
 import { isAssetDocuments } from "@/lib/assetDocuments";
@@ -14,7 +14,7 @@ export async function GET() {
   const email = session?.user?.email;
   if (!email) return json({ error: "Sign in to sync trackers." }, 401);
   try {
-    const data = await getUserWorkspace(email);
+    const data = await getTrackersForSync(email);
     return json({ email: email.toLowerCase(), data: { subscriptions: data?.subscriptions, airtel: data?.airtel, subscriptionJournalImported: data?.subscriptionJournalImported || false, manualTrackerRecords: data?.manualTrackerRecords, assetRecords: data?.assetRecords || {}, assetDocuments: data?.assetDocuments || {} }, revision: data?.trackerRevision || 0, dbStatus: getDatabaseStatus() });
   } catch {
     return json({ error: "Could not read saved trackers. Your local copy is preserved." }, 503);
