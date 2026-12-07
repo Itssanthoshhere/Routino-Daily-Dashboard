@@ -254,13 +254,12 @@ export default function LandingPage() {
 
           {/* Hero Headline */}
           <h1 className="text-[34px] sm:text-[48px] lg:text-[46px] xl:text-[54px] font-extrabold tracking-tight text-ink leading-[1.08]">
-            The daily command center <br className="hidden lg:inline" />
-            built for <span className="font-serif text-forest font-normal italic">personal operations.</span>
+            Start your day with your calendar, inbox, and tasks <span className="font-serif text-forest font-normal italic">in one place.</span>
           </h1>
 
           {/* Subtitle */}
           <p className="mx-auto mt-5 max-w-xl text-[14px] sm:text-[15px] leading-relaxed text-muted">
-            Bring your calendar, tasks, focus sessions, notes and personal trackers into one workspace. Review your morning, follow up on opportunities and keep payments and documents organised.
+            See what’s next, follow up on what matters, and make time to focus.
           </p>
 
           {/* Dual CTAs */}
@@ -269,28 +268,22 @@ export default function LandingPage() {
               href="/dashboard"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#18181b] px-6 py-3.5 text-[14px] font-bold text-white hover:bg-black transition shadow-md group"
             >
-              <span>Launch Workspace (Free)</span>
+              <span>Launch Workspace</span>
               <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
             </Link>
             <a
-              href="#trackers"
+              href="#live-preview"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-line bg-[#f3f4f6] px-5 py-3.5 text-[14px] font-semibold text-ink hover:bg-[#f1f3ed] transition shadow-2xs"
             >
               <Gauge size={15} className="text-[#059669]" />
-              <span>Explore Trackers Hub</span>
+              <span>Try the live preview</span>
             </a>
           </div>
 
+          <p className="mt-3 text-xs text-muted">Live preview · No sign-in needed</p>
+
           {/* Trust Badges */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10.5px] font-medium text-muted">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-[#047857]" />
-              <span>Zero-Knowledge AES-256 Vault</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Headphones size={14} className="text-[#047857]" />
-              <span>Synthesized Pure Web Audio API</span>
-            </div>
             <div className="flex items-center gap-1.5">
               <Zap size={14} className="text-[#047857]" />
               <span>Optional Google Sheets trackers</span>
@@ -303,7 +296,8 @@ export default function LandingPage() {
         </div>
 
         {/* ─── Hero Interactive Product Mockup ─── */}
-        <div className="min-w-0">
+        <section id="live-preview" aria-labelledby="live-preview-title" className="min-w-0 scroll-mt-24">
+          <div className="mb-4 text-center"><h2 id="live-preview-title" className="text-lg font-bold text-ink">Try your next small step</h2><p className="mt-1 text-sm text-muted">Check a task, switch tabs or start the timer. Fictional data.</p></div>
           <div className="relative rounded-3xl border border-[#d6dbcf] bg-linear-to-b from-[#fbfcf8] to-white p-2.5 sm:p-3 shadow-xl overflow-hidden">
             {/* Top Window Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 mb-2">
@@ -377,7 +371,7 @@ export default function LandingPage() {
               <span role="status" className="sr-only">{previewResetMessage}</span>
             </div>
           </div>
-        </div>
+        </section>
         </div>
       </section>
 
@@ -563,7 +557,7 @@ export default function LandingPage() {
               Interactive tools — <span className="font-serif font-normal italic text-forest">right in your browser</span>
             </h2>
             <p className="mt-2 text-[14px] text-muted">
-              Experience the Web Audio sound generator and PG Electricity calculator live without signing in.
+              Try focus sounds generated with the Web Audio API and estimate shared electricity costs without signing in.
             </p>
           </div>
 
