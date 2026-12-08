@@ -52,6 +52,8 @@
 1. Open **[Routino live](https://getroutino.vercel.app/)** and choose **Try the live preview**. No sign-in is needed; the interactive sample uses fictional data.
 2. Choose **Launch Workspace** to explore the full app. Connect services only when you want your own data; see [what works in demo mode](docs/user-guide.md#try-routino) and [connection/privacy requirements](docs/user-guide.md#setup-and-privacy).
 
+Inside the workspace, **Help & User Guide** in the sidebar opens the detailed guide in a new tab.
+
 ## ✨ Features
 
 | Area                        | What you can do                                                                             |

@@ -1,5 +1,6 @@
 "use client";
 
+import {UserGuideLink} from "@/components/UserGuideLink";
 import { useEffect, useRef } from "react";
 import {
   CalendarDays,
@@ -131,6 +132,7 @@ export function MobileSidebar({
               <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">?</kbd>
             </button>
           )}
+          <UserGuideLink onOpen={onClose}/>
         </nav>
 
         <div className="mt-8">

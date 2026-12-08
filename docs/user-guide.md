@@ -29,6 +29,8 @@
 
 **Where:** [Live landing page](https://getroutino.vercel.app/) → **Try the live preview**, or **Launch Workspace** for `/dashboard`.
 
+**Help in the app:** Choose **Help & User Guide** in the desktop sidebar or **Open menu** on compact screens. It opens this public guide on GitHub in a new tab and needs internet access; it does not send workspace records.
+
 **How:** In the fictional landing preview, switch tabs, check a sample task, edit the demo note, or start/pause/reset the timer. **Reset demo** restores the sample state. Open the workspace when you want to explore the full screens; compact screens put secondary header actions in **Workspace tools** and navigation under **Open menu**.
 
 **Availability:** The public preview needs no sign-in and never changes account data. Its in-memory demo edits are not a saved personal workspace. Workspace tools use browser/account storage as described below; connected services need their own setup.
@@ -85,6 +87,8 @@ A **New** badge appears when this browser has not viewed the loaded release mark
 | Follow up on an email               | Open **Inbox** or **Overview → Morning Brief**. **Save as opportunity** previews a task rather than sending a reply.                                                                  | The public preview uses fictional messages. Real Gmail/Outlook requires a connection.                                     |
 | Record a focus session              | Choose an unfinished task in **Focus timer**, start, finish and review the recorded session.                                                                                          | The demo timer is interactive; real session history uses the workspace and account sync when configured.                  |
 | Arrange the dashboard               | **Customise Overview** → show/hide, move up/down or collapse cards. **Reset Overview layout** restores defaults.                                                                      | Full workspace control; hiding keeps data. Signed-in preferences sync.                                                    |
+
+**Calendar coverage hints:** Day and week views label the visible range as loaded, partial or not loaded using provider-reported ranges. In **Month**, empty checked dates show **0**; unknown/incomplete dates show **?**. Select a date for its source details. Missing metadata from a connected source prevents a complete-coverage claim. These are loaded-event counts, not a free/busy guarantee; booking rechecks providers.
 
 Weather asks for browser location permission. Permission denial leaves it unavailable; location is not needed for the other workflows.
 
@@ -308,6 +312,12 @@ Paste a link into **Save for later** or use **Paste copied link**. For signed-in
 
 Saved for Later cards have visible pencil **Edit** and trash **Delete** icons, with accessible labels. Delete still requires confirmation. The pencil opens a compact dialog for title, URL, notes, tags, reminder date and optional article text. **Save changes** uses existing account sync; **Cancel** or Escape discards the edit. Review status/history, pinning and collection stay intact, and duplicate checks apply only to other saved items, not separate Quick Links.
 
+### Find saved takeaways
+
+**Where:** **Saved for Later → Takeaways**. Existing **Review note** text appears as **Your takeaway** on its card. Search includes these notes; **Read full takeaway** expands longer text. Use the existing **Review note → Save review note** editor to change it.
+
+**Availability:** Full workspace saved links; the public landing demo does not contain personal takeaways. Other filters still apply—choose **All** to include reviewed items, or **Reset view** to clear filters. The Takeaways toggle is temporary; editing uses existing account sync and does not change review status.
+
 ### Capture, search and project workflows
 
 **Section search:** Notes searches titles, text, checklists and inline hashtags, excluding locked notes until unlocked. Tasks searches titles, details, projects, milestones and tags. Subscriptions searches providers, plan names, categories, notes and recorded payment notes. Literal, case-insensitive matches show highlighted context, filtered result counts and a Clear control. Searches stay local and never change records or spending totals.
@@ -405,6 +415,12 @@ Returning to Time Audit can reuse its account-scoped in-memory archive. Unchange
 
 Use **Leaving** in the workspace header or Quick Capture when heading out, then **I’m back** on return. **Time away** opens account-synced history and lets you add an optional label or correct departure/return dates and times, including overnight outings. You can also find history under **Time Audit → Review outings**. Outings stay separate from calendar totals. **Add to calendar → Confirm calendar export** creates one Google primary-calendar copy after account sync; retries reuse the same event. Later outing edits stay local to the record: use **View calendar copy** to correct Google separately. No location access or extra OAuth scopes are used. Offline captures use the existing pending-save queue.
 
+### Custom date ranges and comparisons
+
+**Where:** **Time Audit → Custom ranges & comparisons**. **Filter event log** accepts Period A’s From/To dates; **Apply custom range** updates the existing log and category totals. **Compare periods** adds Period B; choose **Compare selected periods** to see category totals and daily averages. **View period A events / View period B events** opens the underlying range. Select another normal date preset to leave the custom range.
+
+**Availability:** Uses currently loaded events only, including sample workspace events; real history needs its archive/connection. Dates are local and inclusive, invalid/reversed/future periods are rejected, and activity is clipped to each range through now. Different period lengths and partial coverage are labelled. This does not fetch extra calendar data or change saved events or categories.
+
 ### History, rules and calculation details
 
 - **Time Audit:** reopen the view to reuse its in-memory archive for this account. Unchanged content skips repeated page downloads; changed archives reload, and a browser reload starts a fresh database read. Google sync remains incremental.
@@ -477,6 +493,12 @@ After practice, open `https://www.edclub.com/student/stats`, select **Typing**, 
 This version has no background or automatic sync. It reads only rendered English-labelled stats after an explicit click, using `activeTab` and `scripting`, with no persistent host access, cookies, passwords or private APIs. Summaries never become fabricated sessions. Only visible recent date groups containing WPM attempts are candidates for a check-in; video/objective-only rows do not qualify. Coverage is partial, website layouts may change, and missing/ambiguous data is rejected. Confirmed imports update the observation time shown on Progress’s Edclub snapshot. No full-history import or live connection is claimed.
 
 The preview payload is placed in a URL fragment (not a query parameter), parsed and removed immediately on the receiver page, and held only in memory until confirmed. Reloading requires sending it again. Sign-in and saving use Routino’s existing same-origin session, account matching and optimistic revision protection. The extension does not send data directly to a database or hold account credentials.
+
+### Recorded typing milestones
+
+**Where:** **Typing → Practice tools → Progress → Recorded milestones**. Choose a source, then expand the section to see earned practice-day thresholds, the next target and that source’s best dated WPM record. Unique check-ins are counted across sources; the milestone date is the corresponding saved check-in day. WPM bests cover imported sessions only, not all website history or lifetime snapshots.
+
+**Availability:** Full workspace using saved dates and imports. Future/invalid dates are excluded and viewing a milestone never creates a check-in. There is no claim that different websites or test settings are comparable.
 
 ### Check-ins, counters and weekly progress
 

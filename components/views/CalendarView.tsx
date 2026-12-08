@@ -1,4 +1,6 @@
 "use client";
+import {CalendarRangeHint} from '@/components/CalendarRangeHint';
+import {calendarRangeCoverage} from '@/lib/calendarCoverage';
 import {CalendarCoverage,type CalendarCoverageInfo} from "@/components/CalendarCoverage";
 import {CalendarMonth} from "@/components/CalendarMonth";
 import { eventOverlapsLocalDay } from "@/lib/meeting";
@@ -33,6 +35,7 @@ import { getMeetingUrl, findScheduleConflicts, isBananaYellowColor } from "@/lib
 
 type CalendarViewProps = {
   coverage?:CalendarCoverageInfo[];
+  expectedSources?:string[];
   account: string | null;
   events: DashboardEvent[];
   onOpenAddEvent: () => void;
@@ -48,6 +51,7 @@ const hues = ["#7b8df4", "#e7a15a", "#5fa77d", "#d16b5b"];
 export function CalendarView({
   account,
   coverage,
+  expectedSources=[],
   events,
   onOpenAddEvent,
   onSelectEvent,
@@ -651,7 +655,8 @@ export function CalendarView({
         </div>
       </div>
 
-      {viewMode==='month'&&<CalendarMonth events={filterByTag(events)} tasks={tasks||[]} onEvent={onSelectEvent} initialDate={`${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`}/>}
+      {viewMode!=='month'&&<CalendarRangeHint sources={coverage} expected={expectedSources} from={viewMode==='week'?days[0].dateObj:selectedDate} to={viewMode==='week'?days[6].dateObj:selectedDate}/>}
+      {viewMode==='month'&&<CalendarMonth coverage={coverage} expectedSources={expectedSources} events={filterByTag(events)} tasks={tasks||[]} onEvent={onSelectEvent} initialDate={`${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,'0')}-${String(selectedDate.getDate()).padStart(2,'0')}`}/>}
       {/* Event List Section */}
       <div className={`${viewMode==='month'?'hidden':''} rounded-2xl border border-line bg-white p-5 shadow-card`}>
         <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
@@ -810,7 +815,7 @@ export function CalendarView({
               ) : (
                 <div>
                   <CalendarDays size={32} className="mx-auto text-muted/40 mb-3" />
-                  <p className="text-[13px] font-semibold text-ink">No events scheduled for this day</p>
+                  <p className="text-[13px] font-semibold text-ink">{selectedTag!=='ALL'?'No matching loaded events for this day':calendarRangeCoverage(coverage||[],expectedSources,selectedDate).state==='loaded'?'No loaded events in this checked day':'No events loaded for this day'}</p>
                   <p className="mt-1 text-[11px] text-muted">
                     {isConnected
                       ? "No loaded events for this date. Open Google Calendar to check dates beyond the synced range."
