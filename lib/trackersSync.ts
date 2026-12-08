@@ -1,3 +1,4 @@
+import {parseInvestmentJournal} from "@/lib/investmentJournal";
 import "server-only";
 import { discoverJournalSources, primaryJournalKey, type JournalSource } from "@/lib/journalCatalog";
 import { parseJournalSummaryRows } from "@/lib/journalSummary";
@@ -12,13 +13,11 @@ import type {
   TrackerJobApplication,
   TrackerLifeStats,
   TrackerPurchase,
-  TrackerInvestmentJournal,
   TrackerExpenseJournal,
   TrackerAntigravityToken,
   TrackerAntigravityTokenSummary,
   UniversityYearFee,
   EducationLevelSummary,
-  InvestmentContributor,
 } from "@/types/dashboard";
 
 export const GOOGLE_SHEET_ID =
@@ -180,7 +179,7 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
     const [budgetData, expPgData, summaryData, readingsData, placementData, purchaseData, timeData, investmentData, tokenExpiryData, journalResults] = await Promise.all([
       fetchGVizSheet("Category Budget"), fetchGVizSheet("PG Expense Journal"), fetchGVizSheet("Summary"),
       fetchGVizSheet("Readings"), fetchGVizSheet("Placement Tracker"), fetchGVizSheet("Purchase Summary"),
-      fetchGVizSheet("Time Spent on Earth"), fetchGVizSheet("Investment Journal"), fetchGVizSheet("Antigravity Token Expiry"),
+      fetchGVizSheet("Time Spent on Earth"), fetchGVizSheet("Investment Journal", "A1:I1000"), fetchGVizSheet("Antigravity Token Expiry"),
       Promise.all(sources.map(async source => ({ source, data: await fetchGVizSheet(source.journal) }))),
     ]);
 
@@ -528,61 +527,7 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       });
     }
 
-    // Parse Investment Journal
-    const investments: TrackerInvestmentJournal = {
-      ...SEED_TRACKERS_DATA.investments,
-      levels: [...SEED_TRACKERS_DATA.investments.levels.map((l) => ({ ...l }))],
-      contributors: [...SEED_TRACKERS_DATA.investments.contributors.map((c) => ({ ...c }))],
-    };
-
-    if (investmentData?.table?.rows) {
-      investmentData.table.rows.forEach((row) => {
-        const c0 = parseString(row.c[0]);
-        const amt = parseNumber(row.c[1]?.v ?? row.c[1]?.f);
-
-        if (c0.includes("Grand Total (School + University")) {
-          if (amt > 0) {
-            investments.grandTotal = amt;
-            investments.grandTotalFormatted = `₹${amt.toLocaleString("en-IN")}`;
-          }
-        } else if (c0.includes("Pre-School")) {
-          if (amt > 0 && investments.levels[0]) investments.levels[0].totalExpense = amt;
-        } else if (c0.includes("Primary (1st to 8th)")) {
-          if (amt > 0 && investments.levels[1]) investments.levels[1].totalExpense = amt;
-        } else if (c0.includes("Secondary (9th to 10th)")) {
-          if (amt > 0 && investments.levels[2]) investments.levels[2].totalExpense = amt;
-        } else if (c0.includes("Higher Secondary")) {
-          if (amt > 0 && investments.levels[3]) investments.levels[3].totalExpense = amt;
-        } else if (c0.includes("University (1st to 4th Year")) {
-          if (amt > 0) {
-            investments.universityTotal = amt;
-            if (investments.levels[4]) investments.levels[4].totalExpense = amt;
-          }
-        } else {
-          // Check contributor names from sheet
-          const contributor = investments.contributors.find((c) =>
-            c0.toLowerCase().includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(c0.toLowerCase())
-          );
-          if (contributor && amt > 0) {
-            contributor.amount = amt;
-            contributor.status = "Paid";
-          }
-        }
-      });
-
-      // Recalculate school total dynamically
-      const schoolLevelsTotal = investments.levels
-        .slice(0, 4)
-        .reduce((acc, curr) => acc + (curr.totalExpense || 0), 0);
-      if (schoolLevelsTotal > 0) {
-        investments.schoolTotal = schoolLevelsTotal;
-      }
-
-      if (!investments.grandTotal && investments.universityTotal && investments.schoolTotal) {
-        investments.grandTotal = investments.universityTotal + investments.schoolTotal;
-        investments.grandTotalFormatted = `₹${investments.grandTotal.toLocaleString("en-IN")}`;
-      }
-    }
+    const investments = parseInvestmentJournal(investmentData?.table?.rows);
 
     // Parse Antigravity Token Expiry
     const antigravityTokens: TrackerAntigravityToken[] = [];

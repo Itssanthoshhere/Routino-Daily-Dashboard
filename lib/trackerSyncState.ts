@@ -45,5 +45,6 @@ export function mergeTrackerSync(previous: TrackersData | undefined, next: Track
       budgetSync: next.budgetSync === "unavailable" || next.budgetSync === "stale" ? "stale" as const : previous.budgetSync || "fresh" as const,
       budgetUpdatedAt: oldBudgetTime,
     } : {};
-  return { ...next, ...budget, journals, expenses: journals[primaryJournalKey(journals)]?.expenses || next.expenses };
+  const investments=next.investments.sourceStatus==="unavailable"&&previous.investments.sourceStatus&&previous.investments.sourceStatus!=="unavailable"?{...previous.investments,sourceStatus:"stale" as const,issues:Array.from(new Set([...(previous.investments.issues||[]),"Investment Journal refresh failed; showing previously loaded details."]))}:next.investments;
+  return { ...next, ...budget, investments, journals, expenses: journals[primaryJournalKey(journals)]?.expenses || next.expenses };
 }

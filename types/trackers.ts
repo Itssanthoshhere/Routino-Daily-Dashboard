@@ -125,6 +125,11 @@ export type InvestmentContributor = {
 };
 
 export type TrackerInvestmentJournal = {
+  calculations?: {title:string;lines:string[]}[];
+  sourceStatus?: "loaded" | "unavailable" | "stale";
+  schoolYears?: {year:string;grade:string;level:string;annualExpense:number;cumulativeExpense:number}[];
+  issues?: string[];
+  detailedUniversityTotal?: number;
   grandTotal: number;
   grandTotalFormatted: string;
   universityTotal: number;

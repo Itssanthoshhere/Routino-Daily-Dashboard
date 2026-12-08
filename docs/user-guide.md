@@ -955,3 +955,5 @@ The responsive interface includes desktop/mobile navigation, accessible dialogs,
 ---
 
 [← Back to README](../README.md) · [Contributing](../CONTRIBUTING.md) · [MIT License](../LICENSE)
+
+**Investment Journal:** Trackers → Investment Journal reads education summary amounts and school/university yearly fee rows from the connected sheet. Source notes flag inconsistent totals; summary and detailed university totals remain separate. Blank scholarship cells can be derived from base minus net tuition and are labelled in source notes. **Calculations from the sheet** expands the source’s written phase-by-phase arithmetic, university fees and other charges. These explanations are not added again to totals and can differ from the updated table. Family & Supporter Contributions is no longer displayed.
