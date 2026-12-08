@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {ArrowUpRight,Activity,Timer,Target,Keyboard} from 'lucide-react';
 import type {Habit} from '@/types/dashboard';
 import {sourceProgress,typingSources,type TypingSource} from '@/lib/typingPractice';
-import {dailyTypingStats,formatTypingTime} from '@/lib/typingStats';
+import {dailyTypingStats,formatTypingTime,weeklyTypingProgress} from '@/lib/typingStats';
 const names:Record<TypingSource,string>={keybr:'Keybr',monkeytype:'Monkeytype',edclub:'Edclub',calendar:'Calendar',manual:'Manual'};
 const links:Partial<Record<TypingSource,string>>={keybr:'https://www.keybr.com/profile',monkeytype:'https://monkeytype.com/account',edclub:'https://www.edclub.com/student/stats'};
 const dateLabel=(day:string)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(new Date(day+'T12:00:00'));
@@ -12,6 +12,8 @@ const tabStyle='min-h-11 rounded-xl border px-3 py-2 text-xs transition focus-vi
 export function TypingProgress({habit,today,month,onMonth,onImport}:{habit:Habit;today:string;month:string;onMonth:(month:string)=>void;onImport:()=>void}){
  const [source,setSource]=useState<TypingSource>('keybr'),[period,setPeriod]=useState('all'),[selectedDay,setSelectedDay]=useState<string|null>(null);
  const sessions=(habit.typingSessions||[]).filter(s=>s.date<=today);
+ const week=weeklyTypingProgress(sessions,today,source);
+ const weekCheckins=new Set(habit.completedDates.filter(day=>day>=week.current.start&&day<=today)).size;
  const summaries=habit.typingSourceSummaries||[];
  const sourceSessions=sessions.filter(s=>s.source===source);
  const filtered=sourceSessions.filter(s=>period==='all'||s.date.slice(0,7)===month);
@@ -27,6 +29,7 @@ export function TypingProgress({habit,today,month,onMonth,onImport}:{habit:Habit
  const recent=[...filtered].sort((a,b)=>(b.timestamp||b.date).localeCompare(a.timestamp||a.date)).slice(0,30);
  const metricCount=(n:number)=>`${n.toLocaleString()} ${n===1?'record':'records'}`;
  return <section aria-label="Imported typing progress" className="overflow-hidden rounded-2xl border border-[#3e4248] bg-[#24272c] text-[#ece8df] shadow-lg">
+  <section aria-label="Typing weekly progress" className="border-b border-[#40444c] p-4 sm:p-6"><h4 className="text-sm font-semibold">This week · {names[source]}</h4><p className="mt-1 text-xs text-[#f1c85a]">{weekCheckins} habit check-in {weekCheckins===1?'day':'days'} across all sources</p><p className="mt-1 text-[11px] text-[#b7b9bf]">Monday through today ({week.current.start}–{today}), compared with the same weekdays last week. Based on imported dated records only.</p><dl className="mt-3 grid grid-cols-3 gap-3"><div><dt className="text-[10px] text-[#b7b9bf]">Recorded source days</dt><dd className="mt-1 font-mono text-xl text-[#f1c85a]">{week.current.days}</dd></div><div><dt className="text-[10px] text-[#b7b9bf]">Recorded time</dt><dd className="mt-1 font-mono text-xl">{week.current.timed?formatTypingTime(week.current.seconds):'—'}</dd></div><div><dt className="text-[10px] text-[#b7b9bf]">WPM change</dt><dd className="mt-1 font-mono text-xl">{week.change===null?'—':`${week.change>=0?'+':''}${week.change.toFixed(1)}`}</dd></div></dl><p className="mt-3 text-[10px] text-[#b7b9bf]">{week.current.records} {week.current.records===1?'record':'records'} this week · Time available for {week.current.timed}; WPM for {week.current.wpmCount}. {week.change===null?'Both weeks need WPM records for a comparison.':`Average ${week.current.wpm!.toFixed(1)} vs ${week.previous.wpm!.toFixed(1)} WPM.`} Website lifetime snapshots are excluded.</p></section>
   <div className="border-b border-[#40444c] p-4 sm:p-6">
    <div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#f1c85a]"><Keyboard size={14}/> Your typing archive</div><h4 className="text-xl font-semibold tracking-tight">A little faster. A little steadier.</h4><p className="mt-1 text-xs text-[#b7b9bf]">Saved performance, one source at a time.</p></div><button type="button" className={tabStyle+' border-[#555b66] text-[#f1c85a] hover:bg-[#34383f]'} onClick={onImport}>Import records <ArrowUpRight size={12} className="ml-1 inline"/></button></div>
    <div role="group" aria-label="Progress source" className="flex flex-wrap gap-2">{typingSources.filter(s=>['keybr','monkeytype','edclub'].includes(s)||sessions.some(r=>r.source===s)||summaries.some(r=>r.source===s)).map(s=>{const count=sessions.filter(r=>r.source===s).length;return <button key={s} type="button" aria-pressed={source===s} className={tabStyle+(source===s?' border-[#f1c85a] bg-[#f1c85a] font-semibold text-[#24272c]':' border-[#50555e] text-[#d0d1d6] hover:bg-[#34383f]')} onClick={()=>{setSource(s);setSelectedDay(null);}}>{names[s]} <span className="ml-1 font-mono text-[10px]">{count?count.toLocaleString():summaries.some(r=>r.source===s)?'snapshot':'—'}</span></button>;})}</div>

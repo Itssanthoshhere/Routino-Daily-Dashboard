@@ -3501,7 +3501,7 @@ export default function Home() {
                     Adjust your plan & timer <ArrowRight size={12} className="ml-1 inline" />
                   </button>
                 </section>)},
-{id:"reading",content:(<SavedLinksOverview links={quickLinks} onAdd={()=>setShowSavedLink(true)} onBrowse={()=>handleSelectNav('Saved for Later')} onOpen={id=>{setSavedLinkRequest({id,token:Date.now()});handleSelectNav('Saved for Later');}} />)},
+{id:"reading",content:(<SavedLinksOverview onUpdate={link=>updateQuickLinks(quickLinks.map(item=>item.id===link.id?link:item))} links={quickLinks} onAdd={()=>setShowSavedLink(true)} onBrowse={()=>handleSelectNav('Saved for Later')} onOpen={id=>{setSavedLinkRequest({id,token:Date.now()});handleSelectNav('Saved for Later');}} />)},
 {id:"follow-ups",content:(<MeetingFollowUps notes={notes} tasks={tasks} onOpenNote={note => { setSearchNote({ id: note.id }); setActiveNav("Notes"); }} onOpenTask={task => { setHighlightedTaskId(task.id); setActiveNav("Tasks"); }} onCreateTask={(note, text, id) => {
                   if (hasMeetingAction(tasks, note.id, id)) return;
                   addTask({ title: text, meta: `Meeting note: ${note.id} · Action: ${id}`, meetingActionKey: meetingActionKey(note.id, id), category: "meeting", priority: false });

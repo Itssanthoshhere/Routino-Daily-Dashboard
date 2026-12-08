@@ -57,6 +57,15 @@ The public introduction is at `/`; the workspace is at `/dashboard`. Routino is 
 
 ## 🧭 Getting started
 
+**Daily progress tools:**
+- **Time Audit:** reopen the view to reuse its in-memory archive for this account. Unchanged content skips repeated page downloads; changed archives reload, and a browser reload starts a fresh database read. Google sync remains incremental.
+- Expand **Monthly activity insights** for recorded/previous/difference summary tiles and category share bars; choose a month and use **View events** beside a category. Calendar time is split at local month boundaries, excludes future time and counts overlaps separately; partial history is labelled.
+- **Typing → Practice tools → Progress:** choose a source to compare recorded days, minutes and WPM with the same weekdays last week. Habit check-ins are counted separately across sources; missing metrics show a dash and lifetime snapshots are excluded.
+- **Overview → Saved for Later:** **Rediscover today** suggests an unread link saved at least a week ago, respecting future reminders. Open it, snooze until tomorrow or mark reviewed. One suggestion per account/device/day; snooze and review use the existing account save and Undo flow.
+- **Customise Overview:** see the visible-card count, show/hide cards and use the arrows to change their order. Existing preferences and hidden-card data are preserved.
+
+**Calendar history coverage:** The history card shows saved-event count, earliest loaded date and a status badge. Expand **Calendar progress** for per-calendar sync state, checkpoints and excluded-event rules.
+
 **Calendar history recovery:** Saved history appears progressively during archive reads. Failed or stalled reads offer **Retry loading history**, which reads saved data without enrolling or starting an import.
 
 **Try the interface:** Use **Try the live preview** on the landing page to jump to the interactive fictional dashboard without signing in; try tasks, navigation and the demo timer.
