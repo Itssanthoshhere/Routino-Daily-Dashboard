@@ -598,7 +598,7 @@ Renewal records the confirmed payment and validity, archives the previous plan, 
 **Reminder snooze & source links:** Snooze an occurrence for an hour, until tomorrow at 9 AM, or a week without changing its source date. Account-synced snoozes suppress matching alerts; changed deadlines form new occurrences. Missing sources are never replaced with different records.
 
 - **Payments calendar:** recorded and projected subscription dates plus recharge/bundle expiry. Projections are labelled, month-end/leap-year dates follow the original anchor, and shared bundle expiries use one recharge entry without assuming its next price.
-- **Monthly report:** recorded subscription/recharge spending compared with the previous month, per currency. Percentages appear only with a nonzero previous baseline; missing records are not proof of zero spending.
+- **Monthly report:** the dialog keeps its header visible while the report scrolls. Choose Month for the recorded subscription/recharge comparison, per currency. **How payments are counted** explains exclusions. Search across recorded months below; **Date & amount filters** expands additional filters, and CSV export uses matching rows. Percentages appear only with a nonzero previous baseline; missing records are not proof of zero spending.
 - **Search all payment history:** filter across months by text/service, date, currency, and amount. **Export rows as CSV** exports all filtered rows, including other pages, with quoted fields and spreadsheet-formula protection.
 - **Expiry reminders:** upcoming seven days and up to 30 days overdue. Expired bundles need review; the app does not assume a paid renewal.
 
@@ -668,7 +668,7 @@ Journal **Export CSV** downloads the currently filtered rows, preserves hashtags
 
 - **Trackers → Expense & Budget → Journal summaries → Compare journal years:** select two journals and the same month. Category amounts come from loaded ledger debits, not Summary pivots; missing rows and unavailable sources are labelled.
 
-- **Trackers → Expense & Budget → Possible duplicate expenses:** inspect rows with matching valid dates, item names and debit amounts. Review opens the identified journal row. Repeated purchases or overlapping journals can be legitimate; nothing is automatically removed or excluded from totals.
+- **Trackers → Expense & Budget → Possible duplicate expenses:** inspect rows with matching valid dates, item names and debit amounts. Review opens the identified journal row. Repeated purchases or overlapping journals can be legitimate; nothing is automatically removed or excluded from totals. The compact header shows the candidate-group count; expand it for a scrollable list and original-row review buttons.
 
 - **Subscriptions → Upcoming payments & usage review → Payment evidence gaps:** review up to 12 recent recurring periods with no payment recorded. Only known active recurring plans with a start/payment baseline are assessed. Changed billing cycles are excluded, paused periods are skipped and dates follow the recorded current renewal day. Gaps are candidates for manual review, never an unpaid-bill claim. Early payments and incomplete history can require manual checking.
 

@@ -113,3 +113,19 @@ test('subscription review panels keep previews read-only and retain explicit dec
  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).data.subscriptions,cacheKey);expect(after).toEqual(before.map((row:any)=>row.id==='rate-example'?{...row,renewalDecision:'keep',renewalDecisionDate:row.renewalDate,decisionHistory:[{id:expect.any(String),at:'2026-12-08T06:30:00.000Z',decision:'keep',reason:'',renewalDate:row.renewalDate}]}:row));
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('monthly payments dialog preserves recorded totals search and CSV without writes',async({page},info)=>{
+ const before=await page.evaluate(key=>localStorage.getItem(key),cacheKey);
+ await page.getByRole('button',{name:'Monthly report',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Monthly payments',exact:true});await expect(dialog).toBeVisible();
+ await dialog.getByLabel('Month',{exact:true}).fill('2026-11');await expect(dialog.getByText('2 recorded payments in this month',{exact:true})).toBeVisible();
+ const history=dialog.locator('section');await expect(history.getByRole('status')).toContainText('2 matching payments');
+ await history.getByLabel('Service, date or amount',{exact:true}).fill('no-match');await expect(history.getByText('No payments match these filters.',{exact:true})).toBeVisible();await history.getByRole('button',{name:'Reset filters',exact:true}).click();
+ await history.getByText('Date & amount filters',{exact:true}).click();await history.getByLabel('From date',{exact:true}).fill('2026-12-01');await expect(history.getByRole('status')).toContainText('0 matching payments');await history.getByRole('button',{name:'Reset filters',exact:true}).click();
+ const pending=page.waitForEvent('download');await history.getByRole('button',{name:'Export 2 rows as CSV',exact:true}).click();const download=await pending;expect(download.suggestedFilename()).toBe('routino-filtered-payments.csv');const {readFile}=await import('node:fs/promises');const csv=await readFile((await download.path())!,'utf8');expect(csv).toContain('Synthetic Music');expect(csv).toContain('2026-11-23');expect(csv).toContain('69');
+ await dialog.locator('.overflow-y-auto').first().evaluate(el=>el.scrollTop=el.scrollHeight);await expect(dialog.getByRole('heading',{name:'Monthly payments',exact:true})).toBeInViewport();await expect(dialog.getByRole('button',{name:'Close',exact:true})).toBeInViewport();
+ await dialog.locator('.overflow-y-auto').first().evaluate(el=>el.scrollTop=0);
+ if(info.project.name==='desktop')await dialog.screenshot({path:'/private/tmp/routino-monthly-payments-redesign.png'});
+ await dialog.getByRole('button',{name:'Close',exact:true}).click();await expect(dialog).toBeHidden();expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

@@ -380,3 +380,11 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .subscription-support > details > summary:focus { outline: none; }
 .subscription-support > details > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .subscription-support > p { max-width: none; font-size: 11px; line-height: 1.6; }
+
+.expense-review > summary::-webkit-details-marker { display: none; }
+.expense-review > summary:focus { outline: none; }
+.expense-review > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+.monthly-payments summary { border-radius: 8px; }
+.monthly-payments summary:focus { outline: none; }
+.monthly-payments summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
