@@ -11,7 +11,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interact
 ## 🛠️ Getting Started Locally
 
 ### Prerequisites
-- **Node.js** >= 18.17.0
+- **Node.js** >= 20.9.0
 - **npm** >= 9.0.0 (or pnpm / yarn)
 - A modern web browser with Web Audio API support
 
@@ -35,7 +35,7 @@ cp .env.example .env.local
 Routino runs out of the box in **Preview Mode** without any Google credentials configured.
 
 *(Optional)* To test live Google Calendar and Gmail integration:
-1. Follow the [Google OAuth Setup Guide in README.md](README.md#-google-oauth-setup)
+1. Follow the [Google OAuth setup in the User Guide](docs/user-guide.md#google-oauth-setup)
 2. Add your `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `.env.local`
 3. Generate a secret for `NEXTAUTH_SECRET`: `openssl rand -base64 32`
 
