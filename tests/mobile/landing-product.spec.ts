@@ -1,3 +1,4 @@
+import {currentRelease,getReleaseHighlights} from "../../lib/releaseNotes";
 import {expect,test} from '@playwright/test';
 test('public landing reflects implemented features and keeps demos and searchable history',async({page})=>{
  const apiCalls:string[]=[];
@@ -55,7 +56,8 @@ test('release dates hydrate consistently and hero preview stays interactive', as
  const response = await page.reload();
  const serverHTML = await response!.text();
  const serverHeading = await page.evaluate(html => new DOMParser().parseFromString(html, 'text/html').querySelector('#release-highlights-title')?.textContent, serverHTML);
- expect(serverHeading).toBe('Highlights · Dec 7–8, 2026');
+ const expectedHeading=`Highlights · ${getReleaseHighlights(currentRelease.updates).dateRange}`;
+ expect(serverHeading).toBe(expectedHeading);
  const preview = page.getByRole('link', {name:'Try the live preview',exact:true});
  await preview.click();
  await expect(page).toHaveURL(/#live-preview$/);
@@ -66,7 +68,7 @@ test('release dates hydrate consistently and hero preview stays interactive', as
  await expect(task).not.toBeChecked();
  await page.getByRole('button',{name:/What’s new/}).click();
  const dialog = page.getByRole('dialog');
- await expect(dialog.locator('#release-highlights-title')).toHaveText('Highlights · Dec 7–8, 2026');
+ await expect(dialog.locator('#release-highlights-title')).toHaveText(expectedHeading);
  expect(await dialog.locator('#release-highlights-title').textContent()).toBe(serverHeading);
  await dialog.getByRole('searchbox',{name:'Search the timeline',exact:true}).fill('Edclub');
  await expect(dialog.locator('ol')).toContainText('Edclub');

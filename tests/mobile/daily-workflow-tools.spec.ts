@@ -35,10 +35,10 @@ async function openFocus(page:Page){await page.keyboard.press('f');return page.g
 
 test('workload project effort and opportunity stages are read-only',async({page},info)=>{
  const {remote}=await setup(page,'tasks');const before=JSON.stringify(remote);
- await page.getByText(/^Today’s workload ·/).click();await expect(page.getByText('1 unfinished tasks for today · 0 without estimates',{exact:true})).toBeVisible();
- await page.getByText(/^Project groups ·/).click();await expect(page.getByText('60 min estimated unfinished · 25 min recorded focus · 0 open tasks without estimates',{exact:true})).toBeVisible();
- await page.getByText(/^Opportunity stages ·/).click();await page.getByLabel('Follow-ups due today or overdue only',{exact:true}).check();await expect(page.getByRole('button',{name:/Prepare project outline.*Follow up/})).toBeVisible();
- await capture(page,info,'daily-tools');await page.getByText(/^Project groups ·/).scrollIntoViewIfNeeded();await capture(page,info,'project-effort');expect(JSON.stringify(remote)).toBe(before);
+ await page.getByText('Today’s workload',{exact:true}).click();const workload=page.getByText('Today’s workload',{exact:true}).locator('xpath=ancestor::details[1]');await expect(workload.locator('summary')).toContainText('60 min estimated');await expect(workload.getByText('Unfinished today',{exact:true}).locator('..')).toContainText('1');await expect(workload.getByText('Without estimates',{exact:true}).locator('..')).toContainText('0');
+ await page.getByText('Project groups',{exact:true}).click();await expect(page.getByText('60 min estimated unfinished · 25 min recorded focus · 0 open tasks without estimates',{exact:true})).toBeVisible();
+ await page.getByText('Opportunity stages',{exact:true}).click();await page.getByLabel('Follow-ups due today or overdue only',{exact:true}).check();await expect(page.getByRole('button',{name:/Prepare project outline.*Follow up/})).toBeVisible();
+ await capture(page,info,'daily-tools');await page.getByText('Project groups',{exact:true}).scrollIntoViewIfNeeded();await capture(page,info,'project-effort');expect(JSON.stringify(remote)).toBe(before);
  await page.getByRole('button',{name:/Prepare project outline.*Follow up/}).click();await expect(page.locator('#task-row-demo-task')).toBeVisible();
 });
 test('focus history search date filters and CSV leave sessions unchanged',async({page},info)=>{
