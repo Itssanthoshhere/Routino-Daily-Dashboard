@@ -339,3 +339,7 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .audit-date-tools > summary::-webkit-details-marker { display: none; }
 .audit-date-tools > summary:focus { outline: none; }
 .audit-date-tools > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+.today-queue > summary::-webkit-details-marker { display: none; }
+.today-queue > summary:focus { outline: none; }
+.today-queue > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
