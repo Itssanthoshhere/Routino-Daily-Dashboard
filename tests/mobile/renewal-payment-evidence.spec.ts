@@ -80,3 +80,18 @@ test("Airtel import previews without writes and receipt search keeps explicit re
  expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('Airtel plan cards preserve validity dates benefits and edit cancellation',async({page},info)=>{
+ await page.clock.setFixedTime(new Date('2026-12-08T12:00:00+05:30'));
+ await page.evaluate(key=>{const value=JSON.parse(localStorage.getItem(key)!);value.data.airtel.plan={id:'synthetic-plan',provider:'Airtel',amount:499,paymentDate:'2026-11-24',startDate:'2026-11-25',endDate:'2026-12-22',validityDays:28,dataPerDayGB:2,calls:'Unlimited',smsPerDay:100,unlimited5G:true,benefits:[{name:'Example Stream',planName:'Basic',using:true},{name:'Example Music',planName:'Premium',using:false}]};localStorage.setItem(key,JSON.stringify(value));},cacheKey);
+ await page.goto('/dashboard?tab=trackers&sub=airtel');
+ const current=page.locator('#airtel-current-plan'),benefits=page.getByRole('region',{name:'Plan allowance and included benefits',exact:true});
+ await expect(current).toContainText('15 days including today');await expect(current).toContainText('24 Nov 2026');await expect(current).toContainText('25 Nov 2026');await expect(current).toContainText('22 Dec 2026');
+ await expect(benefits).toContainText('Using · included');await expect(benefits).toContainText('Available · usage not confirmed');await expect(benefits).toContainText('2 GB/day');
+ const before=await page.evaluate(key=>localStorage.getItem(key),cacheKey);
+ if(info.project.name==='desktop'){await current.screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-airtel-current-plan-redesign.png'});await benefits.screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-airtel-benefits-redesign.png'});}
+ await current.getByRole('button',{name:'Edit plan',exact:true}).click();const form=page.locator('form').filter({has:page.getByRole('heading',{name:'Recharge plan',exact:true})});await expect(form.getByLabel('Validity starts',{exact:true})).toHaveValue('2026-11-25');await form.getByRole('button',{name:'Cancel',exact:true}).click();
+ expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

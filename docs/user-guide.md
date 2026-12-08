@@ -568,6 +568,8 @@ Private PDFs and images support in-app **Preview**. PDFs render locally with an 
 
 The dedicated tracker separates main plans from data top-ups and keeps payment dates distinct from activation/validity dates. Saved plans can include allowances and benefits you actually use. Included subscriptions link to the recharge payment; one-time upgrades remain separate from recurring charges. Failed attempts and other-number transactions are excluded from spending totals.
 
+The saved Airtel plan card separates remaining validity, plan start/end and payment date. Allowance chips and included-benefit tiles retain the distinction between confirmed use and available benefits. **Edit plan** opens the existing editor.
+
 **Import Airtel transactions** previews pasted history or CSV/JSON before saving selected successful payments. Enter your number to exclude others. Duplicates, previously removed imports, failed payments, and unsupported statuses are excluded. Choose main plan or data top-up for each payment; importing history does not replace the current plan.
 
 The Airtel import panel groups preparation and preview, with **Supported fields & formats** available on demand. Gmail receipt panels group service/date filters and keep original-message review and explicit payment confirmation. Opening either panel does not import a payment.
