@@ -27,7 +27,7 @@ export async function recheckFocus(email: string, start: Date, end: Date, timeZo
       outlook.accessToken=refreshed.access_token;outlook.refreshToken=refreshed.refresh_token || outlook.refreshToken;outlook.expiresAt=Date.now()+refreshed.expires_in*1000;
       await saveOutlookAccount(email,outlook);
     }
-    events.push(...await fetchOutlookEvents(outlook.accessToken));
+    events.push(...await fetchOutlookEvents(outlook.accessToken, {start:queryStart.toISOString(),end:queryEnd.toISOString()}));
   }
   return !hasFocusConflict(bufferedFocusEvents(events,preferences),start,end,timeZone);
 }
