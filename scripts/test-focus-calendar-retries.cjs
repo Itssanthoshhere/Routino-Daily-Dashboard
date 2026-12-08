@@ -9,7 +9,7 @@ const googleFetch=async(url,init)=>{
  }
  const id=url.split('/').pop(),event=events.get(id);return Response.json(event||{}, {status:event?200:404});
 };
-const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('app/api/calendar/focus/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(name=>name==='next/server'?{NextResponse:Response}:name==='@/lib/auth'?{auth:async()=>({user:{email}})}:name==='@/lib/google'?{googleFetch}:name==='@/lib/recheckFocus'?{recheckFocus:async()=>{rechecks++;return true;}}:name==='@/lib/reminderTiming'?{focusStartAllowed:()=>true}:require(name),m,m.exports);
+const m={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('app/api/calendar/focus/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(name=>name==='next/server'?{NextResponse:Response}:name==='@/lib/db'?{getUserWorkspace:async()=>null}:name==='@/lib/auth'?{auth:async()=>({user:{email}})}:name==='@/lib/google'?{googleFetch}:name==='@/lib/recheckFocus'?{recheckFocus:async()=>{rechecks++;return true;}}:name==='@/lib/reminderTiming'?{focusStartAllowed:()=>true}:require(name),m,m.exports);
 const body={idempotencyKey:'task:example:slot',title:'Example',start:new Date(Date.now()+3600000).toISOString(),end:new Date(Date.now()+7200000).toISOString(),requireFree:true,timeZone:'Asia/Kolkata'};
 const call=(overrides={})=>m.exports.POST(new Request('http://localhost/api/calendar/focus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,...overrides})}));
 (async()=>{

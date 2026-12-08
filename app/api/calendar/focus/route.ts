@@ -1,3 +1,4 @@
+import { getUserWorkspace } from "@/lib/db";
 import { createHash } from "node:crypto";
 import { recheckFocus } from "@/lib/recheckFocus";
 import { NextResponse } from "next/server";
@@ -6,13 +7,22 @@ import { googleFetch } from "@/lib/google";
 import { focusStartAllowed } from "@/lib/reminderTiming";
 
 async function update(request: Request, deleted: boolean) {
-  if (!(await auth())?.user) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  const email = (await auth())?.user?.email;
+  if (!email) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
   try {
     const body = await request.json();
     if (typeof body.id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(body.id)) return NextResponse.json({ error: "Invalid event" }, { status: 400 });
     const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(body.id)}`;
     const existing = await googleFetch(url); const event = await existing.json();
-    if (!existing.ok || !event.summary?.startsWith("Focus: ")) return NextResponse.json({ error: "Focus event not found" }, { status: 404 });
+    if (!existing.ok || event.status === "cancelled") return NextResponse.json({ error: "Focus event not found" }, { status: 404 });
+    const properties = event.extendedProperties?.private;
+    const marked = properties?.routinoKind === "focus" ||
+      (properties?.routinoFocusRequest === body.id && /^routinofocus[a-f0-9]{64}$/.test(body.id));
+    // Older Routino bookings predate private Google markers. Preserve their controls
+    // only when this account's saved workspace independently records that event.
+    const legacy = !marked && event.summary?.startsWith("Focus: ") &&
+      (await getUserWorkspace(email))?.customEvents?.some(saved => saved.id === body.id && saved.source === "google" && saved.isCustom !== true && saved.summary?.startsWith("Focus: "));
+    if (!marked && !legacy) return NextResponse.json({ error: "This event is not a verified Routino focus session. Manage it in Google Calendar." }, { status: 404 });
     if (body.expectedStart && (new Date(event.start?.dateTime).getTime() !== new Date(body.expectedStart).getTime() || new Date(event.end?.dateTime).getTime() !== new Date(body.expectedEnd).getTime())) return NextResponse.json({ error: "Session changed since that action; undo skipped." }, { status: 409 });
     const start = new Date(body.start); const end = new Date(body.end);
     if (!deleted && (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start)) return NextResponse.json({ error: "Invalid time range" }, { status: 400 });
@@ -54,7 +64,7 @@ export async function POST(request: Request) {
     }
     const response = await googleFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, extendedProperties: { private: { routinoFocusRequest: id } }, summary: `Focus: ${body.title.trim()}`, description: typeof body.description === "string" ? body.description.slice(0, 8000) : "Scheduled from Routino", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() }, colorId: "10" }),
+      body: JSON.stringify({ id, extendedProperties: { private: { routinoKind: "focus", routinoFocusRequest: id } }, summary: `Focus: ${body.title.trim()}`, description: typeof body.description === "string" ? body.description.slice(0, 8000) : "Scheduled from Routino", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() }, colorId: "10" }),
     });
     if (response.status === 409) {
       const retry = await googleFetch(`${base}/${id}`);
