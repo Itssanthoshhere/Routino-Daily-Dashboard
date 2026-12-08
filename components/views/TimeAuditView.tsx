@@ -1,4 +1,6 @@
 "use client";
+import {AuditDateTools} from "@/components/AuditDateTools";
+import {auditPeriodBounds,type AuditPeriod} from "@/lib/auditPeriods";
 import { MonthlyAuditInsights } from "@/components/MonthlyAuditInsights";
 import { useCalendarHistory } from "@/hooks/useCalendarHistory";
 import { CalendarHistoryStatus } from "@/components/CalendarHistoryStatus";
@@ -62,6 +64,7 @@ type TimeAuditViewProps = {
 };
 
 type DateFilterPreset =
+  | "custom"
   | "insightMonth"
   | "today"
   | "yesterday"
@@ -82,6 +85,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   const [isCategoriesLoaded, setIsCategoriesLoaded] = useState(false);
 
   // Filters state
+  const [customPeriod,setCustomPeriod]=useState<AuditPeriod>({from:"",to:""});
   const [insightMonth, setInsightMonth] = useState("");
   const [datePreset, setDatePreset] = useState<DateFilterPreset>("7days");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
@@ -187,6 +191,9 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     end.setHours(23, 59, 59, 999);
 
     switch (datePreset) {
+      case "custom": {
+        const bounds=auditPeriodBounds(customPeriod);start.setTime(bounds.start.getTime());end.setTime(bounds.end.getTime()-1);break;
+      }
       case "insightMonth": {
         const [year,month] = insightMonth.split('-').map(Number);
         start.setTime(new Date(year,month-1,1).getTime());
@@ -225,7 +232,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     }
 
     return { start, end };
-  }, [datePreset, insightMonth]);
+  }, [datePreset, insightMonth, customPeriod]);
 
   // Process & filter all events
   const auditedEvents = useMemo(() => {
@@ -237,10 +244,10 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
 
       // Filter by date range
       if (
-        (datePreset === "insightMonth" ? audited.end > dateRangeBounds.start : audited.start >= dateRangeBounds.start) &&
+        ((datePreset === "insightMonth" || datePreset === "custom") ? audited.end > dateRangeBounds.start : audited.start >= dateRangeBounds.start) &&
         audited.start <= dateRangeBounds.end
       ) {
-        if (datePreset === "insightMonth") {
+        if (datePreset === "insightMonth" || datePreset === "custom") {
           const durationMinutes = Math.round((Math.min(audited.end.getTime(),dateRangeBounds.end.getTime()+1,Date.now())-Math.max(audited.start.getTime(),dateRangeBounds.start.getTime()))/60000);
           if(durationMinutes>0) processed.push({...audited,durationMinutes});
         } else processed.push(audited);
@@ -385,6 +392,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   // Days in range for daily average
   const daysInRange = useMemo(() => {
     switch (datePreset) {
+      case "custom": return auditPeriodBounds(customPeriod).days;
       case "today":
       case "yesterday":
         return 1;
@@ -401,7 +409,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
         return auditedEvents.length ? Math.max(1, Math.ceil((Math.min(Date.now(), bounds.last) - bounds.first) / 86400000) + 1) : 1;
       }
     }
-  }, [datePreset, auditedEvents]);
+  }, [datePreset, auditedEvents, customPeriod]);
 
   const dailyAverageMinutes = Math.round(categoryStats.totalMinutes / daysInRange);
 
@@ -409,6 +417,8 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume} onRetry={archive.retry}/>
       <MonthlyAuditInsights events={auditSourceEvents} categories={categories} partial={!archive.coverage?.complete} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
+      <AuditDateTools events={auditSourceEvents} categories={categories} partial={!archive.coverage?.complete||archive.events.length<(archive.coverage?.count||0)} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
+      {datePreset === "custom" && <p role="status" className="text-xs text-muted">Custom range: {customPeriod.from} – {customPeriod.to}. Elapsed durations are counted only within this range.</p>}
       {datePreset === "insightMonth" && <p role="status" className="text-xs text-muted">Showing events overlapping {insightMonth}, with duration counted only within this month through now. Choose another date preset to leave this view.</p>}
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
       {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">

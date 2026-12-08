@@ -15,6 +15,7 @@ import {changeSavedLinkReminders} from '@/lib/savedLinkReminders';
 import { updateNoteWithVersion } from '@/lib/noteVersions';
 import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
+import {UserGuideLink} from "@/components/UserGuideLink";
 import { WhatsNew } from "@/components/WhatsNew";
 import { nextTimeAuditPreference, validTimeAuditCategories, type TimeAuditPreference } from "@/lib/timeAuditPreferences";
 import { withManualTrackers, isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
@@ -2271,6 +2272,7 @@ export default function Home() {
               </span>
               <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">?</kbd>
             </button>
+            <UserGuideLink/>
           </nav>
           <div className="mt-4 xl:mt-6">
             <p className="px-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[#a2aaa2]">Connected apps</p>
@@ -2466,6 +2468,7 @@ export default function Home() {
           {/* ─── CONDITIONAL VIEWS BASED ON ACTIVE NAV ─── */}
           {activeNav === "Finance" ? (<FinanceView onReadStatus={reportFinanceRead} account={verifiedWorkspaceAccount} onSearchIndex={receiveFinanceIndex} holdingRequest={financeHoldingRequest} onHoldingOpened={consumeFinanceHolding}/>) : activeNav === "Calendar" ? (
             <CalendarView
+              expectedSources={[...(liveData?.connected?["Google Calendar"]:[]),...(outlookData.connected?["Outlook Calendar"]:[])]}
               coverage={[liveData?.calendarCoverage,outlookData.calendarCoverage].filter((value):value is import("@/components/CalendarCoverage").CalendarCoverageInfo=>!!value)}
               account={verifiedWorkspaceAccount}
               onColorized={() => { void fetchDashboard(false, false, true); }}
