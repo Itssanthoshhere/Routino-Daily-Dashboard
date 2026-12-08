@@ -343,3 +343,7 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .today-queue > summary::-webkit-details-marker { display: none; }
 .today-queue > summary:focus { outline: none; }
 .today-queue > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+.calendar-coverage > summary::-webkit-details-marker { display: none; }
+.calendar-coverage > summary:focus { outline: none; }
+.calendar-coverage > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
