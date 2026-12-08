@@ -57,3 +57,25 @@ test('manual outing persists, edits overnight and exports only after confirmatio
  expect(JSON.stringify({tasks:remote.tasks,notes:remote.notes,quickLinks:remote.quickLinks})).toBe(before);
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('long outing history scrolls inside the redesigned dialog without changing records',async({page},info)=>{
+ const {remote,getExports}=await setup(page);
+ remote.workspacePreferences=Array.from({length:12},(_,i)=>({id:`away:demo-${i}`,kind:'away-session',label:i===0?'Evening walk':'Coffee and errands '+i,departureAt:new Date(Date.parse('2026-12-02T10:00:00Z')-i*86400000).toISOString(),returnedAt:new Date(Date.parse('2026-12-02T10:44:00Z')-i*86400000).toISOString()}));
+ await page.reload();await expect(page.locator('header').getByRole('button',{name:'Leaving',exact:true})).toBeEnabled();
+ const before=JSON.stringify(remote.workspacePreferences);
+ await page.locator('header').getByRole('button',{name:'Time away',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Time away',exact:true});await expect(dialog).toBeVisible();
+ await expect(dialog.getByRole('button',{name:'Time away',exact:true})).toHaveCount(0);
+ await expect(dialog.getByText('12 outings · Newest first')).toBeVisible();
+ const body=dialog.locator('.overflow-y-auto');expect(await body.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ await body.evaluate(el=>el.scrollTop=el.scrollHeight);
+ await expect(dialog.getByRole('heading',{name:'Time away',exact:true})).toBeInViewport();
+ await expect(dialog.locator('footer')).toBeInViewport();
+ await dialog.getByRole('button',{name:'Edit Coffee and errands 11',exact:true}).click();
+ await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ await body.evaluate(el=>el.scrollTop=0);
+ if(['desktop','iphone-15-safari'].includes(info.project.name))await dialog.screenshot({path:`${tmpdir()}/routino-time-away-redesign-${info.project.name}.png`});
+ expect(JSON.stringify(remote.workspacePreferences)).toBe(before);expect(getExports()).toBe(0);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

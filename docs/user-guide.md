@@ -413,7 +413,7 @@ Returning to Time Audit can reuse its account-scoped in-memory archive. Unchange
 
 ### Manual time away
 
-Use **Leaving** in the workspace header or Quick Capture when heading out, then **I’m back** on return. **Time away** opens account-synced history and lets you add an optional label or correct departure/return dates and times, including overnight outings. You can also find history under **Time Audit → Review outings**. Outings stay separate from calendar totals. **Add to calendar → Confirm calendar export** creates one Google primary-calendar copy after account sync; retries reuse the same event. Later outing edits stay local to the record: use **View calendar copy** to correct Google separately. No location access or extra OAuth scopes are used. Offline captures use the existing pending-save queue.
+Use **Leaving** in the workspace header or Quick Capture when heading out, then **I’m back** on return. **Time away** opens account-synced history and lets you add an optional label or correct departure/return dates and times, including overnight outings. You can also find history under **Time Audit → Review outings**. The dialog keeps its heading and privacy note visible while dated outing cards scroll; duration badges and exact departure/return times make longer histories easier to scan. Outings stay separate from calendar totals. **Add to calendar → Confirm calendar export** creates one Google primary-calendar copy after account sync; retries reuse the same event. Later outing edits stay local to the record: use **View calendar copy** to correct Google separately. No location access or extra OAuth scopes are used. Offline captures use the existing pending-save queue.
 
 ### Custom date ranges and comparisons
 
