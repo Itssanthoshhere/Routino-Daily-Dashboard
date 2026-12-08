@@ -17,10 +17,16 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Subscription Manager", exact: true })).toBeVisible();
 });
 
-test("renewal choices preserve payments and unrelated plans across reload", async ({ page }) => {
+test("renewal choices preserve payments and unrelated plans across reload", async ({ page },info) => {
   const card = page.getByRole("region", { name: "Renewal decision for Synthetic Music", exact: true });
   await expect(card.getByText("Recent recorded payments", { exact: true })).toBeVisible();
+  const article=page.locator('#subscription-rate-example');const edit=article.getByRole('button',{name:'Edit Synthetic Music',exact:true});
+  const editBox=await edit.boundingBox(),reviewBox=await card.boundingBox();expect(editBox!.y+editBox!.height).toBeLessThanOrEqual(reviewBox!.y+1);
+  if(['desktop','iphone-15-safari'].includes(info.project.name))await article.screenshot({style:'header,header *{visibility:hidden!important}',path:`/private/tmp/routino-subscription-card-${info.project.name}.png`});
   await expect(card.getByText("This choice was recorded for 2026-11-23.", { exact: false })).toBeVisible();
+  const support=article.locator('.subscription-support');const documents=support.locator(':scope > details').filter({hasText:'Bills, invoices & documents'});
+  await documents.locator(':scope > summary').focus();await page.keyboard.press('Enter');await expect(documents.getByText('Upload bill or document',{exact:true})).toBeVisible();await page.keyboard.press('Enter');
+  if(info.project.name==='desktop')await support.screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-subscription-support.png'});
   const before = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).data.subscriptions, cacheKey);
   await card.getByRole("button", { name: "Cancel before renewal", exact: true }).click();
   await expect(card.getByRole("button", { name: "Cancel before renewal", exact: true })).toHaveAttribute("aria-pressed", "true");

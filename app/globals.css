@@ -355,3 +355,28 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .subscription-tool > summary::-webkit-details-marker { display: none; }
 .subscription-tool > summary:focus { outline: none; }
 .subscription-tool > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+/* Keep supporting subscription records consistent without changing their controls. */
+.subscription-support > details {
+  width: 100%; max-width: none; margin-top: 8px;
+  border: 1px solid var(--line, #e2e5e1); border-radius: 12px;
+  padding: 0 12px; background: white; font-size: 12px;
+}
+.subscription-support > details[open] { padding-bottom: 12px; }
+.subscription-support > details > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  padding: 10px 0; list-style: none; cursor: pointer;
+  font-size: 11px; line-height: 1.5; font-weight: 600; color: var(--ink, #17202f);
+  border-radius: 8px;
+}
+.subscription-support > details > summary::-webkit-details-marker { display: none; }
+.subscription-support > details > summary::before {
+  content: ''; width: 6px; height: 6px; flex-shrink: 0;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); opacity: .6; margin-inline: 2px 4px;
+}
+.subscription-support > details[open] > summary::before { transform: rotate(45deg); }
+.subscription-support > details > summary:hover { color: var(--brand-red); }
+.subscription-support > details > summary:focus { outline: none; }
+.subscription-support > details > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.subscription-support > p { max-width: none; font-size: 11px; line-height: 1.6; }
