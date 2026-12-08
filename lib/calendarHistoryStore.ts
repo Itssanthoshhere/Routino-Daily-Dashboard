@@ -182,3 +182,14 @@ export async function historyCredential(email: string) {
     await database()`SELECT credential FROM routino_calendar_accounts WHERE email=${email}`;
   return row?.credential as string | undefined;
 }
+
+/** Content fingerprint excludes sync checkpoints, so empty provider checks stay cheap to transfer. */
+export async function calendarHistoryVersion(email: string): Promise<string> {
+  try {
+    const [row] = await database()`SELECT md5(coalesce((SELECT string_agg(md5(jsonb_build_array(e.calendar_id,e.event_id,e.payload)::text),'' ORDER BY e.calendar_id,e.event_id) FROM routino_calendar_events e JOIN routino_calendar_sources s USING(email,calendar_id) WHERE e.email=${email} AND s.active),'') || coalesce((SELECT string_agg(jsonb_build_array(s.calendar_id,s.name,s.active,s.complete,s.error)::text,'' ORDER BY s.calendar_id) FROM routino_calendar_sources s WHERE s.email=${email}),'') || coalesce((SELECT catalog_complete::text FROM routino_calendar_accounts WHERE email=${email}),'not-enrolled')) AS version`;
+    return row.version;
+  } catch (error) {
+    if ((error as {code?:string}).code === '42P01') return 'not-enrolled';
+    throw error;
+  }
+}

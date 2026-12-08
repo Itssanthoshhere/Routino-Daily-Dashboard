@@ -21,7 +21,11 @@ type Archive = {
   events: DashboardEvent[];
   coverage: HistoryCoverage | null;
   nextCursor: string | null;
+  version?: string;
+  unchanged?: boolean;
 };
+let memoryArchive: { account: string; data: Archive } | null = null;
+
 export function useCalendarHistory(account: string | null, connected: boolean) {
   const [events, setEvents] = useState<DashboardEvent[]>([]),
     [coverage, setCoverage] = useState<HistoryCoverage | null>(null),
@@ -35,8 +39,10 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
     let active = true,
       running = false,
       hasSnapshot = false,
+      snapshot: Archive | null = memoryArchive?.account === account ? memoryArchive.data : null,
       timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
+    if (memoryArchive?.account !== account || !connected) memoryArchive = null;
     setEvents([]);
     setCoverage(null);
     setEnrolled(false);
@@ -46,6 +52,9 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
     if (!account || !connected) {
       setLoaded(true);
       return;
+    }
+    if (snapshot) {
+      setEvents(snapshot.events);setCoverage(snapshot.coverage);setEnrolled(snapshot.enrolled);setLoaded(true);hasSnapshot=true;
     }
     const request = async (url: string, init?: RequestInit) => {
       const response = await fetch(url, {
@@ -62,8 +71,9 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
       return data;
     };
     const read = async (first?: Archive) => {
-      let data: Archive = first || (await request("/api/calendar/history")),
-        all = [...data.events];
+      let data: Archive = first || (await request("/api/calendar/history" + (snapshot?.version ? "?knownVersion=" + encodeURIComponent(snapshot.version) : "")));
+      if (data.unchanged && snapshot) return snapshot;
+      const all = [...data.events];
       const initial = data;
       const deadline = Date.now() + 60000;
       const publish = () => {
@@ -94,7 +104,9 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
       setEnrolled(initial.enrolled);
       setLoaded(true);
       hasSnapshot = true;
-      return {...data,coverage:initial.coverage,enrolled:initial.enrolled};
+      snapshot = { ...initial, events: Array.from(new Map(all.map(event => [event.id,event])).values()), nextCursor:null };
+      memoryArchive = {account:account!,data:snapshot};
+      return snapshot;
     };
     const run = async (start = false) => {
       if (!active || running) return;
@@ -108,14 +120,14 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: start ? "start" : "continue" }),
+            body: JSON.stringify({ action: start ? "start" : "continue", knownVersion:snapshot?.version }),
           },
         );
-        await read(data);
+        const refreshed = await read(data);
         if (active)
           timer = setTimeout(
             () => void run(),
-            data.worked && !data.coverage?.complete ? 500 : 300000,
+            data.worked && !refreshed?.coverage?.complete ? 500 : 300000,
           );
       } catch (err) {
         if (active) {

@@ -1,4 +1,5 @@
 "use client";
+import { MonthlyAuditInsights } from "@/components/MonthlyAuditInsights";
 import { useCalendarHistory } from "@/hooks/useCalendarHistory";
 import { CalendarHistoryStatus } from "@/components/CalendarHistoryStatus";
 import { TimeAwayHistory } from "@/components/TimeAway";
@@ -61,6 +62,7 @@ type TimeAuditViewProps = {
 };
 
 type DateFilterPreset =
+  | "insightMonth"
   | "today"
   | "yesterday"
   | "7days"
@@ -80,6 +82,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   const [isCategoriesLoaded, setIsCategoriesLoaded] = useState(false);
 
   // Filters state
+  const [insightMonth, setInsightMonth] = useState("");
   const [datePreset, setDatePreset] = useState<DateFilterPreset>("7days");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -184,6 +187,12 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     end.setHours(23, 59, 59, 999);
 
     switch (datePreset) {
+      case "insightMonth": {
+        const [year,month] = insightMonth.split('-').map(Number);
+        start.setTime(new Date(year,month-1,1).getTime());
+        end.setTime(new Date(year,month,1).getTime()-1);
+        break;
+      }
       case "today":
         start.setHours(0, 0, 0, 0);
         break;
@@ -216,7 +225,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     }
 
     return { start, end };
-  }, [datePreset]);
+  }, [datePreset, insightMonth]);
 
   // Process & filter all events
   const auditedEvents = useMemo(() => {
@@ -228,16 +237,19 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
 
       // Filter by date range
       if (
-        audited.start >= dateRangeBounds.start &&
+        (datePreset === "insightMonth" ? audited.end > dateRangeBounds.start : audited.start >= dateRangeBounds.start) &&
         audited.start <= dateRangeBounds.end
       ) {
-        processed.push(audited);
+        if (datePreset === "insightMonth") {
+          const durationMinutes = Math.round((Math.min(audited.end.getTime(),dateRangeBounds.end.getTime()+1,Date.now())-Math.max(audited.start.getTime(),dateRangeBounds.start.getTime()))/60000);
+          if(durationMinutes>0) processed.push({...audited,durationMinutes});
+        } else processed.push(audited);
       }
     }
 
     // Sort by start date desc
     return processed.sort((a, b) => b.start.getTime() - a.start.getTime());
-  }, [auditSourceEvents, categories, dateRangeBounds]);
+  }, [auditSourceEvents, categories, dateRangeBounds, datePreset]);
 
   // Category stats aggregation
   const categoryStats = useMemo(() => {
@@ -396,6 +408,8 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   return (
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume} onRetry={archive.retry}/>
+      <MonthlyAuditInsights events={auditSourceEvents} categories={categories} partial={!archive.coverage?.complete} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
+      {datePreset === "insightMonth" && <p role="status" className="text-xs text-muted">Showing events overlapping {insightMonth}, with duration counted only within this month through now. Choose another date preset to leave this view.</p>}
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
       {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">
         <p role="status" className="text-sm text-ink">{categorySaveStatus === "conflict" ? "Changes kept locally. Resolve the sync conflict in Sync Center." : categorySaveStatus === "pending" ? "Changes saved on this device. Account sync pending." : categorySaveStatus === "saving" ? "Changes saved on this device. Syncing to your account…" : ruleSaveNotice === "restored" ? "Previous rules restored." : "Changes saved."}</p>

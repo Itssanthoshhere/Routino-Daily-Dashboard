@@ -94,7 +94,8 @@ export function OverviewLayout({ widgets }: {
     const [editing, setEditing] = useState(false);
     const span = (id: OverviewWidgetId) => { const style = overviewWidgets.find(w => w.id === id)?.span; return style === 'summary' ? 'col-span-12 sm:col-span-6 lg:col-span-3' : style === 'full' ? 'col-span-12' : style === 'wide' ? 'col-span-12 lg:col-span-6 xl:col-span-7' : style === 'narrow' ? 'col-span-12 lg:col-span-6 xl:col-span-5' : 'col-span-12 lg:col-span-6'; };
     return <>
-    <div className="mb-4 flex justify-end">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <p className="text-xs text-muted">{order.filter(id=>!preference?.hidden.includes(id)).length} of {order.length} cards shown · Customise visibility and order</p>
     <button type="button" className={action + ' inline-flex items-center gap-2'} aria-expanded={editing} onClick={() => setEditing(!editing)}>
     <Settings2 size={14}/>{editing ? 'Close customisation' : 'Customise Overview'}</button>
     </div>{editing && <section className="mb-4 rounded-2xl border border-line bg-white p-4">

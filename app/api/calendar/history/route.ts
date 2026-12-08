@@ -3,6 +3,7 @@ import { googleFetch, googleHistoryRefreshToken } from "@/lib/google";
 import { syncHistoryPage } from "@/lib/calendarHistory";
 import {
   calendarHistoryPage,
+  calendarHistoryVersion,
   calendarHistoryStore,
   enrollCalendarHistory,
   setupCalendarHistory,
@@ -24,7 +25,11 @@ export async function GET(request: Request) {
   if (cursor && cursor.length > 8192)
     return json({ error: "Invalid cursor." }, 400);
   try {
-    return json(await calendarHistoryPage(email, cursor));
+    if (cursor) return json(await calendarHistoryPage(email, cursor));
+    const version = await calendarHistoryVersion(email);
+    if (new URL(request.url).searchParams.get("knownVersion") === version)
+      return json({ unchanged: true, version });
+    return json({ ...(await calendarHistoryPage(email)), version });
   } catch {
     return json(
       {
@@ -73,7 +78,9 @@ export async function POST(request: Request) {
       worked = worked || step.worked;
       if (!step.worked) break;
     }
-    return json({ worked, pages, ...(await calendarHistoryPage(email)) });
+    const version = await calendarHistoryVersion(email);
+    if (body.knownVersion === version) return json({ worked, pages, unchanged: true, version });
+    return json({ worked, pages, ...(await calendarHistoryPage(email)), version });
   } catch {
     return json(
       {
