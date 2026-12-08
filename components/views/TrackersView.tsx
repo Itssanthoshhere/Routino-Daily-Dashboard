@@ -975,20 +975,11 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
 
   // Investment allocation metrics & sponsor status breakdown
   const investmentSplit = useMemo(() => {
-    const grand = data.investments?.grandTotal || 2276000;
-    const uni = data.investments?.universityTotal || 2164500;
-    const school = data.investments?.schoolTotal || 112500;
-    const uniPct = Number(((uni / grand) * 100).toFixed(1));
-    const schoolPct = Number(((school / grand) * 100).toFixed(1));
-
-    const totalContrib = (data.investments?.contributors || []).reduce((acc, c) => acc + (c.amount || 0), 0);
-    const paidContrib = (data.investments?.contributors || [])
-      .filter((c) => c.status === "Paid")
-      .reduce((acc, c) => acc + (c.amount || 0), 0);
-    const pendingContrib = (data.investments?.contributors || [])
-      .filter((c) => c.status === "Pending")
-      .reduce((acc, c) => acc + (c.amount || 0), 0);
-    const paidPct = totalContrib > 0 ? Number(((paidContrib / totalContrib) * 100).toFixed(1)) : 100;
+    const grand = data.investments?.grandTotal ?? 0;
+    const uni = data.investments?.universityTotal ?? 0;
+    const school = data.investments?.schoolTotal ?? 0;
+    const uniPct = Number((grand>0?(uni / grand) * 100:0).toFixed(1));
+    const schoolPct = Number((grand>0?(school / grand) * 100:0).toFixed(1));
 
     return {
       grand,
@@ -996,10 +987,6 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
       school,
       uniPct,
       schoolPct,
-      totalContrib,
-      paidContrib,
-      pendingContrib,
-      paidPct,
     };
   }, [data.investments]);
 
@@ -1701,6 +1688,8 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
       ═══════════════════════════════════════════════════════════ */}
       {activeTab === "investments" && (
         <div className="space-y-6">
+          {!!data.investments.issues?.length&&<section role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950"><h3 className="font-semibold">Investment journal · source notes</h3><ul className="mt-2 list-disc space-y-1 pl-4">{data.investments.issues.map(issue=><li key={issue}>{issue}</li>)}</ul></section>}
+          {!!data.investments.calculations?.length&&<section aria-label="Calculations from the sheet" className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5"><h3 className="text-sm font-semibold">Calculations from the sheet</h3><p className="mt-1 text-xs leading-relaxed text-muted">Source explanations as written in the journal. These are not added again to totals. University explanation figures can differ from the updated fee table; check the source notes above.</p><div className="mt-4 grid items-start gap-3 md:grid-cols-2">{data.investments.calculations.map((section,index)=><details key={`${index}:${section.title}`} className="rounded-xl border border-line bg-stone-50/50 px-3"><summary className="min-h-11 cursor-pointer py-3 text-xs font-semibold text-ink">{section.title}</summary><ul className="max-h-72 space-y-2 overflow-y-auto pb-3">{section.lines.map((line,i)=><li key={i} className="break-words rounded-lg border border-line bg-white p-3 text-xs leading-relaxed text-ink">{line}</li>)}</ul></details>)}</div></section>}
           {/* Top KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-line bg-white p-4 shadow-card">
@@ -1809,6 +1798,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
             </div>
           </div>
 
+          {!!data.investments.schoolYears?.length&&<details className="rounded-2xl border border-line bg-white p-4 text-xs"><summary className="min-h-11 cursor-pointer py-3 font-semibold">School year-by-year details · {data.investments.schoolYears.length} years</summary><div className="max-h-80 overflow-auto"><table className="w-full text-left"><caption className="sr-only">Recorded school fees</caption><thead><tr><th className="p-2">Year</th><th className="p-2">Grade</th><th className="p-2">Annual expense</th><th className="p-2">Phase cumulative</th></tr></thead><tbody>{data.investments.schoolYears.map(row=><tr key={row.year} className="border-t border-line"><td className="p-2 whitespace-nowrap">{row.year}</td><td className="p-2">{row.grade}</td><td className="p-2">₹{row.annualExpense.toLocaleString('en-IN')}</td><td className="p-2">₹{row.cumulativeExpense.toLocaleString('en-IN')}</td></tr>)}</tbody></table></div></details>}
           {/* University Year-by-Year Table */}
           <div className="rounded-2xl border border-line bg-white shadow-card overflow-hidden">
             <div className="p-4 border-b border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#fbfcf8]">
@@ -1870,88 +1860,14 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                     <td colSpan={2} className="py-2.5 px-4 text-ink">Other Mandatory Charges</td>
                     <td colSpan={5} className="py-2.5 px-4 text-muted text-[11px]">One-time deposit (₹{(data.investments.depositFee ?? 0).toLocaleString("en-IN")}) + other fees (₹{(data.investments.alumniFee ?? 0).toLocaleString("en-IN")})</td>
                     <td className="py-2.5 px-4 text-right text-forest">₹{((data.investments.depositFee ?? 0) + (data.investments.alumniFee ?? 0)).toLocaleString("en-IN")}</td>
-                    <td className="py-2.5 px-4 text-right text-forest">₹{data.investments.grandTotal.toLocaleString("en-IN")}</td>
+                    <td className="py-2.5 px-4 text-right text-forest">₹{(data.investments.detailedUniversityTotal??data.investments.universityTotal).toLocaleString("en-IN")}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* Contributors & Semester Funding */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-card space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/60 pb-3">
-              <div>
-                <h3 className="text-[14px] font-bold text-ink">Family & Supporter Contributions</h3>
-                <p className="text-[11px] text-muted">Education funding support recorded for 6th Semester (₹{investmentSplit.totalContrib.toLocaleString("en-IN")} Total)</p>
-              </div>
-              <span className="rounded-xl bg-[#ecfdf5] border border-[#a7f3d0] px-3 py-1 text-[11px] font-bold text-[#047857]">
-                {investmentSplit.paidPct}% Fund Received
-              </span>
-            </div>
 
-            {/* Funding Progress Bar */}
-            <div className="p-3.5 rounded-xl border border-line/70 bg-[#fafbf7] space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11.5px]">
-                <span className="font-semibold text-ink">
-                  Funding Status: <span className="text-[#059669] font-bold">₹{investmentSplit.paidContrib.toLocaleString("en-IN")} Received</span>
-                  {investmentSplit.pendingContrib > 0 && (
-                    <span className="text-[#b45309] font-bold"> · ₹{investmentSplit.pendingContrib.toLocaleString("en-IN")} Pending</span>
-                  )}
-                </span>
-                <span className="text-muted text-[11px]">
-                  Target Fund: ₹{investmentSplit.totalContrib.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="h-2.5 w-full bg-[#f0f2eb] rounded-full overflow-hidden flex gap-0.5">
-                <div
-                  className="h-full bg-[#10b981] rounded-l-full transition-all duration-500"
-                  style={{ width: `${investmentSplit.paidPct}%` }}
-                  title={`Received: ${investmentSplit.paidPct}%`}
-                />
-                <div
-                  className="h-full bg-[#f59e0b] rounded-r-full transition-all duration-500"
-                  style={{ width: `${100 - investmentSplit.paidPct}%` }}
-                  title={`Pending: ${(100 - investmentSplit.paidPct).toFixed(1)}%`}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {data.investments.contributors.map((c) => {
-                const sharePct = investmentSplit.totalContrib > 0
-                  ? ((c.amount / investmentSplit.totalContrib) * 100).toFixed(1)
-                  : "0";
-                const isPaid = c.status === "Paid";
-                return (
-                  <div key={c.name} className="rounded-xl border border-[#eff1ec] bg-[#fbfcf9] p-3.5 flex flex-col justify-between hover:border-forest/40 transition">
-                    <div>
-                      <div className="flex items-start justify-between gap-1.5">
-                        <div className="min-w-0">
-                          <p className="text-[12.5px] font-bold text-ink truncate">{c.name}</p>
-                          <p className="text-[10px] text-muted mt-0.5">{sharePct}% of fund</p>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shrink-0 ${
-                            isPaid
-                              ? "bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]"
-                              : "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"
-                          }`}
-                        >
-                          {isPaid ? <Check size={10} /> : <Clock size={10} />}
-                          {isPaid ? "Paid" : "Pending"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-3.5 pt-2 border-t border-[#eff1ec] flex items-center justify-between">
-                      <span className="text-[10px] text-muted font-medium">Contributed</span>
-                      <span className="text-[13px] font-extrabold text-forest">₹{c.amount.toLocaleString("en-IN")}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
       )}
 

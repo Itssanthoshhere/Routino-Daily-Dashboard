@@ -1,3 +1,4 @@
+import {parseInvestmentJournal} from '../../lib/investmentJournal';
 import {tmpdir} from 'node:os';
 import {readFile} from 'node:fs/promises';
 import {SEED_TRACKERS_DATA} from '../../lib/trackersSeed';
@@ -58,4 +59,18 @@ test('calendar coverage labels partial provider ranges without changing events',
 });
 test('duplicate expense candidates open the identified row without changing journals',async({page},info)=>{
  const {getTrackerWrites}=await setup(page,'trackers&sub=expenses');await page.getByText('Possible duplicate expenses',{exact:true}).click();await expect(page.getByText(/Nothing is deleted or excluded from totals/)).toBeVisible();await preview(page,info,'duplicates');if(info.project.name==='desktop')await page.locator('.expense-review').filter({hasText:'Possible duplicate expenses'}).screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-expense-duplicates-redesign.png'});await page.getByRole('button',{name:/^Review 2026 Demo journal/}).first().click();await expect(page.getByRole('status').filter({hasText:'Transaction opened from global search'})).toBeVisible();expect(getTrackerWrites()).toBe(0);
+});
+
+
+test('investment journal renders real detail rows and source calculations without supporter funding',async({page},info)=>{
+ await setup(page,'trackers&sub=investments');
+ const row=(...values:(string|number|null)[])=>({c:values.map(v=>v===null?null:{v})});
+ const investments=parseInvestmentJournal([row('For Pre-School'),row('Yearly Expense: ₹100'),row('Total for 1 Year: ₹100 × 1 = ₹100'),row('2010-2011','LKG',100,100),row('One-Time Deposit: ₹20'),row('Alumni Contribution: ₹5'),row('2020-2021','1st year',1000,null,700,100,20,820,820),row('Updated Overall Summary'),row('Pre-School',100),row('University (1st to 4th Year)',900),row('Grand Total (School + University)',1000)]);
+ await page.route('**/api/trackers/sync**',route=>route.fulfill({json:{success:true,data:{...SEED_TRACKERS_DATA,isLive:true,investments}}}));await page.reload();
+ await expect(page.getByText('Investment journal · source notes',{exact:true})).toBeVisible();await expect(page.getByText(/University detail total ₹845 differs/)).toBeVisible();
+ const calculations=page.getByRole('region',{name:'Calculations from the sheet',exact:true});await calculations.getByText('For Pre-School',{exact:true}).click();await expect(calculations.getByText('Total for 1 Year: ₹100 × 1 = ₹100',{exact:true})).toBeVisible();
+ await page.getByText('School year-by-year details · 1 years',{exact:true}).click();await expect(page.getByRole('table',{name:'Recorded school fees',exact:true})).toContainText('LKG');
+ await expect(page.getByText('Family & Supporter Contributions',{exact:true})).toHaveCount(0);await expect(page.getByText('2020-2021',{exact:true})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+ if(info.project.name==='desktop')await calculations.screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-investment-calculations.png'});
 });
