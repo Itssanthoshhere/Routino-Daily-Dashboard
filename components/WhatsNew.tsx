@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Gauge, EyeOff, Smartphone, Sparkles, TrendingUp, X } from "lucide-react";
 import { currentRelease, releaseTimeline, getReleaseHighlights } from "@/lib/releaseNotes";
+import { releaseDetailGroups, releaseDetailSentences, hasReleaseReadingGuide } from "@/lib/releaseDetails";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
 const updateIcons = [EyeOff, TrendingUp, Smartphone, Gauge];
@@ -28,12 +29,27 @@ function highlightMatches(text: string, terms: string[]) {
     : part);
 }
 
+function TimelineDetails({milestone, terms}: {milestone: (typeof releaseTimeline)[number]; terms: string[]}) {
+  const sentences = releaseDetailSentences(milestone.details);
+  const matches = terms.length ? sentences.filter(text => terms.some(term => text.toLowerCase().includes(term))) : [];
+  return <div className="mt-3 space-y-4 rounded-xl border border-line bg-white/70 p-4">
+    {releaseDetailGroups(milestone).map(group => <section key={group.title}>
+      <h5 className="text-xs font-semibold text-ink">{highlightMatches(group.title, terms)}</h5>
+      <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-muted">{group.items.map(item => <li key={item}>{highlightMatches(item, terms)}</li>)}</ul>
+    </section>)}
+    {hasReleaseReadingGuide(milestone.id) && <details open={matches.length ? true : undefined} className="border-t border-line pt-3">
+      <summary className="w-fit cursor-pointer rounded-md text-[11px] font-semibold text-muted hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">Technical notes &amp; full history</summary>
+      <ul className="mt-3 list-disc space-y-2 pl-4 text-[11px] leading-relaxed text-muted">{(matches.length ? matches : sentences).map((sentence,index) => <li key={index}>{highlightMatches(sentence, terms)}</li>)}</ul>
+    </details>}
+  </div>;
+}
+
 export function WhatsNew() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [timelineSearch, setTimelineSearch] = useState("");
   const searchTerms = timelineSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filteredTimeline = releaseTimeline.filter(milestone => {
-    const text = `${milestone.date} ${new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} ${milestone.title} ${milestone.details} ${milestoneUpdates(milestone).map(update => `${update.title} ${update.description}`).join(" ")}`.toLowerCase();
+    const text = `${milestone.date} ${new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} ${milestone.title} ${milestone.details} ${releaseDetailGroups(milestone).map(group => `${group.title} ${group.items.join(" ")}`).join(" ")} ${milestoneUpdates(milestone).map(update => `${update.title} ${update.description}`).join(" ")}`.toLowerCase();
     return searchTerms.every(term => text.includes(term));
   });
   const [hasNewRelease, setHasNewRelease] = useState(false);
@@ -100,9 +116,9 @@ export function WhatsNew() {
           <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f7f2] ${milestone.date === releaseTimeline[releaseTimeline.length - 1].date ? "bg-forest" : "bg-[#c8b6ac]"}`} />
           <time dateTime={milestone.date} className="text-[10px] font-semibold uppercase tracking-wider text-muted">{highlightMatches(new Date(`${milestone.date}T12:00:00Z`).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}), searchTerms)}</time>
           <h4 className="mt-1 text-sm font-bold text-ink">{highlightMatches(milestone.title, searchTerms)}</h4>
-          {milestone.details.length > 380 && !searchTerms.length ? <>
-            <ul className="mt-3 space-y-3">{milestoneUpdates(milestone).map(update => <li key={update.title}><h5 className="text-xs font-semibold text-ink">{update.title}</h5><p className="mt-1 text-xs leading-relaxed text-muted">{update.description}</p></li>)}{!milestoneUpdates(milestone).length && <li className="text-xs leading-relaxed text-muted">{timelineSummaries[milestone.date] || milestone.details.split(/(?<=\.)\s/)[0]}</li>}</ul>
-            <details className="mt-3"><summary className="w-fit cursor-pointer rounded-md text-[11px] font-semibold text-forest hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">Read more</summary><p className="mt-3 border-l-2 border-line pl-3 text-xs leading-relaxed text-muted">{milestone.details}</p></details>
+          {milestone.details.length > 380 ? <>
+            <ul className="mt-3 space-y-3">{milestoneUpdates(milestone).map(update => <li key={update.title}><h5 className="text-xs font-semibold text-ink">{highlightMatches(update.title, searchTerms)}</h5><p className="mt-1 text-xs leading-relaxed text-muted">{highlightMatches(update.description, searchTerms)}</p></li>)}{!milestoneUpdates(milestone).length && <li className="text-xs leading-relaxed text-muted">{timelineSummaries[milestone.date] || milestone.details.split(/(?<=\.)\s/)[0]}</li>}</ul>
+            <details key={`${milestone.id}:${timelineSearch.trim()}`} open={searchTerms.length > 0 ? true : undefined} className="mt-3"><summary className="w-fit cursor-pointer rounded-md text-[11px] font-semibold text-forest hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest">Read more</summary><TimelineDetails milestone={milestone} terms={searchTerms}/></details>
           </> : <><p className="mt-2 text-xs leading-relaxed text-muted">{highlightMatches(milestone.details, searchTerms)}</p>{searchTerms.length > 0 && milestoneUpdates(milestone).length > 0 && <ul className="mt-3 space-y-3">{milestoneUpdates(milestone).map(update => <li key={update.title}><h5 className="text-xs font-semibold text-ink">{highlightMatches(update.title, searchTerms)}</h5><p className="mt-1 text-xs leading-relaxed text-muted">{highlightMatches(update.description, searchTerms)}</p></li>)}</ul>}</>}
         </li>)}</ol>
       </section>
