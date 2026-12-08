@@ -95,3 +95,21 @@ test('Airtel plan cards preserve validity dates benefits and edit cancellation',
  expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('subscription review panels keep previews read-only and retain explicit decisions',async({page},info)=>{
+ await page.clock.setFixedTime(new Date('2026-12-08T12:00:00+05:30'));await page.reload();
+ const before=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).data.subscriptions,cacheKey);
+ const queue=page.locator('details').filter({has:page.getByText('Renewal decision queue',{exact:true})}).first();
+ await expect(queue.getByText('Synthetic Music',{exact:true})).toBeVisible();
+ const overlap=page.locator('details').filter({has:page.getByText('Possible service overlap',{exact:true})}).first();await overlap.locator(':scope > summary').click();await expect(overlap).toContainText('Synthetic Music + Unrelated synthetic plan');
+ const budgets=page.getByRole('heading',{name:'Monthly subscription budgets',exact:true}).locator('..').locator('..').locator('..');
+ const importer=page.locator('details').filter({has:page.getByText('Import & reconcile payments',{exact:true})}).first();await importer.locator(':scope > summary').click();await importer.getByLabel('Payment CSV',{exact:true}).fill('name,date,amount,currency,reference\nSynthetic Music,2026-12-01,59,INR,fictional-123');await importer.getByRole('button',{name:'Preview matches',exact:true}).click();await expect(importer.getByRole('status')).toContainText('Nothing saved yet');
+ const insights=page.getByRole('heading',{name:'Upcoming payments & usage review',exact:true}).locator('..').locator('..').locator('..');
+ if(info.project.name==='desktop'){for(const [name,panel] of [['renewals',queue],['overlap',overlap],['budgets',budgets],['reconcile',importer],['upcoming',insights]] as const)await panel.screenshot({style:'header,header *{visibility:hidden!important}',path:`/private/tmp/routino-subscription-${name}.png`});}
+ expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).data.subscriptions,cacheKey)).toEqual(before);
+ await queue.locator('li').filter({hasText:'Synthetic Music'}).getByRole('button',{name:'Keep',exact:true}).click();
+ await expect(queue.locator('li').filter({hasText:'Synthetic Music'}).getByRole('button',{name:'Keep',exact:true})).toHaveAttribute('aria-pressed','true');
+ const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).data.subscriptions,cacheKey);expect(after).toEqual(before.map((row:any)=>row.id==='rate-example'?{...row,renewalDecision:'keep',renewalDecisionDate:row.renewalDate,decisionHistory:[{id:expect.any(String),at:'2026-12-08T06:30:00.000Z',decision:'keep',reason:'',renewalDate:row.renewalDate}]}:row));
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

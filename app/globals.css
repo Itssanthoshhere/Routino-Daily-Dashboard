@@ -351,3 +351,7 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .receipt-tool > summary::-webkit-details-marker { display: none; }
 .receipt-tool > summary:focus { outline: none; }
 .receipt-tool > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+.subscription-tool > summary::-webkit-details-marker { display: none; }
+.subscription-tool > summary:focus { outline: none; }
+.subscription-tool > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }

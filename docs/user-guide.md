@@ -544,6 +544,8 @@ Add, edit, search, and filter subscriptions, with active plans first. Plans need
 
 **Subscription planning:** Use the **Renewal decision queue** for overdue/next-30-day reviews, or edit a plan to choose **Keep**, **Cancel before renewal**, or **Decide later**. Cancellation intent appears in renewal alerts; billing continues until you cancel with the provider. Account-synced **Monthly subscription budgets** separate INR/USD/EUR/GBP and show the remaining or over-budget amount, a utilization bar, and near-limit (90%), at-limit, and over-limit labels. Estimates use active saved plan rates, not actual payments. Zero limits remain valid; annual/quarterly plans use monthly equivalents.
 
+Subscription review panels use compact headers and bounded lists. Renewal decisions still record intention only; overlap suggestions do not merge or cancel services. Budget limits remain currency-specific, and payment imports require preview and explicit approval.
+
 **Payment reconciliation:** Preview a local CSV (`name,date,amount,currency,reference`; reference optional), match existing plans, and approve. Supports 500 rows / 500 KB, ISO dates, and positive two-decimal amounts. Only unique exact name/currency matches are suggested; duplicates are skipped and unmatched selections block approval. Imports preserve existing payments and plan settings without creating plans or charging bundles separately.
 
 **Shared expenses:** Record payer, date, total, and shares that add up exactly. Mark reimbursements to update balances; edits/removal require confirmation. These tracker-synced records do not change spending totals or send payment requests.

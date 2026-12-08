@@ -1,4 +1,6 @@
 "use client";
+import {Wallet} from "lucide-react";
+import {SubscriptionPanelHeading} from "./SubscriptionPanelHeading";
 import { createContext, useContext, useState } from "react";
 import { billingCurrencies, budgetUsage, subscriptionBudgetStatus, validSubscriptionBudget, type SubscriptionBudget } from "@/lib/subscriptionPlanning";
 import type { Subscription } from "@/types/subscriptions";
@@ -20,10 +22,10 @@ export function SubscriptionBudgets({ subscriptions, disabled }: {
     const [currency, setCurrency] = useState<Subscription['currency']>('INR');
     const [limit, setLimit] = useState('');
     const [message, setMessage] = useState('');
-    return <section className="rounded-2xl border border-line bg-white p-5">
-    <h4 className="font-semibold">Monthly subscription budgets</h4>
-    <p className="mt-1 text-xs text-muted">Estimates from active saved plan rates, not recorded payments. Currencies stay separate; bundles, one-time and unknown billing cycles add no recurring cost. Alerts stay in this workspace.</p>
-    <div className="mt-3 grid gap-3 sm:grid-cols-2">{budgetUsage(subscriptions, budgets).filter(row => row.monthly > 0 || row.limit !== undefined).map(row => {
+    return <section className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
+    <SubscriptionPanelHeading icon={<Wallet size={19}/>} title="Monthly subscription budgets" subtitle="Recurring plan estimates · Separate by currency"/>
+    <p className="mt-3 text-[11px] leading-relaxed text-muted">Estimates from active saved plan rates, not recorded payments. Currencies stay separate; bundles, one-time and unknown billing cycles add no recurring cost. Alerts stay in this workspace.</p>
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">{budgetUsage(subscriptions, budgets).filter(row => row.monthly > 0 || row.limit !== undefined).map(row => {
         const usage = subscriptionBudgetStatus(row.monthly, row.limit);
         const warning = usage.state === 'over' || usage.state === 'near' || usage.state === 'at-limit';
         const label = usage.state === 'unset' ? 'No limit set' : usage.state === 'over' ? 'Over limit' : usage.state === 'at-limit' ? 'At limit' : usage.state === 'near' ? 'Near limit' : 'Within limit';
@@ -37,7 +39,7 @@ export function SubscriptionBudgets({ subscriptions, disabled }: {
           </>}
         </div>;
     })}</div>
-    <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); const budget = { id: currency, monthlyLimit: Number(limit) }; if (!limit.trim() || !validSubscriptionBudget(budget)) {
+    <form className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-stone-50/60 p-3" onSubmit={e => { e.preventDefault(); const budget = { id: currency, monthlyLimit: Number(limit) }; if (!limit.trim() || !validSubscriptionBudget(budget)) {
         setMessage('Enter a non-negative limit with up to two decimal places.');
         return;
     } try {
@@ -47,12 +49,12 @@ export function SubscriptionBudgets({ subscriptions, disabled }: {
     catch {
         setMessage('Could not save. Please retry.');
     } }}>
-    <label className="text-xs">Currency<select disabled={disabled} className="ml-2 rounded-lg border border-line p-2" value={currency} onChange={e => { const c = e.target.value as Subscription['currency']; setCurrency(c); setLimit(String(budgets.find(b => b.id === c)?.monthlyLimit ?? '')); }}>{billingCurrencies.map(c => <option key={c}>{c}</option>)}</select>
+    <label className="text-xs">Currency<select disabled={disabled} className="mt-1 block min-h-11 rounded-lg border border-line bg-white p-2" value={currency} onChange={e => { const c = e.target.value as Subscription['currency']; setCurrency(c); setLimit(String(budgets.find(b => b.id === c)?.monthlyLimit ?? '')); }}>{billingCurrencies.map(c => <option key={c}>{c}</option>)}</select>
     </label>
-    <label className="text-xs">Monthly limit<input disabled={disabled} type="number" min="0" step="0.01" required className="ml-2 w-32 rounded-lg border border-line p-2" value={limit} onChange={e => setLimit(e.target.value)}/>
+    <label className="text-xs">Monthly limit<input disabled={disabled} type="number" min="0" step="0.01" required className="mt-1 block min-h-11 w-40 max-w-full rounded-lg border border-line bg-white p-2" value={limit} onChange={e => setLimit(e.target.value)}/>
     </label>
-    <button disabled={disabled} className="btn-theme rounded-lg border border-line px-3 py-2 text-xs">Save limit</button>
-    <button type="button" disabled={disabled || !budgets.some(b => b.id === currency)} className="btn-theme rounded-lg border border-line px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50" onClick={() => { try {
+    <button disabled={disabled} className="btn-theme min-h-11 rounded-lg border border-line px-3 py-2 text-xs">Save limit</button>
+    <button type="button" disabled={disabled || !budgets.some(b => b.id === currency)} className="btn-theme min-h-11 rounded-lg border border-line px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50" onClick={() => { try {
         save(budgets.filter(b => b.id !== currency));
         setMessage(`${currency} limit removed.`);
     }

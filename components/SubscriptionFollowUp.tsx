@@ -1,14 +1,16 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {workspaceScrollBehavior} from '@/lib/workspacePreferences';
-import {Pencil,Trash2} from 'lucide-react';
+import {Pencil,Trash2,Layers} from 'lucide-react';
+import {SubscriptionPanelHeading} from './SubscriptionPanelHeading';
 import type {Subscription} from '@/types/subscriptions';
 import {duplicateServicePairs,expiryCountdown,validSubscriptionFollowUp,type CancellationEntry,type SubscriptionExpiry} from '@/lib/subscriptionFollowUp';
 const input='mt-1 w-full rounded-lg border border-line bg-white p-2 text-xs';
 const button='btn-theme rounded-lg border border-line px-3 py-2 text-xs';
 export function DuplicateServiceReview({subscriptions}:{subscriptions:Subscription[]}){
  const pairs=duplicateServicePairs(subscriptions);
- return <details className="rounded-2xl border border-line bg-white p-4"><summary className="cursor-pointer text-sm font-semibold">Possible service overlap · {pairs.length}</summary><p className="mt-2 text-xs text-muted">Active plans with matching names or categories. These are suggestions for review; nothing is cancelled or merged.</p><ul className="mt-2 divide-y divide-line">{pairs.map(pair=><li className="py-2 text-xs" key={JSON.stringify([pair.first.id,pair.second.id])}><strong>{pair.first.name} + {pair.second.name}</strong><p className="mt-1 text-muted">{pair.reason}{pair.first.cycle==='bundled'||pair.second.cycle==='bundled'?' · Includes bundled access; check before paying separately.':''}</p></li>)}</ul>{!pairs.length&&<p className="mt-2 text-xs text-muted">No matching active services or categories.</p>}</details>;
+ return <details className="subscription-tool group rounded-2xl border border-line bg-white shadow-sm"><SubscriptionPanelHeading icon={<Layers size={19}/>} title="Possible service overlap" subtitle="Suggestions to review · No automatic changes" count={pairs.length} disclosure/><div className="border-t border-line p-4 sm:px-5"><p className="text-[11px] leading-relaxed text-muted">Active plans with matching names or categories. These are suggestions for review; nothing is cancelled or merged.</p><ul className="mt-3 grid max-h-80 gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2">{pairs.map(pair=><li className="min-w-0 rounded-xl border border-line p-3 text-xs" key={JSON.stringify([pair.first.id,pair.second.id])}><strong className="break-words">{pair.first.name} + {pair.second.name}</strong><p className="mt-2 text-[11px] leading-relaxed text-muted">{pair.reason}{pair.first.cycle==='bundled'||pair.second.cycle==='bundled'?' · Includes bundled access; check before paying separately.':''}</p></li>)}</ul>{!pairs.length&&<p className="mt-3 rounded-xl bg-stone-50 p-3 text-xs text-muted">No matching active services or categories.</p>}</div></details>;
+
 }
 export function SubscriptionFollowUp({focusExpiryId,subscription:s,disabled,onChange,today}:{focusExpiryId?:string;subscription:Subscription;disabled:boolean;onChange:(next:Subscription)=>void;today:string}){
  const container=useRef<HTMLDetailsElement>(null);
