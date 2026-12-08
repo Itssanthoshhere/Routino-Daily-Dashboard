@@ -570,6 +570,9 @@ The dedicated tracker separates main plans from data top-ups and keeps payment d
 
 **Import Airtel transactions** previews pasted history or CSV/JSON before saving selected successful payments. Enter your number to exclude others. Duplicates, previously removed imports, failed payments, and unsupported statuses are excluded. Choose main plan or data top-up for each payment; importing history does not replace the current plan.
 
+The Airtel import panel groups preparation and preview, with **Supported fields & formats** available on demand. Gmail receipt panels group service/date filters and keep original-message review and explicit payment confirmation. Opening either panel does not import a payment.
+
+
 CSV starts with `date` and supports `number,amount,status,kind,method,time,notes`; JSON accepts an array with the same keys. Dates accept ISO or day/month/year. Same-date, same-amount, same-status records are conservatively treated as duplicates; distinct payments can be entered manually.
 
 Renewal records the confirmed payment and validity, archives the previous plan, and explicitly confirms included benefits. Linked subscriptions and the plan update together through the revision-checked save path. Restoring a payment does not activate an old plan. **Routino does not purchase recharges or automatically fetch future Airtel transactions.**

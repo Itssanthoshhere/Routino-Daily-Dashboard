@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {MailSearch,ChevronDown,Info} from "lucide-react";
 import { suggestReceipt } from "@/lib/receiptSearch";
 import { recordedPayments } from "@/lib/monthlySpending";
 import type { AirtelRecharge } from "@/types/airtel";
 import type { Subscription } from "@/types/subscriptions";
 import type { ReceiptCandidate, ReviewedReceipt } from "@/lib/receiptPayments";
 
-const control = "mt-1 w-full rounded-xl border border-line bg-white p-2 text-sm";
-const button = "btn-theme rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50";
+const control = "mt-1 min-h-11 min-w-0 w-full rounded-xl border border-line bg-white p-2 text-sm";
+const button = "btn-theme min-h-11 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50";
 export function GmailReceiptReview({ kind, subscriptions = [], recharges = [], disabled, onConfirm }: {
   kind: "recharge" | "subscription";
   subscriptions?: Subscription[];
@@ -73,11 +74,12 @@ export function GmailReceiptReview({ kind, subscriptions = [], recharges = [], d
   const options = kind === "recharge" ? recharges.filter(r=>r.status!=="failed"&&!r.paidByOther).map(r=>({id:r.id,date:r.date,amount:r.amount,currency:"INR"})) : service ? recordedPayments([service],{records:[],plan:null,deletedIds:[]}) : [];
   const currencyMismatch = !!suggestedCurrency && (kind === "recharge" ? suggestedCurrency !== "INR" : !!service && service.currency !== suggestedCurrency);
   const chooseTarget = (id:string) => { setTargetPaymentId(id);setConfirmed(false);const payment=options.find(p=>p.id===id);setDate(payment?.date||"");setAmount(payment?String(payment.amount):"");setSuggestedCurrency(""); };
-  return <details className="rounded-2xl border border-line bg-white p-4">
-    <summary className="cursor-pointer text-sm font-semibold">Find {kind === "recharge" ? "Airtel receipts" : "subscription invoices"} in Gmail</summary>
-    <p className="mt-3 text-xs text-muted">Search your connected Gmail. Without dates, search covers the last year. Dates filter when the email arrived. Review the original message before adding a payment. Search previews may include unpaid invoices or payments for another number.</p>
-    <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="text-xs">Service name<input maxLength={80} className={control} value={filters.service} disabled={busy} placeholder={kind==="recharge"?"Airtel":"e.g. Apple"} onChange={e=>{setFilters({...filters,service:e.target.value});setNextPage("");}}/></label>{(["from","to"] as const).map(field=><label key={field} className="text-xs">{field==="from"?"Email received from":"Email received through"}<input type="date" className={control} disabled={busy} value={filters[field]} onChange={e=>{setFilters({...filters,[field]:e.target.value});setNextPage("");}}/></label>)}</div>
+  return <details className="receipt-tool group rounded-2xl border border-line bg-white shadow-sm">
+    <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl p-4 transition hover:bg-stone-50 sm:px-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest/5 text-forest"><MailSearch size={19} aria-hidden="true"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Find {kind === "recharge" ? "Airtel receipts" : "subscription invoices"} in Gmail</span><span className="mt-0.5 block text-[11px] text-muted">Search your connected inbox · Review before saving</span></span><ChevronDown size={16} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180"/></summary>
+    <div className="border-t border-line p-4 sm:p-5"><p className="text-xs leading-relaxed text-muted">Search by service and optional email dates. Without dates, search covers the last year.</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="min-w-0 text-xs">Service name<input maxLength={80} className={control} value={filters.service} disabled={busy} placeholder={kind==="recharge"?"Airtel":"e.g. Apple"} onChange={e=>{setFilters({...filters,service:e.target.value});setNextPage("");}}/></label>{(["from","to"] as const).map(field=><label key={field} className="min-w-0 text-xs">{field==="from"?"Email received from":"Email received through"}<input type="date" className={control} disabled={busy} value={filters[field]} onChange={e=>{setFilters({...filters,[field]:e.target.value});setNextPage("");}}/></label>)}</div>
     <button type="button" className={button + " mt-3"} disabled={busy || disabled} onClick={() => void search()}>{busy ? "Working…" : "Search Gmail"}</button>
+    <div className="mt-3 flex items-start gap-2 rounded-xl bg-stone-50 p-3 text-[10px] leading-relaxed text-muted"><Info size={14} aria-hidden="true" className="mt-0.5 shrink-0"/><p>Dates filter when the email arrived. Review the original before adding a payment: results may include unpaid invoices or payments for another number.</p></div>
     {account && <p className="mt-2 text-xs text-muted">Gmail account: {account}</p>}
     <p role="status" className="mt-2 text-xs">{message}</p>
     <ul className="mt-3 max-h-96 divide-y divide-line overflow-auto">{receipts.map(receipt => <li key={receipt.id} className="space-y-2 py-3 text-xs">
@@ -99,5 +101,5 @@ export function GmailReceiptReview({ kind, subscriptions = [], recharges = [], d
       <label className="flex items-start gap-2 text-xs"><input required type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/>I checked the original receipt: this is my successful payment, for {kind === "recharge" ? "my own Airtel number" : "the selected subscription and currency"}, with the date and amount above. {attach ? "This receipt is not already linked to a payment." : "It is not a pending, failed, refunded or duplicate payment."}</label>
       <div className="flex gap-2"><button className={button} disabled={busy || disabled || !confirmed || currencyMismatch || (attach&&!targetPaymentId) || (kind === "subscription" && !service)}>{attach?"Link receipt to payment":"Add confirmed payment"}</button><button type="button" className={button} disabled={busy} onClick={() => setSelected(null)}>Cancel</button></div>
     </fieldset></form>}
-  </details>;
+  </div></details>;
 }

@@ -62,3 +62,21 @@ test("receipt shortcut opens review without searching or changing records", asyn
   await expect(page.getByRole("button", { name: "Search Gmail", exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), cacheKey)).toBe(before);
 });
+
+
+test("Airtel import previews without writes and receipt search keeps explicit review",async({page},info)=>{
+ await page.goto('/dashboard?tab=trackers&sub=airtel');
+ const importer=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Import Airtel transactions/})}).first();
+ await importer.locator(':scope > summary').click();
+ const before=await page.evaluate(key=>localStorage.getItem(key),cacheKey);
+ await expect(importer.getByRole('button',{name:'Preview import',exact:true})).toBeDisabled();
+ const receipts=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Find Airtel receipts in Gmail/})}).first();await receipts.locator(':scope > summary').click();
+ if(info.project.name==='desktop'){await importer.screenshot({style:'header,header *{visibility:hidden!important}',path:'/private/tmp/routino-airtel-import-redesign.png'});await receipts.screenshot({path:'/private/tmp/routino-gmail-receipts-redesign.png'});}
+ await importer.getByLabel('Your Airtel number',{exact:true}).fill('9000000001');await importer.getByLabel('Transaction history',{exact:true}).fill('date,number,amount,status,kind\n2026-12-01,9000000001,299,success,plan');
+ await importer.getByRole('button',{name:'Preview import',exact:true}).click();await expect(importer.getByRole('button',{name:'Import 1 selected payments',exact:true})).toBeVisible();
+ expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
+ await page.route('**/api/mail/receipts?**',route=>route.fulfill({json:{account:'synthetic@example.test',receipts:[],nextPageToken:''}}));
+ await receipts.getByRole('button',{name:'Search Gmail',exact:true}).click();await expect(receipts.getByRole('status')).toContainText('0 possible receipts found');
+ expect(await page.evaluate(key=>localStorage.getItem(key),cacheKey)).toBe(before);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});

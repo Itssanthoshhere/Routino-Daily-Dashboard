@@ -347,3 +347,7 @@ html[data-routino-motion="reduced"] *, html[data-routino-motion="reduced"] *::be
 .calendar-coverage > summary::-webkit-details-marker { display: none; }
 .calendar-coverage > summary:focus { outline: none; }
 .calendar-coverage > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+
+.receipt-tool > summary::-webkit-details-marker { display: none; }
+.receipt-tool > summary:focus { outline: none; }
+.receipt-tool > summary:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
