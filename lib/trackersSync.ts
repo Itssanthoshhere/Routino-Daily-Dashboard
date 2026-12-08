@@ -49,6 +49,7 @@ async function fetchGVizSheet(sheetName: string, range?: string): Promise<GVizRe
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
       cache: "no-store",
+      signal: AbortSignal.timeout(12000),
     });
     if (!res.ok) return null;
     const text = await res.text();

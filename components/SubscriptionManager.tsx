@@ -1,4 +1,6 @@
 "use client";
+import { postFocusCalendarEvent } from "@/lib/focusRequest";
+import { AccountStorageContext } from "@/components/AccountStorage";
 import { SectionSearchMatch } from "@/components/SectionSearchMatch";
 import { sectionSearchMatches, subscriptionSearchFields } from "@/lib/sectionSearch";
 import { NoteSearchHighlight } from "@/components/NoteSearchHighlight";
@@ -29,7 +31,7 @@ import { applySubscriptionRateReview } from "@/lib/subscriptionRateUpdate";
 import {SpendingForecast} from "@/components/SpendingForecast";
 import { PaymentCalendar } from "@/components/PaymentCalendar";
 import { MonthlySpending } from "@/components/MonthlySpending";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { CreditCard, Plus, Pencil, Trash2, Search } from "lucide-react";
 import { subscriptionBundleView } from "@/lib/subscriptionBundles";
 import { emptyAirtelData } from "@/types/airtel";
@@ -43,6 +45,7 @@ const blank = (): Subscription => ({ id: "", name: "", amount: 0, currency: "INR
 const inputClass = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink";
 
 export function SubscriptionManager({ reminderTarget,onReminderHandled,subscriptions: storedSubscriptions, onChange, disabled = false, airtel, onRenewalTask, journals = {} }: { journals?: Record<string, TrackerExpenseJournal>; reminderTarget?:UnifiedReminder|null;onReminderHandled?:()=>void;airtel?: AirtelData; subscriptions: Subscription[]; onChange: (next: Subscription[]) => boolean | void; disabled?: boolean; onRenewalTask?: (subscription: Subscription, date: string) => void }) {
+  const account = useContext(AccountStorageContext);
   const receiptReview = useRef<HTMLDivElement>(null);
   const {target,consume}=useNoteConnections();
   const [expiryFocus,setExpiryFocus]=useState<{subscriptionId:string;expiryId:string}|null>(null);
@@ -56,8 +59,7 @@ export function SubscriptionManager({ reminderTarget,onReminderHandled,subscript
     try {
       const start = renewalReminderStart(date);
       const adjusted = new Date(`${date}T09:00:00`).getTime() <= Date.now();
-      const response = await fetch("/api/calendar/focus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: `Review renewal: ${subscription.name}`, description: `Review before autopay. Recorded renewal: ${subscription.renewalDate}`, start: start.toISOString(), end: new Date(start.getTime() + 15 * 60000).toISOString() }) });
-      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Calendar alert failed");
+      await postFocusCalendarEvent(account, `renewal:${subscription.id}:${date}`, { title: `Review renewal: ${subscription.name}`, description: `Review before autopay. Recorded renewal: ${subscription.renewalDate}`, start: start.toISOString(), end: new Date(start.getTime() + 15 * 60000).toISOString() });
       onChange(storedSubscriptions.map(item => item.id === subscription.id ? { ...item, renewalCalendarDate: date } : item));
       setAlertMessage(adjusted ? "The original reminder time has passed. Review scheduled in Google Calendar for 15 minutes from now." : "Renewal review added to Google Calendar.");
     } catch (error) { setAlertMessage(error instanceof Error ? error.message : "Calendar alert failed"); } finally { setCreatingAlert(false); }

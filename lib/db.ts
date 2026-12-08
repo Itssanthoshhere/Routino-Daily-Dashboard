@@ -221,32 +221,39 @@ export async function deleteOutlookAccount(email: string): Promise<void> {
   const normalizedEmail = email.toLowerCase().trim();
   const sql = getNeonClient();
 
+  let failed = false;
   if (sql) {
     try {
       await sql`DELETE FROM routino_linked_accounts
         WHERE google_email = ${normalizedEmail} AND provider = 'outlook'`;
-    } catch {}
+    } catch (error) {
+      // No linked-account table means there is nothing in this provider to remove.
+      if ((error as {code?: string})?.code !== "42P01") failed = true;
+    }
   }
 
   const redis = getRedisConfig();
   if (redis) {
     try {
-      await fetch(redis.url, {
+      const response = await fetch(redis.url, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${redis.token}`,
-          "Content-Type": "application/json",
-        },
+        headers: { Authorization: `Bearer ${redis.token}`, "Content-Type": "application/json" },
         body: JSON.stringify(["DEL", `routino:outlook:${normalizedEmail}`]),
+        signal: AbortSignal.timeout(12000),
       });
-    } catch {}
+      const result = await response.json();
+      // DEL 0 is an already disconnected account, not a failure.
+      if (!response.ok || result.error || !Number.isInteger(result.result) || result.result < 0) failed = true;
+    } catch { failed = true; }
   }
 
   try {
     const dataDir = path.join(process.cwd(), ".data");
-    const safeEmail = encodeURIComponent(normalizedEmail);
-    await fs.unlink(path.join(dataDir, `outlook-${safeEmail}.json`));
-  } catch {}
+    await fs.unlink(path.join(dataDir, `outlook-${encodeURIComponent(normalizedEmail)}.json`));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") failed = true;
+  }
+  if (failed) throw new Error("Could not confirm Outlook disconnection. Retry before assuming credentials were removed.");
 }
 
 function getRedisConfig() {

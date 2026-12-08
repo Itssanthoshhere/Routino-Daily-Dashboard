@@ -44,6 +44,7 @@ async function getGoogleToken() {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "", refresh_token: refreshToken, grant_type: "refresh_token" }),
       cache: "no-store",
+      signal: AbortSignal.timeout(12000),
     });
     const result = await refresh.json();
     if (!refresh.ok || typeof result.access_token !== "string" || !result.access_token || typeof result.expires_in !== "number" || !Number.isFinite(result.expires_in) || result.expires_in <= 0) throw new Error("Google session expired. Reconnect your account.");
@@ -55,5 +56,8 @@ export async function googleFetch(url: string, init?: RequestInit) {
   const accessToken = await getGoogleToken();
   const headers = new Headers(init?.headers);
   headers.set("Authorization", `Bearer ${accessToken}`);
-  return fetch(url, { ...init, headers, cache: "no-store" });
+  const timeout = AbortSignal.timeout(20000);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  signal.throwIfAborted();
+  return fetch(url, { ...init, headers, signal, cache: "no-store" });
 }
