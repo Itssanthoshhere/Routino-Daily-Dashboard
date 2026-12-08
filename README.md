@@ -72,7 +72,7 @@ Find detailed steps and data requirements in the **[User Guide](docs/user-guide.
 
 ## 🚀 Run locally
 
-Use **Node.js 20.9+** and npm.
+Use **Node.js 22** (at least **22.13.0**) and npm. The `.nvmrc` file selects the same Node major used by CI; with nvm installed, run `nvm install` and `nvm use` before installing dependencies.
 
 ```bash
 git clone https://github.com/Itssanthoshhere/Routino-Daily-Dashboard.git

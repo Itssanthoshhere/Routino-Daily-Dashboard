@@ -154,6 +154,10 @@ export async function fetchOutlookEvents(accessToken: string, range?: {start:str
   return items.map((item: any): DashboardEvent => ({
     id: `outlook-${item.id}`,
     summary: item.subject || "Untitled meeting",
+    status: item.isCancelled === true ? "cancelled" : item.showAs === "tentative" ? "tentative" : "confirmed",
+    // Match Graph availability: working elsewhere, like free, does not reserve time.
+    // Unknown/missing availability remains busy rather than silently freeing a slot.
+    transparency: item.showAs === "free" || item.showAs === "workingElsewhere" ? "transparent" : "opaque",
     description: item.bodyPreview || "",
     htmlLink: item.webLink || "https://outlook.live.com/calendar",
     start: {

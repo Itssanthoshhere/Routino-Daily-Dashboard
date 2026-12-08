@@ -55,6 +55,8 @@ export type Habit = {
 };
 
 export type DashboardEvent = {
+  status?: "confirmed" | "tentative" | "cancelled";
+  transparency?: "opaque" | "transparent";
   id: string;
   summary?: string;
   description?: string;
