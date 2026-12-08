@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { recheckFocus } from "@/lib/recheckFocus";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -26,9 +27,19 @@ export const DELETE = (request: Request) => update(request, true);
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Sign in to Google first." }, { status: 401 });
+  if (!session?.user?.email) return NextResponse.json({ error: "Sign in to Google first." }, { status: 401 });
   try {
     const body = await request.json();
+    if (typeof body.idempotencyKey !== "string" || !body.idempotencyKey || body.idempotencyKey.length > 2000) return NextResponse.json({ error: "Refresh Routino before scheduling this session." }, { status: 400 });
+    const id = "routinofocus" + createHash("sha256").update(JSON.stringify([session.user.email.trim().toLowerCase(), body.idempotencyKey])).digest("hex");
+    const base = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+    const existing = await googleFetch(`${base}/${id}`);
+    if (existing.ok) {
+      const event = await existing.json();
+      if (event.status !== "cancelled" && event.extendedProperties?.private?.routinoFocusRequest === id) return NextResponse.json({ event });
+      return NextResponse.json({ error: "This calendar session was removed or changed. Refresh before scheduling again." }, { status: 409 });
+    }
+    if (existing.status !== 404) return NextResponse.json({ error: "Could not verify this calendar request. Retry safely." }, { status: 502 });
     const start = new Date(body.start);
     const end = new Date(body.end);
     if (typeof body.title !== "string" || !body.title.trim() || body.title.length > 1000 || !focusStartAllowed(start) || !Number.isFinite(end.getTime()) || end <= start || end.getTime() <= Date.now() || end.getTime() - start.getTime() > 6 * 3600000) {
@@ -43,8 +54,14 @@ export async function POST(request: Request) {
     }
     const response = await googleFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ summary: `Focus: ${body.title.trim()}`, description: typeof body.description === "string" ? body.description.slice(0, 8000) : "Scheduled from Routino", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() }, colorId: "10" }),
+      body: JSON.stringify({ id, extendedProperties: { private: { routinoFocusRequest: id } }, summary: `Focus: ${body.title.trim()}`, description: typeof body.description === "string" ? body.description.slice(0, 8000) : "Scheduled from Routino", start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() }, colorId: "10" }),
     });
+    if (response.status === 409) {
+      const retry = await googleFetch(`${base}/${id}`);
+      const event = retry.ok ? await retry.json() : null;
+      if (event && event.status !== "cancelled" && event.extendedProperties?.private?.routinoFocusRequest === id) return NextResponse.json({ event });
+      return NextResponse.json({ error: "This calendar request changed. Refresh before retrying." }, { status: 409 });
+    }
     if (!response.ok) return NextResponse.json({ error: response.status === 403 ? "Reconnect Google to allow calendar event creation." : "Google could not create this event. Please try again." }, { status: response.status === 403 ? 403 : 502 });
     const event = await response.json();
     return NextResponse.json({ event });

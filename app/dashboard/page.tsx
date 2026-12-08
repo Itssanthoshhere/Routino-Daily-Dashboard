@@ -1,4 +1,5 @@
 "use client";
+import { postFocusCalendarEvent } from "@/lib/focusRequest";
 import { createSourceRefreshGate } from "@/lib/sourceRefresh";
 import { FinanceView } from "@/components/views/FinanceView";
 import { TimeAwayProvider, TimeAwayControl } from "@/components/TimeAway";
@@ -1907,7 +1908,7 @@ export default function Home() {
 
   const addEvent = (event: DashboardEvent) => {
     setCustomEvents(prev => {
-      const next = [...prev, event];
+      const next = [...prev.filter(item => item.id !== event.id), event];
       try { browserStore.setItem("routino_events", JSON.stringify(next)); } catch {}
       syncToDatabase({ customEvents: next });
       return next;
@@ -1924,16 +1925,14 @@ export default function Home() {
     }
     const descParts = [task.meta].filter(Boolean);
     if (task.link) descParts.push(`Link: ${task.link}`);
-    const response = await fetch("/api/calendar/focus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requireFree: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, title: task.title, description: descParts.join(" · "), start: slot.start.toISOString(), end: slot.end.toISOString() }) });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not create Google Calendar event");
+    const result = await postFocusCalendarEvent(account, `task:${task.id}:${slot.start.toISOString()}:${slot.end.toISOString()}`, { requireFree: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, title: task.title, description: descParts.join(" · "), start: slot.start.toISOString(), end: slot.end.toISOString() });
     addEvent({
       id: result.event.id,
       htmlLink: result.event.htmlLink,
       summary: `Focus: ${task.title}`,
       description: descParts.join(" · ") || "Scheduled from Routino task",
-      start: { dateTime: slot.start.toISOString() },
-      end: { dateTime: slot.end.toISOString() },
+      start: result.event.start || { dateTime: slot.start.toISOString() },
+      end: result.event.end || { dateTime: slot.end.toISOString() },
       source: "google",
       isCustom: false,
       tag: "FOCUS",
@@ -3734,7 +3733,7 @@ export default function Home() {
             undoInProgress = true;
             try {
               if (before.source === "google") {
-                const response = await fetch("/api/calendar/focus", { method: deleted ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(deleted ? { title: (before.summary || "Focus session").replace(/^Focus: /, ""), description: before.description, start: before.start?.dateTime, end: before.end?.dateTime } : { id: before.id, start: before.start?.dateTime, end: before.end?.dateTime, expectedStart: event.start?.dateTime, expectedEnd: event.end?.dateTime }) });
+                const response = await fetch("/api/calendar/focus", { method: deleted ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(deleted ? { idempotencyKey: `undo:${before.id}`, title: (before.summary || "Focus session").replace(/^Focus: /, ""), description: before.description, start: before.start?.dateTime, end: before.end?.dateTime } : { id: before.id, start: before.start?.dateTime, end: before.end?.dateTime, expectedStart: event.start?.dateTime, expectedEnd: event.end?.dateTime }) });
                 const result = await response.json(); if (!response.ok) throw new Error(result.error || "Calendar undo failed");
                 if (deleted) restored = { ...before, id: result.event.id, htmlLink: result.event.htmlLink };
               }
