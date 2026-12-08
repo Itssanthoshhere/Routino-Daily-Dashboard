@@ -1,3 +1,4 @@
+import { reserveDocumentDeletion } from '@/lib/documentDeletion';
 import { neon } from "@neondatabase/serverless";
 import { list, del } from "@vercel/blob";
 import { documentPrefix, ownsDocument } from "@/lib/subscriptionDocuments";
@@ -31,6 +32,11 @@ export async function unusedDocuments(email: string) {
 export async function removeUnusedDocuments(email: string, paths: string[]) {
   const safe = new Set((await unusedDocuments(email)).map(file => file.pathname));
   if (paths.some(path => !safe.has(path))) throw new Error("File references changed. Review unused files again; nothing was deleted.");
-  if (paths.length) await del(paths);
+  if (paths.length) {
+    await reserveDocumentDeletion(email, paths);
+    // Reservations remain even if Blob deletion fails: an ambiguous deletion must
+    // never allow a stale device to attach a possibly missing original.
+    await del(paths);
+  }
   return paths.length;
 }

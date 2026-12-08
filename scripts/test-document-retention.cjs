@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typ
 function loader(mocks){const cache={};return function load(file){if(cache[file])return cache[file].exports;const m={exports:{}};cache[file]=m;new Function('require','module','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(name=>mocks[name]||(name.startsWith('@/')?load(name.slice(2)+'.ts'):require(name)),m,m.exports);return m.exports;};}
 async function main(){let live=[],backups=[],fail=false,deleted=[];const old=process.env.DATABASE_URL;process.env.DATABASE_URL='mock-only';try{
  const sql=async parts=>{if(fail)throw new Error('unavailable');return parts.join('').includes('workspace_backups')?backups:live;};let blobs=[];
- const load=loader({'@neondatabase/serverless':{neon:()=>sql},'@vercel/blob':{list:async()=>({blobs,hasMore:false}),del:async paths=>{deleted.push(...paths);}}});
+ const load=loader({'@neondatabase/serverless':{neon:()=>sql},'@/lib/documentDeletion':{reserveDocumentDeletion:async()=>{}},'@vercel/blob':{list:async()=>({blobs,hasMore:false}),del:async paths=>{deleted.push(...paths);}}});
  const {documentPath}=load('lib/subscriptionDocuments.ts'),{unusedDocuments,removeUnusedDocuments,documentReferences}=load('lib/documentLifecycle.ts');
  const email='owner@example.test',used=documentPath(email),recycled=documentPath(email),backup=documentPath(email),unused=documentPath(email),fresh=documentPath(email),foreign=documentPath('other@example.test');
  const blob=(pathname,days)=>({pathname,size:123,uploadedAt:new Date(Date.now()-days*86400000)});blobs=[blob(used,7300),blob(recycled,100),blob(backup,100),blob(unused,100),blob(fresh,5),blob(foreign,100)];
