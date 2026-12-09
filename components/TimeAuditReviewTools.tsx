@@ -1,9 +1,13 @@
 "use client";
+import {TimeAuditTrustInsights} from "@/components/TimeAuditTrustInsights";
 import { useMemo, useState } from "react";
 import type { DashboardEvent, TimeAuditCategory } from "@/types/dashboard";
 import { withFoodCategory, formatMinutes } from "@/lib/timeAudit";
 import {
   auditReviewRows,
+  explainAuditMatch,
+  undoAuditCorrection,
+  type AuditCoverageConfidence,
   auditRuleImpact,
   auditWeekProgress,
   setAuditCorrection,
@@ -60,6 +64,7 @@ export function TimeAuditReviewTools({
   events,
   categories,
   tools,
+  confidence,
   onSave,
   onRules,
   ready,
@@ -69,6 +74,7 @@ export function TimeAuditReviewTools({
   events: DashboardEvent[];
   categories: TimeAuditCategory[];
   tools: TimeAuditToolsPreference;
+  confidence: AuditCoverageConfidence;
   onSave: (
     next: TimeAuditToolsPreference,
     baseline: TimeAuditToolsPreference,
@@ -136,6 +142,7 @@ export function TimeAuditReviewTools({
         Review loaded history, correct one event, or set optional weekly goals.
         Calendar entries are never edited.
       </p>
+      <TimeAuditTrustInsights events={events} categories={categories} tools={tools} confidence={confidence} now={now} disabled={!ready||busy} onUndo={id=>{void save(()=>undoAuditCorrection(tools,id));}}/>
       <details className="mt-4 rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-sm font-semibold">
           Uncategorised review · {other.length} {other.length === 1 ? "event" : "events"}
@@ -172,6 +179,7 @@ export function TimeAuditReviewTools({
                     {item.row.calendarName} · {item.row.category.name}
                     {item.event.auditCategoryId ? " · Corrected" : ""}
                   </p>
+                  <details className="mt-2 text-xs"><summary className="cursor-pointer font-semibold text-forest">Explain match</summary><p className="mt-1 max-w-lg text-muted">{explainAuditMatch(item.event,categories)}</p></details>
                 </div>
                 <button
                   className={button}
@@ -180,7 +188,7 @@ export function TimeAuditReviewTools({
                   onClick={() => {
                     setSelected(item.key);
                     setCategoryId(item.row.category.id);
-                    setKeyword("");
+                    setKeyword((item.row.category.id === "other" || item.row.category.name.toLowerCase() === "other") && item.row.title.length <= 200 ? item.row.title.trim().toLowerCase() : "");
                     setError("");
                   }}
                 >
@@ -213,6 +221,77 @@ export function TimeAuditReviewTools({
                   ))}
                 </select>
               </label>
+              <label className="block text-xs">
+                Rule keyword for matching events
+                <input
+                  className={field + " mt-1"}
+                  aria-label="Rule keyword for matching events"
+                  maxLength={200}
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder="A specific word or phrase"
+                />
+              </label>
+              <p className="text-xs text-muted">
+                Uncategorized titles are prefilled as a specific phrase. Choose a category and save once to classify all matching loaded and future events. You can shorten the phrase for a broader match; review the impact first.
+              </p>
+              {keyword.trim() &&
+                (() => {
+                  const draft = withFoodCategory(categories.map((c) =>
+                    c.id === categoryId
+                      ? {
+                          ...c,
+                          keys: [
+                            ...c.keys,
+                            ...(c.keys.some(
+                              (k) =>
+                                k.toLowerCase() ===
+                                keyword.trim().toLowerCase(),
+                            )
+                              ? []
+                              : [keyword.trim().toLowerCase()]),
+                          ],
+                        }
+                      : c,
+                  ));
+                  return (
+                    <>
+                      <AuditRuleImpact
+                        events={events}
+                        before={categories}
+                        after={draft}
+                        now={now}
+                      />
+                      <button
+                        className={button}
+                        disabled={
+                          busy ||
+                          !ready ||
+                          !categories.some((c) => c.id === categoryId && c.id !== "other" && c.name.toLowerCase() !== "other")
+                        }
+                        onClick={async () => {
+                          setBusy(true);
+                          setError("");
+                          try {
+                            await onRules(draft);
+                            setKeyword("");
+                            setSelected("");
+                            setMessage("Rule saved. Matching loaded and future events use your category rules; existing one-event corrections still take priority.");
+                          } catch {
+                            setError(
+                              "Could not save keyword. Your draft is preserved.",
+                            );
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        Save rule for matching events
+                      </button>
+                    </>
+                  );
+                })()}
+              <p className="text-xs font-semibold text-muted">Only this event instead</p>
               <div className="flex flex-wrap gap-2">
                 <button
                   className={button}
@@ -256,77 +335,7 @@ export function TimeAuditReviewTools({
                 Only this provider/calendar/event is corrected. Other
                 occurrences and category keywords are unchanged.
               </p>
-              <label className="block text-xs">
-                Or add a keyword for future matches
-                <input
-                  className={field + " mt-1"}
-                  maxLength={200}
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                  placeholder="A specific word or phrase"
-                />
-              </label>
-              <p className="text-xs text-muted">
-                A keyword can reclassify other loaded events. Review the impact
-                before confirming.
-              </p>
-              {keyword.trim() &&
-                (() => {
-                  const draft = withFoodCategory(categories.map((c) =>
-                    c.id === categoryId
-                      ? {
-                          ...c,
-                          keys: [
-                            ...c.keys,
-                            ...(c.keys.some(
-                              (k) =>
-                                k.toLowerCase() ===
-                                keyword.trim().toLowerCase(),
-                            )
-                              ? []
-                              : [keyword.trim().toLowerCase()]),
-                          ],
-                        }
-                      : c,
-                  ));
-                  return (
-                    <>
-                      <AuditRuleImpact
-                        events={events}
-                        before={categories}
-                        after={draft}
-                        now={now}
-                      />
-                      <button
-                        className={button}
-                        disabled={
-                          busy ||
-                          !ready ||
-                          !categories.some((c) => c.id === categoryId)
-                        }
-                        onClick={async () => {
-                          setBusy(true);
-                          setError("");
-                          try {
-                            await onRules(draft);
-                            setKeyword("");
-                            setMessage(
-                              "Keyword saved through the existing rules save flow.",
-                            );
-                          } catch {
-                            setError(
-                              "Could not save keyword. Your draft is preserved.",
-                            );
-                          } finally {
-                            setBusy(false);
-                          }
-                        }}
-                      >
-                        Confirm keyword rule
-                      </button>
-                    </>
-                  );
-                })()}
+
             </div>
           )}
         </div>

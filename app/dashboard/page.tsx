@@ -2481,6 +2481,7 @@ export default function Home() {
             />
           ) : activeNav === "Time Audit" ? (
             <TimeAuditView
+              outlookConnected={!!outlookData.connected}
               auditTools={workspacePreferences.find((record): record is TimeAuditToolsPreference => record.id === "time-audit-tools")}
               onSaveAuditTools={async(next,baseline)=>{
                 if(currentAccount.current!==verifiedWorkspaceAccount || !hydrated || !validTimeAuditTools(next))throw Error("Invalid correction or target; existing records are unchanged.");

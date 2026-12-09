@@ -1,6 +1,6 @@
 "use client";
 import {TimeAuditReviewTools,AuditRuleImpact} from "@/components/TimeAuditReviewTools";
-import {correctedAuditEvents,emptyAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
+import {auditCoverageConfidence,correctedAuditEvents,emptyAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
 import {AuditDateTools} from "@/components/AuditDateTools";
 import {auditPeriodBounds,type AuditPeriod} from "@/lib/auditPeriods";
 import { MonthlyAuditInsights } from "@/components/MonthlyAuditInsights";
@@ -67,6 +67,7 @@ type TimeAuditViewProps = {
   events: DashboardEvent[];
   isConnected: boolean;
   googleConnected?: boolean;
+  outlookConnected?: boolean;
 };
 
 type DateFilterPreset =
@@ -80,7 +81,7 @@ type DateFilterPreset =
   | "thisMonth"
   | "all";
 
-export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, events, isConnected, googleConnected = false, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
+export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, events, isConnected, googleConnected = false, outlookConnected = false, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
   const account = useContext(AccountStorageContext);
   const archive = useCalendarHistory(account, googleConnected);
   const auditSourceEvents = useMemo(() => archive.enrolled ? [...archive.events, ...events.filter(event => event.source === "outlook" || event.isCustom || event.source === "custom")] : events, [archive.enrolled, archive.events, events]);
@@ -91,6 +92,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
     DEFAULT_TIME_AUDIT_CATEGORIES
   );
   const [isCategoriesLoaded, setIsCategoriesLoaded] = useState(false);
+  const auditConfidence = auditCoverageConfidence({enrolled:archive.enrolled,loaded:archive.loaded,error:archive.error,count:archive.events.length,coverage:archive.coverage,supplemental:outlookConnected||auditSourceEvents.some(event=>event.source==='outlook')});
   const classifiedEvents = useMemo(() => correctedAuditEvents(auditSourceEvents,auditTools,categories),[auditSourceEvents,auditTools,categories]);
 
   // Filters state
@@ -430,9 +432,9 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
   return (
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume} onRetry={archive.retry}/>
-      {isCategoriesLoaded && <TimeAuditReviewTools key={account || 'guest'} events={classifiedEvents} categories={categories} tools={auditTools} ready={categoriesReady && !!onSaveAuditTools} saveStatus={categorySaveStatus} now={auditNow} onSave={async(next,baseline)=>{if(!onSaveAuditTools)throw Error('Workspace is not ready.');await onSaveAuditTools(next,baseline);}} onRules={async(next)=>{if(!await handleSaveCategories(next,false))throw Error("Could not save rules.");}}/>}
-      <MonthlyAuditInsights events={classifiedEvents} categories={categories} partial={!archive.coverage?.complete} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
-      <AuditDateTools events={classifiedEvents} categories={categories} partial={!archive.coverage?.complete||archive.events.length<(archive.coverage?.count||0)} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
+      {isCategoriesLoaded && <TimeAuditReviewTools key={account || 'guest'} events={classifiedEvents} categories={categories} tools={auditTools} confidence={auditConfidence} ready={categoriesReady && !!onSaveAuditTools} saveStatus={categorySaveStatus} now={auditNow} onSave={async(next,baseline)=>{if(!onSaveAuditTools)throw Error('Workspace is not ready.');await onSaveAuditTools(next,baseline);}} onRules={async(next)=>{if(!await handleSaveCategories(next,false))throw Error("Could not save rules.");}}/>}
+      <MonthlyAuditInsights events={classifiedEvents} categories={categories} partial={auditConfidence.partial} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
+      <AuditDateTools events={classifiedEvents} categories={categories} partial={auditConfidence.partial} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
       {datePreset === "custom" && <p role="status" className="text-xs text-muted">Custom range: {customPeriod.from} – {customPeriod.to}. Elapsed durations are counted only within this range.</p>}
       {datePreset === "insightMonth" && <p role="status" className="text-xs text-muted">Showing events overlapping {insightMonth}, with duration counted only within this month through now. Choose another date preset to leave this view.</p>}
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
