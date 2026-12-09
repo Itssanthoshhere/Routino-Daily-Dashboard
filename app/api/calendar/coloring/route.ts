@@ -7,7 +7,7 @@ import { emptyColorState, validColorSettings, type ColorState, type ColorRun } f
 import { listColorCalendars, defaultColorRange, validColorRange, scanCalendarColors, patchCalendarColor } from "@/lib/calendarColorService";
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 async function read(email:string):Promise<ColorState> {
-  const value=(await getUserWorkspace(email))?.calendarColorState;
+  const value=(await getUserWorkspace(email, ["calendarColorState"]))?.calendarColorState;
   if(!value) return emptyColorState();
   if(!validColorSettings(value.settings) || !Number.isInteger(value.revision) || !Array.isArray(value.runs)) throw new Error("Saved color settings need repair; existing data has not been overwritten.");
   return value;

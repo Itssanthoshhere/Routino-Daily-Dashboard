@@ -1,3 +1,4 @@
+import { coreWorkspaceFields, projectWorkspace } from "@/lib/workspaceProjection";
 import { ensureRecycleBin } from "@/lib/recycleBinStore";
 import type { RecycleEntry } from "@/lib/recycleBin";
 import { backupWorkspace } from "@/lib/workspaceBackups";
@@ -300,7 +301,7 @@ export function getDatabaseStatus(): DatabaseStatus {
  * Fetch workspace data for a given user email.
  * Checks durable Postgres first, then Redis, then local development files.
  */
-export async function getUserWorkspace(email: string): Promise<UserWorkspaceData | null> {
+export async function getUserWorkspace(email: string, fields?: readonly string[]): Promise<UserWorkspaceData | null> {
   const normalizedEmail = email.toLowerCase().trim();
   const sql = getNeonClient();
 
@@ -311,7 +312,9 @@ export async function getUserWorkspace(email: string): Promise<UserWorkspaceData
         data JSONB NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`;
-      const rows = await sql`SELECT data FROM routino_workspaces WHERE email = ${normalizedEmail} LIMIT 1`;
+      const rows = fields
+        ? await sql`SELECT (SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(data) WHERE key = ANY(${[...fields]}::text[])) AS data FROM routino_workspaces WHERE email = ${normalizedEmail} LIMIT 1`
+        : await sql`SELECT data FROM routino_workspaces WHERE email = ${normalizedEmail} LIMIT 1`;
       return (rows[0]?.data as UserWorkspaceData | undefined) ?? null;
     } catch (err) {
       console.error("[db] Error fetching user workspace from Neon:", err);
@@ -327,7 +330,8 @@ export async function getUserWorkspace(email: string): Promise<UserWorkspaceData
       if (!res.ok) throw new Error("Workspace database is temporarily unavailable.");
       const json = await res.json();
       if (json.error) throw new Error("Workspace database is temporarily unavailable.");
-      return json.result ? (typeof json.result === "string" ? JSON.parse(json.result) : json.result) as UserWorkspaceData : null;
+      const data = json.result ? (typeof json.result === "string" ? JSON.parse(json.result) : json.result) as UserWorkspaceData : null;
+      return fields ? projectWorkspace(data, fields) : data;
     } catch {
       throw new Error("Workspace database is temporarily unavailable.");
     }
@@ -339,7 +343,8 @@ export async function getUserWorkspace(email: string): Promise<UserWorkspaceData
     const safeEmail = encodeURIComponent(normalizedEmail);
     const filePath = path.join(dataDir, `user-${safeEmail}.json`);
     const content = await fs.readFile(filePath, "utf-8");
-    return JSON.parse(content) as UserWorkspaceData;
+    const data = JSON.parse(content) as UserWorkspaceData;
+    return fields ? projectWorkspace(data, fields) : data;
   } catch {
     return null;
   }
@@ -359,28 +364,62 @@ export async function getTrackersForSync(email:string):Promise<Partial<UserWorks
   }catch(error){if((error as {code?:string})?.code==='42P01')return getUserWorkspace(normalized);throw new Error('Workspace database is temporarily unavailable.');}
 }
 
+/** Hash only tracker fields inside Postgres; unchanged polls never return the tracker payload. */
+export async function getTrackerWorkspaceForSync(email: string, ifNoneMatch?: string | null): Promise<{data: Partial<UserWorkspaceData> | null; unchanged: boolean; etag?: string}> {
+  const normalized = email.trim().toLowerCase();
+  const account = createHash('sha256').update(normalized).digest('hex').slice(0,16);
+  const token = ifNoneMatch?.match(/^W\/"rt-([a-f0-9]{16})-([a-f0-9]{32})"$/);
+  const known = token?.[1] === account ? token[2] : '';
+  const tag = (version: string) => `W/"rt-${account}-${version}"`;
+  const sql = getNeonClient();
+  if (sql) {
+    try {
+      const rows = await sql`WITH tracker AS (
+        SELECT (SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(data)
+          WHERE key IN ('subscriptions','airtel','subscriptionJournalImported','manualTrackerRecords','assetRecords','assetDocuments','trackerRevision')) AS payload
+        FROM routino_workspaces WHERE email=${normalized} LIMIT 1
+      ) SELECT md5(payload::text) AS version, md5(payload::text)=${known} AS unchanged,
+        CASE WHEN md5(payload::text)=${known} THEN NULL ELSE payload END AS data FROM tracker`;
+      if (!rows[0]) return {data:null,unchanged:false};
+      return {data:rows[0].data,unchanged:rows[0].unchanged===true,etag:tag(rows[0].version)};
+    } catch (error) {
+      if ((error as {code?:string})?.code !== '42P01') throw new Error('Tracker database is temporarily unavailable.');
+    }
+  }
+  const data = await getTrackersForSync(normalized);
+  const etag = tag(createHash('md5').update(JSON.stringify(data)).digest('hex'));
+  return {data,unchanged:etag===ifNoneMatch,etag};
+}
+
 /** Conditional sync reads avoid transferring a large unchanged JSONB workspace. */
-export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | null): Promise<{data: UserWorkspaceData|null; unchanged:boolean; etag?:string}> {
+export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | null, scope: "full" | "core" = "full"): Promise<{data: UserWorkspaceData|null; unchanged:boolean; etag?:string}> {
   const normalized=email.toLowerCase().trim();
   const account=createHash('sha256').update(normalized).digest('hex').slice(0,16);
   const tag=(version:string)=>`W/"rw-${account}-${Buffer.from(version).toString('base64url')}"`;
   const match=ifNoneMatch?.match(/^W\/"rw-([a-f0-9]{16})-([A-Za-z0-9_-]{1,180})"$/);
-  const known=match?.[1]===account?Buffer.from(match[2],'base64url').toString('utf8'):'';
+  const decoded=match?.[1]===account?Buffer.from(match[2],'base64url').toString('utf8'):'';
+  const prefix=scope==='core'?'core:':'';
+  const known=scope==='core'?(decoded.startsWith(prefix)?decoded.slice(prefix.length):''):(decoded.startsWith('core:')?'':decoded);
   const sql=getNeonClient();
   if(sql){
     try {
-      const rows=await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
+      const rows=scope === 'core'
+        ? await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
+          CASE WHEN updated_at::text = ${known} THEN NULL ELSE
+            (SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(data) WHERE key=ANY(${[...coreWorkspaceFields]}::text[])) END AS data
+          FROM routino_workspaces WHERE email=${normalized} LIMIT 1`
+        : await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
         CASE WHEN updated_at::text = ${known} THEN NULL ELSE data END AS data
         FROM routino_workspaces WHERE email = ${normalized} LIMIT 1`;
       if(!rows[0])return {data:null,unchanged:false};
-      return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(rows[0].version)};
+      return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(prefix+rows[0].version)};
     }catch(error){
-      if((error as {code?:string})?.code==='42P01')return {data:await getUserWorkspace(normalized),unchanged:false};
+      if((error as {code?:string})?.code==='42P01')return {data:await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined),unchanged:false};
       throw new Error('Workspace database is temporarily unavailable.');
     }
   }
-  const data=await getUserWorkspace(normalized);
-  const etag=tag(createHash('sha256').update(JSON.stringify(data)).digest('hex'));
+  const data=await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined);
+  const etag=tag(prefix+createHash('sha256').update(JSON.stringify(data)).digest('hex'));
   return {data,unchanged:etag===ifNoneMatch,etag};
 }
 
@@ -473,12 +512,11 @@ export async function saveUserWorkspace(
     await fs.mkdir(dataDir, { recursive: true });
     const safeEmail = encodeURIComponent(normalizedEmail);
     const filePath = path.join(dataDir, `user-${safeEmail}.json`);
-    if (expectedCoreRevision !== undefined) {
-      const existing = await getUserWorkspace(normalizedEmail);
-      if ((existing?.coreRevision || 0) !== expectedCoreRevision) return { success: false, conflict: true, source: "local-fs" };
-      data = { ...data, coreRevision: expectedCoreRevision + 1 };
-    }
-    await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
+    const existing = await getUserWorkspace(normalizedEmail);
+    if (expectedCoreRevision !== undefined && (existing?.coreRevision || 0) !== expectedCoreRevision) return { success: false, conflict: true, source: "local-fs" };
+    const patch = changedFields ? Object.fromEntries(changedFields.filter(key => key in data).map(key => [key, data[key as keyof UserWorkspaceData]])) : data;
+    const saved = { ...existing, ...patch, ...(expectedCoreRevision !== undefined ? {coreRevision: expectedCoreRevision + 1} : {}) };
+    await fs.writeFile(filePath, JSON.stringify(saved, null, 2), "utf-8");
     return { success: true, source: "local-fs" };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Filesystem error";
@@ -502,7 +540,7 @@ export async function saveTrackerWorkspace(email: string, patch: TrackerPatch, r
     // An empty document allows the first tracker save without inventing core workspace defaults.
     await sql`INSERT INTO routino_workspaces (email, data) VALUES (${normalized}, '{}'::jsonb) ON CONFLICT DO NOTHING`;
     const rows = await sql`UPDATE routino_workspaces SET data = data || ${JSON.stringify(payload)}::jsonb, updated_at = NOW()
-      WHERE email = ${normalized} AND COALESCE((data->>'trackerRevision')::integer, 0) = ${revision} RETURNING data`;
+      WHERE email = ${normalized} AND COALESCE((data->>'trackerRevision')::integer, 0) = ${revision} RETURNING jsonb_build_object('trackerRevision',data->'trackerRevision','updatedAt',data->'updatedAt') AS data`;
     return rows.length ? { success: true, data: rows[0].data as UserWorkspaceData } : { success: false, conflict: true };
   }
   const redis = getRedisConfig();

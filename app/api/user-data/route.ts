@@ -1,3 +1,4 @@
+import { workspaceSaveReadFields } from "@/lib/workspaceProjection";
 import { createServerTiming } from "@/lib/serverTiming";
 import { validAwaySession } from "@/lib/timeAway";
 import { mergeHabitRecords } from "@/lib/habitMerge";
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const result = await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match")));
+    const result = await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match"), req?.url && new URL(req.url).searchParams.get("scope") === "core" ? "core" : "full"));
     const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{})};
     if(result.unchanged)return new NextResponse(null,{status:304,headers});
     const data=result.data;
@@ -92,7 +93,7 @@ export async function POST(req: NextRequest) {
     }
     const taskIds = (value: unknown) => Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
     const mergingTasks = Array.isArray(tasks) && Array.isArray(replaceTaskIds) && Array.isArray(deletedTaskIds);
-    const existingWorkspace = await getUserWorkspace(email);
+    const existingWorkspace = await getUserWorkspace(email, workspaceSaveReadFields(body));
     if ((existingWorkspace?.coreRevision || 0) !== revision) return NextResponse.json({ error: "Another device changed this workspace. Review the local and cloud copies before saving.", conflict: true }, { status: 409 });
     if (subscriptions !== undefined && existingWorkspace?.trackerRevision !== undefined) {
       return NextResponse.json({ error: "Tracker records were updated. Refresh this tab and use tracker sync to save subscriptions." }, { status: 409, headers: { "Cache-Control": "private, no-store" } });

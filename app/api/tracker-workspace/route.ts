@@ -2,7 +2,7 @@ import { createServerTiming } from "@/lib/serverTiming";
 import { isManualTrackerRecords } from "@/lib/manualTrackers";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getDatabaseStatus, getTrackersForSync, saveTrackerWorkspace, type TrackerPatch } from "@/lib/db";
+import { getDatabaseStatus, getTrackerWorkspaceForSync, saveTrackerWorkspace, type TrackerPatch } from "@/lib/db";
 import { isSubscriptionList } from "@/lib/subscriptionValidation";
 import { isAirtelData } from "@/lib/airtelValidation";
 import { isAssetDocuments } from "@/lib/assetDocuments";
@@ -10,15 +10,18 @@ import { isAssetDocuments } from "@/lib/assetDocuments";
 import { isAssetRecords } from "@/lib/assetRecords";
 
 const json = (body: unknown, status = 200, timing?: string) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store", ...(timing ? { "Server-Timing": timing } : {}) } });
-export async function GET() {
+export async function GET(request: NextRequest) {
   const timing = createServerTiming();
   const respond = (body: unknown, status = 200) => json(body, status, timing.header());
   try {
     const session = await timing.measure("auth", () => auth());
     const email = session?.user?.email;
     if (!email) return respond({ error: "Sign in to sync trackers." }, 401);
-    const data = await timing.measure("database", () => getTrackersForSync(email));
-    return respond({ email: email.toLowerCase(), data: { subscriptions: data?.subscriptions, airtel: data?.airtel, subscriptionJournalImported: data?.subscriptionJournalImported || false, manualTrackerRecords: data?.manualTrackerRecords, assetRecords: data?.assetRecords || {}, assetDocuments: data?.assetDocuments || {} }, revision: data?.trackerRevision || 0, dbStatus: getDatabaseStatus() });
+    const result = await timing.measure("database", () => getTrackerWorkspaceForSync(email, request?.headers.get("If-None-Match")));
+    const headers = {"Cache-Control":"private, no-store","Server-Timing":timing.header(),...(result.etag ? {ETag:result.etag} : {})};
+    if (result.unchanged) return new NextResponse(null,{status:304,headers});
+    const data = result.data;
+    return NextResponse.json({ email: email.toLowerCase(), data: { subscriptions: data?.subscriptions, airtel: data?.airtel, subscriptionJournalImported: data?.subscriptionJournalImported || false, manualTrackerRecords: data?.manualTrackerRecords, assetRecords: data?.assetRecords || {}, assetDocuments: data?.assetDocuments || {} }, revision: data?.trackerRevision || 0, dbStatus: getDatabaseStatus() }, {headers});
   } catch {
     return respond({ error: "Could not read saved trackers. Your local copy is preserved." }, 503);
   }

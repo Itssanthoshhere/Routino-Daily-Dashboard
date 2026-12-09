@@ -30,6 +30,8 @@ export function useTrackerWorkspace(email?: string | null) {
   const refreshSequence = useRef(0);
   const refreshRead=useRef<{generation:number;controller:AbortController}|null>(null);
   const refreshStarted=useRef(0);
+  const readTag=useRef<string|null>(null);
+  const readDurable=useRef(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const state = useRef({ data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: 0 });
   const key = `routino_trackers_v2:${email?.trim().toLowerCase() || "guest"}`;
@@ -60,7 +62,8 @@ export function useTrackerWorkspace(email?: string | null) {
         current.revision = result.revision;
         current.pending = current.data !== snapshot;
         cache();
-        setDurable(!!result.dbStatus?.configured);
+        readDurable.current=!!result.dbStatus?.configured;
+        setDurable(readDurable.current);
         setSavedAt(result.savedAt);
         setCheckedAt(Date.now());
         setStatus(result.dbStatus?.configured ? "synced" : "local");
@@ -88,7 +91,16 @@ export function useTrackerWorkspace(email?: string | null) {
     const revision = current.revision;
     setRefreshing(true);
     try {
-      const response = await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal });
+      const response = await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal,headers:!replaceLocal && readTag.current ? {"If-None-Match":readTag.current} : undefined });
+      if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return;
+      if (response.status === 304) {
+        if (!readTag.current || !current.ready) throw new Error("Tracker cache needs a fresh read.");
+        if (current.pending || current.blocked) return;
+        setCheckedAt(Date.now());
+        setStatus(readDurable.current ? "synced" : "local");
+        setMessage(readDurable.current ? "Saved tracker records are unchanged." : "Server records are unchanged; cloud database is not configured.");
+        return;
+      }
       const result = await response.json();
       if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return;
       if (!response.ok) throw new Error(result.error || "Could not load saved records.");
@@ -101,6 +113,7 @@ export function useTrackerWorkspace(email?: string | null) {
         if (previousCache) writeBrowserStorage(`${key}:previous-cache`, previousCache);
         if (current.pending) writeBrowserStorage(`${key}:conflict-backup`, JSON.stringify(current.data));
       }
+      readTag.current = response.headers?.get("ETag") || null;
       current.data = server;
       current.revision = result.revision;
       current.pending = false;
@@ -110,7 +123,8 @@ export function useTrackerWorkspace(email?: string | null) {
       setCheckedAt(Date.now());
       setData(server);
       setReady(true);
-      setDurable(!!result.dbStatus?.configured);
+      readDurable.current=!!result.dbStatus?.configured;
+      setDurable(readDurable.current);
       setStatus(result.dbStatus?.configured ? "synced" : "local");
       setMessage(result.dbStatus?.configured ? "Loaded from your account database." : "Cloud database not configured. Cross-device sync is unavailable.");
     } catch (error) {
@@ -127,6 +141,7 @@ export function useTrackerWorkspace(email?: string | null) {
   useEffect(() => {
     state.current = { data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: state.current.generation + 1 };
     const current = state.current;
+    readTag.current=null;readDurable.current=false;
     refreshSequence.current++;refreshRead.current?.controller.abort();refreshRead.current=null;refreshStarted.current=0;
     setRefreshing(false); setCheckedAt(null);
     setData(current.data); setReady(false); setStatus("loading");

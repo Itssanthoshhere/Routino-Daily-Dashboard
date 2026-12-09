@@ -9,7 +9,7 @@ export async function GET() {
   if (!email) return NextResponse.json({ error: "Sign in to check sync health." }, { status: 401, headers });
   const status = getDatabaseStatus(); const externalConfigured = externalBackupConfigured();
   const [workspace, databaseBackups, externalBackups] = await Promise.allSettled([
-    getUserWorkspace(email),
+    getUserWorkspace(email, ["updatedAt"]),
     status.provider === "neon-postgres" ? listWorkspaceBackups(email) : Promise.resolve(null),
     externalConfigured ? listExternalBackups(email) : Promise.resolve(null),
   ]);
