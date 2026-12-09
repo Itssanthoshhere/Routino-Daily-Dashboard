@@ -997,3 +997,7 @@ Open **Time Audit → Customize Rules** and find **Josh Talks**. Its initial key
 Open **Time Audit → Customize Rules → Projects**. This editable category recognises Chaptapp React Native, Flutter - Expense Tracker, Real-Time Stock Market App, Subscription-Management-App React Native, LMS SaaS App, Full Stack Systems Architecture WebApp, Sweet Bite, GO - CLI, Feasto App, Real Estate App, Zonomo Designing, Drivora, Expo ecommerce app and mfapi fetch. Specific project phrases run before general category keywords; existing categories keep their relative order and one-event corrections still take priority. Generic `project`, `GO` or `app` alone are not added as keywords.
 
 Edit phrases or colour and choose **Save Rules** to persist through workspace sync. Existing edited Projects categories are preserved. Inspect the impact preview before saving; source calendar entries are unchanged. Works with loaded demo or connected calendar events.
+
+### Uppercase INSTAA only
+
+**Time Audit → Customize Rules → INSTAA** is marked **Exact title, case-sensitive**. Only `INSTAA` (ignoring outer spaces) uses this category; `Instaa`, `instaa` and longer titles keep their existing rules. Exact-title and normal-keyword rules are listed separately in shared-keyword checks. A title can still match both modes, with category priority and one-event corrections deciding the result. Choose **Save Rules** to persist through existing workspace/account sync. Calendar titles remain unchanged.

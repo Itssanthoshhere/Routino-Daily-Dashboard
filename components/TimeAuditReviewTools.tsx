@@ -33,7 +33,7 @@ export function AuditRuleImpact({
   now: Date;
 }) {
   const conflicts = timeAuditKeywordOverlaps(after);
-  const titleConflicts = useMemo(()=>groupedAuditReview(auditReviewRows(events,after,now)).flatMap(group=>{const matches=auditTitleConflicts(group[0].row.title,after);return matches.length>1?[{title:group[0].row.title,matches}]:[];}),[events,after,now]);
+  const titleConflicts = useMemo(()=>{const seen=new Set<string>();return groupedAuditReview(auditReviewRows(events,after,now)).flatMap(group=>{const title=group[0].row.title;if(seen.has(title))return [];seen.add(title);const matches=auditTitleConflicts(title,after);return matches.length>1?[{title,matches}]:[];});},[events,after,now]);
   const impact = useMemo(() => auditRuleImpact(events, before, after, now), [events, before, after, now]);
   return (
     <section
@@ -50,7 +50,7 @@ export function AuditRuleImpact({
         coverage is complete. One-event corrections take priority. Preview only.
       </p>
       {conflicts.length > 0 && <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><strong>Rule conflicts · {conflicts.length}</strong><ul className="mt-2 max-h-32 overflow-y-auto">{conflicts.map(c=><li key={c.keyword}>“{c.keyword}” matches {c.categories.map(x=>x.name).join(', ')}. {c.categories[0].name} wins by category priority.</li>)}</ul><p>Different keywords can also match the same title; inspect Explain match and the impact preview before saving.</p></div>}
-      {titleConflicts.length>0 && <details className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><summary className="cursor-pointer font-semibold">Titles matching multiple categories · {titleConflicts.length}</summary><ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">{titleConflicts.slice(0,30).map(c=><li key={c.title}><strong>{c.title}</strong>: {c.matches.map(m=>`${m.category.name} (“${m.keyword}”)`).join(' → ')}. First match wins unless a one-event correction overrides it.</li>)}</ul><p>Showing up to 30 title groups in loaded history.</p></details>}
+      {titleConflicts.length>0 && <details className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><summary className="cursor-pointer font-semibold">Titles matching multiple categories · {titleConflicts.length}</summary><ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">{titleConflicts.slice(0,30).map(c=><li key={JSON.stringify([c.title,c.matches.map(m=>m.category.id)])}><strong>{c.title}</strong>: {c.matches.map(m=>`${m.category.name} (“${m.keyword}”)`).join(' → ')}. First match wins unless a one-event correction overrides it.</li>)}</ul><p>Showing up to 30 title groups in loaded history.</p></details>}
       <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto">
         {impact.changed.slice(0, 30).map((item) => (
           <li key={item.key} className="rounded-lg bg-white p-2">

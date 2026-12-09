@@ -185,6 +185,7 @@ export type NotificationItem = {
 };
 
 export type TimeAuditCategory = {
+  matchMode?: "exact-case";
   id: string;
   name: string;
   color: string;

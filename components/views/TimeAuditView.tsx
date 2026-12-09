@@ -48,6 +48,7 @@ import {
   withFoodCategory,
   withJoshTalksCategory,
   withProjectsCategory,
+  withInstaaCategory,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -58,7 +59,7 @@ import {
   CLEAN_GOOGLE_APPS_SCRIPT,
 } from "@/lib/timeAudit";
 
-const prepareAuditCategories = (categories: TimeAuditCategory[]) => withProjectsCategory(withJoshTalksCategory(withFoodCategory(categories)));
+const prepareAuditCategories = (categories: TimeAuditCategory[]) => withInstaaCategory(withProjectsCategory(withJoshTalksCategory(withFoodCategory(categories))));
 
 type TimeAuditViewProps = {
   auditTools?: TimeAuditToolsPreference;
@@ -1133,7 +1134,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
               <AuditRuleImpact events={classifiedEvents} before={categories} after={impactDraft} now={auditNow}/>
               <details className="rounded-2xl border border-line p-4 text-xs">
                 <summary className="cursor-pointer font-semibold text-ink">Shared keywords · {keywordOverlaps.length}</summary>
-                <p className="mt-2 text-muted">These keywords appear in more than one category. The first matching category in your list wins; other words in an event title can also affect its match. Your lists stay unchanged.</p>
+                <p className="mt-2 text-muted">These keywords share the same matching mode in more than one category. Exact case-sensitive titles are checked separately from normal keywords. A title may still match both modes; the first matching category wins. Your lists stay unchanged.</p>
                 {keywordOverlaps.length ? <ul className="mt-3 space-y-2 break-words">{keywordOverlaps.map(({keyword, categories: matches}) => <li key={keyword}><strong>{keyword}</strong>: {matches.map(category => category.name).join(" → ")} (priority order)</li>)}</ul> : <p className="mt-2 text-muted">No shared keywords in these draft rules.</p>}
               </details>
               {editingCategories.map((cat, idx) => (
@@ -1167,7 +1168,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
                       />
                     </div>
                     <span className="text-[10px] font-semibold text-muted">
-                      {cat.keys.length} keyword{cat.keys.length !== 1 ? "s" : ""}
+                      {cat.keys.length} keyword{cat.keys.length !== 1 ? "s" : ""}{cat.matchMode === "exact-case" ? " · Exact title, case-sensitive" : ""}
                     </span>
                   </div>
 

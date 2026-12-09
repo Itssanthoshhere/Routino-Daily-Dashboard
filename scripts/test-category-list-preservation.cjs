@@ -10,7 +10,7 @@ for(const [title,category,keyword] of [['Building Routino','study_work','routino
 const draft=required.map(c=>({...c,keys:c.id==='other'?c.keys:['custom activity',...c.keys]}));
 assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'projects');
 assert.equal(JSON.stringify(required),snapshot,'Previews never mutate rules');
-assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['Other',0]]);
+assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['INSTAA',1],['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['Other',0]]);
 const local=required.map(c=>({...c,keys:c.keys.filter(k=>!['routino','building','candy crush'].includes(k))}));local[0].keys.push('my custom sleep');local[0].color='#123456';local.splice(2,0,{id:'custom',name:'Custom',color:'#fff',keys:['keep me']});
 const before=JSON.stringify(local),merged=combine(local);assert.equal(JSON.stringify(local),before);assert.deepEqual(merged.map(c=>c.id),local.map(c=>c.id));assert.equal(merged[0].color,'#123456');assert(merged[0].keys.includes('my custom sleep'));assert.deepEqual(merged.find(c=>c.id==='custom').keys,['keep me']);
 for(const category of required)for(const keyword of category.keys)assert(merged.find(c=>c.id===category.id).keys.includes(keyword),`${category.name}: ${keyword}`);
@@ -71,3 +71,18 @@ assert.strictEqual(audit.withProjectsCategory(customProject),customProject);
 console.log('Passed: all 14 project names, explicit-name priority, no generic GO/project capture, idempotent additive migration and preserved existing edits.');
 
 assert.equal(combine(legacyProjects)[0].id,'projects','First local migration keeps specific named projects ahead of general rules');
+
+const withoutInstaa=required.filter(c=>c.id!=='instaa'),instaa=audit.withInstaaCategory(withoutInstaa);
+assert.deepEqual(instaa.filter(c=>c.id!=='instaa'),withoutInstaa);
+assert.strictEqual(audit.withInstaaCategory(instaa),instaa);
+assert.equal(audit.categorizeEventTitle('INSTAA',instaa).id,'instaa');
+for(const title of ['Instaa','instaa','INSTAA scrolling','my INSTAA'])assert.equal(audit.categorizeEventTitle(title,instaa).id,'social');
+assert.equal(audit.categorizeEventTitle(' INSTAA ',instaa).id,'instaa');
+console.log('Passed uppercase exact INSTAA title matching without changing lowercase/mixed-case or longer title rules.');
+
+const {timeAuditKeywordOverlaps,validTimeAuditCategories}=load('lib/timeAuditPreferences.ts');
+assert.equal(timeAuditKeywordOverlaps(instaa).some(row=>row.keyword.toLowerCase()==='instaa'),false);
+assert(validTimeAuditCategories(instaa));
+assert(!validTimeAuditCategories([{...instaa[0],matchMode:'invalid'}]));
+assert.equal(timeAuditKeywordOverlaps([{...instaa[0],id:'one'},{...instaa[0],id:'two'}]).length,1);
+console.log('Passed: exact-case rules do not produce false shared-keyword warnings with normal keywords; same-mode duplicates remain visible.');

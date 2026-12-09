@@ -221,7 +221,7 @@ export function explainAuditMatch(event:DashboardEvent,categories:TimeAuditCateg
  const correction=categories.find(c=>c.id===event.auditCategoryId);
  if(correction)return `One-event correction → ${correction.name}. Keyword rules are bypassed for this event.`;
  const match=previewCategoryMatch(event.summary?.trim()||'Untitled Event',categories);
- return match.keyword?`Keyword “${match.keyword}” → ${match.category.name}. The first matching category wins.`:`No keyword matched → ${match.category.name} (fallback category).`;
+ return match.keyword?`${match.category.matchMode === "exact-case" ? "Exact case-sensitive title" : "Keyword"} “${match.keyword}” → ${match.category.name}. The first matching category wins.`:`No keyword matched → ${match.category.name} (fallback category).`;
 }
 export type AuditCoverageConfidence={state:'complete'|'partial'|'unknown';label:string;detail:string;partial:boolean};
 export function auditCoverageConfidence(input:{enrolled:boolean;loaded:boolean;error:string;count:number;coverage:{complete:boolean;catalogComplete:boolean;count:number}|null;supplemental:boolean}):AuditCoverageConfidence{
@@ -244,7 +244,7 @@ export function weeklyAuditRecap(events:DashboardEvent[],categories:TimeAuditCat
 /** Group identical normalised titles; never infer that similar words mean the same activity. */
 export function groupedAuditReview(rows:ReturnType<typeof auditReviewRows>){
  const groups=new Map<string,typeof rows>();
- for(const row of rows){const key=row.row.title.trim().toLowerCase();const group=groups.get(key);if(group)group.push(row);else groups.set(key,[row]);}
+ for(const row of rows){const key=JSON.stringify([row.row.title.trim().toLowerCase(),row.row.category.id]);const group=groups.get(key);if(group)group.push(row);else groups.set(key,[row]);}
  return Array.from(groups.values()).sort((a,b)=>b.length-a.length);
 }
 export function auditTargetPacing(goal:AuditGoal,actual:number,now:Date){

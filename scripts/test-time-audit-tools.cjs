@@ -39,3 +39,8 @@ assert.deepEqual(tools.auditTargetPacing({minutes:120,kind:'minimum',categoryId:
 assert.equal(tools.auditTargetPacing({minutes:120,kind:'maximum',categoryId:'work'},140,new Date('2026-12-13T12:00:00+05:30')).over,20);
 assert.equal(JSON.stringify(events),before);
 console.log('Passed saved-view schema and limits, exact normalised title grouping, competing title matches, short-keyword boundaries and weekly pacing.');
+
+const exactCategories=[{id:'instaa',name:'INSTAA',color:'#DB2777',keys:['INSTAA'],matchMode:'exact-case'},...categories];
+assert.match(tools.explainAuditMatch({...a,summary:'INSTAA'},exactCategories),/Exact case-sensitive title/);
+const mixedRows=tools.auditReviewRows([{...a,summary:'INSTAA'},{...a,id:'mixed',summary:'instaa'}],exactCategories,now);
+assert.equal(tools.groupedAuditReview(mixedRows).length,2,'Do not merge uppercase-only activity with lowercase titles assigned elsewhere');

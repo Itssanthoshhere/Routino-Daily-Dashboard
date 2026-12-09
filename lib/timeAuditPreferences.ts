@@ -27,14 +27,18 @@ export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: Ti
   return parts.length ? parts.join(" · ") : "No rule changes to save.";
 }
 export function timeAuditKeywordOverlaps(categories: TimeAuditCategory[]) {
-  const matches = new Map<string, TimeAuditCategory[]>();
+  const matches = new Map<string, {keyword: string; categories: TimeAuditCategory[]}>();
   for (const category of categories) {
     if (category.id === "other" || category.name === "Other") continue;
-    for (const keyword of Array.from(new Set(category.keys.map(key => key.trim().toLowerCase()).filter(Boolean)))) {
-      matches.set(keyword, [...(matches.get(keyword) || []), category]);
+    const exact = category.matchMode === "exact-case";
+    for (const keyword of Array.from(new Set(category.keys.map(key => exact ? key.trim() : key.trim().toLowerCase()).filter(Boolean)))) {
+      const key = JSON.stringify([exact ? "exact-case" : "keyword", keyword]);
+      const match = matches.get(key) || {keyword, categories: []};
+      match.categories.push(category);
+      matches.set(key, match);
     }
   }
-  return Array.from(matches, ([keyword, categories]) => ({ keyword, categories })).filter(match => match.categories.length > 1);
+  return Array.from(matches.values()).filter(match => match.categories.length > 1);
 }
 /** Keep one account-synced undo snapshot; undo consumes it rather than toggling. */
 export function nextTimeAuditPreference(current: TimeAuditPreference | undefined, categories: TimeAuditCategory[], undo = false): TimeAuditPreference {
@@ -52,10 +56,11 @@ export function validTimeAuditPreference(value: Record<string, unknown>): boolea
 /** Include unfinished keyword fields when saving, without altering source rules. */
 export function appendTimeAuditKeywords(categories: TimeAuditCategory[], pending: Record<string, string>): TimeAuditCategory[] {
   return categories.map(category => {
-    const keyword = (pending[category.id] || "").trim().toLowerCase();
+    const raw = (pending[category.id] || "").trim();
+    const keyword = category.matchMode === "exact-case" ? raw : raw.toLowerCase();
     if (!keyword) return category;
     if (keyword.length > 200) throw new Error("Keywords must be 200 characters or fewer.");
-    if (category.keys.some(key => key.trim().toLowerCase() === keyword)) return category;
+    if (category.keys.some(key => (category.matchMode === "exact-case" ? key.trim() : key.trim().toLowerCase()) === keyword)) return category;
     if (category.keys.length >= 500) throw new Error(`${category.name} already has the maximum of 500 keywords.`);
     return { ...category, keys: [...category.keys, keyword] };
   });
@@ -64,7 +69,7 @@ export function validTimeAuditCategories(value: unknown): value is TimeAuditCate
   if (!Array.isArray(value) || value.length < 1 || value.length > 100) return false;
   const ids = new Set<string>();
   return value.every(category => {
-    if (!category || typeof category !== "object" || typeof category.id !== "string" || !category.id.trim() || category.id.length > 100 || ids.has(category.id) || typeof category.name !== "string" || !category.name.trim() || category.name.length > 100 || typeof category.color !== "string" || !/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(category.color) || !Array.isArray(category.keys) || category.keys.length > 500 || !category.keys.every((key: unknown) => typeof key === "string" && !!key.trim() && key.length <= 200)) return false;
+    if (!category || (category.matchMode !== undefined && category.matchMode !== "exact-case") || typeof category !== "object" || typeof category.id !== "string" || !category.id.trim() || category.id.length > 100 || ids.has(category.id) || typeof category.name !== "string" || !category.name.trim() || category.name.length > 100 || typeof category.color !== "string" || !/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(category.color) || !Array.isArray(category.keys) || category.keys.length > 500 || !category.keys.every((key: unknown) => typeof key === "string" && !!key.trim() && key.length <= 200)) return false;
     ids.add(category.id);
     return true;
   });

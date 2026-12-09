@@ -6,6 +6,7 @@ import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboa
 
 /** Combined category lists explicitly supplied by the workspace owner. */
 export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
+  { id: "instaa", name: "INSTAA", color: "#DB2777", keys: ["INSTAA"], matchMode: "exact-case" },
   {
     id: "projects",
     name: "Projects",
@@ -210,7 +211,7 @@ export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAudi
       for (const key of required.keys) if (!known.has(key.toLowerCase())) { existing.keys.push(key); known.add(key.toLowerCase()); }
     } else {
       const index = result.findIndex(category => category.id === "other");
-      result.splice(required.id === "projects" ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
+      result.splice(["projects", "instaa"].includes(required.id) ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
     }
   }
   return result;
@@ -256,6 +257,13 @@ export function withProjectsCategory(saved: TimeAuditCategory[]): TimeAuditCateg
   if (saved.some(category => category.id === "projects" || ["project", "projects"].includes(category.name.trim().toLowerCase()))) return saved;
   if (saved.length >= 100) return saved;
   const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "projects")!;
+  return [{ ...category, keys: [...category.keys] }, ...saved];
+}
+
+/** Uppercase-only title rule is additive; preserve all existing category definitions. */
+export function withInstaaCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  if (saved.some(category => category.id === "instaa" || category.name.trim() === "INSTAA") || saved.length >= 100) return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "instaa")!;
   return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
@@ -309,6 +317,7 @@ export function previewCategoryMatch(
     if (cat.id === "other" || cat.name === "Other") continue;
     const keyword = cat.keys.find((k) => {
         if (!k) return false;
+        if (cat.matchMode === "exact-case") return title.trim() === k.trim();
         const lk = k.toLowerCase().trim();
         if (!lk) return false;
         // If keyword is 3 chars or fewer (e.g. 'coc', 'sle', 'cod', 'gta', 'bus'), match with word boundary
