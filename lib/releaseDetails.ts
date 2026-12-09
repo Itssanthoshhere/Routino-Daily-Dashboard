@@ -2,6 +2,11 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  '2026-12-09-food-and-meals': [
+    {title:'Classify activity',items:['Group meal, drink and cooking keywords under Food & meals.','Review uncategorised events and correct one event without changing its calendar entry.']},
+    {title:'Preview and plan',items:['Preview category changes and elapsed hours before saving keyword rules.','Set optional weekly minimum goals or maximum limits using loaded activity.']},
+    {title:'Keep control',items:['Remove a correction with Use rules again.','Corrections and targets use workspace sync; source events stay unchanged.']},
+  ],
   '2026-11-17-a-connected-offline-capable-workspace': [
     {title:'Plan and focus',items:['Save trackers, edit repeating tasks and schedule focus sessions.','Connect renewal planning, reading lists and meeting notes.']},
     {title:'Sync and recovery',items:['Use offline queues, Sync Center and installable app controls.','Recover work with encrypted backups, Undo and the Recycle Bin.']},

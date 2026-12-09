@@ -18,6 +18,7 @@ import { dashboardNavigation as nav } from "@/lib/dashboardNavigation";
 import { withSavedLinkStatus } from "@/lib/savedLinkHistory";
 import {UserGuideLink} from "@/components/UserGuideLink";
 import { WhatsNew } from "@/components/WhatsNew";
+import {emptyAuditTools,validTimeAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
 import { nextTimeAuditPreference, validTimeAuditCategories, type TimeAuditPreference } from "@/lib/timeAuditPreferences";
 import { withManualTrackers, isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { writeBrowserStorage } from "@/lib/accountStorage";
@@ -2480,6 +2481,17 @@ export default function Home() {
             />
           ) : activeNav === "Time Audit" ? (
             <TimeAuditView
+              auditTools={workspacePreferences.find((record): record is TimeAuditToolsPreference => record.id === "time-audit-tools")}
+              onSaveAuditTools={async(next,baseline)=>{
+                if(currentAccount.current!==verifiedWorkspaceAccount || !hydrated || !validTimeAuditTools(next))throw Error("Invalid correction or target; existing records are unchanged.");
+                const latest = JSON.parse(browserStore.getItem("routino_workspace_preferences") || "[]") as WorkspacePreference[];
+                const current = latest.find(record => record.id === "time-audit-tools") || emptyAuditTools;
+                if(JSON.stringify(current)!==JSON.stringify(baseline))throw Error("Corrections or targets changed. Refresh this view and try again.");
+                const records: WorkspacePreference[] = [...latest.filter(record => record.id !== "time-audit-tools"),next];
+                browserStore.setItem("routino_workspace_preferences",JSON.stringify(records));
+                setWorkspacePreferences(records);
+                await syncToDatabase({workspacePreferences:records});
+              }}
               googleConnected={!!liveData?.connected}
               savedCategories={workspacePreferences.find((record): record is TimeAuditPreference => record.id === "time-audit")?.categories}
               categoriesReady={hydrated && (workspaceSyncReady || liveData?.connected === false || (typeof navigator !== "undefined" && !navigator.onLine))}

@@ -62,7 +62,7 @@ Inside the workspace, **Help & User Guide** in the sidebar opens the detailed gu
 | **Tasks & Saved for Later** | Capture tasks or links, organise projects, schedule repeats and review saved items.         |
 | **Notes, habits & focus**   | Keep ordinary or protected notes, record practice days and run task-linked focus sessions.  |
 | **Inbox & Drive**           | Connect Google or Outlook for message/calendar previews; browse Google Drive file metadata. |
-| **Time Audit**              | Explore calendar history and monthly comparisons, edit rules including Food & meals, and record time away.     |
+| **Time Audit**              | Explore calendar history and monthly comparisons, review classifications, preview rule changes, set weekly targets, and record time away.     |
 | **Trackers & Finance**      | Review expenses, subscriptions, recharges, assets and a read-only investment workbook.      |
 | **Sync & recovery**         | Inspect pending saves, offline status, Undo and configured backup/recovery tools.           |
 

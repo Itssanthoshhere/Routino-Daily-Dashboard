@@ -1,4 +1,6 @@
 "use client";
+import {TimeAuditReviewTools,AuditRuleImpact} from "@/components/TimeAuditReviewTools";
+import {correctedAuditEvents,emptyAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
 import {AuditDateTools} from "@/components/AuditDateTools";
 import {auditPeriodBounds,type AuditPeriod} from "@/lib/auditPeriods";
 import { MonthlyAuditInsights } from "@/components/MonthlyAuditInsights";
@@ -54,6 +56,8 @@ import {
 } from "@/lib/timeAudit";
 
 type TimeAuditViewProps = {
+  auditTools?: TimeAuditToolsPreference;
+  onSaveAuditTools?: (next: TimeAuditToolsPreference, baseline: TimeAuditToolsPreference) => Promise<void>;
   savedCategories?: TimeAuditCategory[];
   previousCategories?: TimeAuditCategory[];
   categoriesReady?: boolean;
@@ -76,15 +80,18 @@ type DateFilterPreset =
   | "thisMonth"
   | "all";
 
-export function TimeAuditView({ events, isConnected, googleConnected = false, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
+export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, events, isConnected, googleConnected = false, savedCategories, previousCategories, categoriesReady = true, categorySyncReady = false, categorySaveStatus = "local", onSaveCategories }: TimeAuditViewProps) {
   const account = useContext(AccountStorageContext);
   const archive = useCalendarHistory(account, googleConnected);
   const auditSourceEvents = useMemo(() => archive.enrolled ? [...archive.events, ...events.filter(event => event.source === "outlook" || event.isCustom || event.source === "custom")] : events, [archive.enrolled, archive.events, events]);
+  const [auditNow,setAuditNow] = useState(() => new Date());
+  useEffect(() => { const timer = setInterval(() => setAuditNow(new Date()),60000); return () => clearInterval(timer); },[]);
   // Category Rules state
   const [categories, setCategories] = useState<TimeAuditCategory[]>(
     DEFAULT_TIME_AUDIT_CATEGORIES
   );
   const [isCategoriesLoaded, setIsCategoriesLoaded] = useState(false);
+  const classifiedEvents = useMemo(() => correctedAuditEvents(auditSourceEvents,auditTools,categories),[auditSourceEvents,auditTools,categories]);
 
   // Filters state
   const [customPeriod,setCustomPeriod]=useState<AuditPeriod>({from:"",to:""});
@@ -121,6 +128,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     catch (error) { return error instanceof Error ? error.message : "Check pending keywords before saving."; }
   }, [ruleBaseline, editingCategories, newKeywordInput]);
 
+  const impactDraft = useMemo(() => {try{return withFoodCategory(appendTimeAuditKeywords(editingCategories,newKeywordInput));}catch{return editingCategories;}},[editingCategories,newKeywordInput]);
   const [categoryError, setCategoryError] = useState("");
   const [savingCategories, setSavingCategories] = useState(false);
   const [ruleSaveNotice, setRuleSaveNotice] = useState<"saved" | "restored" | null>(null);
@@ -157,6 +165,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
     }
     try { if (includePending) newCats = appendTimeAuditKeywords(newCats, newKeywordInput); }
     catch (error) { setCategoryError(error instanceof Error ? error.message : "Could not add keyword."); return; }
+    if (!undo) newCats = withFoodCategory(newCats);
     if (!validTimeAuditCategories(newCats)) { setCategoryError("Check category names, colours and keywords. Existing rules are unchanged."); return; }
     setSavingCategories(true); setCategoryError("");
     try {
@@ -166,6 +175,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
       setNewKeywordInput({});
       setRuleSaveNotice(undo ? "restored" : "saved");
       setCategories(newCats); setEditingCategories(newCats); setShowConfigModal(false);
+      return true;
     } catch {
       setCategoryError("Rules are kept locally, but account sync could not be queued. Keep this page open and retry Save Rules.");
     } finally { setSavingCategories(false); }
@@ -240,7 +250,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   const auditedEvents = useMemo(() => {
     const processed: AuditedEvent[] = [];
 
-    for (const ev of auditSourceEvents) {
+    for (const ev of classifiedEvents) {
       const audited = processEventForAudit(ev, categories);
       if (!audited) continue;
 
@@ -258,7 +268,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
 
     // Sort by start date desc
     return processed.sort((a, b) => b.start.getTime() - a.start.getTime());
-  }, [auditSourceEvents, categories, dateRangeBounds, datePreset]);
+  }, [classifiedEvents, categories, dateRangeBounds, datePreset]);
 
   // Category stats aggregation
   const categoryStats = useMemo(() => {
@@ -420,8 +430,9 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   return (
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume} onRetry={archive.retry}/>
-      <MonthlyAuditInsights events={auditSourceEvents} categories={categories} partial={!archive.coverage?.complete} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
-      <AuditDateTools events={auditSourceEvents} categories={categories} partial={!archive.coverage?.complete||archive.events.length<(archive.coverage?.count||0)} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
+      {isCategoriesLoaded && <TimeAuditReviewTools key={account || 'guest'} events={classifiedEvents} categories={categories} tools={auditTools} ready={categoriesReady && !!onSaveAuditTools} saveStatus={categorySaveStatus} now={auditNow} onSave={async(next,baseline)=>{if(!onSaveAuditTools)throw Error('Workspace is not ready.');await onSaveAuditTools(next,baseline);}} onRules={async(next)=>{if(!await handleSaveCategories(next,false))throw Error("Could not save rules.");}}/>}
+      <MonthlyAuditInsights events={classifiedEvents} categories={categories} partial={!archive.coverage?.complete} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
+      <AuditDateTools events={classifiedEvents} categories={categories} partial={!archive.coverage?.complete||archive.events.length<(archive.coverage?.count||0)} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
       {datePreset === "custom" && <p role="status" className="text-xs text-muted">Custom range: {customPeriod.from} – {customPeriod.to}. Elapsed durations are counted only within this range.</p>}
       {datePreset === "insightMonth" && <p role="status" className="text-xs text-muted">Showing events overlapping {insightMonth}, with duration counted only within this month through now. Choose another date preset to leave this view.</p>}
       <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
@@ -1111,6 +1122,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
                 </div>
                 <p className="text-xs text-muted">Preview only. This does not create an event or save changes.</p>
               </section>
+              <AuditRuleImpact events={classifiedEvents} before={categories} after={impactDraft} now={auditNow}/>
               <details className="rounded-2xl border border-line p-4 text-xs">
                 <summary className="cursor-pointer font-semibold text-ink">Shared keywords · {keywordOverlaps.length}</summary>
                 <p className="mt-2 text-muted">These keywords appear in more than one category. The first matching category in your list wins; other words in an event title can also affect its match. Your lists stay unchanged.</p>

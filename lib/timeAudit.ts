@@ -326,7 +326,7 @@ export function processEventForAudit(
 
   if (durationMinutes <= 0) return null;
 
-  const category = categorizeEventTitle(title, categories);
+  const category = categories.find(category => category.id === event.auditCategoryId) || categorizeEventTitle(title, categories);
 
   return {
     id: `${event.calendarId || event.source || "custom"}:${event.id}`,
