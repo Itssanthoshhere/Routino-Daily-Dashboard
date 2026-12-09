@@ -5,6 +5,7 @@ const guides: Record<string, ReleaseDetailGroup[]> = {
   '2026-12-09-food-and-meals': [
     {title:'Classify activity',items:['Group meal, drink and cooking keywords under Food & meals.','Review uncategorised events and correct one event without changing its calendar entry.']},
     {title:'Preview and plan',items:['Preview category changes and elapsed hours before saving keyword rules.','Set optional weekly minimum goals or maximum limits using loaded activity.']},
+    {title:'Understand your activity',items:['Explain keyword matches, one-event corrections and fallback categories.','Review new correction history with guarded undo, coverage labels and matching-weekday recaps.']},
     {title:'Keep control',items:['Remove a correction with Use rules again.','Corrections and targets use workspace sync; source events stay unchanged.']},
   ],
   '2026-11-17-a-connected-offline-capable-workspace': [

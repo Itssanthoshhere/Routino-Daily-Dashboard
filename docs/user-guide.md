@@ -413,12 +413,23 @@ Saved for Later cards have visible pencil **Edit** and trash **Delete** icons, w
 
 **Where:** **Time Audit → Review & plan your time**. These tools use loaded eligible history. Demo/device mode saves locally; an account syncs corrections and targets through normal workspace storage. They do not edit calendar entries or import history.
 
-1. Open **Uncategorised review** to see Other events. Search to find a title. Choose **Correct category**, select a category and use **Save one-event correction**. Only that provider/calendar/event changes in Time Audit; recurring occurrences are separate. To undo, choose **Review all events**, find it and select **Use rules again**.
-2. For a reusable match, enter **Or add a keyword for future matches**, review **Rule impact preview**, and choose **Confirm keyword rule**. For larger edits use **Customize Rules**: its impact preview shows changed event titles, old/new categories and elapsed time before **Save Rules**. Corrections override keyword rules. Counts cover loaded history through now, not unseen calendar events.
+1. Open **Uncategorised review** to see Other events. Search to find a title. Choose **Correct category**, select a category, review the prefilled title phrase and impact, then use **Save rule for matching events**. Matching loaded and future events will follow the saved rule. For a one-off exception, use **Save one-event correction** under **Only this event instead**. Only that provider/calendar/event changes in Time Audit; recurring occurrences are separate. To undo, choose **Review all events**, find it and select **Use rules again**.
+2. For a reusable match, enter **Rule keyword for matching events**, review **Rule impact preview**, and choose **Save rule for matching events**. For larger edits use **Customize Rules**: its impact preview shows changed event titles, old/new categories and elapsed time before **Save Rules**. Corrections override keyword rules. Counts cover loaded history through now, not unseen calendar events.
 3. Open **Weekly category targets**. Choose **Target category**, **At least** (for a goal) or **At most** (for a limit), enter **Weekly hours**, then **Save weekly target**. Select the same category to edit its target, or use its Remove target button. Progress covers local Monday through now, clips events at the week boundary and counts overlapping events separately. Partial history can undercount activity. Targets do not book time or mark tasks done.
 4. Check the save status below the tools. Offline or failed account sync keeps changes on this device; resolve pending saves in **Sync Center** before expecting them on another device.
 
 Returning to Time Audit can reuse its account-scoped in-memory archive. Unchanged content skips page downloads; changed archives reload safely. Reloading the browser starts a fresh database read. This is separate from incremental Google sync.
+
+### Explain, undo and compare activity
+
+**Where:** **Time Audit → Review & plan your time**.
+
+1. Open **Uncategorised review → Review all events**, find an event, then expand **Explain match**. It identifies the first matching keyword, a one-event correction, or fallback. A correction bypasses keyword rules for that event.
+2. Open **Correction history** to see up to 100 newly recorded correction saves, resets and undo entries. Choose **Undo this correction** to restore the previous override or rule-based classification. Undo is disabled after a newer change to that event or an earlier undo. Old corrections have no invented timestamps; deleting or editing a calendar entry is never part of undo.
+3. Read the **coverage confidence** label above the tools. Unknown/partial coverage means missing events can affect totals. **Google archive fully loaded** refers only to saved Google activity; supplemental calendars can still be partial. A read error keeps the warning visible until recovery. Monthly and custom-range insights share this confidence state.
+4. Expand **Weekly activity recap**. It compares Monday-to-now with the same local weekdays and time last week, showing loaded totals, uncategorised time, the three largest category differences and target progress. Current rules and corrections apply to both periods. Partial history can explain differences; this is not a claim that your habits improved or worsened. No notification or scheduled report is created.
+
+Explanations, recap and coverage work on demo/loaded events without saving. New correction history uses the same local workspace/account sync as corrections; a connected account is required for cross-device history.
 
 ### Manual time away
 
