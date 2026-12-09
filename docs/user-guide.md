@@ -1009,3 +1009,9 @@ Find **ISAC** in **Time Audit → Customize Rules**. The initial `isac` keyword 
 ### MF360 activity
 
 Find **MF360** in **Time Audit → Customize Rules**. Its `mf360` keyword matches case-insensitively, including `MF360 task` and `Building MF360 project`. The new category starts before broader rules; existing Study / Work keywords and all other categories are preserved. One-event corrections still win. Edit the keyword/colour and choose **Save Rules** to persist through workspace/account sync. Existing edited MF360 categories are preserved. Calendar entries remain unchanged.
+
+### Keep customised rules in your account database
+
+While signed into a database-enabled workspace, choose **Customize Rules → Save Rules** to save categories, keywords, colours, matching modes and the previous-rules undo snapshot in your account workspace preferences. New default categories shown locally are included when you save. Corrections, targets and saved views use the same workspace sync through their own Save actions. Merely typing into an open editor does not save a draft to the database.
+
+Check **Category settings**: synced confirms the workspace save flow; **Saved locally — account sync pending** or **Sync conflict** means database persistence is not yet confirmed. Open **Sync Center** and retry or resolve the conflict. Guest/offline use retains device storage and cannot confirm a database save. Stale local rule changes are rejected rather than silently overwriting a newer saved version.

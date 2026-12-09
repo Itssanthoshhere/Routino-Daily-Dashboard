@@ -2499,10 +2499,13 @@ export default function Home() {
               categorySyncReady={workspaceSyncReady && !!verifiedWorkspaceAccount}
               categorySaveStatus={coreConflict ? "conflict" : workspaceSaveError ? "pending" : isSyncing ? "saving" : workspaceSyncReady ? "synced" : "local"}
               previousCategories={workspacePreferences.find((record): record is TimeAuditPreference => record.id === "time-audit")?.previousCategories}
-              onSaveCategories={async (categories, undo) => {
+              onSaveCategories={async (categories, undo, baseline) => {
                 if (!validTimeAuditCategories(categories)) throw new Error("Invalid category settings. Existing rules are unchanged.");
-                const current = workspacePreferences.find((record): record is TimeAuditPreference => record.id === "time-audit");
-                const records: WorkspacePreference[] = [...workspacePreferences.filter(record => record.id !== "time-audit"), nextTimeAuditPreference(current, categories, undo)];
+                if (currentAccount.current !== verifiedWorkspaceAccount || !hydrated) throw new Error("Account changed. Reload before saving rules.");
+                const latest = JSON.parse(browserStore.getItem("routino_workspace_preferences") || "[]") as WorkspacePreference[];
+                const current = latest.find((record): record is TimeAuditPreference => record.id === "time-audit");
+                if (JSON.stringify(current?.categories) !== JSON.stringify(baseline)) throw new Error("Rules changed. Reopen Customize Rules before saving.");
+                const records: WorkspacePreference[] = [...latest.filter(record => record.id !== "time-audit"), nextTimeAuditPreference(current, categories, undo)];
                 browserStore.setItem("routino_workspace_preferences", JSON.stringify(records));
                 setWorkspacePreferences(records);
                 await syncToDatabase({ workspacePreferences: records });

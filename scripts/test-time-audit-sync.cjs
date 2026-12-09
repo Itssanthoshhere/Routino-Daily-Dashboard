@@ -47,13 +47,13 @@ async function main() {
   assert(validWorkspacePreference({ id: 'time-audit', categories }));
   for (const bad of [[], [...categories, categories[0]], [{ ...categories[0], color: 'red' }], [{ ...categories[0], keys: [''] }], [{ ...categories[0], keys: Array(501).fill('x') }]]) assert(!validTimeAuditCategories(bad));
   const post = (revision, preferences, before = []) => api.POST({ json: async () => ({ expectedAccount: 'owner@example.test', expectedCoreRevision: revision, workspacePreferences: preferences, collectionChanges: { workspacePreferences: collectionDiff(before, preferences) } }) });
-  const pref = { id: 'time-audit', categories: typed };
+  const pref = { id: 'time-audit', categories: [...typed,{id:'instaa',name:'INSTAA',color:'#DB2777',keys:['INSTAA'],matchMode:'exact-case'}] };
   assert.equal((await post(0, [pref])).status, 200);
   assert.equal(stored.workspacePreferences.find(row => row.id === 'display').textSize, 'large');
   const deviceB = await api.GET();
   assert.deepEqual(deviceB.body.data.workspacePreferences.find(row => row.id === 'time-audit'), pref);
   const updated = nextTimeAuditPreference(pref, categories.map(row => row.id === 'social' ? { ...row, keys: ['gaming', 'reels', 'routino'] } : row));
-  assert.deepEqual(updated.previousCategories,typed);
+  assert.deepEqual(updated.previousCategories,pref.categories);
   assert.deepEqual(nextTimeAuditPreference(updated,updated.categories),updated,'No-op saves keep undo');
   assert(validWorkspacePreference(updated));
   assert(!validWorkspacePreference({...updated,previousCategories:[]}));
@@ -65,7 +65,7 @@ async function main() {
   assert.deepEqual(stored, after);
   const remotePreference=(await api.GET()).body.data.workspacePreferences.find(row=>row.id==='time-audit');
   const restored=nextTimeAuditPreference(remotePreference,remotePreference.previousCategories,true);
-  assert.deepEqual(restored.categories,typed);assert.equal(restored.previousCategories,undefined);
+  assert.deepEqual(restored.categories,pref.categories);assert.equal(restored.previousCategories,undefined);
   assert.equal((await post(2,[restored],[updated])).status,200);
   assert.deepEqual(stored.workspacePreferences.find(row=>row.id==='time-audit'),pref);
   assert.throws(()=>nextTimeAuditPreference(restored,typed,true),/changed/);

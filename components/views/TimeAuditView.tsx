@@ -71,7 +71,7 @@ type TimeAuditViewProps = {
   categoriesReady?: boolean;
   categorySyncReady?: boolean;
   categorySaveStatus?: string;
-  onSaveCategories?: (categories: TimeAuditCategory[], undo?: boolean) => Promise<void>;
+  onSaveCategories?: (categories: TimeAuditCategory[], undo?: boolean, baseline?: TimeAuditCategory[]) => Promise<void>;
   events: DashboardEvent[];
   isConnected: boolean;
   googleConnected?: boolean;
@@ -181,13 +181,13 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
     try {
       // Keep the existing browser copy as well as the normal account sync queue.
       saveCategories(newCats, account);
-      if (onSaveCategories) await onSaveCategories(newCats, undo);
+      if (onSaveCategories) await onSaveCategories(newCats, undo, savedCategories);
       setNewKeywordInput({});
       setRuleSaveNotice(undo ? "restored" : "saved");
       setCategories(newCats); setEditingCategories(newCats); setShowConfigModal(false);
       return true;
-    } catch {
-      setCategoryError("Rules are kept locally, but account sync could not be queued. Keep this page open and retry Save Rules.");
+    } catch (error) {
+      setCategoryError(error instanceof Error ? error.message + " Your local copy is preserved; check Sync Center or reopen Customize Rules." : "Rules are kept locally, but account sync could not be queued. Keep this page open and retry Save Rules.");
     } finally { setSavingCategories(false); }
   };
 
@@ -446,7 +446,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
       <AuditDateTools events={classifiedEvents} categories={categories} partial={auditConfidence.partial} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>
       {datePreset === "custom" && <p role="status" className="text-xs text-muted">Custom range: {customPeriod.from} – {customPeriod.to}. Elapsed durations are counted only within this range.</p>}
       {datePreset === "insightMonth" && <p role="status" className="text-xs text-muted">Showing events overlapping {insightMonth}, with duration counted only within this month through now. Choose another date preset to leave this view.</p>}
-      <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Synced with your account across devices." : "Saved on this device."}</p>
+      <p role="status" className="text-xs text-muted">Category settings: {savingCategories || categorySaveStatus === "saving" ? "Saving to your account…" : categorySaveStatus === "conflict" ? "Sync conflict — local rules preserved; review Sync Center." : categorySaveStatus === "pending" ? "Saved locally — account sync pending. Check Sync Center." : savedCategories && categorySaveStatus === "synced" ? "Saved rules synced to your account database across devices." : "Saved on this device."}</p>
       {ruleSaveNotice && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f5f7f1] px-4 py-3">
         <p role="status" className="text-sm text-ink">{categorySaveStatus === "conflict" ? "Changes kept locally. Resolve the sync conflict in Sync Center." : categorySaveStatus === "pending" ? "Changes saved on this device. Account sync pending." : categorySaveStatus === "saving" ? "Changes saved on this device. Syncing to your account…" : ruleSaveNotice === "restored" ? "Previous rules restored." : "Changes saved."}</p>
         <div className="flex items-center gap-3">

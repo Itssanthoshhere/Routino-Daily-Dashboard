@@ -14,7 +14,7 @@ test('audit review corrections targets and rule impact persist without editing c
  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{email,name:'Demo'},events,unread:[]}});
  if(url.pathname==='/api/tracker-workspace')return route.fulfill({json:{email,revision:1,data:{subscriptions:[],airtel:{records:[],plan:null,deletedIds:[]},subscriptionJournalImported:true}}});
  if(url.pathname==='/api/calendar/history'){if(req.method()!=='GET')calendarWrites++;return route.fulfill({json:{enrolled:false,events:[],coverage:null}});}
- if(url.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(req.method()))calendarWrites++;return route.fulfill({status:503,json:{error:'Synthetic unused service'}});}return route.continue();});
+ if(url.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(req.method())&&/calendar|events|schedule/.test(url.pathname))calendarWrites++;return route.fulfill({status:503,json:{error:'Synthetic unused service'}});}return route.continue();});
  const tools=()=>remote.workspacePreferences.find((p:any)=>p.id==='time-audit-tools');
  await page.goto('/dashboard?tab=time-audit');
  const panel=page.getByRole('region',{name:'Time Audit review tools',exact:true});
