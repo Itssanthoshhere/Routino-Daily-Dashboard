@@ -185,6 +185,7 @@ export type NotificationItem = {
 };
 
 export type TimeAuditCategory = {
+  wholeWordKeys?: string[];
   matchMode?: "exact-case";
   id: string;
   name: string;

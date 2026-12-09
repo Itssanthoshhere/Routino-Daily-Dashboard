@@ -1181,7 +1181,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
                         key={kIdx}
                         className="flex items-center gap-1 rounded-lg bg-white border border-black/10 px-2 py-0.5 text-[10.5px] font-mono text-ink shadow-2xs group"
                       >
-                        <span>{keyStr}</span>
+                        <span>{keyStr}{cat.wholeWordKeys?.some(k=>k.trim().toLowerCase()===keyStr.trim().toLowerCase()) ? " · Whole word" : ""}</span>
                         <button
                           type="button"
                           onClick={() => {

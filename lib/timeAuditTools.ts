@@ -221,7 +221,7 @@ export function explainAuditMatch(event:DashboardEvent,categories:TimeAuditCateg
  const correction=categories.find(c=>c.id===event.auditCategoryId);
  if(correction)return `One-event correction → ${correction.name}. Keyword rules are bypassed for this event.`;
  const match=previewCategoryMatch(event.summary?.trim()||'Untitled Event',categories);
- return match.keyword?`${match.category.matchMode === "exact-case" ? "Exact case-sensitive title" : "Keyword"} “${match.keyword}” → ${match.category.name}. The first matching category wins.`:`No keyword matched → ${match.category.name} (fallback category).`;
+ return match.keyword?`${match.category.matchMode === "exact-case" ? "Exact case-sensitive title" : match.category.wholeWordKeys?.some(k=>k.trim().toLowerCase()===match.keyword?.trim().toLowerCase()) ? "Whole-word keyword" : "Keyword"} “${match.keyword}” → ${match.category.name}. The first matching category wins.`:`No keyword matched → ${match.category.name} (fallback category).`;
 }
 export type AuditCoverageConfidence={state:'complete'|'partial'|'unknown';label:string;detail:string;partial:boolean};
 export function auditCoverageConfidence(input:{enrolled:boolean;loaded:boolean;error:string;count:number;coverage:{complete:boolean;catalogComplete:boolean;count:number}|null;supplemental:boolean}):AuditCoverageConfidence{

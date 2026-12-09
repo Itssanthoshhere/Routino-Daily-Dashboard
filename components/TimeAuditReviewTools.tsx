@@ -1,4 +1,5 @@
 "use client";
+import {AuditRuleWorkbench} from "@/components/AuditRuleWorkbench";
 import { timeAuditKeywordOverlaps } from "@/lib/timeAuditPreferences";
 import {TimeAuditTrustInsights} from "@/components/TimeAuditTrustInsights";
 import { useMemo, useState } from "react";
@@ -153,6 +154,7 @@ export function TimeAuditReviewTools({
         Review loaded history, correct one event, or set optional weekly goals.
         Calendar entries are never edited.
       </p>
+      <AuditRuleWorkbench categories={categories} disabled={!ready||busy} onSave={onRules} onBusy={setBusy} renderImpact={after=><AuditRuleImpact events={events} before={categories} after={after} now={now}/>}/>
       <TimeAuditTrustInsights events={events} categories={categories} tools={tools} confidence={confidence} now={now} disabled={!ready||busy} onUndo={id=>{void save(()=>undoAuditCorrection(tools,id));}}/>
       <details className="mt-4 rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-sm font-semibold">

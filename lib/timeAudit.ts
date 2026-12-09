@@ -334,13 +334,14 @@ export function previewCategoryMatch(
   const t = (title || "").toLowerCase();
   for (const cat of categories) {
     if (cat.id === "other" || cat.name === "Other") continue;
+    const wholeWords = cat.wholeWordKeys?.length ? new Set(cat.wholeWordKeys.map(key=>key.trim().toLowerCase())) : undefined;
     const keyword = cat.keys.find((k) => {
         if (!k) return false;
         if (cat.matchMode === "exact-case") return title.trim() === k.trim();
         const lk = k.toLowerCase().trim();
         if (!lk) return false;
         // If keyword is 3 chars or fewer (e.g. 'coc', 'sle', 'cod', 'gta', 'bus'), match with word boundary
-        if (lk.length <= 3) {
+        if (lk.length <= 3 || wholeWords?.has(lk)) {
           const literal = lk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           const regex = new RegExp(`(^|[^a-z0-9])${literal}([^a-z0-9]|$)`, "i");
           return regex.test(t);

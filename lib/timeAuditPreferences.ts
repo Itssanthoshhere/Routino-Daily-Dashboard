@@ -1,13 +1,13 @@
 import type { TimeAuditCategory } from "@/types/dashboard";
 export type TimeAuditPreference = { id: "time-audit"; categories: TimeAuditCategory[]; previousCategories?: TimeAuditCategory[] };
 export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: TimeAuditCategory[]) {
-  const counts = { keywordsAdded: 0, keywordsRemoved: 0, renamed: 0, coloursChanged: 0, categoriesAdded: 0, categoriesRemoved: 0 };
+  const counts = { keywordsAdded: 0, keywordsRemoved: 0, renamed: 0, coloursChanged: 0, categoriesAdded: 0, categoriesRemoved: 0, matchingChanged: 0 };
   const previous = new Map(before.map(category => [category.id, category]));
   const next = new Map(after.map(category => [category.id, category]));
   for (const category of after) {
     const old = previous.get(category.id);
     if (!old) counts.categoriesAdded++;
-    else { if (old.name !== category.name) counts.renamed++; if (old.color.toLowerCase() !== category.color.toLowerCase()) counts.coloursChanged++; }
+    else { if (JSON.stringify([...(old.wholeWordKeys||[])].sort()) !== JSON.stringify([...(category.wholeWordKeys||[])].sort())) counts.matchingChanged++; if (old.name !== category.name) counts.renamed++; if (old.color.toLowerCase() !== category.color.toLowerCase()) counts.coloursChanged++; }
     const keys = new Set(old?.keys || []);
     counts.keywordsAdded += Array.from(new Set(category.keys)).filter(key => !keys.has(key)).length;
   }
@@ -20,7 +20,7 @@ export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: Ti
   const labels = [
     [counts.keywordsAdded, "keyword", "added"], [counts.keywordsRemoved, "keyword", "removed"],
     [counts.renamed, "category", "renamed"], [counts.coloursChanged, "colour", "changed"],
-    [counts.categoriesAdded, "category", "added"], [counts.categoriesRemoved, "category", "removed"],
+    [counts.categoriesAdded, "category", "added"], [counts.categoriesRemoved, "category", "removed"], [counts.matchingChanged, "matching rule", "changed"],
   ] as const;
   const parts = labels.filter(([count]) => count > 0).map(([count, noun, verb]) => `${count} ${noun === "category" && count !== 1 ? "categories" : noun + (count === 1 ? "" : "s")} ${verb}`);
   if (before.map(category => category.id).join("\0") !== after.map(category => category.id).join("\0") && !counts.categoriesAdded && !counts.categoriesRemoved) parts.push("Category priority reordered");
@@ -70,6 +70,7 @@ export function validTimeAuditCategories(value: unknown): value is TimeAuditCate
   const ids = new Set<string>();
   return value.every(category => {
     if (!category || (category.matchMode !== undefined && category.matchMode !== "exact-case") || typeof category !== "object" || typeof category.id !== "string" || !category.id.trim() || category.id.length > 100 || ids.has(category.id) || typeof category.name !== "string" || !category.name.trim() || category.name.length > 100 || typeof category.color !== "string" || !/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(category.color) || !Array.isArray(category.keys) || category.keys.length > 500 || !category.keys.every((key: unknown) => typeof key === "string" && !!key.trim() && key.length <= 200)) return false;
+    if (category.wholeWordKeys !== undefined && (!Array.isArray(category.wholeWordKeys) || category.wholeWordKeys.length>500 || !category.wholeWordKeys.every((key:unknown)=>typeof key==='string'&&!!key.trim()&&key.length<=200))) return false;
     ids.add(category.id);
     return true;
   });
