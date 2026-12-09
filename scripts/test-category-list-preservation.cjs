@@ -8,9 +8,9 @@ for(const [title,category,keyword] of [['Building Routino','study_work','routino
   assert.equal(audit.categorizeEventTitle(title,required).id,category);
 }
 const draft=required.map(c=>({...c,keys:c.id==='other'?c.keys:['custom activity',...c.keys]}));
-assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'projects');
+assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'mf360');
 assert.equal(JSON.stringify(required),snapshot,'Previews never mutate rules');
-assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['INSTAA',1],['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['ISAC',1],['Other',0]]);
+assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['MF360',1],['INSTAA',1],['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['ISAC',1],['Other',0]]);
 const local=required.map(c=>({...c,keys:c.keys.filter(k=>!['routino','building','candy crush'].includes(k))}));local[0].keys.push('my custom sleep');local[0].color='#123456';local.splice(2,0,{id:'custom',name:'Custom',color:'#fff',keys:['keep me']});
 const before=JSON.stringify(local),merged=combine(local);assert.equal(JSON.stringify(local),before);assert.deepEqual(merged.map(c=>c.id),local.map(c=>c.id));assert.equal(merged[0].color,'#123456');assert(merged[0].keys.includes('my custom sleep'));assert.deepEqual(merged.find(c=>c.id==='custom').keys,['keep me']);
 for(const category of required)for(const keyword of category.keys)assert(merged.find(c=>c.id===category.id).keys.includes(keyword),`${category.name}: ${keyword}`);
@@ -95,3 +95,13 @@ for(const title of ['ISAC','Isac','isac session'])assert.equal(audit.categorizeE
 const customIsac=isac.map(c=>c.id==='isac'?{...c,keys:['my session'],color:'#123456'}:c);
 assert.strictEqual(audit.withIsacCategory(customIsac),customIsac);
 console.log('Passed additive ISAC category, case-insensitive keyword matching and preserved custom rules.');
+
+const beforeMf=required.filter(c=>c.id!=='mf360'),mfSnapshot=JSON.stringify(beforeMf),mf=audit.withMf360Category(beforeMf);
+assert.equal(JSON.stringify(beforeMf),mfSnapshot);
+assert.deepEqual(mf.filter(c=>c.id!=='mf360'),beforeMf);
+assert.strictEqual(audit.withMf360Category(mf),mf);
+for(const title of ['MF360','mf360 task','Building MF360 project'])assert.equal(audit.categorizeEventTitle(title,mf).id,'mf360');
+assert(mf.find(c=>c.id==='study_work').keys.includes('mf360'),'Existing Study / Work keywords preserved');
+const editedMf=mf.map(c=>c.id==='mf360'?{...c,keys:['custom mf'],color:'#123456'}:c);
+assert.strictEqual(audit.withMf360Category(editedMf),editedMf);
+console.log('Passed MF360-specific priority, case-insensitive matching, immutable existing rules and preserved explicit edits.');

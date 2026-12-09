@@ -6,6 +6,7 @@ import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboa
 
 /** Combined category lists explicitly supplied by the workspace owner. */
 export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
+  { id: "mf360", name: "MF360", color: "#0D9488", keys: ["mf360"] },
   { id: "instaa", name: "INSTAA", color: "#DB2777", keys: ["INSTAA"], matchMode: "exact-case" },
   {
     id: "projects",
@@ -212,7 +213,7 @@ export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAudi
       for (const key of required.keys) if (!known.has(key.toLowerCase())) { existing.keys.push(key); known.add(key.toLowerCase()); }
     } else {
       const index = result.findIndex(category => category.id === "other");
-      result.splice(["projects", "instaa"].includes(required.id) ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
+      result.splice(["projects", "instaa", "mf360"].includes(required.id) ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
     }
   }
   return result;
@@ -276,6 +277,13 @@ export function withIsacCategory(saved: TimeAuditCategory[]): TimeAuditCategory[
   const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
   result.splice(other < 0 ? result.length : other, 0, {...category, keys: [...category.keys]});
   return result;
+}
+
+/** Give MF360 its own category before broader rules without deleting their keywords. */
+export function withMf360Category(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  if (saved.some(category => category.id === "mf360" || category.name.trim().toLowerCase() === "mf360") || saved.length >= 100) return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "mf360")!;
+  return [{...category, keys: [...category.keys]}, ...saved];
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {

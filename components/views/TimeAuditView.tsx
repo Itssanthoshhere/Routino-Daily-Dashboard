@@ -50,6 +50,7 @@ import {
   withProjectsCategory,
   withInstaaCategory,
   withIsacCategory,
+  withMf360Category,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -60,7 +61,7 @@ import {
   CLEAN_GOOGLE_APPS_SCRIPT,
 } from "@/lib/timeAudit";
 
-const prepareAuditCategories = (categories: TimeAuditCategory[]) => withIsacCategory(withInstaaCategory(withProjectsCategory(withJoshTalksCategory(withFoodCategory(categories)))));
+const prepareAuditCategories = (categories: TimeAuditCategory[]) => withMf360Category(withIsacCategory(withInstaaCategory(withProjectsCategory(withJoshTalksCategory(withFoodCategory(categories))))));
 
 type TimeAuditViewProps = {
   auditTools?: TimeAuditToolsPreference;

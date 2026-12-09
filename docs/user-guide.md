@@ -1005,3 +1005,7 @@ Edit phrases or colour and choose **Save Rules** to persist through workspace sy
 ### ISAC activity
 
 Find **ISAC** in **Time Audit → Customize Rules**. The initial `isac` keyword uses normal case-insensitive matching, so `ISAC`, `Isac` and `isac session` match. Earlier matching categories and one-event corrections retain priority. Edit its keywords/colour and choose **Save Rules** to persist through existing workspace/account sync. Existing custom ISAC definitions are preserved and source events are unchanged.
+
+### MF360 activity
+
+Find **MF360** in **Time Audit → Customize Rules**. Its `mf360` keyword matches case-insensitively, including `MF360 task` and `Building MF360 project`. The new category starts before broader rules; existing Study / Work keywords and all other categories are preserved. One-event corrections still win. Edit the keyword/colour and choose **Save Rules** to persist through workspace/account sync. Existing edited MF360 categories are preserved. Calendar entries remain unchanged.
