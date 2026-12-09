@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   if (body.expectedAccount !== email || body.confirm !== true) return NextResponse.json({ error: 'Confirm this outing in your current account.' }, { status: 409 });
   try {
-    const workspace = await getUserWorkspace(email);
+    const workspace = await getUserWorkspace(email, ["workspacePreferences"]);
     const record = workspace?.workspacePreferences?.find(r => r.id === body.id);
     if (!validAwaySession(record) || !record.returnedAt || Date.parse(record.returnedAt) <= Date.parse(record.departureAt) || Date.parse(record.returnedAt) > Date.now() + 60000) return NextResponse.json({ error: 'Save a completed, valid outing first.' }, { status: 400 });
     const snapshot = awaySnapshot(record);

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       if(!current?.updatedAt)return json({error:"Current workspace could not be compared. Try again before restoring."},409);
       return json({email:email.toLowerCase(),version:"1.0.0",data:backup.data,createdAt:backup.createdAt,updatedAt:current.updatedAt,preview:buildRestorePreview(current,databaseRestoreTarget(current,backup.data))});
     }
-    const [backups, workspace] = await Promise.all([listWorkspaceBackups(email), getUserWorkspace(email)]);
+    const [backups, workspace] = await Promise.all([listWorkspaceBackups(email), getUserWorkspace(email, ["updatedAt"])]);
     return json({ email:email.toLowerCase(), backups, updatedAt: workspace?.updatedAt, retentionDays: 30, scheduled: !!process.env.CRON_SECRET, storage: "Same Neon database, separate snapshot table" });
   } catch { return json({ error: "Could not load backups." }, 503); }
 }

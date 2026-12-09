@@ -1015,3 +1015,9 @@ Find **MF360** in **Time Audit → Customize Rules**. Its `mf360` keyword matche
 While signed into a database-enabled workspace, choose **Customize Rules → Save Rules** to save categories, keywords, colours, matching modes and the previous-rules undo snapshot in your account workspace preferences. New default categories shown locally are included when you save. Corrections, targets and saved views use the same workspace sync through their own Save actions. Merely typing into an open editor does not save a draft to the database.
 
 Check **Category settings**: synced confirms the workspace save flow; **Saved locally — account sync pending** or **Sync conflict** means database persistence is not yet confirmed. Open **Sync Center** and retry or resolve the conflict. Guest/offline use retains device storage and cannot confirm a database save. Stale local rule changes are rejected rather than silently overwriting a newer saved version.
+
+### Lower-transfer database sync
+
+Use the same Save actions and **Sync Center** controls as before. Routine dashboard reads load core workspace fields; tracker history continues through the separate tracker sync. Unchanged tracker checks return no record payload, and small saves read only fields needed to validate and merge that change. Full backup/export paths retain complete data. Save acknowledgments and conflict handling are unchanged.
+
+These optimisations reduce future transfer; they do not reset a provider quota already used. A quota failure still leaves local changes pending rather than reporting a confirmed database save. Do not clear browser storage while changes are pending. This work does not enable the previously removed quick-review/background-save feature.

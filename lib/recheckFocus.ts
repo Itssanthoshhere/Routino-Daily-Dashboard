@@ -6,7 +6,7 @@ import { fetchOutlookEvents, refreshOutlookToken, getOutlookRedirectUri } from "
 import { hasFocusConflict } from "@/lib/focusAvailability";
 import type { DashboardEvent } from "@/types/dashboard";
 export async function recheckFocus(email: string, start: Date, end: Date, timeZone: string) {
-  const workspace = await getUserWorkspace(email);
+  const workspace = await getUserWorkspace(email, ["focusRecords", "customEvents"]);
   const preferences = focusPreferences(workspace?.focusRecords || []);
   const queryStart = new Date(start.getTime() - Math.max(preferences.bufferMinutes, preferences.breakMinutes)*60000);
   const queryEnd = new Date(end.getTime() + preferences.bufferMinutes*60000);

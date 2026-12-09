@@ -1449,7 +1449,7 @@ export default function Home() {
       const readVersion = coreSyncVersion.current;
       const sequence = ++readSequence;
       setCoreRefreshing(true);
-      return fetch("/api/user-data", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
+      return fetch("/api/user-data?scope=core", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
       .then(async (r) => {
         if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);}return null;}
         if (r.status === 401 && active) {

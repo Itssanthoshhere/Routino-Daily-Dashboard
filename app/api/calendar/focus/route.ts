@@ -21,7 +21,7 @@ async function update(request: Request, deleted: boolean) {
     // Older Routino bookings predate private Google markers. Preserve their controls
     // only when this account's saved workspace independently records that event.
     const legacy = !marked && event.summary?.startsWith("Focus: ") &&
-      (await getUserWorkspace(email))?.customEvents?.some(saved => saved.id === body.id && saved.source === "google" && saved.isCustom !== true && saved.summary?.startsWith("Focus: "));
+      (await getUserWorkspace(email, ["customEvents"]))?.customEvents?.some(saved => saved.id === body.id && saved.source === "google" && saved.isCustom !== true && saved.summary?.startsWith("Focus: "));
     if (!marked && !legacy) return NextResponse.json({ error: "This event is not a verified Routino focus session. Manage it in Google Calendar." }, { status: 404 });
     if (body.expectedStart && (new Date(event.start?.dateTime).getTime() !== new Date(body.expectedStart).getTime() || new Date(event.end?.dateTime).getTime() !== new Date(body.expectedEnd).getTime())) return NextResponse.json({ error: "Session changed since that action; undo skipped." }, { status: 409 });
     const start = new Date(body.start); const end = new Date(body.end);

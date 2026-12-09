@@ -4,7 +4,7 @@ let stored = { tasks: [], notes: [], habits: [], customEvents: [], quickLinks: [
 const mocks = {
   'next/server': { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } },
   '@/lib/auth': { auth: async () => ({ user: { email: 'owner@example.test' } }) },
-  '@/lib/db': { getWorkspaceForSync: async()=>({data:structuredClone(stored),unchanged:false}), getDatabaseStatus: () => ({ configured: true }), getUserWorkspace: async () => structuredClone(stored), saveUserWorkspace: async (email, value, fields, merge, revision) => {
+  '@/lib/db': { getWorkspaceForSync: async()=>({data:structuredClone(stored),unchanged:false}), getDatabaseStatus: () => ({ configured: true }), getUserWorkspace: async (_, fields) => { assert(fields.includes("coreRevision")); assert(fields.includes("trackerRevision")); assert(fields.includes("workspacePreferences")); assert(!fields.includes("notes")); assert(!fields.includes("habits")); return Object.fromEntries(Object.entries(structuredClone(stored)).filter(([key])=>fields.includes(key))); }, saveUserWorkspace: async (email, value, fields, merge, revision) => {
     assert.equal(email, 'owner@example.test');
     if (revision !== stored.coreRevision) return { success: false, conflict: true };
     stored = { ...stored, ...Object.fromEntries(fields.filter(key => value[key] !== undefined).map(key => [key, value[key]])), coreRevision: revision + 1 };
