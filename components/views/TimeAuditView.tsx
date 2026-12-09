@@ -46,6 +46,7 @@ import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboa
 import {
   DEFAULT_TIME_AUDIT_CATEGORIES,
   withFoodCategory,
+  withJoshTalksCategory,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -55,6 +56,8 @@ import {
   generateAuditCSV,
   CLEAN_GOOGLE_APPS_SCRIPT,
 } from "@/lib/timeAudit";
+
+const prepareAuditCategories = (categories: TimeAuditCategory[]) => withJoshTalksCategory(withFoodCategory(categories));
 
 type TimeAuditViewProps = {
   auditTools?: TimeAuditToolsPreference;
@@ -131,7 +134,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
     catch (error) { return error instanceof Error ? error.message : "Check pending keywords before saving."; }
   }, [ruleBaseline, editingCategories, newKeywordInput]);
 
-  const impactDraft = useMemo(() => {try{return withFoodCategory(appendTimeAuditKeywords(editingCategories,newKeywordInput));}catch{return editingCategories;}},[editingCategories,newKeywordInput]);
+  const impactDraft = useMemo(() => {try{return prepareAuditCategories(appendTimeAuditKeywords(editingCategories,newKeywordInput));}catch{return editingCategories;}},[editingCategories,newKeywordInput]);
   const [categoryError, setCategoryError] = useState("");
   const [savingCategories, setSavingCategories] = useState(false);
   const [ruleSaveNotice, setRuleSaveNotice] = useState<"saved" | "restored" | null>(null);
@@ -149,7 +152,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
   // Account data wins once loaded. Keep an open editor's unsaved draft intact.
   useEffect(() => {
     if (!categoriesReady) return;
-    const saved = withFoodCategory(savedCategories && validTimeAuditCategories(savedCategories) ? savedCategories : loadSavedCategories(account));
+    const saved = prepareAuditCategories(savedCategories && validTimeAuditCategories(savedCategories) ? savedCategories : loadSavedCategories(account));
     setCategories(saved);
     if (!showConfigModal) setEditingCategories(saved);
     setIsCategoriesLoaded(true);
@@ -162,13 +165,13 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
 
   const handleSaveCategories = async (newCats: TimeAuditCategory[], includePending = true, undo = false) => {
     if (!categoriesReady || savingCategories) return;
-    if (showConfigModal && editorBase.current !== JSON.stringify(withFoodCategory(savedCategories ?? categories))) {
+    if (showConfigModal && editorBase.current !== JSON.stringify(prepareAuditCategories(savedCategories ?? categories))) {
       setCategoryError("Rules changed while this editor was open. Your draft is still here. Copy any changes you need, then close and reopen Customize Rules to load the latest saved rules.");
       return;
     }
     try { if (includePending) newCats = appendTimeAuditKeywords(newCats, newKeywordInput); }
     catch (error) { setCategoryError(error instanceof Error ? error.message : "Could not add keyword."); return; }
-    if (!undo) newCats = withFoodCategory(newCats);
+    if (!undo) newCats = prepareAuditCategories(newCats);
     if (!validTimeAuditCategories(newCats)) { setCategoryError("Check category names, colours and keywords. Existing rules are unchanged."); return; }
     setSavingCategories(true); setCategoryError("");
     try {

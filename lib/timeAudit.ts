@@ -172,6 +172,12 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
     ]
   },
   {
+    "id": "josh_talks",
+    "name": "Josh Talks",
+    "color": "#2563EB",
+    "keys": ["joshtalks", "josh talks", "josh talk", "josh-talks"]
+  },
+  {
     "id": "other",
     "name": "Other",
     "color": "#D4537E",
@@ -219,6 +225,17 @@ export function withFoodCategory(saved: TimeAuditCategory[]): TimeAuditCategory[
     result.splice(other < 0 ? result.length : other, 0, { ...defaults, keys });
   }
   return changed ? result : saved;
+}
+
+/** Add Josh Talks once without altering existing categories, priority or explicit edits. */
+export function withJoshTalksCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  if (saved.some(category => category.id === "josh_talks" || category.name.toLowerCase().replace(/[\s-]/g, "") === "joshtalks")) return saved;
+  if (saved.length >= 100) return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "josh_talks")!;
+  const result = [...saved];
+  const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
+  result.splice(other < 0 ? result.length : other, 0, { ...category, keys: [...category.keys] });
+  return result;
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {
