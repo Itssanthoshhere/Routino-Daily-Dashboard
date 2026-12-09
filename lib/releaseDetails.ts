@@ -2,6 +2,10 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  '2026-12-10-calendar-hydration': [
+    {title:'Calendar labels',items:['Server HTML and the first browser render share one calendar day.','Local dates, midnight refreshes and selected review months remain available.']},
+    {title:'CI measurements',items:['Transfer comparisons use a hash-pinned copy of the historical route.','Shallow checkouts retain the same before-and-after measurement assertions.']},
+  ],
   '2026-12-09-food-and-meals': [
     {title:'Classify activity',items:['Group meal, drink and cooking keywords under Food & meals.','Use editable Josh Talks and named Projects categories, plus an exact uppercase INSTAA title rule.','Review uncategorised events and correct one event without changing its calendar entry.']},
     {title:'Preview and plan',items:['Preview category changes and elapsed hours before saving keyword rules.','Set optional weekly minimum goals or maximum limits using loaded activity.']},

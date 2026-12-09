@@ -79,7 +79,7 @@ export function HabitTracker({
 
   // Generate the last 7 days for the weekly mini progress bar
   const last7Days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
+    const d = new Date(counterDate);
     d.setDate(d.getDate() - (6 - i));
     return {
       dateStr: getLocalDateString(d),

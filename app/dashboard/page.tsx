@@ -1,4 +1,5 @@
 "use client";
+import { useLocalDay } from "@/hooks/useLocalDay";
 import { databaseQuotaDetected, browserQuotaPaused, pauseBrowserQuota, resumeBrowserQuota } from "@/lib/databaseQuota";
 import { postFocusCalendarEvent } from "@/lib/focusRequest";
 import { createSourceRefreshGate } from "@/lib/sourceRefresh";
@@ -414,6 +415,7 @@ let globalToastSeq = 0;
 /* ─── Main component ─────────────────────────────────────────── */
 
 export default function Home() {
+  const calendarDate = useLocalDay();
   /* ── Core state ── */
   const [reminderTarget,setReminderTarget]=useState<UnifiedReminder|null>(null);
   const consumeReminder=useCallback(()=>setReminderTarget(null),[]);
@@ -632,7 +634,7 @@ export default function Home() {
     const runningCycle = summaryData.ebCycles?.find((c) => c.status === "Running" || c.cycle.toLowerCase() === "nov") || summaryData.ebCycles?.[summaryData.ebCycles.length - 1];
     const unitsUsed = runningCycle?.unitsUsed ?? 0;
     const people = runningCycle?.peopleSharing || 2;
-    const daysElapsed = Math.max(1, new Date().getDate());
+    const daysElapsed = Math.max(1, calendarDate.getDate());
     const burnRate = Number((unitsUsed / daysElapsed).toFixed(2));
     const projectedUnits = Math.max(unitsUsed, Math.round(burnRate * 30));
     const projectedTotal = projectedUnits * rate;
@@ -640,7 +642,7 @@ export default function Home() {
 
     // 3. Monthly Budget
     const budget = summaryData.totalMonthlyBudget ?? 0;
-    const budgetDate = new Date();
+    const budgetDate = calendarDate;
     const year = budgetDate.getFullYear();
     const journal = summaryData.journals?.[String(year)] || { key: String(year), title: `${year} Journal`, year, journalSync: "unavailable" as const, expenses: [], totalSpent: 0, totalIncome: 0 };
     const budgetUsage = journalBudgetUsage(journal, budgetDate.getMonth() + 1, summaryData.budgetSync === "unavailable" ? 0 : budget);
@@ -673,7 +675,7 @@ export default function Home() {
       activeAppsCount: activeApps.length,
       featuredApplications,
     };
-  }, [trackersData, notificationDay, trackerWorkspace.manualTrackerRecords]);
+  }, [trackersData, notificationDay, trackerWorkspace.manualTrackerRecords, calendarDate]);
 
   useEffect(() => {
     setIntentionIndex(getTodayIntentionIndex());
@@ -687,7 +689,7 @@ export default function Home() {
 
   /* ── Derived ── */
   const done = tasks.filter(t => t.checked && !t.skipped).length;
-  const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(calendarDate);
 
   useEffect(() => {
     sharedWorkspaceAccount.current=null;
@@ -1174,11 +1176,11 @@ export default function Home() {
 
   const todayEvents = useMemo(() => allEvents.filter(ev => {
     const start = ev.start?.dateTime ?? ev.start?.date;
-    return start && new Date(start).toDateString() === new Date().toDateString();
-  }), [allEvents]);
+    return start && new Date(start).toDateString() === calendarDate.toDateString();
+  }), [allEvents, calendarDate]);
 
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, offset) => {
-    const date = new Date();
+    const date = new Date(calendarDate);
     date.setHours(0, 0, 0, 0);
     date.setDate(date.getDate() + offset);
     const events = allEvents.filter(ev => {
@@ -1195,7 +1197,7 @@ export default function Home() {
         hue: hues[i % hues.length],
       })),
     };
-  }), [allEvents]);
+  }), [allEvents, calendarDate]);
 
   const isConnected = !!liveData?.connected || !!outlookData?.connected;
 
@@ -1216,7 +1218,7 @@ export default function Home() {
     : sampleSchedule;
 
   const displaySchedule = isConnected ? schedule : (schedule.length > 0 ? schedule : sampleSchedule);
-  const rangeEnd = new Date();
+  const rangeEnd = new Date(calendarDate);
   rangeEnd.setDate(rangeEnd.getDate() + 6);
 
   const sortedOverviewTasks = useMemo(() => {
@@ -2694,7 +2696,7 @@ export default function Home() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium uppercase tracking-[.12em] text-[#89948b]">
                     <span className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#85af83] animate-pulse" />Your {new Intl.DateTimeFormat("en", { weekday: "long" }).format(new Date())}
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#85af83] animate-pulse" />Your {new Intl.DateTimeFormat("en", { weekday: "long" }).format(calendarDate)}
                     </span>
                     <WeatherWidget />
                   </div>
@@ -3414,7 +3416,7 @@ export default function Home() {
                     icon={CalendarDays}
                     title="The week ahead"
                     sub="Today + the next 6 days"
-                    right={<button onClick={() => handleSelectNav("Calendar")} className="rounded-lg bg-[#f4f5f0] px-2.5 py-1.5 text-[10px] text-[#77837a] hover:bg-[#eef2ea] transition">{new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date())} – {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(rangeEnd)} <ChevronDown size={12} className="ml-1 inline" /></button>}
+                    right={<button onClick={() => handleSelectNav("Calendar")} className="rounded-lg bg-[#f4f5f0] px-2.5 py-1.5 text-[10px] text-[#77837a] hover:bg-[#eef2ea] transition">{new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(calendarDate)} – {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(rangeEnd)} <ChevronDown size={12} className="ml-1 inline" /></button>}
                   />
                   <div id="week" role="region" aria-label="Week ahead events" tabIndex={0} className="overview-card-scroll pb-1">
                     <div className="grid grid-cols-7 gap-1.5 min-w-[420px]">

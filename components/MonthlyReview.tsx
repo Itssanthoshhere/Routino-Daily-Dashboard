@@ -2,7 +2,8 @@
 import {monthlyReviewMarkdown} from "@/lib/reviewExport";
 import {ReviewExportButton} from "@/components/ReviewExportButton";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocalDay } from "@/hooks/useLocalDay";
 import { CalendarDays, CheckCircle2, ChevronDown, Clock3, Flame, Timer, Wallet } from "lucide-react";
 import type { Task, Habit } from "@/types/dashboard";
 import type { FocusRecord } from "@/lib/focusWorkspace";
@@ -15,9 +16,12 @@ const money = (amount: number) => new Intl.NumberFormat("en-IN", { style: "curre
 export function MonthlyReview({ tasks, focus, habits, journals }: {
   tasks: Task[]; focus: FocusRecord[]; habits: Habit[]; journals: Record<string, TrackerExpenseJournal>;
 }) {
-  const current = localDay(new Date()).slice(0, 7);
+  const calendarDate = useLocalDay();
+  const current = localDay(calendarDate).slice(0, 7);
   const [month, setMonth] = useState(current);
-  const review = monthlyReview(tasks, focus, habits, journals, month);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setMonth(localDay(new Date()).slice(0, 7)); setHydrated(true); }, []);
+  const review = monthlyReview(tasks, focus, habits, journals, month, hydrated ? new Date() : calendarDate);
   const monthLabel = review
     ? new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(new Date(`${month}-01T12:00:00`))
     : "Choose month";
