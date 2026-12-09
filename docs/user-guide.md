@@ -991,3 +991,9 @@ Under **Weekly category targets**, minimum targets show the daily average needed
 ### Josh Talks activity
 
 Open **Time Audit → Customize Rules** and find **Josh Talks**. Its initial keywords are `joshtalks`, `josh talks`, `josh talk` and `josh-talks`. Edit the keywords or colour and choose **Save Rules** to persist them through the existing workspace/account sync. Existing categories, priority and one-event corrections are preserved. If an earlier category also matches a title, it still wins; inspect the rule impact preview before saving. The category is available with loaded demo or connected-account events. Calendar entries are unchanged.
+
+### Named project activity
+
+Open **Time Audit → Customize Rules → Projects**. This editable category recognises Chaptapp React Native, Flutter - Expense Tracker, Real-Time Stock Market App, Subscription-Management-App React Native, LMS SaaS App, Full Stack Systems Architecture WebApp, Sweet Bite, GO - CLI, Feasto App, Real Estate App, Zonomo Designing, Drivora, Expo ecommerce app and mfapi fetch. Specific project phrases run before general category keywords; existing categories keep their relative order and one-event corrections still take priority. Generic `project`, `GO` or `app` alone are not added as keywords.
+
+Edit phrases or colour and choose **Save Rules** to persist through workspace sync. Existing edited Projects categories are preserved. Inspect the impact preview before saving; source calendar entries are unchanged. Works with loaded demo or connected calendar events.

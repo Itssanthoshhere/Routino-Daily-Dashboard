@@ -47,6 +47,7 @@ import {
   DEFAULT_TIME_AUDIT_CATEGORIES,
   withFoodCategory,
   withJoshTalksCategory,
+  withProjectsCategory,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -57,7 +58,7 @@ import {
   CLEAN_GOOGLE_APPS_SCRIPT,
 } from "@/lib/timeAudit";
 
-const prepareAuditCategories = (categories: TimeAuditCategory[]) => withJoshTalksCategory(withFoodCategory(categories));
+const prepareAuditCategories = (categories: TimeAuditCategory[]) => withProjectsCategory(withJoshTalksCategory(withFoodCategory(categories)));
 
 type TimeAuditViewProps = {
   auditTools?: TimeAuditToolsPreference;

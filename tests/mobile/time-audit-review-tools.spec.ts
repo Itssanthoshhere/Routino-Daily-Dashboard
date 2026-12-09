@@ -8,7 +8,7 @@ test('audit review corrections targets and rule impact persist without editing c
  const events=[{id:'unknown',summary:'Deep planning',source:'google',calendarId:'primary',start:{dateTime:'2026-12-08T10:00:00+05:30'},end:{dateTime:'2026-12-08T11:00:00+05:30'}},{id:'meal',summary:'Chicken discussion',source:'google',calendarId:'primary',start:{dateTime:'2026-12-08T12:00:00+05:30'},end:{dateTime:'2026-12-08T13:00:00+05:30'}}];
  events.push({id:'prior',summary:'Project review',source:'google',calendarId:'primary',start:{dateTime:'2026-12-01T10:00:00+05:30'},end:{dateTime:'2026-12-01T11:00:00+05:30'}});
  const original=JSON.stringify(events);let calendarWrites=0,revision=1;
- const remote:any={tasks:[],notes:[],habits:[],customEvents:[],quickLinks:[],workspacePreferences:[{id:'time-audit',categories:structuredClone(DEFAULT_TIME_AUDIT_CATEGORIES.filter(c=>c.id!=='josh_talks'))}],coreRevision:revision};
+ const remote:any={tasks:[],notes:[],habits:[],customEvents:[],quickLinks:[],workspacePreferences:[{id:'time-audit',categories:structuredClone(DEFAULT_TIME_AUDIT_CATEGORIES.filter(c=>!['josh_talks','projects'].includes(c.id)))}],coreRevision:revision};
  await page.route('**/*',route=>{const req=route.request(),url=new URL(req.url());if(url.origin!=='http://127.0.0.1:3198')return route.abort();
  if(url.pathname==='/api/user-data'){if(req.method()==='POST'){const body=req.postDataJSON();if(body.workspacePreferences)remote.workspacePreferences=body.collectionChanges?.workspacePreferences?mergeCollection(remote.workspacePreferences,body.workspacePreferences,body.collectionChanges.workspacePreferences):body.workspacePreferences;remote.coreRevision=++revision;return route.fulfill({json:{success:true,revision,dbStatus:{configured:true},savedAt:new Date().toISOString()}});}return route.fulfill({json:{authenticated:true,email,exists:true,dbStatus:{configured:true},data:remote}});}
  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{email,name:'Demo'},events,unread:[]}});
@@ -73,6 +73,8 @@ test('audit review corrections targets and rule impact persist without editing c
  await page.getByRole('button',{name:'Customize Rules',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Customize Categories & Keywords',exact:true});
  await expect(dialog.getByLabel('New keyword for Josh Talks',{exact:true})).toBeVisible();
+ await expect(dialog.getByLabel('New keyword for Projects',{exact:true})).toBeVisible();
+ if(info.project.name==='desktop')await dialog.getByLabel('New keyword for Projects',{exact:true}).locator('xpath=ancestor::div[contains(@class, "space-y-2.5")]').screenshot({path:'/private/tmp/routino-projects-category.png'});
  await dialog.getByLabel('New keyword for Study / Work',{exact:true}).fill('discussion');
  const impact=dialog.getByRole('region',{name:'Rule impact preview',exact:true});
  await expect(impact.getByText('1 event · 1h would change category',{exact:true})).toBeVisible();
@@ -83,6 +85,7 @@ test('audit review corrections targets and rule impact persist without editing c
  await dialog.getByRole('button',{name:'Save Rules',exact:true}).click();
  await expect(dialog).toBeHidden();
  await expect.poll(()=>remote.workspacePreferences.find((p:any)=>p.id==='time-audit')?.categories.some((c:any)=>c.id==='josh_talks')).toBe(true);
+ await expect.poll(()=>remote.workspacePreferences.find((p:any)=>p.id==='time-audit')?.categories.some((c:any)=>c.id==='projects')).toBe(true);
  await expect.poll(()=>remote.workspacePreferences.find((p:any)=>p.id==='time-audit')?.categories.find((c:any)=>c.id==='study_work')?.keys.includes('discussion')).toBe(true);
  expect(tools().corrections.length).toBe(1);expect(tools().goals[0].minutes).toBe(120);expect(JSON.stringify(events)).toBe(original);expect(calendarWrites).toBe(0);
  const addNovel=(id:string)=>({id,summary:'Novel session',source:'google',calendarId:'primary',start:{dateTime:'2026-12-08T15:00:00+05:30'},end:{dateTime:'2026-12-08T16:00:00+05:30'}});

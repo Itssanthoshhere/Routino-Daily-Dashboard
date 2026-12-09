@@ -8,9 +8,9 @@ for(const [title,category,keyword] of [['Building Routino','study_work','routino
   assert.equal(audit.categorizeEventTitle(title,required).id,category);
 }
 const draft=required.map(c=>({...c,keys:c.id==='other'?c.keys:['custom activity',...c.keys]}));
-assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'sleep');
+assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'projects');
 assert.equal(JSON.stringify(required),snapshot,'Previews never mutate rules');
-assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['Other',0]]);
+assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['Other',0]]);
 const local=required.map(c=>({...c,keys:c.keys.filter(k=>!['routino','building','candy crush'].includes(k))}));local[0].keys.push('my custom sleep');local[0].color='#123456';local.splice(2,0,{id:'custom',name:'Custom',color:'#fff',keys:['keep me']});
 const before=JSON.stringify(local),merged=combine(local);assert.equal(JSON.stringify(local),before);assert.deepEqual(merged.map(c=>c.id),local.map(c=>c.id));assert.equal(merged[0].color,'#123456');assert(merged[0].keys.includes('my custom sleep'));assert.deepEqual(merged.find(c=>c.id==='custom').keys,['keep me']);
 for(const category of required)for(const keyword of category.keys)assert(merged.find(c=>c.id===category.id).keys.includes(keyword),`${category.name}: ${keyword}`);
@@ -56,3 +56,18 @@ for(const title of ['Joshtalks','Josh Talks practice','Josh Talk','Josh-Talks se
 const editedJosh=josh.map(c=>c.id==='josh_talks'?{...c,name:'Joshtalks',keys:['my own phrase'],color:'#123456'}:c);
 assert.strictEqual(audit.withJoshTalksCategory(editedJosh),editedJosh);
 console.log('Passed: additive Josh Talks category, matching variants, immutable existing rules and preserved explicit edits.');
+
+const legacyProjects=required.filter(c=>c.id!=='projects'),projectsSnapshot=JSON.stringify(legacyProjects);
+const projects=audit.withProjectsCategory(legacyProjects);
+assert.equal(JSON.stringify(legacyProjects),projectsSnapshot);
+assert.deepEqual(projects.filter(c=>c.id!=='projects'),legacyProjects);
+assert.strictEqual(audit.withProjectsCategory(projects),projects);
+for(const title of ['Chaptapp React Native','Flutter - Expense Tracker','Real-Time Stock Market App','Subscription-Management-App React Native','LMS SaaS App','Full Stack Systems Architecture WebApp','Sweet Bite (HTML, CSS & JavaScript','GO - CLI','Feasto App','Real Estate App','Zonomo Designing','drivora — production-grade self-drive car rental platformsvg','expo ecommerce app','mfapi fetch'])assert.equal(audit.categorizeEventTitle(title,projects).id,'projects',title);
+assert.equal(audit.categorizeEventTitle('Project Chaptapp React Native',projects).id,'projects');
+assert.equal(audit.categorizeEventTitle('Unlisted project',projects).id,'study_work');
+assert.equal(audit.categorizeEventTitle('GO for a walk',projects).id,'other');
+const customProject=projects.map(c=>c.id==='projects'?{...c,name:'Project',keys:['mine'],color:'#123456'}:c);
+assert.strictEqual(audit.withProjectsCategory(customProject),customProject);
+console.log('Passed: all 14 project names, explicit-name priority, no generic GO/project capture, idempotent additive migration and preserved existing edits.');
+
+assert.equal(combine(legacyProjects)[0].id,'projects','First local migration keeps specific named projects ahead of general rules');

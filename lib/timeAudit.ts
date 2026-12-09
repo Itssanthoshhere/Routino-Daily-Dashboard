@@ -7,6 +7,19 @@ import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboa
 /** Combined category lists explicitly supplied by the workspace owner. */
 export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
   {
+    id: "projects",
+    name: "Projects",
+    color: "#0891B2",
+    keys: [
+      "chaptapp", "flutter - expense tracker", "flutter expense tracker",
+      "real-time stock market app", "real time stock market app",
+      "subscription-management-app", "subscription management app",
+      "lms saas app", "full stack systems architecture webapp", "sweet bite",
+      "go - cli", "go cli", "feasto", "real estate app", "zonomo", "drivora",
+      "expo ecommerce app", "expo e-commerce app", "mfapi fetch"
+    ]
+  },
+  {
     "id": "sleep",
     "name": "Sleep",
     "color": "#534AB7",
@@ -197,7 +210,7 @@ export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAudi
       for (const key of required.keys) if (!known.has(key.toLowerCase())) { existing.keys.push(key); known.add(key.toLowerCase()); }
     } else {
       const index = result.findIndex(category => category.id === "other");
-      result.splice(index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
+      result.splice(required.id === "projects" ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
     }
   }
   return result;
@@ -236,6 +249,14 @@ export function withJoshTalksCategory(saved: TimeAuditCategory[]): TimeAuditCate
   const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
   result.splice(other < 0 ? result.length : other, 0, { ...category, keys: [...category.keys] });
   return result;
+}
+
+/** Specific project names precede general matches; existing rules keep their relative order. */
+export function withProjectsCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  if (saved.some(category => category.id === "projects" || ["project", "projects"].includes(category.name.trim().toLowerCase()))) return saved;
+  if (saved.length >= 100) return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "projects")!;
+  return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {
