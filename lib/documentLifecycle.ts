@@ -17,17 +17,32 @@ export async function unusedDocuments(email: string) {
   if (!process.env.DATABASE_URL) throw new Error("Document retention review requires the workspace database.");
   const sql = neon(process.env.DATABASE_URL);
   const account = email.trim().toLowerCase();
-  const live = await sql`SELECT data FROM routino_workspaces WHERE email=${account}`;
-  // An absent/unreadable backup table must fail closed, never turn protected files into candidates.
-  const backups = await sql`SELECT data FROM routino_workspace_backups WHERE email=${account}`;
-  const references = documentReferences([...live, ...backups]);
-  let cursor: string | undefined; const candidates: { pathname: string; size: number; uploadedAt: string }[] = [];
+  let cursor: string | undefined;
+  const eligible = new Map<string, { pathname: string; size: number; uploadedAt: string }>();
   do {
     const page = await list({ prefix: documentPrefix(account), cursor, limit: 1000 });
-    for (const blob of page.blobs) if (ownsDocument(account, blob.pathname) && !references.has(blob.pathname) && blob.uploadedAt.getTime() < Date.now() - 75 * 86400000) candidates.push({ pathname: blob.pathname, size: blob.size, uploadedAt: blob.uploadedAt.toISOString() });
+    for (const blob of page.blobs) if (ownsDocument(account, blob.pathname) && blob.uploadedAt.getTime() < Date.now() - 75 * 86400000) eligible.set(blob.pathname, { pathname: blob.pathname, size: blob.size, uploadedAt: blob.uploadedAt.toISOString() });
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
-  return candidates;
+  const paths = Array.from(eligible.keys()), referenced = new Set<string>();
+  // Use the same conservative serialized-token check as the final deletion reservation.
+  // It covers strings at every depth, unknown fields and even ambiguous object-key references.
+  // No backup bodies leave Postgres. Missing/unreadable tables still fail closed.
+  for (let offset = 0; offset < Math.max(1, paths.length); offset += 1000) {
+    const batch = paths.slice(offset, offset + 1000);
+    const rows = await sql`SELECT candidate.pathname,
+      (EXISTS (SELECT 1 FROM routino_workspaces w WHERE w.email=${account} AND strpos(w.data::text, to_jsonb(candidate.pathname)::text)>0)
+       OR EXISTS (SELECT 1 FROM routino_workspace_backups b WHERE b.email=${account} AND strpos(b.data::text, to_jsonb(candidate.pathname)::text)>0)) AS referenced
+      FROM unnest(${batch}::text[]) AS candidate(pathname)`;
+    const seen = new Set<string>();
+    for (const row of rows) {
+      if (!batch.includes(row.pathname) || seen.has(row.pathname) || typeof row.referenced !== "boolean") throw new Error("Document references could not be verified. Nothing was deleted.");
+      seen.add(row.pathname);
+      if (row.referenced) referenced.add(row.pathname);
+    }
+    if (seen.size !== batch.length) throw new Error("Document references could not be verified. Nothing was deleted.");
+  }
+  return Array.from(eligible.values()).filter(blob => !referenced.has(blob.pathname));
 }
 export async function removeUnusedDocuments(email: string, paths: string[]) {
   const safe = new Set((await unusedDocuments(email)).map(file => file.pathname));

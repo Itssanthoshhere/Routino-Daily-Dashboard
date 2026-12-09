@@ -393,35 +393,40 @@ export async function getTrackerWorkspaceForSync(email: string, ifNoneMatch?: st
 }
 
 /** Conditional sync reads avoid transferring a large unchanged JSONB workspace. */
-export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | null, scope: "full" | "core" = "full"): Promise<{data: UserWorkspaceData|null; unchanged:boolean; etag?:string}> {
+export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | null, scope: "full" | "core" = "full"): Promise<{data: UserWorkspaceData|null; unchanged:boolean; etag?:string; updatedAt?: string}> {
   const normalized=email.toLowerCase().trim();
   const account=createHash('sha256').update(normalized).digest('hex').slice(0,16);
   const tag=(version:string)=>`W/"rw-${account}-${Buffer.from(version).toString('base64url')}"`;
   const match=ifNoneMatch?.match(/^W\/"rw-([a-f0-9]{16})-([A-Za-z0-9_-]{1,180})"$/);
   const decoded=match?.[1]===account?Buffer.from(match[2],'base64url').toString('utf8'):'';
-  const prefix=scope==='core'?'core:':'';
-  const known=scope==='core'?(decoded.startsWith(prefix)?decoded.slice(prefix.length):''):(decoded.startsWith('core:')?'':decoded);
+  const prefix=scope==='core'?'core-v2:':'';
+  const known=scope==='core'?(decoded.startsWith(prefix)?decoded.slice(prefix.length):''):(decoded.startsWith('core:')||decoded.startsWith('core-v2:')?'':decoded);
   const sql=getNeonClient();
   if(sql){
     try {
       const rows=scope === 'core'
-        ? await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
-          CASE WHEN updated_at::text = ${known} THEN NULL ELSE
-            (SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(data) WHERE key=ANY(${[...coreWorkspaceFields]}::text[])) END AS data
-          FROM routino_workspaces WHERE email=${normalized} LIMIT 1`
+        ? await sql`WITH core AS (
+            SELECT (SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) FROM jsonb_each(data)
+              WHERE key=ANY(${[...coreWorkspaceFields]}::text[])) AS payload
+            FROM routino_workspaces WHERE email=${normalized} LIMIT 1
+          ), fingerprint AS (
+            SELECT payload, encode(sha256(convert_to((payload - 'updatedAt')::text, 'UTF8')), 'hex') AS version FROM core
+          ) SELECT version, version = ${known} AS unchanged, payload->>'updatedAt' AS "updatedAt",
+            CASE WHEN version = ${known} THEN NULL ELSE payload END AS data FROM fingerprint`
         : await sql`SELECT updated_at::text AS version, updated_at::text = ${known} AS unchanged,
         CASE WHEN updated_at::text = ${known} THEN NULL ELSE data END AS data
         FROM routino_workspaces WHERE email = ${normalized} LIMIT 1`;
       if(!rows[0])return {data:null,unchanged:false};
-      return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(prefix+rows[0].version)};
+      return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(prefix+rows[0].version),...(scope==='core'&&typeof rows[0].updatedAt==='string'?{updatedAt:rows[0].updatedAt}:{})};
     }catch(error){
       if((error as {code?:string})?.code==='42P01')return {data:await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined),unchanged:false};
       throw safeDatabaseError(error, 'Workspace database is temporarily unavailable.');
     }
   }
   const data=await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined);
-  const etag=tag(prefix+createHash('sha256').update(JSON.stringify(data)).digest('hex'));
-  return {data,unchanged:etag===ifNoneMatch,etag};
+  const fingerprint=scope==='core'&&data?Object.fromEntries(Object.entries(data).filter(([key])=>key!=='updatedAt')):data;
+  const etag=tag(prefix+createHash('sha256').update(JSON.stringify(fingerprint)).digest('hex'));
+  return {data,unchanged:etag===ifNoneMatch,etag,...(scope==='core'&&data?.updatedAt?{updatedAt:data.updatedAt}:{})};
 }
 
 /**

@@ -14,7 +14,7 @@ test('Background sync coalesces reads, handles 304, times out and recovers witho
    expect(url.searchParams.get('scope')).toBe('core');
    coreReads++;const tag=req.headers()['if-none-match'];if(tag)tags.push(tag);
    if(mode==='hold')return;
-   if(mode==='unchanged')return route.fulfill({status:browserName==='webkit'?200:304,headers:{ETag:'W/"sync-demo"',...(browserName==='webkit'?{'x-synthetic-not-modified':'1'}:{})}});
+   if(mode==='unchanged')return route.fulfill({status:browserName==='webkit'?200:304,headers:{ETag:'W/"sync-demo"','X-Workspace-Updated-At':'2026-12-07T06:35:00Z',...(browserName==='webkit'?{'x-synthetic-not-modified':'1'}:{})}});
    return route.fulfill({headers:{ETag:'W/"sync-demo"'},json:{authenticated:true,email,exists:true,data:{habits:[{id:'typing',name:'Typing',icon:'brain',streak:1,completedDates:dates}],tasks:[],notes:[],customEvents:[],quickLinks:[],workspacePreferences:[],coreRevision:1}}});
   }
   if(url.pathname==='/api/tracker-workspace'){
@@ -33,7 +33,7 @@ test('Background sync coalesces reads, handles 304, times out and recovers witho
  await expect(page.getByText('1 practice day',{exact:true})).toBeVisible();
  await page.clock.runFor(1100);mode='unchanged';const initialCore=coreReads;
  await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
- await expect.poll(()=>coreReads).toBe(initialCore+1);await expect(status).toHaveText('Workspace synced just now');expect(tags).toContain('W/"sync-demo"');expect(trackerTags).toContain('W/"tracker-demo"');
+ await expect.poll(()=>coreReads).toBe(initialCore+1);await expect(status).toHaveText('Workspace synced just now');await page.locator('.workspace-resume-status summary').click();await page.getByRole('button',{name:'Open Sync Center',exact:true}).click();const sync=page.getByRole('dialog',{name:'Sync Center',exact:true});await expect(sync.getByText('Last successful save:',{exact:false})).not.toContainText('Not recorded this session');await sync.getByRole('button',{name:'Close',exact:true}).click();expect(tags).toContain('W/"sync-demo"');expect(trackerTags).toContain('W/"tracker-demo"');
  await page.clock.runFor(1100);mode='hold';const beforeCore=coreReads,beforeTrackers=trackerReads;
  await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
  await expect.poll(()=>coreReads).toBe(beforeCore+1);await expect.poll(()=>trackerReads).toBe(beforeTrackers+1);

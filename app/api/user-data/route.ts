@@ -1,3 +1,4 @@
+import { hasWorkspaceMutation } from "@/lib/workspacePatch";
 import { databaseFailure } from "@/lib/databaseQuota";
 import { workspaceSaveReadFields } from "@/lib/workspaceProjection";
 import { createServerTiming } from "@/lib/serverTiming";
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
     }
 
     const result = await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match"), req?.url && new URL(req.url).searchParams.get("scope") === "core" ? "core" : "full"));
-    const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{})};
+    const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{}),...(result.updatedAt?{"X-Workspace-Updated-At":result.updatedAt}:{})};
     if(result.unchanged)return new NextResponse(null,{status:304,headers});
     const data=result.data;
     return NextResponse.json({
@@ -69,6 +70,13 @@ export async function POST(req: NextRequest) {
     if (typeof body.expectedAccount !== "string" || body.expectedAccount.toLowerCase() !== email.toLowerCase()) return NextResponse.json({ error: "The signed-in account changed. Refresh before saving.", conflict: true }, { status: 409 });
     const revision = body.expectedCoreRevision;
     if (!Number.isInteger(revision) || revision < 0) return NextResponse.json({ error: "Refresh Routino before saving: a workspace revision is required." }, { status: 409 });
+    if (!hasWorkspaceMutation(body)) {
+      if (!dbStatus.configured) return NextResponse.json({ success: false, error: "Workspace storage is temporarily unavailable. Your local draft is preserved." }, { status: 503 });
+      // A read confirms account/revision and availability without preparing a backup or writing.
+      const current = await getUserWorkspace(email, ["coreRevision", "updatedAt"]);
+      if ((current?.coreRevision || 0) !== revision) return NextResponse.json({ error: "Another device changed this workspace. Review the local and cloud copies before saving.", conflict: true }, { status: 409 });
+      return NextResponse.json({ success: true, noChange: true, revision, savedAt: current?.updatedAt, dbStatus }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const {
       subscriptions,
       replaceTaskIds,

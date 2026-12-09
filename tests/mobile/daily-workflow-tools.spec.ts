@@ -63,7 +63,11 @@ test('quiet hours defer delivery and private text hides names without changing t
   Object.defineProperty(window,'Notification',{value:DemoNotification,configurable:true});
   localStorage.setItem(`routino_browser_reminders:${account}`,'true');localStorage.setItem(`routino_reminder_privacy:${account}`,JSON.stringify({quiet:true,start:'00:00',end:'00:00',privateText:true}));
  },account);
- const {remote}=await setup(page);const before=JSON.stringify(remote.tasks);await page.clock.fastForward(20000);expect(await page.evaluate(()=>(window as any).demoNotifications.length)).toBe(0);expect(await page.evaluate(account=>Object.keys(localStorage).filter(key=>key.startsWith(`routino_browser_reminders:${account}:sent:`)).length,account)).toBe(0);
+ const {remote}=await setup(page);
+ // Reminders require both workspaces. Advancing the fake clock before the tracker
+ // response arrives can fire its 20-second abort while that response is in flight.
+ await expect.poll(()=>page.evaluate(account=>JSON.parse(localStorage.getItem(`routino_trackers_v2:${account}`)||'{}').revision,account)).toBe(1);
+ const before=JSON.stringify(remote.tasks);await page.clock.fastForward(20000);expect(await page.evaluate(()=>(window as any).demoNotifications.length)).toBe(0);expect(await page.evaluate(account=>Object.keys(localStorage).filter(key=>key.startsWith(`routino_browser_reminders:${account}:sent:`)).length,account)).toBe(0);
  await page.keyboard.press('ControlOrMeta+k');await page.getByLabel('Search workspace',{exact:true}).fill('preferences');await page.getByRole('button',{name:'Open Preferences & Settings',exact:true}).click();
  const preferences=page.getByRole('dialog',{name:'Preferences',exact:true});await preferences.getByText('Quiet hours & private notification text',{exact:true}).click();await preferences.getByLabel('Use quiet hours',{exact:true}).uncheck();await capture(page,info,'notification-privacy');await preferences.getByRole('button',{name:'Save notification privacy',exact:true}).click();
  await page.clock.fastForward(61000);await expect.poll(()=>page.evaluate(()=>(window as any).demoNotifications.length)).toBeGreaterThan(0);expect(await page.evaluate(()=>(window as any).demoNotifications[0].body)).toBe('Open Routino to review a reminder.');expect(JSON.stringify(remote.tasks)).toBe(before);

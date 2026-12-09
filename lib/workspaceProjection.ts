@@ -37,3 +37,8 @@ export function projectWorkspace<T extends object>(
     Object.entries(data).filter(([key]) => allowed.has(key)),
   ) as T;
 }
+
+/** Document inventory consumes these fields only, including task/service/claim attachments. */
+export const documentWorkspaceFields = ["tasks", "subscriptions", "assetDocuments", "assetRecords"] as const;
+/** Keep all health checks (including encrypted-note detection and duplicate IDs) intact. */
+export const healthWorkspaceFields = [...documentWorkspaceFields, "notes", "habits", "quickLinks"] as const;

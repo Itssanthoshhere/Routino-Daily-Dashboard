@@ -40,3 +40,9 @@ export function queueWorkspacePatch(previous: Patch, incoming: Patch): Patch {
   if (Object.keys(changes).length) result.collectionChanges = changes;
   return result;
 }
+
+/** Only transport metadata is empty. Empty arrays, deletion guards and unknown fields
+ * stay on the normal save path so resets and older clients cannot lose intent. */
+export function hasWorkspaceMutation(patch: Record<string, unknown>): boolean {
+  return Object.keys(patch).some(key => !['expectedAccount', 'expectedCoreRevision'].includes(key));
+}

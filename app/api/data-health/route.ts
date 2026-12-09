@@ -1,3 +1,4 @@
+import { healthWorkspaceFields } from "@/lib/workspaceProjection";
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { getUserWorkspace } from '@/lib/db';
@@ -11,7 +12,7 @@ export async function GET() {
     if (!email)
         return json({ error: 'Sign in to inspect your saved workspace.' }, 401);
     try {
-        const data = await getUserWorkspace(email);
+        const data = await getUserWorkspace(email, healthWorkspaceFields);
         if (!data)
             return json({ error: 'No saved workspace found.' }, 404);
         const { issues, documents } = workspaceHealth(data);

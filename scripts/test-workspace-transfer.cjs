@@ -14,6 +14,10 @@ function loader(mocks){const cache={};return function load(file){if(cache[file])
    const data=pick(stored,trackerFields),hash=crypto.createHash('md5').update(JSON.stringify(data)).digest('hex');
    assert.equal(values[0],'owner@example.test');const same=values[1]===hash;reads.push({kind:'trackers',bytes:same?0:JSON.stringify(data).length});return [{data:same?null:data,version:hash,unchanged:same}];
   }
+  if(text.includes('WITH core AS')){
+   if(missing)return [];const data=pick(stored,values[0]),hash=crypto.createHash('sha256').update(JSON.stringify(Object.fromEntries(Object.entries(data).filter(([key])=>key!=='updatedAt')))).digest('hex'),same=values[2]===hash;
+   assert.equal(values[1],'owner@example.test');reads.push({kind:'core',bytes:same?0:JSON.stringify(data).length});return [{data:same?null:data,version:hash,unchanged:same,updatedAt:data.updatedAt}];
+  }
   if(text.includes('SELECT updated_at::text')){
    if(missing)return [];const core=text.includes('jsonb_object_agg'),same=values[0]===version;
    const data=core?pick(stored,values[2]):structuredClone(stored);

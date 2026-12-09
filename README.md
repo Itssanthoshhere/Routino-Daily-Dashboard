@@ -45,6 +45,8 @@
 
 **Routino** is an open-source personal workspace for your calendar, inbox, tasks, notes, routines, focus and personal trackers. Plan your day, capture what matters and review your progress on phone, tablet or desktop.
 
+Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports, backups and the 30-second polling interval remain available as before.
+
 **[📖 Read the User Guide](docs/user-guide.md)** for walkthroughs, connection requirements, sync troubleshooting, privacy and self-hosting setup.
 
 ## 🧭 Getting started

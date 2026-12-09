@@ -99,7 +99,7 @@ const json = (body, options) => Response.json(body, options);
       auth: async () => ({ user: { email: "owner@example.test" } }),
     },
     "@/lib/db": {
-      getDatabaseStatus: () => ({}),
+      getDatabaseStatus: () => ({configured: true}),
       getUserWorkspace: async () => {
         if (outage) throw Error("Synthetic storage outage");
         return { coreRevision: 2, habits: [first, second] };
@@ -130,7 +130,7 @@ const json = (body, options) => Response.json(body, options);
   assert.equal((await userRoute.POST(request(base))).status, 503);
   outage = false;
   saveFails = true;
-  const failed = await userRoute.POST(request(base));
+  const failed = await userRoute.POST(request({...base, focusMinutes: 90}));
   assert.equal(failed.status, 503);
   assert(!("revision" in (await failed.json())));
   saveFails = false;

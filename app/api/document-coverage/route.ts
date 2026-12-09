@@ -1,3 +1,4 @@
+import { documentWorkspaceFields } from "@/lib/workspaceProjection";
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { getUserWorkspace } from '@/lib/db';
@@ -10,7 +11,7 @@ export const maxDuration = 60;
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 export async function GET(request: Request) { const email = (await auth())?.user?.email; if (!email)
     return json({ error: 'Sign in to check document coverage.' }, 401); try {
-    const data = await getUserWorkspace(email);
+    const data = await getUserWorkspace(email, documentWorkspaceFields);
     if (!data)
         return json({ error: 'No saved workspace.' }, 404);
     const { files, inventoryId } = documentInventory(data);

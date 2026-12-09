@@ -1,3 +1,4 @@
+import { documentWorkspaceFields } from "@/lib/workspaceProjection";
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { getUserWorkspace } from '@/lib/db';
@@ -11,7 +12,7 @@ export async function POST(request: Request) { const email = (await auth())?.use
     const body = await request.json();
     if (!Array.isArray(body.ids) || !body.ids.length || body.ids.length > 25 || new Set(body.ids).size !== body.ids.length || !body.ids.every((id: unknown) => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)))
         return json({ error: 'Select 1–25 unique documents.' }, 400);
-    const data = await getUserWorkspace(email);
+    const data = await getUserWorkspace(email, documentWorkspaceFields);
     if (!data)
         return json({ error: 'No saved workspace.' }, 404);
     const { files, inventoryId } = documentInventory(data);

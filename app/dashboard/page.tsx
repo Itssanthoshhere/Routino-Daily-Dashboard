@@ -64,7 +64,7 @@ import { BrowserReminders } from "@/components/BrowserReminders";
 import { workspaceNotifications } from "@/lib/workspaceNotifications";
 import { snoozeTask } from "@/lib/taskSnooze";
 import { mergeTaskRecords } from "@/lib/taskMerge";
-import { queueWorkspacePatch } from "@/lib/workspacePatch";
+import { hasWorkspaceMutation, queueWorkspacePatch } from "@/lib/workspacePatch";
 import { completeRepeatingTask, editTaskOccurrences, skipTaskOccurrence, setSeriesPaused } from "@/lib/taskRecurrence";
 import { isSubscriptionList } from "@/lib/subscriptionValidation";
 import {RemindersInbox} from "@/components/RemindersInbox";
@@ -1388,7 +1388,13 @@ export default function Home() {
       } : {}) };
       try {
         const pending = JSON.parse(localStorage.getItem(accountKey) || "{}");
-        writeBrowserStorage(accountKey, JSON.stringify({ ...queueWorkspacePatch(pending, incoming), expectedCoreRevision: pending.expectedCoreRevision ?? coreRevision.current }));
+        const patch = queueWorkspacePatch(pending, incoming);
+        if (!hasWorkspaceMutation(patch)) {
+          // No save was needed; do not invent a confirmed-save timestamp.
+          localStorage.removeItem(accountKey);
+          return !offline && !conflictBlocked.current && !browserQuotaPaused(account);
+        }
+        writeBrowserStorage(accountKey, JSON.stringify({ ...patch, expectedCoreRevision: pending.expectedCoreRevision ?? coreRevision.current }));
       } catch { setWorkspaceSaveError(true); return false; }
       if (offline || browserQuotaPaused(account)) { setWorkspaceSaveError(true); return false; }
       const operation = async () => {
@@ -1396,12 +1402,17 @@ export default function Home() {
         setIsSyncing(true);
         try {
           const snapshot = localStorage.getItem(accountKey) || "{}";
+          const queuedPatch = JSON.parse(snapshot);
+          if (!hasWorkspaceMutation(queuedPatch)) {
+            if (localStorage.getItem(accountKey) === snapshot) localStorage.removeItem(accountKey);
+            return true;
+          }
           const res = await fetch("/api/user-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...JSON.parse(snapshot), expectedAccount: account, expectedCoreRevision: JSON.parse(snapshot).expectedCoreRevision ?? coreRevision.current }) });
           const json = await res.json();
           if (currentAccount.current !== account) return false;
           coreSyncVersion.current += 1;
           if (!res.ok || !json.success) { if(databaseQuotaDetected(json))pauseBrowserQuota(account); if (res.status === 409) { conflictBlocked.current = true; setCoreConflict(true); } setWorkspaceSaveError(true); return false; }
-          recordDeviceSave(account,"core",json.savedAt || new Date().toISOString());
+          if (!json.noChange) recordDeviceSave(account,"core",json.savedAt || new Date().toISOString());
           coreRevision.current = json.revision;
           writeBrowserStorage(`routino_core_revision:${account}`, String(json.revision));
           const savedPatch = JSON.parse(snapshot);
@@ -1454,7 +1465,7 @@ export default function Home() {
       setCoreRefreshing(true);
       return fetch("/api/user-data?scope=core", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
       .then(async (r) => {
-        if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);}return null;}
+        if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);const updatedAt=r.headers.get("X-Workspace-Updated-At");if(updatedAt){setLastSyncedAt(updatedAt);coreSnapshot.current.updatedAt=updatedAt;}}return null;}
         if (r.status === 401 && active) {
           sharedWorkspaceAccount.current="guest";
           setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); currentAccount.current = null;
