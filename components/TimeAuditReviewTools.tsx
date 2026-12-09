@@ -1,10 +1,14 @@
 "use client";
+import { timeAuditKeywordOverlaps } from "@/lib/timeAuditPreferences";
 import {TimeAuditTrustInsights} from "@/components/TimeAuditTrustInsights";
 import { useMemo, useState } from "react";
 import type { DashboardEvent, TimeAuditCategory } from "@/types/dashboard";
 import { withFoodCategory, formatMinutes } from "@/lib/timeAudit";
 import {
   auditReviewRows,
+  groupedAuditReview,
+  auditTargetPacing,
+  auditTitleConflicts,
   explainAuditMatch,
   undoAuditCorrection,
   type AuditCoverageConfidence,
@@ -28,6 +32,8 @@ export function AuditRuleImpact({
   after: TimeAuditCategory[];
   now: Date;
 }) {
+  const conflicts = timeAuditKeywordOverlaps(after);
+  const titleConflicts = useMemo(()=>groupedAuditReview(auditReviewRows(events,after,now)).flatMap(group=>{const matches=auditTitleConflicts(group[0].row.title,after);return matches.length>1?[{title:group[0].row.title,matches}]:[];}),[events,after,now]);
   const impact = useMemo(() => auditRuleImpact(events, before, after, now), [events, before, after, now]);
   return (
     <section
@@ -43,6 +49,8 @@ export function AuditRuleImpact({
         Loaded eligible history through now; not a complete calendar unless
         coverage is complete. One-event corrections take priority. Preview only.
       </p>
+      {conflicts.length > 0 && <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><strong>Rule conflicts · {conflicts.length}</strong><ul className="mt-2 max-h-32 overflow-y-auto">{conflicts.map(c=><li key={c.keyword}>“{c.keyword}” matches {c.categories.map(x=>x.name).join(', ')}. {c.categories[0].name} wins by category priority.</li>)}</ul><p>Different keywords can also match the same title; inspect Explain match and the impact preview before saving.</p></div>}
+      {titleConflicts.length>0 && <details className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><summary className="cursor-pointer font-semibold">Titles matching multiple categories · {titleConflicts.length}</summary><ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">{titleConflicts.slice(0,30).map(c=><li key={c.title}><strong>{c.title}</strong>: {c.matches.map(m=>`${m.category.name} (“${m.keyword}”)`).join(' → ')}. First match wins unless a one-event correction overrides it.</li>)}</ul><p>Showing up to 30 title groups in loaded history.</p></details>}
       <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto">
         {impact.changed.slice(0, 30).map((item) => (
           <li key={item.key} className="rounded-lg bg-white p-2">
@@ -85,6 +93,7 @@ export function TimeAuditReviewTools({
   now: Date;
 }) {
   const [all, setAll] = useState(false),
+    [grouped, setGrouped] = useState(false),
     [search, setSearch] = useState(""),
     [selected, setSelected] = useState(""),
     [categoryId, setCategoryId] = useState(""),
@@ -109,6 +118,8 @@ export function TimeAuditReviewTools({
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
+  const groups = groupedAuditReview(visible);
+  const displayRows = grouped ? groups.map(group=>group[0]) : visible;
   const active = rows.find((item) => item.key === selected),
     week = useMemo(() => auditWeekProgress(events, categories, now), [events, categories, now]);
   const save = async (next: TimeAuditToolsPreference | (() => TimeAuditToolsPreference)) => {
@@ -160,19 +171,21 @@ export function TimeAuditReviewTools({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+          <button className={button} aria-pressed={grouped} onClick={()=>setGrouped(!grouped)}>{grouped ? "Show individual events" : "Group repeated titles"}</button>
+          {grouped && <p className="text-xs text-muted">{groups.length} title {groups.length === 1 ? "group" : "groups"}. Save a reusable rule to classify matching titles together; one-event corrections still apply only to the selected occurrence.</p>}
           <p className="text-xs text-muted">
             {visible.length} matching {visible.length === 1 ? "event" : "events"} in loaded elapsed history. Showing
             up to 30; search to find more.
           </p>
           <ul className="max-h-72 space-y-2 overflow-y-auto">
-            {visible.slice(0, 30).map((item) => (
+            {displayRows.slice(0, 30).map((item) => (
               <li
                 key={item.key}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fafbf8] p-3"
               >
                 <div className="min-w-0">
                   <p className="break-words text-sm font-semibold">
-                    {item.row.title}
+                    {item.row.title}{grouped && <span className="ml-2 text-xs text-muted">{groups.find(g=>g[0].key===item.key)?.length} occurrences</span>}
                   </p>
                   <p className="text-xs text-muted">
                     {item.row.start.toLocaleDateString()} ·{" "}
@@ -354,7 +367,8 @@ export function TimeAuditReviewTools({
           <ul className="grid max-h-80 gap-3 overflow-y-auto sm:grid-cols-2">
             {tools.goals.map((goal) => {
               const category = categories.find((c) => c.id === goal.categoryId),
-                actual = Math.round(week.minutes.get(goal.categoryId) || 0);
+                actual = Math.round(week.minutes.get(goal.categoryId) || 0),
+                pacing = auditTargetPacing(goal, actual, now);
               return (
                 <li
                   key={goal.categoryId}
@@ -382,6 +396,7 @@ export function TimeAuditReviewTools({
                         ? formatMinutes(actual - goal.minutes) + " over limit"
                         : formatMinutes(goal.minutes - actual) + " remaining"}
                   </p>
+                  <p className="mt-2 text-xs text-muted">{goal.kind === 'minimum' ? (pacing.remaining ? `${formatMinutes(pacing.perDay)} per day needed over ${pacing.days} remaining calendar days (including today).` : 'Weekly goal reached.') : (pacing.over ? `${formatMinutes(pacing.over)} above your weekly limit.` : `${formatMinutes(pacing.perDay)} per day average allowance over ${pacing.days} remaining calendar days (including today).`)} Based on loaded elapsed activity, not a schedule.</p>
                   <button
                     className={button + " mt-3"}
                     disabled={busy || !ready}

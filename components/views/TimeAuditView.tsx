@@ -1,4 +1,5 @@
 "use client";
+import {AuditSavedViews} from "@/components/AuditSavedViews";
 import {TimeAuditReviewTools,AuditRuleImpact} from "@/components/TimeAuditReviewTools";
 import {auditCoverageConfidence,correctedAuditEvents,emptyAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
 import {AuditDateTools} from "@/components/AuditDateTools";
@@ -432,6 +433,7 @@ export function TimeAuditView({ auditTools = emptyAuditTools, onSaveAuditTools, 
   return (
     <div className="space-y-6 animate-in fade-in duration-200"><TimeAwayHistory/>
       <CalendarHistoryStatus {...archive} connected={googleConnected} onStart={archive.start} onResume={archive.resume} onRetry={archive.retry}/>
+      {isCategoriesLoaded && <AuditSavedViews tools={auditTools} disabled={!categoriesReady || !onSaveAuditTools} current={{preset:datePreset,category:selectedCategoryFilter,search:searchQuery,order:eventOrder,from:customPeriod.from,to:customPeriod.to,month:insightMonth}} onSave={async next=>{if(!onSaveAuditTools)throw Error('Workspace is not ready.');await onSaveAuditTools(next,auditTools);}} onOpen={view=>{setDatePreset(view.preset as DateFilterPreset);setSelectedCategoryFilter(categories.some(c=>c.id===view.category)?view.category:'ALL');setSearchQuery(view.search);setEventOrder(view.order);setCustomPeriod({from:view.from,to:view.to});setInsightMonth(view.month);}}/>}
       {isCategoriesLoaded && <TimeAuditReviewTools key={account || 'guest'} events={classifiedEvents} categories={categories} tools={auditTools} confidence={auditConfidence} ready={categoriesReady && !!onSaveAuditTools} saveStatus={categorySaveStatus} now={auditNow} onSave={async(next,baseline)=>{if(!onSaveAuditTools)throw Error('Workspace is not ready.');await onSaveAuditTools(next,baseline);}} onRules={async(next)=>{if(!await handleSaveCategories(next,false))throw Error("Could not save rules.");}}/>}
       <MonthlyAuditInsights events={classifiedEvents} categories={categories} partial={auditConfidence.partial} onView={(month,category)=>{setInsightMonth(month);setDatePreset("insightMonth");setSelectedCategoryFilter(category);setSearchQuery("");setVisibleEventCount(100);}}/>
       <AuditDateTools events={classifiedEvents} categories={categories} partial={auditConfidence.partial} onView={(period,category)=>{setCustomPeriod({...period});setDatePreset("custom");setSelectedCategoryFilter(category||"ALL");setSearchQuery("");setVisibleEventCount(100);}}/>

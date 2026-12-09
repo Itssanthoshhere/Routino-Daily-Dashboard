@@ -51,6 +51,8 @@ test('audit review corrections targets and rule impact persist without editing c
  await page.reload();
  await panel.getByText('Weekly category targets · 1 goal',{exact:true}).click();
  await expect(panel.getByText('1h / 2h · At least',{exact:true})).toBeVisible();
+ await expect(panel.getByText(/per day needed over 5 remaining calendar days/)).toBeVisible();
+ if(info.project.name==='desktop')await panel.getByText('Weekly category targets · 1 goal',{exact:true}).locator('..').screenshot({path:'/private/tmp/routino-audit-target-pacing.png'});
  await panel.getByText('Uncategorised review · 0 events',{exact:true}).click();
  await panel.getByRole('button',{name:'Review all events',exact:true}).click();
  await expect(panel.getByText(/Study \/ Work · Corrected/)).toBeVisible();
@@ -73,7 +75,9 @@ test('audit review corrections targets and rule impact persist without editing c
  await dialog.getByLabel('New keyword for Study / Work',{exact:true}).fill('discussion');
  const impact=dialog.getByRole('region',{name:'Rule impact preview',exact:true});
  await expect(impact.getByText('1 event · 1h would change category',{exact:true})).toBeVisible();
- await expect(impact.getByText('Chicken discussion',{exact:true})).toBeVisible();
+ await expect(impact.getByText('Chicken discussion',{exact:true}).last()).toBeVisible();
+ await impact.getByText(/Titles matching multiple categories/).click();
+ await expect(impact.getByText(/First match wins unless/).first()).toBeVisible();
  if(info.project.name==='desktop')await impact.screenshot({path:'/private/tmp/routino-time-audit-impact-desktop.png'});
  await dialog.getByRole('button',{name:'Save Rules',exact:true}).click();
  await expect(dialog).toBeHidden();
@@ -98,6 +102,33 @@ test('audit review corrections targets and rule impact persist without editing c
  await panel.getByLabel('Search audit review events',{exact:true}).fill('Novel session');
  await expect(panel.getByRole('button',{name:'Correct category for Novel session',exact:true})).toHaveCount(3);
  await expect(panel.getByText(/Google Calendar · Entertainment/)).toHaveCount(3);
+ expect(JSON.stringify(events)).toBe(sourceAfter);expect(calendarWrites).toBe(0);
+
+ await panel.getByRole('button',{name:'Group repeated titles',exact:true}).click();
+ await expect(panel.getByText('3 occurrences',{exact:true})).toBeVisible();
+ if(info.project.name==='desktop')await panel.getByText('Uncategorised review · 0 events',{exact:true}).locator('..').screenshot({path:'/private/tmp/routino-audit-grouped-review.png'});
+ await expect(panel.getByRole('button',{name:'Correct category for Novel session',exact:true})).toHaveCount(1);
+ await panel.getByRole('button',{name:'Show individual events',exact:true}).click();
+ await expect(panel.getByRole('button',{name:'Correct category for Novel session',exact:true})).toHaveCount(3);
+ await page.getByPlaceholder('Search events...', {exact:true}).fill('Novel session');
+ await page.getByLabel('Sort events',{exact:true}).selectOption('oldest');
+ await page.getByText('Saved Time Audit views · 0',{exact:true}).click();
+ await page.getByLabel('Saved audit view name',{exact:true}).fill('My activity');
+ await page.getByRole('button',{name:'Save current audit view',exact:true}).click();
+ await expect.poll(()=>tools()?.views?.length).toBe(1);
+ await page.reload();
+ await page.getByText('Saved Time Audit views · 1',{exact:true}).click();
+ await page.getByRole('button',{name:'My activity',exact:true}).click();
+ await expect(page.getByPlaceholder('Search events...', {exact:true})).toHaveValue('Novel session');
+ await expect(page.getByLabel('Sort events',{exact:true})).toHaveValue('oldest');
+ await expect(page.getByText('Opened My activity. Event log filters restored.',{exact:true})).toBeVisible();
+ await panel.getByText('Weekly category targets · 1 goal',{exact:true}).click();
+ await expect(panel.getByText(/Weekly goal reached/)).toBeVisible();
+ if(info.project.name==='desktop')await page.getByText('Saved Time Audit views · 1',{exact:true}).locator('..').screenshot({style:'.workspace-header,.workspace-header *{visibility:hidden!important}',path:'/private/tmp/routino-audit-saved-views.png'});
+ await page.getByRole('button',{name:'Undo last rule save',exact:true}).click();
+ await expect.poll(()=>remote.workspacePreferences.find((p:any)=>p.id==='time-audit')?.categories.find((c:any)=>c.id==='entertainment')?.keys.includes('novel session')).toBe(false);
+ await page.getByRole('button',{name:'Remove saved view My activity',exact:true}).click();
+ await expect.poll(()=>tools()?.views?.length).toBe(0);
  expect(JSON.stringify(events)).toBe(sourceAfter);expect(calendarWrites).toBe(0);
 
 });

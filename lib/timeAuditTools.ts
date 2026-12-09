@@ -7,11 +7,13 @@ export type AuditGoal = {
   minutes: number;
   kind: "minimum" | "maximum";
 };
+export type AuditSavedView = { id: string; name: string; preset: string; category: string; search: string; order: string; from: string; to: string; month: string };
 export type TimeAuditToolsPreference = {
   id: "time-audit-tools";
   corrections: AuditCorrection[];
   history?: AuditCorrectionHistory[];
   goals: AuditGoal[];
+  views?: AuditSavedView[];
 };
 export const emptyAuditTools: TimeAuditToolsPreference = {
   id: "time-audit-tools",
@@ -36,6 +38,16 @@ export function validTimeAuditTools(value: Record<string, unknown>): boolean {
     value.goals.length > 100
   )
     return false;
+  if(value.views !== undefined) {
+    if(!Array.isArray(value.views)||value.views.length>20)return false;
+    const ids=new Set<string>();
+    for(const v of value.views){
+      if(!v||!id(v.id)||ids.has(v.id)||!id(v.name)||!id(v.category)||typeof v.search!=='string'||v.search.length>200||!['newest','oldest'].includes(v.order)||!['custom','insightMonth','today','yesterday','7days','14days','30days','thisMonth','all'].includes(v.preset))return false;
+      const date=(x:unknown)=>typeof x==='string'&&(x===''||(/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x));
+      if(!date(v.from)||!date(v.to)||typeof v.month!=='string'||(v.month!==''&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(v.month))||(v.preset==='custom'&&(!v.from||!v.to||v.from>v.to))||(v.preset==='insightMonth'&&!v.month))return false;
+      ids.add(v.id);
+    }
+  }
   if(value.history !== undefined) {
     if(!Array.isArray(value.history)||value.history.length>100)return false;
     const ids=new Set<string>();
@@ -227,4 +239,19 @@ export function weeklyAuditRecap(events:DashboardEvent[],categories:TimeAuditCat
  const uncategorised=categories.filter(c=>c.id==='other'||c.name.toLowerCase()==='other').reduce((sum,c)=>sum+(current.minutes.get(c.id)||0),0);
  const targets=goals.filter(goal=>categories.some(c=>c.id===goal.categoryId)).map(goal=>({...goal,actual:current.minutes.get(goal.categoryId)||0}));
  return {from:current.from,through:now,previousStart,previousEnd,total:total(current.minutes),previousTotal:total(previous),uncategorised,changes,targets};
+}
+
+/** Group identical normalised titles; never infer that similar words mean the same activity. */
+export function groupedAuditReview(rows:ReturnType<typeof auditReviewRows>){
+ const groups=new Map<string,typeof rows>();
+ for(const row of rows){const key=row.row.title.trim().toLowerCase();const group=groups.get(key);if(group)group.push(row);else groups.set(key,[row]);}
+ return Array.from(groups.values()).sort((a,b)=>b.length-a.length);
+}
+export function auditTargetPacing(goal:AuditGoal,actual:number,now:Date){
+ const days=7-((now.getDay()+6)%7),remaining=Math.max(0,goal.minutes-actual);
+ return {days,remaining,perDay:goal.kind==='maximum'?Math.floor(remaining/days):Math.ceil(remaining/days),over:Math.max(0,actual-goal.minutes)};
+}
+
+export function auditTitleConflicts(title:string,categories:TimeAuditCategory[]){
+ return categories.flatMap(category=>{const match=previewCategoryMatch(title,[category]);return match.keyword?[{category,keyword:match.keyword}]:[];});
 }

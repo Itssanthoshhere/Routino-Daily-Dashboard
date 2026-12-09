@@ -27,3 +27,15 @@ console.log('Passed: truthful match explanations, future-only bounded history, n
 
 const untitledRules=[{id:'unnamed',name:'Unnamed',color:'#123456',keys:['untitled']},...categories];assert.match(tools.explainAuditMatch({...a,summary:''},untitledRules),/Keyword “untitled”/);
 let bounded=tools.emptyAuditTools;for(let i=0;i<105;i++)bounded=tools.setAuditCorrection(bounded,a,i%2?'work':'food',now);assert.equal(bounded.history.length,100);assert(tools.validTimeAuditTools(bounded));
+process.env.TZ='Asia/Kolkata';
+const view={id:'v1',name:'Food this month',preset:'thisMonth',category:'food',search:'chicken',order:'newest',from:'',to:'',month:''};
+assert(tools.validTimeAuditTools({...pref,views:[view]}));
+for(const bad of [{...view,preset:'bogus'},{...view,order:'random'},{...view,preset:'custom',from:'2026-02-30',to:'2026-03-01'},{...view,preset:'custom',from:'2026-12-10',to:'2026-12-01'},{...view,preset:'insightMonth',month:''},{...view,name:'x'.repeat(101)}])assert(!tools.validTimeAuditTools({...pref,views:[bad]}));
+assert(!tools.validTimeAuditTools({...pref,views:[view,view]}));assert(!tools.validTimeAuditTools({...pref,views:Array.from({length:21},(_,i)=>({...view,id:String(i)}))}));
+assert.equal(tools.groupedAuditReview(tools.auditReviewRows([a,{...a,id:'group2',summary:' CHICKEN discussion '}],categories,now))[0].length,2);
+assert.equal(tools.auditTitleConflicts('Chicken project',categories).length,2);
+assert.equal(tools.auditTitleConflicts('bustle',[{id:'travel',name:'Travel',color:'#123456',keys:['bus']}]).length,0);
+assert.deepEqual(tools.auditTargetPacing({minutes:120,kind:'minimum',categoryId:'work'},60,now),{days:5,remaining:60,perDay:12,over:0});
+assert.equal(tools.auditTargetPacing({minutes:120,kind:'maximum',categoryId:'work'},140,new Date('2026-12-13T12:00:00+05:30')).over,20);
+assert.equal(JSON.stringify(events),before);
+console.log('Passed saved-view schema and limits, exact normalised title grouping, competing title matches, short-keyword boundaries and weekly pacing.');

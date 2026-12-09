@@ -977,3 +977,13 @@ The responsive interface includes desktop/mobile navigation, accessible dialogs,
 [← Back to README](../README.md) · [Contributing](../CONTRIBUTING.md) · [MIT License](../LICENSE)
 
 **Investment Journal:** Trackers → Investment Journal reads education summary amounts and school/university yearly fee rows from the connected sheet. Source notes flag inconsistent totals; summary and detailed university totals remain separate. Blank scholarship cells can be derived from base minus net tuition and are labelled in source notes. **Calculations from the sheet** expands the source’s written phase-by-phase arithmetic, university fees and other charges. These explanations are not added again to totals and can differ from the updated table. Family & Supporter Contributions is no longer displayed.
+
+### Review repeated titles, rules and saved views
+
+In **Time Audit → Review & plan your time → Uncategorised review**, choose **Group repeated titles**. Each row represents identical titles after case and outer-whitespace normalisation. Choose **Correct category**, review the keyword and impact, then **Save rule for matching events** to classify matching loaded and future titles. Existing one-event corrections retain priority. **Show individual events** returns to occurrence review.
+
+Rule impact previews show **Rule conflicts** for shared keywords and **Titles matching multiple categories** for competing keywords in loaded history. The first matching category still wins; these warnings do not reorder rules. Use **Customize Rules** to adjust keywords or priority. After a rule save, **Undo last rule save** restores the previous rule snapshot once, provided the saved state has not changed. It uses existing workspace/account sync.
+
+Set the event log's date preset, category, search and sort, then expand **Saved Time Audit views**, enter a name and choose **Save current audit view**. Click a saved name to restore its filters; **Remove** deletes only the saved shortcut. Relative presets roll forward; custom dates and selected months remain fixed. Recaps and review queues retain their separate scope. Up to 20 views are stored in workspace preferences, locally in guest mode and through account sync when connected. Missing categories reopen as All Categories.
+
+Under **Weekly category targets**, minimum targets show the daily average needed; maximum targets show the average allowance over remaining calendar days including today. These are based on loaded elapsed activity, may undercount partial history, and do not schedule time. All these tools work with loaded demo events; real calendar history requires a connected account. No source calendar entries are changed.
