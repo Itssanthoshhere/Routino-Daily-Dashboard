@@ -94,7 +94,7 @@ test("a newer remote layout blocks a stale editor",async({page})=>{
 test("anonymous reload uses only the guest layout",async({page})=>{
  const guest=[{id:"quick-capture",order:["note","focus","task","scratchpad"],hidden:["task"]}];
  await page.evaluate(guest=>localStorage.setItem("routino_workspace_preferences:account:guest",JSON.stringify(guest)),guest);
- await page.route("**/api/user-data",route=>route.fulfill({status:401,json:{authenticated:false}}));
+ await page.route(url=>url.pathname==="/api/user-data",route=>route.fulfill({status:401,json:{authenticated:false}}));
  await page.reload();await expect(page.getByRole("status").filter({hasText:"Saved on this device"}).first()).toBeVisible();
  await openCapture(page);
  const actions=page.getByRole("group",{name:"Quick Capture actions",exact:true});

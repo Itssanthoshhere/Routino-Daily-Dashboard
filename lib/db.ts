@@ -1,3 +1,4 @@
+import { databaseQuotaDetected, safeDatabaseError } from "@/lib/databaseQuota";
 import { coreWorkspaceFields, projectWorkspace } from "@/lib/workspaceProjection";
 import { ensureRecycleBin } from "@/lib/recycleBinStore";
 import type { RecycleEntry } from "@/lib/recycleBin";
@@ -318,7 +319,7 @@ export async function getUserWorkspace(email: string, fields?: readonly string[]
       return (rows[0]?.data as UserWorkspaceData | undefined) ?? null;
     } catch (err) {
       console.error("[db] Error fetching user workspace from Neon:", err);
-      throw new Error("Workspace database is temporarily unavailable.");
+      throw safeDatabaseError(err, "Workspace database is temporarily unavailable.");
     }
   }
 
@@ -361,7 +362,7 @@ export async function getTrackersForSync(email:string):Promise<Partial<UserWorks
       FROM routino_workspaces WHERE email=${normalized} LIMIT 1`;
     return rows[0]?(rows[0].data as Partial<UserWorkspaceData>||{}):null;
 
-  }catch(error){if((error as {code?:string})?.code==='42P01')return getUserWorkspace(normalized);throw new Error('Workspace database is temporarily unavailable.');}
+  }catch(error){if((error as {code?:string})?.code==='42P01')return getUserWorkspace(normalized);throw safeDatabaseError(error, 'Workspace database is temporarily unavailable.');}
 }
 
 /** Hash only tracker fields inside Postgres; unchanged polls never return the tracker payload. */
@@ -383,7 +384,7 @@ export async function getTrackerWorkspaceForSync(email: string, ifNoneMatch?: st
       if (!rows[0]) return {data:null,unchanged:false};
       return {data:rows[0].data,unchanged:rows[0].unchanged===true,etag:tag(rows[0].version)};
     } catch (error) {
-      if ((error as {code?:string})?.code !== '42P01') throw new Error('Tracker database is temporarily unavailable.');
+      if ((error as {code?:string})?.code !== '42P01') throw safeDatabaseError(error, 'Tracker database is temporarily unavailable.');
     }
   }
   const data = await getTrackersForSync(normalized);
@@ -415,7 +416,7 @@ export async function getWorkspaceForSync(email: string, ifNoneMatch?: string | 
       return {data:rows[0].data as UserWorkspaceData|null,unchanged:rows[0].unchanged===true,etag:tag(prefix+rows[0].version)};
     }catch(error){
       if((error as {code?:string})?.code==='42P01')return {data:await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined),unchanged:false};
-      throw new Error('Workspace database is temporarily unavailable.');
+      throw safeDatabaseError(error, 'Workspace database is temporarily unavailable.');
     }
   }
   const data=await getUserWorkspace(normalized,scope==='core'?coreWorkspaceFields:undefined);
@@ -433,7 +434,7 @@ export async function saveUserWorkspace(
   changedFields?: string[],
   taskMerge?: { incoming: Task[]; replacedIds: string[]; deletedIds: string[] },
   expectedCoreRevision?: number
-): Promise<{ success: boolean; source: string; error?: string; conflict?: boolean }> {
+): Promise<{ success: boolean; source: string; error?: string; conflict?: boolean; code?: string }> {
   const normalizedEmail = email.toLowerCase().trim();
   const sql = getNeonClient();
 
@@ -471,7 +472,7 @@ export async function saveUserWorkspace(
     } catch (err) {
       console.error("[db] Error saving user workspace to Neon:", err);
       const message = err instanceof Error ? err.message : "Neon database error";
-      return { success: false, source: "neon-postgres", error: message };
+      return { success: false, source: "neon-postgres", error: message, ...(databaseQuotaDetected(err) ? {code:"DATABASE_QUOTA"} : {}) };
     }
   }
 

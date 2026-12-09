@@ -1,4 +1,5 @@
 "use client";
+import { databaseQuotaDetected, browserQuotaPaused, pauseBrowserQuota, resumeBrowserQuota } from "@/lib/databaseQuota";
 import { postFocusCalendarEvent } from "@/lib/focusRequest";
 import { createSourceRefreshGate } from "@/lib/sourceRefresh";
 import { FinanceView } from "@/components/views/FinanceView";
@@ -1389,9 +1390,9 @@ export default function Home() {
         const pending = JSON.parse(localStorage.getItem(accountKey) || "{}");
         writeBrowserStorage(accountKey, JSON.stringify({ ...queueWorkspacePatch(pending, incoming), expectedCoreRevision: pending.expectedCoreRevision ?? coreRevision.current }));
       } catch { setWorkspaceSaveError(true); return false; }
-      if (offline) { setWorkspaceSaveError(true); return false; }
+      if (offline || browserQuotaPaused(account)) { setWorkspaceSaveError(true); return false; }
       const operation = async () => {
-        if (currentAccount.current !== account || conflictBlocked.current) return false;
+        if (currentAccount.current !== account || conflictBlocked.current || browserQuotaPaused(account)) return false;
         setIsSyncing(true);
         try {
           const snapshot = localStorage.getItem(accountKey) || "{}";
@@ -1399,7 +1400,7 @@ export default function Home() {
           const json = await res.json();
           if (currentAccount.current !== account) return false;
           coreSyncVersion.current += 1;
-          if (!res.ok || !json.success) { if (res.status === 409) { conflictBlocked.current = true; setCoreConflict(true); } setWorkspaceSaveError(true); return false; }
+          if (!res.ok || !json.success) { if(databaseQuotaDetected(json))pauseBrowserQuota(account); if (res.status === 409) { conflictBlocked.current = true; setCoreConflict(true); } setWorkspaceSaveError(true); return false; }
           recordDeviceSave(account,"core",json.savedAt || new Date().toISOString());
           coreRevision.current = json.revision;
           writeBrowserStorage(`routino_core_revision:${account}`, String(json.revision));
@@ -1441,6 +1442,8 @@ export default function Home() {
     let reading=false,readTag:string|null=null,lastStarted=0;
     let readController:AbortController|null=null;
     const loadWorkspace = (force=false) => {
+      const quotaAccount=liveData?.connected?liveData.user?.email:null;
+      if(browserQuotaPaused(quotaAccount)){setCoreRefreshError(true);return Promise.resolve();}
       if(force){readController?.abort();reading=false;lastStarted=0;readTag=null;}
       if(!active||reading||Date.now()-lastStarted<1000)return Promise.resolve();
       reading=true;lastStarted=Date.now();
@@ -1459,7 +1462,7 @@ export default function Home() {
           try { setWorkspacePreferences(guestQuickCaptureRecords(browserStore.getItem("routino_workspace_preferences"))); } catch { setWorkspacePreferences([]); }
           try { localStorage.removeItem("routino_verified_workspace_account"); } catch {}
         }
-        if (!r.ok) { if (r.status !== 401) throw new Error("Workspace refresh failed"); return null; }
+        if (!r.ok) { if (r.status !== 401) {const failure=await r.json().catch(()=>null);const account=liveData?.connected?liveData.user?.email:null;if(active&&sequence===readSequence&&account&&databaseQuotaDetected(failure))pauseBrowserQuota(account);throw new Error("Workspace refresh failed");} return null; }
         return {...await r.json(),readETag:r.headers.get("ETag")};
       })
       .then((res) => {
@@ -1539,12 +1542,16 @@ export default function Home() {
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible(); };
     const onRestored=()=>void loadWorkspace(true);
     const interval = window.setInterval(onVisible, 30000);
+    window.addEventListener("routino:quota-retry",onRestored);
     window.addEventListener("pageshow", onPageShow); window.addEventListener("online", onVisible);
     window.addEventListener("focus", onVisible); window.addEventListener("routino:workspace-restored", onRestored); document.addEventListener("visibilitychange", onVisible);
-    return () => { active = false;readController?.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("online", onVisible); window.removeEventListener("focus", onVisible); window.removeEventListener("routino:workspace-restored", onRestored); document.removeEventListener("visibilitychange", onVisible); };
+    return () => { window.removeEventListener("routino:quota-retry",onRestored);active = false;readController?.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("online", onVisible); window.removeEventListener("focus", onVisible); window.removeEventListener("routino:workspace-restored", onRestored); document.removeEventListener("visibilitychange", onVisible); };
   }, [liveData?.connected, liveData?.user?.email]);
 
   const handleManualSync = async () => {
+    const account=verifiedWorkspaceAccount||(liveData?.connected?liveData.user?.email:null);
+    if(account)resumeBrowserQuota(account);
+    window.dispatchEvent(new Event("routino:quota-retry"));
     const trackersSaved = await trackerWorkspace.retry();
     const saved = (await syncToDatabase()) && trackersSaved;
     toast(saved ? "Workspace synchronized with database!" : "Database sync failed or is unavailable. Local data is preserved.");
@@ -2376,7 +2383,7 @@ export default function Home() {
               <WhatsNew />
               <UndoHistory entries={undoHistory} account={verifiedWorkspaceAccount}/>
               <RemindersInbox today={notificationDay} items={unifiedReminders(tasks,subscriptions,trackerWorkspace.airtel,trackerWorkspace.assetRecords||{},notificationDay,30,quickLinks,trackerWorkspace.assetDocuments||{})} onOpen={openWorkspaceReminder}/>
-              <SyncCenter sourceReads={['Gmail','Google Calendar','Outlook','Trackers','Finance'].map(name=>sourceReads.find(row=>row.name===name&&row.account===verifiedWorkspaceAccount)||{name,account:verifiedWorkspaceAccount||'',status:'unknown' as const,lastSuccess:null})} key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError} syncing={isSyncing} email={verifiedWorkspaceAccount} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
+              <SyncCenter sourceReads={['Gmail','Google Calendar','Outlook','Trackers','Finance'].map(name=>sourceReads.find(row=>row.name===name&&row.account===verifiedWorkspaceAccount)||{name,account:verifiedWorkspaceAccount||'',status:'unknown' as const,lastSuccess:null})} key={verifiedWorkspaceAccount||"guest"} pendingBaseline={coreSnapshot.current} exportData={{workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel:trackerWorkspace.airtel,manualTrackerRecords:trackerWorkspace.manualTrackerRecords}} openRequest={syncCenterOpenRequest} trackerStatus={trackerWorkspace.status} trackerSavedAt={trackerWorkspace.savedAt} coreError={workspaceSaveError||coreRefreshError} syncing={isSyncing} email={verifiedWorkspaceAccount||(liveData?.connected?liveData.user?.email:null)} lastSyncedAt={lastSyncedAt} onRetry={handleManualSync} onBackup={() => setShowPreferences(true)} />
 
               </div>
               <Link
@@ -2664,7 +2671,7 @@ export default function Home() {
               <div className="mb-5 space-y-3">
                 <UpNextMeetingBanner events={allEvents} />
                 <FlightTravelCard events={allEvents} onViewEvent={(ev) => { setViewingEvent(ev); setShowEventModal(true); }} />
-                <DayTimelineBar events={allEvents} />
+                {hydrated && <DayTimelineBar events={allEvents} />}
               </div>
 
               <DailyReview tasks={tasks} focusRecords={focusRecords} events={allEvents} subscriptions={subscriptions} trackersReady={trackerWorkspace.ready} onTasks={() => handleSelectNav("Tasks")} onCalendar={() => handleSelectNav("Calendar")} onSubscriptions={() => handleOpenTrackersTab("subscriptions")} />

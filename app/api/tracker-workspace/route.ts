@@ -1,3 +1,4 @@
+import { databaseFailure } from "@/lib/databaseQuota";
 import { createServerTiming } from "@/lib/serverTiming";
 import { isManualTrackerRecords } from "@/lib/manualTrackers";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,8 +23,8 @@ export async function GET(request: NextRequest) {
     if (result.unchanged) return new NextResponse(null,{status:304,headers});
     const data = result.data;
     return NextResponse.json({ email: email.toLowerCase(), data: { subscriptions: data?.subscriptions, airtel: data?.airtel, subscriptionJournalImported: data?.subscriptionJournalImported || false, manualTrackerRecords: data?.manualTrackerRecords, assetRecords: data?.assetRecords || {}, assetDocuments: data?.assetDocuments || {} }, revision: data?.trackerRevision || 0, dbStatus: getDatabaseStatus() }, {headers});
-  } catch {
-    return respond({ error: "Could not read saved trackers. Your local copy is preserved." }, 503);
+  } catch (error) {
+    return respond(databaseFailure(error, "Could not read saved trackers. Your local copy is preserved."), 503);
   }
 }
 
@@ -42,7 +43,7 @@ export async function PATCH(request: NextRequest) {
     if (result.conflict) return json({ error: "Another device changed these records. Reload the saved version before retrying; your local draft is preserved." }, 409);
     if (!result.success) return json({ error: "Database save unavailable. Your local copy is preserved." }, 503);
     return json({ success: true, revision: result.data?.trackerRevision, savedAt: result.data?.updatedAt, dbStatus: getDatabaseStatus() });
-  } catch {
-    return json({ error: "Database save failed. Your local copy is preserved." }, 503);
+  } catch (error) {
+    return json(databaseFailure(error, "Database save failed. Your local copy is preserved."), 503);
   }
 }

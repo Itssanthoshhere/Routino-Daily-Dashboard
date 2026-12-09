@@ -64,7 +64,7 @@ Inside the workspace, **Help & User Guide** in the sidebar opens the detailed gu
 | **Inbox & Drive**           | Connect Google or Outlook for message/calendar previews; browse Google Drive file metadata. |
 | **Time Audit**              | Explore calendar history and monthly comparisons, explain classifications (including Food & meals, Josh Talks, ISAC, MF360, exact uppercase INSTAA and named Projects rules), undo corrections, group repeated titles, save event-log views, inspect rule conflicts and review weekly recaps with target pacing, and record time away.     |
 | **Trackers & Finance**      | Review expenses, subscriptions, recharges, assets and a read-only investment workbook.      |
-| **Sync & recovery**         | Inspect pending saves, offline status, Undo and configured backup/recovery tools; routine sync skips unrelated data and unchanged tracker downloads.           |
+| **Sync & recovery**         | Inspect pending saves, offline status, Undo and configured backup/recovery tools; recognised database quota failures pause automatic workspace retries, with local pending-change export and explicit recovery.           |
 
 Find detailed steps and data requirements in the **[User Guide](docs/user-guide.md)**.
 

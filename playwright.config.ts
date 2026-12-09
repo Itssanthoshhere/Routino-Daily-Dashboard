@@ -31,6 +31,11 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
+      // Tests use route mocks only. Empty values prevent .env.local production storage reuse.
+      DATABASE_URL: "",
+      UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "",
+      KV_REST_API_URL: "", KV_REST_API_TOKEN: "",
+      BLOB_READ_WRITE_TOKEN: "",
       // A fresh anonymous browser plus isolated test secrets prevent account reuse.
       AUTH_SECRET: "synthetic-layout-test-secret-not-for-deployment",
       NEXTAUTH_SECRET: "synthetic-layout-test-secret-not-for-deployment",

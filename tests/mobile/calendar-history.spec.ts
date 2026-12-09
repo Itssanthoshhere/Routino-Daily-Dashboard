@@ -61,10 +61,13 @@ test('fresh dashboard release rendering and read-only calendar retry',async({pag
   if(url.pathname.startsWith('/api/'))return route.fulfill({status:503,json:{error:'Mock unused service'}});
   return route.continue();
  });
- await page.goto('/dashboard?tab=time-audit');const response=await page.reload();
- const html=await response!.text();const serverHeading=await page.evaluate(h=>new DOMParser().parseFromString(h,'text/html').querySelector('#release-highlights-title')?.textContent,html);
+ await page.goto('/dashboard?tab=time-audit');
  const panel=page.getByRole('region',{name:'Google Calendar history',exact:true});
- await expect(panel.getByText('Reading saved history…',{exact:true})).toBeVisible();releaseRead();
+ // Complete account/bootstrap mounting before testing a fresh reload. Otherwise the reload can abort that setup.
+ await expect(panel.getByText('Reading saved history…',{exact:true})).toBeVisible({timeout:15000});
+ const response=await page.reload();
+ const html=await response!.text();const serverHeading=await page.evaluate(h=>new DOMParser().parseFromString(h,'text/html').querySelector('#release-highlights-title')?.textContent,html);
+ await expect(panel.getByText('Reading saved history…',{exact:true})).toBeVisible({timeout:15000});releaseRead();
  await expect(panel.getByRole('alert')).toContainText('Could not finish reading saved history');
  await expect(panel.getByRole('button',{name:'Retry loading history',exact:true})).toBeEnabled();
  failed=false;await panel.getByRole('button',{name:'Retry loading history',exact:true}).click();

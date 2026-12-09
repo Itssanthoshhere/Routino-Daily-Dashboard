@@ -1,4 +1,5 @@
 "use client";
+import {databaseQuotaDetected,browserQuotaPaused,pauseBrowserQuota,quotaMessage} from "@/lib/databaseQuota";
 import { isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
@@ -43,16 +44,19 @@ export function useTrackerWorkspace(email?: string | null) {
   const flush = useCallback(async () => {
     const current = state.current;
     if (!email || current.busy || current.blocked || !current.ready) return false;
+    if(browserQuotaPaused(email)){setStatus("error");setMessage(quotaMessage);return false;}
     const generation = current.generation;
     current.busy = true;
     try {
       while (current.pending && generation === state.current.generation) {
+        if(browserQuotaPaused(email)){setStatus("error");setMessage(quotaMessage);return false;}
         const snapshot = current.data;
         setStatus("syncing");
         const response = await fetch("/api/tracker-workspace", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expectedAccount: email.trim().toLowerCase(), revision: current.revision, patch: snapshot }) });
         const result = await response.json();
         if (generation !== state.current.generation) return false;
         if (!response.ok || !result.success) {
+          if(databaseQuotaDetected(result))pauseBrowserQuota(email);
           current.blocked = response.status === 409;
           setStatus(current.blocked ? "conflict" : "error");
           setMessage(result.error || "Saved locally; database sync failed.");
@@ -81,9 +85,10 @@ export function useTrackerWorkspace(email?: string | null) {
 
   const refresh = useCallback(async (replaceLocal = false, force=false) => {
     const current = state.current;
-    if (!email || current.busy || (current.pending && !replaceLocal)) return;
+    if (!email || current.busy || (current.pending && !replaceLocal)) return false;
+    if(browserQuotaPaused(email)){setStatus("error");setMessage(quotaMessage);return false;}
     const generation = current.generation;
-    if(!replaceLocal&&!force&&(refreshRead.current?.generation===generation||Date.now()-refreshStarted.current<1000))return;
+    if(!replaceLocal&&!force&&(refreshRead.current?.generation===generation||Date.now()-refreshStarted.current<1000))return false;
     refreshRead.current?.controller.abort();
     const controller=new AbortController();refreshRead.current={generation,controller};refreshStarted.current=Date.now();
     const timeout=window.setTimeout(()=>controller.abort(),20000);
@@ -92,22 +97,22 @@ export function useTrackerWorkspace(email?: string | null) {
     setRefreshing(true);
     try {
       const response = await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal,headers:!replaceLocal && readTag.current ? {"If-None-Match":readTag.current} : undefined });
-      if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return;
+      if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return false;
       if (response.status === 304) {
         if (!readTag.current || !current.ready) throw new Error("Tracker cache needs a fresh read.");
-        if (current.pending || current.blocked) return;
+        if (current.pending || current.blocked) return false;
         setCheckedAt(Date.now());
         setStatus(readDurable.current ? "synced" : "local");
         setMessage(readDurable.current ? "Saved tracker records are unchanged." : "Server records are unchanged; cloud database is not configured.");
-        return;
+        return true;
       }
       const result = await response.json();
-      if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return;
-      if (!response.ok) throw new Error(result.error || "Could not load saved records.");
+      if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return false;
+      if (!response.ok) {if(databaseQuotaDetected(result))pauseBrowserQuota(email);throw new Error(result.error || "Could not load saved records.");}
       if (result.email !== email.trim().toLowerCase()) throw new Error("The signed-in account changed. Refresh to load the correct workspace.");
       const server: Data = { manualTrackerRecords: result.data?.manualTrackerRecords, subscriptions: result.data?.subscriptions ?? [], airtel: result.data?.airtel ?? emptyAirtelData(), subscriptionJournalImported: result.data?.subscriptionJournalImported ?? false, assetRecords: result.data?.assetRecords ?? {}, assetDocuments: result.data?.assetDocuments ?? {} };
       if (!valid(server)) throw new Error("Saved tracker records need repair. Existing data has not been overwritten.");
-      if (current.pending && !replaceLocal) return;
+      if (current.pending && !replaceLocal) return false;
       if (replaceLocal) {
         const previousCache = localStorage.getItem(key);
         if (previousCache) writeBrowserStorage(`${key}:previous-cache`, previousCache);
@@ -127,11 +132,13 @@ export function useTrackerWorkspace(email?: string | null) {
       setDurable(readDurable.current);
       setStatus(result.dbStatus?.configured ? "synced" : "local");
       setMessage(result.dbStatus?.configured ? "Loaded from your account database." : "Cloud database not configured. Cross-device sync is unavailable.");
+      return true;
     } catch (error) {
       if (generation === state.current.generation && sequence === refreshSequence.current) {
         setStatus("error");
         setMessage(error instanceof Error ? error.message : "Could not load records; local data preserved.");
       }
+      return false;
     } finally {
       window.clearTimeout(timeout);if(refreshRead.current?.controller===controller)refreshRead.current=null;
       if (generation === state.current.generation && sequence === refreshSequence.current) setRefreshing(false);
@@ -227,5 +234,7 @@ export function useTrackerWorkspace(email?: string | null) {
     const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "routino-tracker-backup.json"; anchor.click(); URL.revokeObjectURL(url);
   }, [key]);
 
-  return { ...data, update, undo, importSubscriptions, status, message, ready, durable, savedAt, refreshing, checkedAt, retry: flush, reloadSaved: () => refresh(true), downloadLocalCopy };
+  const retry=useCallback(async()=>state.current.pending ? flush() : refresh(false,true),[refresh,flush]);
+
+  return { ...data, update, undo, importSubscriptions, status, message, ready, durable, savedAt, refreshing, checkedAt, retry, reloadSaved: () => refresh(true), downloadLocalCopy };
 }

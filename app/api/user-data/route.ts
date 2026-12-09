@@ -1,3 +1,4 @@
+import { databaseFailure } from "@/lib/databaseQuota";
 import { workspaceSaveReadFields } from "@/lib/workspaceProjection";
 import { createServerTiming } from "@/lib/serverTiming";
 import { validAwaySession } from "@/lib/timeAway";
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
     }, { headers });
   } catch (err: unknown) {
     console.error("[user-data] Workspace read failed", err);
-    return NextResponse.json({ error: "Could not load workspace data." }, { status: 500, headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header() } });
+    return NextResponse.json(databaseFailure(err, "Could not load workspace data."), { status: 500, headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header() } });
   }
 }
 
@@ -143,10 +144,10 @@ export async function POST(req: NextRequest) {
       source: result.source,
       savedAt: result.success ? workspaceData.updatedAt : undefined,
       dbStatus,
-      error: result.success ? undefined : "Could not save workspace data.",
+      ...(result.success ? {} : databaseFailure(result, "Could not save workspace data.")),
     }, { status: result.success ? 200 : 503, headers: { "Cache-Control": "private, no-store" } });
   } catch (err: unknown) {
     console.error("[user-data] Workspace write failed", err);
-    return NextResponse.json({ error: "Workspace storage is temporarily unavailable. Your local draft is preserved." }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.json(databaseFailure(err, "Workspace storage is temporarily unavailable. Your local draft is preserved."), { status: 503, headers: { "Cache-Control": "private, no-store" } });
   }
 }
