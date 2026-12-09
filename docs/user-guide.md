@@ -1001,3 +1001,7 @@ Edit phrases or colour and choose **Save Rules** to persist through workspace sy
 ### Uppercase INSTAA only
 
 **Time Audit → Customize Rules → INSTAA** is marked **Exact title, case-sensitive**. Only `INSTAA` (ignoring outer spaces) uses this category; `Instaa`, `instaa` and longer titles keep their existing rules. Exact-title and normal-keyword rules are listed separately in shared-keyword checks. A title can still match both modes, with category priority and one-event corrections deciding the result. Choose **Save Rules** to persist through existing workspace/account sync. Calendar titles remain unchanged.
+
+### ISAC activity
+
+Find **ISAC** in **Time Audit → Customize Rules**. The initial `isac` keyword uses normal case-insensitive matching, so `ISAC`, `Isac` and `isac session` match. Earlier matching categories and one-event corrections retain priority. Edit its keywords/colour and choose **Save Rules** to persist through existing workspace/account sync. Existing custom ISAC definitions are preserved and source events are unchanged.

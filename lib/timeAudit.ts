@@ -191,6 +191,7 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
     "color": "#2563EB",
     "keys": ["joshtalks", "josh talks", "josh talk", "josh-talks"]
   },
+  { id: "isac", name: "ISAC", color: "#7C3AED", keys: ["isac"] },
   {
     "id": "other",
     "name": "Other",
@@ -265,6 +266,16 @@ export function withInstaaCategory(saved: TimeAuditCategory[]): TimeAuditCategor
   if (saved.some(category => category.id === "instaa" || category.name.trim() === "INSTAA") || saved.length >= 100) return saved;
   const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "instaa")!;
   return [{ ...category, keys: [...category.keys] }, ...saved];
+}
+
+/** Add ISAC without replacing existing custom category definitions. */
+export function withIsacCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  if (saved.some(category => category.id === "isac" || category.name.trim().toLowerCase() === "isac") || saved.length >= 100) return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "isac")!;
+  const result = [...saved];
+  const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
+  result.splice(other < 0 ? result.length : other, 0, {...category, keys: [...category.keys]});
+  return result;
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {

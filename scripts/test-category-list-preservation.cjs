@@ -10,7 +10,7 @@ for(const [title,category,keyword] of [['Building Routino','study_work','routino
 const draft=required.map(c=>({...c,keys:c.id==='other'?c.keys:['custom activity',...c.keys]}));
 assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'projects');
 assert.equal(JSON.stringify(required),snapshot,'Previews never mutate rules');
-assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['INSTAA',1],['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['Other',0]]);
+assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['INSTAA',1],['Projects',19],['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Josh Talks',4],['ISAC',1],['Other',0]]);
 const local=required.map(c=>({...c,keys:c.keys.filter(k=>!['routino','building','candy crush'].includes(k))}));local[0].keys.push('my custom sleep');local[0].color='#123456';local.splice(2,0,{id:'custom',name:'Custom',color:'#fff',keys:['keep me']});
 const before=JSON.stringify(local),merged=combine(local);assert.equal(JSON.stringify(local),before);assert.deepEqual(merged.map(c=>c.id),local.map(c=>c.id));assert.equal(merged[0].color,'#123456');assert(merged[0].keys.includes('my custom sleep'));assert.deepEqual(merged.find(c=>c.id==='custom').keys,['keep me']);
 for(const category of required)for(const keyword of category.keys)assert(merged.find(c=>c.id===category.id).keys.includes(keyword),`${category.name}: ${keyword}`);
@@ -86,3 +86,12 @@ assert(validTimeAuditCategories(instaa));
 assert(!validTimeAuditCategories([{...instaa[0],matchMode:'invalid'}]));
 assert.equal(timeAuditKeywordOverlaps([{...instaa[0],id:'one'},{...instaa[0],id:'two'}]).length,1);
 console.log('Passed: exact-case rules do not produce false shared-keyword warnings with normal keywords; same-mode duplicates remain visible.');
+
+const beforeIsac=required.filter(c=>c.id!=='isac'),isacCopy=JSON.stringify(beforeIsac),isac=audit.withIsacCategory(beforeIsac);
+assert.equal(JSON.stringify(beforeIsac),isacCopy);
+assert.deepEqual(isac.filter(c=>c.id!=='isac'),beforeIsac);
+assert.strictEqual(audit.withIsacCategory(isac),isac);
+for(const title of ['ISAC','Isac','isac session'])assert.equal(audit.categorizeEventTitle(title,isac).id,'isac');
+const customIsac=isac.map(c=>c.id==='isac'?{...c,keys:['my session'],color:'#123456'}:c);
+assert.strictEqual(audit.withIsacCategory(customIsac),customIsac);
+console.log('Passed additive ISAC category, case-insensitive keyword matching and preserved custom rules.');
