@@ -32,6 +32,7 @@ import {
   Briefcase,
   Smartphone,
   Coffee,
+  Utensils,
   Tv,
   Compass,
   FileText,
@@ -41,6 +42,7 @@ import {
 import { DashboardEvent, TimeAuditCategory, AuditedEvent } from "@/types/dashboard";
 import {
   DEFAULT_TIME_AUDIT_CATEGORIES,
+  withFoodCategory,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -136,7 +138,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
   // Account data wins once loaded. Keep an open editor's unsaved draft intact.
   useEffect(() => {
     if (!categoriesReady) return;
-    const saved = savedCategories && validTimeAuditCategories(savedCategories) ? savedCategories : loadSavedCategories(account);
+    const saved = withFoodCategory(savedCategories && validTimeAuditCategories(savedCategories) ? savedCategories : loadSavedCategories(account));
     setCategories(saved);
     if (!showConfigModal) setEditingCategories(saved);
     setIsCategoriesLoaded(true);
@@ -149,7 +151,7 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
 
   const handleSaveCategories = async (newCats: TimeAuditCategory[], includePending = true, undo = false) => {
     if (!categoriesReady || savingCategories) return;
-    if (showConfigModal && editorBase.current !== JSON.stringify(savedCategories ?? categories)) {
+    if (showConfigModal && editorBase.current !== JSON.stringify(withFoodCategory(savedCategories ?? categories))) {
       setCategoryError("Rules changed while this editor was open. Your draft is still here. Copy any changes you need, then close and reopen Customize Rules to load the latest saved rules.");
       return;
     }
@@ -376,6 +378,8 @@ export function TimeAuditView({ events, isConnected, googleConnected = false, sa
       case "gaming":
       case "games":
         return <Gamepad2 size={14} />;
+      case "food":
+        return <Utensils size={14} />;
       case "routine":
         return <Coffee size={14} />;
       case "entertainment":

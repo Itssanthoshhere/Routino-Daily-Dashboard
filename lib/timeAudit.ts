@@ -102,21 +102,12 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
     "color": "#BA7517",
     "keys": [
       "bath",
-      "lunch",
-      "dinner",
       "freshup",
       "fresh up",
-      "maggi",
-      "food",
       "laundry",
       "sorting",
       "vc w",
       "call w",
-      "breakfast",
-      "snack",
-      "chai",
-      "coffee",
-      "cooking",
       "utensil",
       "face wash",
       "acne",
@@ -126,6 +117,12 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "haircut",
       "head bath"
     ]
+  },
+  {
+    "id": "food",
+    "name": "Food & meals",
+    "color": "#E89B45",
+    "keys": ["fish", "soup", "chicken", "breakfast", "lunch", "dinner", "snack", "meal", "food", "maggi", "biryani", "chai", "coffee", "cooking"]
   },
   {
     "id": "travel",
@@ -198,6 +195,30 @@ export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAudi
     }
   }
   return result;
+}
+
+/** Move meal keywords to Food without changing unrelated rules or their order. */
+export function withFoodCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  const defaults = DEFAULT_TIME_AUDIT_CATEGORIES.find(category => category.id === "food")!;
+  const food = saved.find(category => category.id === "food" || category.name.toLowerCase() === "food & meals");
+  const normalize = (key: string) => key.trim().toLowerCase();
+  const mealKeys = new Set([...defaults.keys, ...(food?.keys || [])].map(normalize));
+  const moved = saved.filter(category => category !== food).flatMap(category => category.keys.filter(key => mealKeys.has(normalize(key))));
+  const keys = [...(food?.keys || defaults.keys)];
+  for (const key of moved) if (!keys.some(existing => normalize(existing) === normalize(key))) keys.push(key);
+  let changed = !food || keys.length !== food.keys.length;
+  const result = saved.map(category => {
+    if (category === food) return keys.length === category.keys.length ? category : { ...category, keys };
+    const remaining = category.keys.filter(key => !mealKeys.has(normalize(key)));
+    if (remaining.length === category.keys.length) return category;
+    changed = true;
+    return { ...category, keys: remaining };
+  });
+  if (!food) {
+    const other = result.findIndex(category => category.id === "other");
+    result.splice(other < 0 ? result.length : other, 0, { ...defaults, keys });
+  }
+  return changed ? result : saved;
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {
@@ -418,7 +439,11 @@ const CATEGORY_CONFIG = {
   },
   "Daily Routine": {
     color: "#BA7517",
-    keys: ["bath", "lunch", "dinner", "freshup", "fresh up", "maggi", "food", "laundry", "sorting", "vc w", "call w", "breakfast", "snack", "chai", "coffee", "cooking", "utensil", "face wash", "acne", "ance cream", "oil", "trim", "haircut", "head bath"]
+    keys: ["bath", "freshup", "fresh up", "laundry", "sorting", "vc w", "call w", "utensil", "face wash", "acne", "ance cream", "oil", "trim", "haircut", "head bath"]
+  },
+  "Food & meals": {
+    color: "#E89B45",
+    keys: ["fish", "soup", "chicken", "breakfast", "lunch", "dinner", "snack", "meal", "food", "maggi", "biryani", "chai", "coffee", "cooking"]
   },
   "Travel / Outings": {
     color: "#888780",
