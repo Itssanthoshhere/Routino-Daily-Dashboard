@@ -55,6 +55,8 @@ export type Habit = {
 };
 
 export type DashboardEvent = {
+  /** Internal Time Audit view annotation; never written to a calendar. */
+  auditCategoryId?: string;
   status?: "confirmed" | "tentative" | "cancelled";
   transparency?: "opaque" | "transparent";
   id: string;

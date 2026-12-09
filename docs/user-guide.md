@@ -409,6 +409,15 @@ Saved for Later cards have visible pencil **Edit** and trash **Delete** icons, w
 | Change classification            | **Customize Rules** opens **Customize Categories & Keywords**. Test a title, edit keywords and choose **Save Rules**; **Undo last rule save** restores the previous rules when available. | Workspace rules work on loaded data; cross-device rules need account sync. Apps Script rules are separate.                              |
 | Record an outing manually        | Tap **Leaving**, then **I’m back**. **Time away** or **Review outings** lets you label/correct the record. **Add to calendar → Confirm calendar export** is optional.                     | Signed-in workspace for outing saves; Google only for explicit calendar export. No location tracking.                                   |
 
+### Review classifications and weekly targets
+
+**Where:** **Time Audit → Review & plan your time**. These tools use loaded eligible history. Demo/device mode saves locally; an account syncs corrections and targets through normal workspace storage. They do not edit calendar entries or import history.
+
+1. Open **Uncategorised review** to see Other events. Search to find a title. Choose **Correct category**, select a category and use **Save one-event correction**. Only that provider/calendar/event changes in Time Audit; recurring occurrences are separate. To undo, choose **Review all events**, find it and select **Use rules again**.
+2. For a reusable match, enter **Or add a keyword for future matches**, review **Rule impact preview**, and choose **Confirm keyword rule**. For larger edits use **Customize Rules**: its impact preview shows changed event titles, old/new categories and elapsed time before **Save Rules**. Corrections override keyword rules. Counts cover loaded history through now, not unseen calendar events.
+3. Open **Weekly category targets**. Choose **Target category**, **At least** (for a goal) or **At most** (for a limit), enter **Weekly hours**, then **Save weekly target**. Select the same category to edit its target, or use its Remove target button. Progress covers local Monday through now, clips events at the week boundary and counts overlapping events separately. Partial history can undercount activity. Targets do not book time or mark tasks done.
+4. Check the save status below the tools. Offline or failed account sync keeps changes on this device; resolve pending saves in **Sync Center** before expecting them on another device.
+
 Returning to Time Audit can reuse its account-scoped in-memory archive. Unchanged content skips page downloads; changed archives reload safely. Reloading the browser starts a fresh database read. This is separate from incremental Google sync.
 
 ### Manual time away

@@ -1,3 +1,4 @@
+import {validTimeAuditTools,type TimeAuditToolsPreference} from "@/lib/timeAuditTools";
 import { validAwaySession, type AwaySession } from "@/lib/timeAway";
 import {validProjectTargets,type ProjectTargetsPreference} from "@/lib/projectTargets";
 import { validSavedSearchPreference, type SavedSearchPreference } from "@/lib/savedSearches";
@@ -23,10 +24,10 @@ export type OverviewPreference = {
     hidden: OverviewWidgetId[];
     collapsed?: OverviewWidgetId[];
 };
-export type WorkspacePreference = AwaySession | ProjectTargetsPreference | DisplayPreference | OverviewPreference | ReminderPreference | TimeAuditPreference | QuickCapturePreference | SavedSearchPreference;
+export type WorkspacePreference = AwaySession | ProjectTargetsPreference | DisplayPreference | OverviewPreference | ReminderPreference | TimeAuditPreference | TimeAuditToolsPreference | QuickCapturePreference | SavedSearchPreference;
 export const defaultDisplay: DisplayPreference = { id: 'display', textSize: 'standard', reduceMotion: false, contrast: 'standard' };
 export function validWorkspacePreference(value: unknown): boolean { if (!value || typeof value !== 'object')
-    return false; const v = value as Record<string, unknown>; if(v.kind === 'away-session' || String(v.id).startsWith('away:')) return validAwaySession(value); if(v.id==='project-targets') return validProjectTargets(v); if(v.id==='saved-searches') return validSavedSearchPreference(v); if(v.id==='quick-capture') return validQuickCapturePreference(v); if(v.id==='time-audit') return validTimeAuditPreference(v); if(v.id==='reminder-snoozes')return validReminderPreference(v); if (v.id === 'display')
+    return false; const v = value as Record<string, unknown>; if(v.kind === 'away-session' || String(v.id).startsWith('away:')) return validAwaySession(value); if(v.id==='project-targets') return validProjectTargets(v); if(v.id==='saved-searches') return validSavedSearchPreference(v); if(v.id==='quick-capture') return validQuickCapturePreference(v); if(v.id==='time-audit-tools') return validTimeAuditTools(v); if(v.id==='time-audit') return validTimeAuditPreference(v); if(v.id==='reminder-snoozes')return validReminderPreference(v); if (v.id === 'display')
     return ['standard', 'large', 'larger'].includes(String(v.textSize)) && typeof v.reduceMotion === 'boolean' && ['standard', 'strong'].includes(String(v.contrast)); const ids = (list: unknown) => Array.isArray(list) && list.length <= overviewWidgets.length && new Set(list).size === list.length && list.every(id => overviewWidgets.some(widget => widget.id === id)); return v.id === 'overview' && ids(v.order) && ids(v.hidden) && (v.collapsed===undefined||ids(v.collapsed)); }
 export function orderedOverview(preferences: WorkspacePreference[]): OverviewWidgetId[] { const saved = preferences.find((p): p is OverviewPreference => p.id === 'overview'); return [...(saved?.order || []), ...overviewWidgets.map(w => w.id).filter(id => !saved?.order.includes(id))]; }
 export function reorderOverview(order: OverviewWidgetId[], id: OverviewWidgetId, direction: -1 | 1): OverviewWidgetId[] { const index = order.indexOf(id), target = index + direction; if (index < 0 || target < 0 || target >= order.length)
