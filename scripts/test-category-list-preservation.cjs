@@ -10,7 +10,7 @@ for(const [title,category,keyword] of [['Building Routino','study_work','routino
 const draft=required.map(c=>({...c,keys:c.id==='other'?c.keys:['custom activity',...c.keys]}));
 assert.equal(audit.previewCategoryMatch('Custom activity',draft).category.id,'sleep');
 assert.equal(JSON.stringify(required),snapshot,'Previews never mutate rules');
-assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',24],['Travel / Outings',15],['Games / Gaming',18],['Other',0]]);
+assert.deepEqual(required.map(c=>[c.name,c.keys.length]),[['Sleep',3],['Typing / Journaling',3],['Social Media',15],['Study / Work',27],['Entertainment',7],['Daily Routine',15],['Food & meals',14],['Travel / Outings',15],['Games / Gaming',18],['Other',0]]);
 const local=required.map(c=>({...c,keys:c.keys.filter(k=>!['routino','building','candy crush'].includes(k))}));local[0].keys.push('my custom sleep');local[0].color='#123456';local.splice(2,0,{id:'custom',name:'Custom',color:'#fff',keys:['keep me']});
 const before=JSON.stringify(local),merged=combine(local);assert.equal(JSON.stringify(local),before);assert.deepEqual(merged.map(c=>c.id),local.map(c=>c.id));assert.equal(merged[0].color,'#123456');assert(merged[0].keys.includes('my custom sleep'));assert.deepEqual(merged.find(c=>c.id==='custom').keys,['keep me']);
 for(const category of required)for(const keyword of category.keys)assert(merged.find(c=>c.id===category.id).keys.includes(keyword),`${category.name}: ${keyword}`);
@@ -25,3 +25,24 @@ try{const values=new Map();Object.defineProperty(global,'window',{configurable:t
 values.delete(`${key}:combined-lists-v1`);values.set(key,before);global.localStorage.setItem=()=>{throw Object.assign(new Error('full'),{name:'QuotaExceededError'});};assert.deepEqual(audit.loadSavedCategories('owner@test'),merged);assert.equal(values.get(key),before,'Failed migration retains original storage');
 }finally{for(const [key,descriptor] of Object.entries(descriptors))if(descriptor)Object.defineProperty(global,key,descriptor);else delete global[key];}
 console.log('Passed: exact combined list counts, cross-category duplicates, custom keys/colours/order, immutable idempotent union, original backup retention, one-time migration and explicit later edits. Browser storage mocked.');
+
+const legacy=required.filter(c=>c.id!=='food').map(c=>({...c,keys:[...c.keys]}));
+const legacySnapshot=JSON.stringify(legacy),withFood=audit.withFoodCategory(legacy);
+assert.equal(JSON.stringify(legacy),legacySnapshot);
+assert.deepEqual(withFood.filter(c=>c.id!=='food'),legacy);
+assert.strictEqual(audit.withFoodCategory(withFood),withFood);
+for(const title of ['Fish fry','Chicken soup','Soup'])assert.equal(audit.categorizeEventTitle(title,withFood).id,'food');
+assert.equal(audit.categorizeEventTitle('Lunch',withFood).id,'food');
+assert.equal(audit.categorizeEventTitle('Grocery shopping',withFood).id,'other');
+assert.equal(audit.categorizeEventTitle('Study chicken project',withFood).id,'study_work');
+console.log('Passed: Food category is additive and idempotent, preserves every existing rule and priority, and matches food titles without claiming grocery shopping.');
+
+const oldRules=[{id:'routine',name:'Daily Routine',color:'#123456',keys:['bath','lunch','coffee','cooking','utensil']},{id:'custom',name:'Custom',color:'#654321',keys:['CHICKEN','keep me']},{id:'other',name:'Other',color:'#000000',keys:[]}];
+const oldCopy=JSON.stringify(oldRules),organized=audit.withFoodCategory(oldRules);
+assert.equal(JSON.stringify(oldRules),oldCopy);
+assert.deepEqual(organized.find(c=>c.id==='routine').keys,['bath','utensil']);
+assert.deepEqual(organized.find(c=>c.id==='custom').keys,['keep me']);
+assert.equal(organized.find(c=>c.id==='routine').color,'#123456');
+for(const title of ['Lunch','Coffee','Cooking chicken','Fish fry','Chai'])assert.equal(audit.categorizeEventTitle(title,organized).id,'food');
+assert.strictEqual(audit.withFoodCategory(organized),organized);
+console.log('Passed: legacy food keywords move from routine/custom categories without deleting unrelated keywords or mutating saved inputs.');

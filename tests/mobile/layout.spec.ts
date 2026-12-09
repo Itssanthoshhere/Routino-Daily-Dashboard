@@ -92,6 +92,14 @@ for (const entry of [
 test("rules editor actions remain reachable", async ({ page }) => {
   await openSection(page, "time-audit");
   await page.getByRole("button", { name: "Customize Rules", exact: true }).click();
+  const rules = page.getByRole("dialog", { name: "Customize Categories & Keywords", exact: true });
+  const preview = rules.getByLabel("Preview your current draft rules before saving.", { exact: true });
+  for (const title of ["Fish fry", "Chicken soup", "Lunch", "Coffee", "Cooking dinner"]) {
+    await preview.fill(title);
+    await expect(rules.getByText("Category: Food & meals", { exact: true })).toBeVisible();
+  }
+  await preview.fill("Bath");
+  await expect(rules.getByText("Category: Daily Routine", { exact: true })).toBeVisible();
   await checkDialog(page, "Customize Categories & Keywords", "Close Customize Rules");
 });
 
