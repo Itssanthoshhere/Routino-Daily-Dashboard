@@ -540,11 +540,24 @@ export default function Home() {
   const [quickLinkGroup,setQuickLinkGroup]=useState("all");
   const [quickLinkQuery,setQuickLinkQuery]=useState("");
   useEffect(()=>{setQuickLinkGroup("all");setQuickLinkQuery("");},[verifiedWorkspaceAccount]);
-  const [sharedDraft,setSharedDraft]=useState<SharedLinkDraft|undefined>();
+  const [sharedDraft,setSharedDraft]=useState<(SharedLinkDraft & {intentId:number;fragment:string})|undefined>();
+  const sharedIntentSequence=useRef(0);
+  const receivedShare=useRef<{intentId:number;fragment:string;account?:string|null}|null>(null);
+  const [initializedSavedDialog,setInitializedSavedDialog]=useState<{element:HTMLDialogElement;account:string|null;intentId:number|null}|null>(null);
   const pendingSharedLink=useRef(false);
   const sharedWorkspaceAccount=useRef<string|null>(null);
+  // Ref changes must also notify the share gate when readiness flags batch unchanged.
+  const [sharedWorkspaceRead,setSharedWorkspaceRead]=useState(0);
   useEffect(()=>{
-    const receive=()=>{const params=new URLSearchParams(window.location.hash.slice(1));if(!params.has('share'))return;const draft=sharedLinkDraft({url:params.get('url')||'',title:params.get('title')||'',text:params.get('notes')||''});window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);pendingSharedLink.current=true;setSharedDraft(draft||{url:'',title:'',notes:''});};
+    const receive=()=>{
+      const fragment=window.location.hash,params=new URLSearchParams(fragment.slice(1));
+      if(!params.has('share')||(pendingSharedLink.current&&receivedShare.current?.fragment===fragment))return;
+      const draft=sharedLinkDraft({url:params.get('url')||'',title:params.get('title')||'',text:params.get('notes')||''});
+      const intentId=++sharedIntentSequence.current;
+      receivedShare.current={intentId,fragment};pendingSharedLink.current=true;
+      // Keep the fragment recoverable until this dialog has actually initialized.
+      setSharedDraft({...(draft||{url:'',title:'',notes:''}),intentId,fragment});
+    };
     receive();window.addEventListener('hashchange',receive);window.addEventListener('popstate',receive);window.addEventListener('pageshow',receive);return()=>{window.removeEventListener('hashchange',receive);window.removeEventListener('popstate',receive);window.removeEventListener('pageshow',receive);};
   },[]);
 
@@ -697,7 +710,7 @@ export default function Home() {
     setTrackersRefreshError(null);
     setCoreCheckedAt(null); setCoreRefreshError(false);
     setWorkspacePreferences([]); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]); setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks);
-    setExpenseRequest(undefined); setSavedLinkRequest(undefined); setShowSavedLink(false); if(!pendingSharedLink.current)setSharedDraft(undefined); setShowQuickCapture(false); setShowTaskModal(false);
+    setExpenseRequest(undefined); setSavedLinkRequest(undefined); setShowSavedLink(false); setInitializedSavedDialog(null); if(!pendingSharedLink.current){receivedShare.current=null;setSharedDraft(undefined);} setShowQuickCapture(false); setShowTaskModal(false);
     setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); coreRevision.current = 0; coreSnapshot.current = {}; conflictBlocked.current = false; setCoreConflict(false);
   }, [liveData?.user?.email]);
 
@@ -1469,7 +1482,7 @@ export default function Home() {
       .then(async (r) => {
         if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);const updatedAt=r.headers.get("X-Workspace-Updated-At");if(updatedAt){setLastSyncedAt(updatedAt);coreSnapshot.current.updatedAt=updatedAt;}}return null;}
         if (r.status === 401 && active) {
-          sharedWorkspaceAccount.current="guest";
+          sharedWorkspaceAccount.current="guest";setSharedWorkspaceRead(value=>value+1);
           setVerifiedWorkspaceAccount(null); setWorkspaceSyncReady(false); currentAccount.current = null;
           setTasks([]); setNotes([]); setHabits([]); setCustomEvents([]); setQuickLinks(seedLinks); setSubscriptionBudgets([]); setFocusRecords([]); setTaskTemplates([]);
           try { setWorkspacePreferences(guestQuickCaptureRecords(browserStore.getItem("routino_workspace_preferences"))); } catch { setWorkspacePreferences([]); }
@@ -1481,7 +1494,7 @@ export default function Home() {
       .then((res) => {
         if (!active || !res || !res.authenticated || readVersion !== coreSyncVersion.current || sequence !== readSequence) return;
         readTag=res.readETag;
-        sharedWorkspaceAccount.current=res.email.toLowerCase();
+        sharedWorkspaceAccount.current=res.email.toLowerCase();setSharedWorkspaceRead(value=>value+1);
         setCoreCheckedAt(Date.now());
         setCoreRefreshError(false);
         try { migrateAccountCache(localStorage, res.email.toLowerCase()); } catch { setWorkspaceSaveError(true); }
@@ -1572,12 +1585,30 @@ export default function Home() {
   };
 
   /* ── Handlers ── */
+  const sharedAccount=liveData?.connected?liveData.user?.email?.toLowerCase():"guest";
+  const sharedLinkReady=hydrated&&!!liveData&&!coreRefreshing&&sharedWorkspaceAccount.current===sharedAccount&&(!liveData.connected||workspaceSyncReady&&verifiedWorkspaceAccount===sharedAccount);
   useEffect(()=>{
-    const account=liveData?.connected?liveData.user?.email?.toLowerCase():"guest";
-    if(pendingSharedLink.current&&hydrated&&liveData&&!coreRefreshing&&sharedWorkspaceAccount.current===account&&(!liveData.connected||workspaceSyncReady&&verifiedWorkspaceAccount===account)){
-      pendingSharedLink.current=false;setShowSavedLink(true);
-    }
-  },[hydrated,liveData?.connected,liveData?.user?.email,workspaceSyncReady,verifiedWorkspaceAccount,coreRefreshing,sharedDraft]);
+    if(pendingSharedLink.current&&sharedLinkReady&&sharedWorkspaceAccount.current===sharedAccount)setShowSavedLink(true);
+  },[sharedLinkReady,sharedAccount,sharedDraft,sharedWorkspaceRead]);
+  useEffect(()=>{
+    const initialized=initializedSavedDialog;
+    if(!pendingSharedLink.current||!sharedDraft||!sharedLinkReady||!initialized||
+      initialized.intentId!==sharedDraft.intentId||receivedShare.current?.intentId!==sharedDraft.intentId||
+      initialized.account!==currentAccount.current||sharedWorkspaceAccount.current!==sharedAccount||
+      !initialized.element.isConnected||!initialized.element.open)return;
+    // Acknowledge only the current, connected, account-matched dialog after mount.
+    receivedShare.current!.account=initialized.account;
+    pendingSharedLink.current=false;
+    if(window.location.hash===sharedDraft.fragment)window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+  },[initializedSavedDialog,sharedDraft,sharedLinkReady,sharedAccount,sharedWorkspaceRead]);
+  const savedDialogAccount=currentAccount.current,savedDialogIntent=sharedDraft?.intentId??null;
+  const isCurrentSavedDialog=()=>currentAccount.current===savedDialogAccount&&(receivedShare.current?.intentId??null)===savedDialogIntent&&(!sharedDraft||receivedShare.current?.account===undefined||receivedShare.current.account===savedDialogAccount);
+  const closeSavedDialog=()=>{
+    if(!isCurrentSavedDialog())return;
+    if(sharedDraft&&window.location.hash===sharedDraft.fragment)window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+    pendingSharedLink.current=false;receivedShare.current=null;
+    setShowSavedLink(false);setSharedDraft(undefined);setInitializedSavedDialog(null);
+  };
 
   const offerTaskUndo = (message: string, before: Task[], after: Task[]) => {
     const account = currentAccount.current;
@@ -3615,7 +3646,7 @@ export default function Home() {
       </main>
 
       {/* ─── Modals & overlays ─── */}
-      {showSavedLink && <SavedLinkDialog key={`saved-link:${currentAccount.current || 'guest'}`} initial={sharedDraft} links={quickLinks} onSave={link => { addQuickLink(link); setShowSavedLink(false);setSharedDraft(undefined); }} onClose={() => {setShowSavedLink(false);setSharedDraft(undefined);}} />}
+      {showSavedLink && (!sharedDraft||(pendingSharedLink.current?sharedLinkReady:receivedShare.current?.account===savedDialogAccount)) && <SavedLinkDialog key={`saved-link:${savedDialogAccount || 'guest'}:${savedDialogIntent??'manual'}`} initial={sharedDraft} links={quickLinks} onInitialized={element=>setInitializedSavedDialog({element,account:savedDialogAccount,intentId:savedDialogIntent})} onSave={link => { if(!isCurrentSavedDialog())return;addQuickLink(link);closeSavedDialog(); }} onClose={closeSavedDialog} />}
       <QuickCaptureModal
         links={quickLinks}
         onSaveLink={addQuickLink}

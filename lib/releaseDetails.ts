@@ -2,6 +2,11 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  '2026-12-10-shared-link-handoff': [
+    {title:'Incoming drafts',items:['Keep an incoming shared URL through a reload while account loading and dialog initialization are pending.','Each received share initializes its own form before its URL fragment is consumed.']},
+    {title:'Account and dialog events',items:['Earlier dialogs and accounts cannot clear or save a newer shared draft.','Background account checks preserve edits in an initialized draft.']},
+    {title:'Explicit actions',items:['Cancel saves nothing; explicit confirmation saves once.','Existing synchronization, polling, quota safeguards and backups are unchanged.']},
+  ],
   '2026-12-10-calendar-hydration': [
     {title:'Calendar labels',items:['Server HTML and the first browser render share one calendar day.','Local dates, midnight refreshes and selected review months remain available.']},
     {title:'CI measurements',items:['Transfer comparisons use a hash-pinned copy of the historical route.','Shallow checkouts retain the same before-and-after measurement assertions.']},

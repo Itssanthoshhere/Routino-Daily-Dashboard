@@ -63,7 +63,7 @@ Inside the workspace, **Help & User Guide** in the sidebar opens the detailed gu
 | Area                        | What you can do                                                                             |
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | **Overview & Calendar**     | Review your day, arrange cards, find focus time and inspect loaded appointments.            |
-| **Tasks & Saved for Later** | Capture tasks or links, organise projects, schedule repeats and review saved items.         |
+| **Tasks & Saved for Later** | Capture tasks or links, organise projects, schedule repeats and review saved items. Incoming shared links keep their draft through account loading and reloads during handoff; cancellation stays separate from saving.         |
 | **Notes, habits & focus**   | Keep ordinary or protected notes, record practice days and run task-linked focus sessions.  |
 | **Inbox & Drive**           | Connect Google or Outlook for message/calendar previews; browse Google Drive file metadata. |
 | **Time Audit**              | Explore calendar history and monthly comparisons, explain classifications (including Food & meals, Josh Talks, ISAC, MF360, exact uppercase INSTAA and named Projects rules), undo corrections, group repeated titles, save event-log views, inspect rule conflicts, preview phrase batches and optional whole-word matching, review weekly recaps with target pacing, and record time away.     |
