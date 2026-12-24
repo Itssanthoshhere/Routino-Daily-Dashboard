@@ -2319,15 +2319,15 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
           )}
 
           {/* Search, Status & Source Filter Header */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="relative min-w-0 flex-1 w-full sm:w-auto">
+          <div className="grid grid-cols-1 gap-3 2xl:grid-cols-[18rem_minmax(0,1fr)] 2xl:items-start">
+            <div className="relative min-w-0 w-full">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 type="text"
                 value={placementSearch}
                 onChange={(e) => setPlacementSearch(e.target.value)}
                 placeholder="Search company, role or location..."
-                className="h-9 w-full sm:w-72 rounded-xl border border-line bg-white pl-9 pr-3 text-[12px] text-ink placeholder:text-muted focus:border-forest focus:outline-none shadow-xs"
+                className="h-9 w-full min-w-0 rounded-xl border border-line bg-white pl-9 pr-3 text-[12px] text-ink placeholder:text-muted focus:border-forest focus:outline-none shadow-xs"
               />
               {placementSearch && (
                 <button
@@ -2339,7 +2339,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex min-w-0 w-full flex-wrap items-center gap-2">
               {/* Status Chips */}
               <div className="flex flex-wrap items-center gap-1 bg-white border border-line rounded-xl p-1 text-[11px] min-w-0 max-w-full">
                 <button
