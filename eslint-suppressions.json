@@ -1,0 +1,755 @@
+{
+  "app/api/dashboard/route.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "app/api/drive/files/route.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "app/api/mail/load-more/route.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "app/dashboard/page.tsx": {
+    "react-hooks/immutability": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 2
+    },
+    "react-hooks/purity": {
+      "count": 5
+    },
+    "react-hooks/refs": {
+      "count": 59
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 14
+    }
+  },
+  "app/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/AirtelFamily.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/AssetManagement.tsx": {
+    "react-hooks/immutability": {
+      "count": 3
+    }
+  },
+  "components/BackupCoverage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/BackupFreshness.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/BrowserReminders.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/CommandPalette.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/DailyRoutineModal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/DataHealth.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/DeviceSyncActivity.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/DocumentExpiry.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/EventColorProtection.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ExternalBackups.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/FlightTravelCard.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/FocusTimerModal.tsx": {
+    "react-hooks/refs": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/FocusWorkspace.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/GoogleDriveFilesCard.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/HabitModal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/HabitTracker.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "components/InvoicePreview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/MonthlyAuditInsights.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/MonthlyReview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/MorningDigestModal.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "components/NoteVersionHistory.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/OutlookConnectionCard.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/PaymentHistory.tsx": {
+    "react/no-unescaped-entities": {
+      "count": 1
+    }
+  },
+  "components/PreferencesModal.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "components/QuickCaptureModal.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/QuickScratchpadCard.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ReadLaterPanel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/RecoveryCopies.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/RecycleBin.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/ReminderPrivacySettings.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/RemindersInbox.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    }
+  },
+  "components/SavedLinkReminder.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/SavedLinkReviewQueue.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    }
+  },
+  "components/SavedLinksOverview.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/SharedSubscriptionExpenses.tsx": {
+    "react/no-unescaped-entities": {
+      "count": 2
+    }
+  },
+  "components/SubscriptionManager.tsx": {
+    "react-hooks/immutability": {
+      "count": 3
+    },
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/SyncCenter.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/SyncHealth.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/TaskModal.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/TimeAuditReviewTools.tsx": {
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    }
+  },
+  "components/TimeAway.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 2
+    }
+  },
+  "components/UndoHistory.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "components/UpNextMeetingBanner.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "components/WeatherWidget.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/WorkspaceBackups.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/WorkspacePreferences.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react/no-unescaped-entities": {
+      "count": 1
+    }
+  },
+  "components/views/CalendarView.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "components/views/FinanceView.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/views/NotesView.tsx": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "components/views/TasksView.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/views/TimeAuditView.tsx": {
+    "react-hooks/purity": {
+      "count": 2
+    },
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "components/views/TrackersView.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    }
+  },
+  "hooks/useBackupWarnings.ts": {
+    "react-hooks/purity": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "hooks/useCalendarHistory.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "hooks/useSavedLinkView.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "hooks/useTrackerWorkspace.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "hooks/useWorkspaceResume.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "lib/assetRecords.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "lib/noteVersions.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "lib/outlook.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "lib/pendingChanges.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "lib/trackersSync.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "scripts/migrate-tracker-records.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-asset-habit-planning.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-calendar-color-manager.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-calendar-colors.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-calendar-search.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-category-list-preservation.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-edclub-sync.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-focus-workspace.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-management-features.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 2
+    }
+  },
+  "scripts/test-phase1-postgres.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-reliability-hardening.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-review-email-meeting-storage.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-review-fixes.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-search-filters.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-subscription-follow-up.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-sync-recovery.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-trackers.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-typing-practice.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-workspace-delta.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-workspace-features.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-workspace-resume-lifecycle.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/test-workspace-resume.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-asset-records.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-calendar-color-state.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-external-backup.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-recycle-bin.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-tracker-database.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "scripts/verify-workspace-features.cjs": {
+    "@next/next/no-assign-module-variable": {
+      "count": 1
+    }
+  },
+  "tests/mobile/audit-rule-workbench.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "tests/mobile/calendar-hydration.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/mobile/daily-progress.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/daily-workflow-tools.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 15
+    }
+  },
+  "tests/mobile/everyday-workflow-tools.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "tests/mobile/finance.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/global-expense-search.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "tests/mobile/instagram-preview.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "tests/mobile/link-title.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "tests/mobile/long-term-review-tools.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 4
+    }
+  },
+  "tests/mobile/morning-check-in.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/opportunity-progress.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/mobile/phase1-transfer.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "tests/mobile/quick-capture-layout.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "tests/mobile/quick-link-launch.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 10
+    }
+  },
+  "tests/mobile/renewal-payment-evidence.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    }
+  },
+  "tests/mobile/review-discovery.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/review-management-tools.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "tests/mobile/routine-portable-reviews.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 6
+    }
+  },
+  "tests/mobile/saved-for-later.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 20
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/saved-link-edit.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/saved-reminder-shortcuts.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  },
+  "tests/mobile/saved-review-session.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "tests/mobile/section-search.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "tests/mobile/separate-link-sections.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 13
+    }
+  },
+  "tests/mobile/shared-link-lifecycle.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "tests/mobile/subscription-budget.spec.ts": {
+    "react/no-children-prop": {
+      "count": 1
+    }
+  },
+  "tests/mobile/task-focus-progress.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 7
+    }
+  },
+  "tests/mobile/time-audit-review-tools.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 16
+    }
+  },
+  "tests/mobile/time-away.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    }
+  },
+  "tests/mobile/workflow-upgrades.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 12
+    }
+  },
+  "tests/mobile/workspace-insights.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 8
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/workspace-monthly-planning.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 5
+    }
+  },
+  "tests/mobile/workspace-planning.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 14
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "tests/mobile/workspace-review-upgrades.spec.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 3
+    }
+  }
+}
