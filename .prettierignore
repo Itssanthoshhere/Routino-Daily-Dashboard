@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.data/
+.vercel/
+.npm-cache/
+playwright-report/
+test-results/
+.env*
+package-lock.json
+eslint-suppressions.json
+next-env.d.ts
+scripts/fixtures/
+*.tsbuildinfo
