@@ -19,15 +19,25 @@ function unpack(value: WireResponse) {
 }
 
 export function startAdaptiveSync({ account, scope, check, receive }: Options): AdaptiveSync {
-  let stopped = false, leader = false, locking = false, fallback = false, checking = false;
+  let stopped = false,
+    leader = false,
+    locking = false,
+    fallback = false,
+    checking = false;
   let release: (() => void) | undefined;
   let timer: number | undefined, election: number | undefined, retry: number | undefined;
-  let lastActivity = Date.now(), lastCheck = 0, lastSignal = 0;
+  let lastActivity = Date.now(),
+    lastCheck = 0,
+    lastSignal = 0;
   let cached: WireResponse | undefined;
   let channel: BroadcastChannel | undefined;
   const name = "routino-sync:" + scope + ":" + account.trim().toLowerCase();
   const visible = () => !stopped && document.visibilityState === "visible";
-  const send = (message: object) => { try { channel?.postMessage(message); } catch {} };
+  const send = (message: object) => {
+    try {
+      channel?.postMessage(message);
+    } catch {}
+  };
   const schedule = () => {
     window.clearTimeout(timer);
     if (!visible() || (!leader && !fallback)) return;
@@ -36,12 +46,25 @@ export function startAdaptiveSync({ account, scope, check, receive }: Options): 
   };
   const run = (full: boolean) => {
     if (!visible() || (!leader && !fallback)) return;
-    if (checking) { schedule(); return; }
-    if (Date.now() - lastCheck < 1000) { schedule(); return; }
+    if (checking) {
+      schedule();
+      return;
+    }
+    if (Date.now() - lastCheck < 1000) {
+      schedule();
+      return;
+    }
     lastCheck = Date.now();
     checking = true;
-    try { void Promise.resolve(check(full)).catch(() => {}).finally(() => { checking = false; }); }
-    catch { checking = false; }
+    try {
+      void Promise.resolve(check(full))
+        .catch(() => {})
+        .finally(() => {
+          checking = false;
+        });
+    } catch {
+      checking = false;
+    }
     schedule();
   };
   const elect = () => {
@@ -53,30 +76,39 @@ export function startAdaptiveSync({ account, scope, check, receive }: Options): 
       return;
     }
     locking = true;
-    void navigator.locks.request(name, { ifAvailable: true }, async lock => {
-      locking = false;
-      if (!lock || !visible()) return;
-      leader = true;
-      run(!cached);
-      await new Promise<void>(resolve => { release = resolve; });
-      release = undefined;
-      leader = false;
-      window.clearTimeout(timer);
-    }).catch(() => {
-      locking = false;
-      channel?.close(); channel = undefined;
-      if (visible()) { fallback = true; run(false); }
-    }).finally(() => {
-      if (visible() && !leader && !fallback) {
-        send({ type: "check" });
-        election = window.setTimeout(elect, 5000);
-      }
-    });
+    void navigator.locks
+      .request(name, { ifAvailable: true }, async (lock) => {
+        locking = false;
+        if (!lock || !visible()) return;
+        leader = true;
+        run(!cached);
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        release = undefined;
+        leader = false;
+        window.clearTimeout(timer);
+      })
+      .catch(() => {
+        locking = false;
+        channel?.close();
+        channel = undefined;
+        if (visible()) {
+          fallback = true;
+          run(false);
+        }
+      })
+      .finally(() => {
+        if (visible() && !leader && !fallback) {
+          send({ type: "check" });
+          election = window.setTimeout(elect, 5000);
+        }
+      });
   };
   if (navigator.locks && typeof BroadcastChannel !== "undefined") {
     try {
       channel = new BroadcastChannel(name);
-      channel.onmessage = event => {
+      channel.onmessage = (event) => {
         const message = event.data;
         if (stopped || !message || typeof message !== "object") return;
         if (message.type === "activity" && typeof message.at === "number") {
@@ -85,56 +117,85 @@ export function startAdaptiveSync({ account, scope, check, receive }: Options): 
         } else if (message.type === "check" && leader) {
           if (Date.now() - lastCheck >= 1000) run(!cached);
           else if (cached) send({ type: "response", value: cached });
-        } else if (message.type === "response" && typeof message.value?.body === "string" &&
-          message.value.headers && typeof message.value.headers === "object") {
+        } else if (
+          message.type === "response" &&
+          typeof message.value?.body === "string" &&
+          message.value.headers &&
+          typeof message.value.headers === "object"
+        ) {
           cached = message.value as WireResponse;
           if (visible()) receive(unpack(cached));
-        } else if (message.type === "error" && typeof message.body === "string" &&
-          [401, 403, 429, 500, 503].includes(message.status) && visible()) {
-          receive(new Response(message.body, { status: message.status, headers: { "Content-Type": "application/json" } }));
+        } else if (
+          message.type === "error" &&
+          typeof message.body === "string" &&
+          [401, 403, 429, 500, 503].includes(message.status) &&
+          visible()
+        ) {
+          receive(
+            new Response(message.body, {
+              status: message.status,
+              headers: { "Content-Type": "application/json" },
+            }),
+          );
         }
       };
-    } catch { channel = undefined; }
+    } catch {
+      channel = undefined;
+    }
   }
   const activity = () => {
     const now = Date.now();
     if (!visible() || now - lastSignal < 15000) return;
-    lastSignal = now; lastActivity = now;
+    lastSignal = now;
+    lastActivity = now;
     send({ type: "activity", at: now });
     if (leader || fallback) {
-      if (now - lastCheck >= 30000) run(false); else schedule();
+      if (now - lastCheck >= 30000) run(false);
+      else schedule();
     }
   };
   const wake = () => {
     if (!visible()) {
-      window.clearTimeout(timer); window.clearTimeout(election);
+      window.clearTimeout(timer);
+      window.clearTimeout(election);
       release?.();
       return;
     }
     lastActivity = Date.now();
     send({ type: "activity", at: lastActivity });
     if (leader || fallback) run(false);
-    else { send({ type: "check" }); elect(); }
+    else {
+      send({ type: "check" });
+      elect();
+    }
   };
   const onFocus = () => wake();
   window.addEventListener("focus", onFocus);
   window.addEventListener("online", onFocus);
   window.addEventListener("pageshow", onFocus);
   document.addEventListener("visibilitychange", wake);
-  for (const event of ["pointerdown", "keydown", "input", "scroll"]) window.addEventListener(event, activity, { passive: true, capture: true });
+  for (const event of ["pointerdown", "keydown", "input", "scroll"])
+    window.addEventListener(event, activity, { passive: true, capture: true });
   if (!channel) fallback = true;
   if (visible()) {
     send({ type: "activity", at: lastActivity });
     if (fallback) run(false);
-    else { elect(); send({ type: "check" }); }
+    else {
+      elect();
+      send({ type: "check" });
+    }
   }
   return {
     publish(response) {
       if (stopped || !channel) return;
       if ([401, 403, 429, 500, 503].includes(response.status)) {
-        void response.clone().text().then(body => {
-          if (!stopped) send({ type: "error", body, status: response.status });
-        }).catch(() => {});
+        void response
+          .clone()
+          .text()
+          .then((body) => {
+            if (!stopped) send({ type: "error", body, status: response.status });
+          })
+          .catch(() => {});
         return;
       }
       if (response.status !== 200 && response.status !== 304) return;
@@ -152,27 +213,44 @@ export function startAdaptiveSync({ account, scope, check, receive }: Options): 
         send({ type: "response", value: cached });
         return;
       }
-      const headers: Record<string,string> = {};
+      const headers: Record<string, string> = {};
       for (const key of ["etag", "x-workspace-updated-at"]) {
-        const value = response.headers.get(key); if (value) headers[key] = value;
+        const value = response.headers.get(key);
+        if (value) headers[key] = value;
       }
-      void response.clone().text().then(body => {
-        if (stopped) return;
-        try {
-          const data = JSON.parse(body);
-          if (typeof data.email !== "string" || data.email.trim().toLowerCase() !== account.trim().toLowerCase()) return;
-        } catch { return; }
-        cached = { body, headers };
-        send({ type: "response", value: cached });
-      }).catch(() => {});
+      void response
+        .clone()
+        .text()
+        .then((body) => {
+          if (stopped) return;
+          try {
+            const data = JSON.parse(body);
+            if (
+              typeof data.email !== "string" ||
+              data.email.trim().toLowerCase() !== account.trim().toLowerCase()
+            )
+              return;
+          } catch {
+            return;
+          }
+          cached = { body, headers };
+          send({ type: "response", value: cached });
+        })
+        .catch(() => {});
     },
     stop() {
-      stopped = true; release?.();
-      window.clearTimeout(timer); window.clearTimeout(election); window.clearTimeout(retry);
+      stopped = true;
+      release?.();
+      window.clearTimeout(timer);
+      window.clearTimeout(election);
+      window.clearTimeout(retry);
       channel?.close();
-      window.removeEventListener("focus", onFocus); window.removeEventListener("online", onFocus);
-      window.removeEventListener("pageshow", onFocus); document.removeEventListener("visibilitychange", wake);
-      for (const event of ["pointerdown", "keydown", "input", "scroll"]) window.removeEventListener(event, activity, true);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onFocus);
+      window.removeEventListener("pageshow", onFocus);
+      document.removeEventListener("visibilitychange", wake);
+      for (const event of ["pointerdown", "keydown", "input", "scroll"])
+        window.removeEventListener(event, activity, true);
     },
   };
 }

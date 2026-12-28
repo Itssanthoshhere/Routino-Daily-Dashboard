@@ -38,7 +38,9 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
             </span>
             <div>
               <h3 className="text-[15px] font-semibold text-ink">Google OAuth Setup Needed</h3>
-              <p className="text-[11px] text-muted">To sync real Calendar, Gmail & Drive data in local dev</p>
+              <p className="text-[11px] text-muted">
+                To sync real Calendar, Gmail & Drive data in local dev
+              </p>
             </div>
           </div>
           <button
@@ -52,7 +54,19 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
 
         <div className="mt-4 space-y-4 text-[12px] text-ink leading-relaxed">
           <p className="text-muted">
-            You are seeing this because <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">GOOGLE_CLIENT_ID</code> and <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">GOOGLE_CLIENT_SECRET</code> are currently empty in your <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">.env.local</code> file.
+            You are seeing this because{" "}
+            <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">
+              GOOGLE_CLIENT_ID
+            </code>{" "}
+            and{" "}
+            <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">
+              GOOGLE_CLIENT_SECRET
+            </code>{" "}
+            are currently empty in your{" "}
+            <code className="bg-[#f1f3ed] px-1 py-0.5 rounded text-ink font-semibold">
+              .env.local
+            </code>{" "}
+            file.
           </p>
 
           <div className="rounded-xl border border-line bg-white p-4 space-y-3">
@@ -70,10 +84,12 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
                 >
                   Google Cloud Console <ExternalLink size={11} />
                 </a>{" "}
-                and enable <strong>Calendar API</strong>, <strong>Gmail API</strong>, and <strong>Google Drive API</strong>.
+                and enable <strong>Calendar API</strong>, <strong>Gmail API</strong>, and{" "}
+                <strong>Google Drive API</strong>.
               </li>
               <li>
-                Under <strong>APIs & Services &gt; Credentials</strong>, create an <strong>OAuth 2.0 Client ID</strong> (Web Application).
+                Under <strong>APIs & Services &gt; Credentials</strong>, create an{" "}
+                <strong>OAuth 2.0 Client ID</strong> (Web Application).
               </li>
               <li>
                 Add these <strong>Authorized redirect URIs</strong> in Google Cloud Console:
@@ -84,7 +100,11 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
                       onClick={() => handleCopy(localUri, false)}
                       className="shrink-0 rounded bg-white px-2 py-1 text-[9px] font-bold text-forest shadow-sm border border-line hover:bg-[#fdf2f2]"
                     >
-                      {copiedLocal ? <Check size={11} className="inline text-forest" /> : "Copy Local"}
+                      {copiedLocal ? (
+                        <Check size={11} className="inline text-forest" />
+                      ) : (
+                        "Copy Local"
+                      )}
                     </button>
                   </div>
                   <div className="flex items-center gap-2 rounded-lg bg-[#f4f7ef] p-2 font-mono text-[10px] text-forest">
@@ -93,7 +113,11 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
                       onClick={() => handleCopy(prodUri, true)}
                       className="shrink-0 rounded bg-white px-2 py-1 text-[9px] font-bold text-forest shadow-sm border border-line hover:bg-[#fdf2f2]"
                     >
-                      {copiedProd ? <Check size={11} className="inline text-forest" /> : "Copy Prod"}
+                      {copiedProd ? (
+                        <Check size={11} className="inline text-forest" />
+                      ) : (
+                        "Copy Prod"
+                      )}
                     </button>
                   </div>
                 </div>
@@ -102,7 +126,9 @@ export function GoogleSetupModal({ isOpen, onClose }: GoogleSetupModalProps) {
           </div>
 
           <div className="rounded-xl bg-[#faf6ed] p-3 text-[11px] text-[#90744a]">
-            Paste the resulting <strong>Client ID</strong> and <strong>Client Secret</strong> into <code className="bg-white/70 px-1 py-0.5 rounded font-mono">.env.local</code> and restart your development server.
+            Paste the resulting <strong>Client ID</strong> and <strong>Client Secret</strong> into{" "}
+            <code className="bg-white/70 px-1 py-0.5 rounded font-mono">.env.local</code> and
+            restart your development server.
           </div>
         </div>
 

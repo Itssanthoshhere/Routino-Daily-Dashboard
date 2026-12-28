@@ -67,9 +67,9 @@ export function HabitTracker({
   onDeleteHabit,
 }: HabitTrackerProps) {
   const counterDate = useLocalDay();
-  const practiceTrigger=useRef<HTMLButtonElement|null>(null);
-  const [practiceHabitId,setPracticeHabitId]=useState<string|null>(null);
-  const practiceHabit=habits.find(h=>h.id===practiceHabitId&&!h.archived);
+  const practiceTrigger = useRef<HTMLButtonElement | null>(null);
+  const [practiceHabitId, setPracticeHabitId] = useState<string | null>(null);
+  const practiceHabit = habits.find((h) => h.id === practiceHabitId && !h.archived);
   const [showHabitModal, setShowHabitModal] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [showManagerModal, setShowManagerModal] = useState(false);
@@ -98,33 +98,39 @@ export function HabitTracker({
     setShowHabitModal(true);
   };
 
-  const handleSaveHabit = (data: HabitPlanning & {
-    id?: string;
-    name: string;
-    icon?: string;
-    streak?: number;
-    completedDates?: string[];
-  }) => {
+  const handleSaveHabit = (
+    data: HabitPlanning & {
+      id?: string;
+      name: string;
+      icon?: string;
+      streak?: number;
+      completedDates?: string[];
+    },
+  ) => {
     if (data.id && onUpdateHabit) {
       onUpdateHabit(data.id, {
-        target:data.target, pauses:data.pauses,completionNotes:data.completionNotes,
+        target: data.target,
+        pauses: data.pauses,
+        completionNotes: data.completionNotes,
         name: data.name,
         icon: data.icon,
         streak: data.streak,
         ...(data.completedDates ? { completedDates: data.completedDates } : {}),
       });
     } else {
-      onAddHabit(data.name, data.icon,{target:data.target,pauses:data.pauses,completionNotes:data.completionNotes});
+      onAddHabit(data.name, data.icon, {
+        target: data.target,
+        pauses: data.pauses,
+        completionNotes: data.completionNotes,
+      });
     }
     setShowHabitModal(false);
     setEditingHabit(null);
   };
 
-  const activeHabits=habits.filter(h=>!h.archived);
-  const dailyHabits = activeHabits.filter(h=>h.trackingMode!=="days-since");
-  const completedTodayCount = dailyHabits.filter((h) =>
-    h.completedDates.includes(todayStr)
-  ).length;
+  const activeHabits = habits.filter((h) => !h.archived);
+  const dailyHabits = activeHabits.filter((h) => h.trackingMode !== "days-since");
+  const completedTodayCount = dailyHabits.filter((h) => h.completedDates.includes(todayStr)).length;
 
   return (
     <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 mb-7">
@@ -135,9 +141,7 @@ export function HabitTracker({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold text-ink leading-tight">
-                Habits & targets
-              </h2>
+              <h2 className="text-[14px] font-semibold text-ink leading-tight">Habits & targets</h2>
               <span className="rounded-full bg-[#fdf2f2] px-2 py-0.5 text-[9px] font-bold text-forest">
                 {completedTodayCount}/{dailyHabits.length} Done Today
               </span>
@@ -160,7 +164,9 @@ export function HabitTracker({
             }`}
           >
             <BarChart3 size={13} />
-            <span className="hidden sm:inline">{showWeeklyInsights ? "Hide Insights" : "Weekly Insights"}</span>
+            <span className="hidden sm:inline">
+              {showWeeklyInsights ? "Hide Insights" : "Weekly Insights"}
+            </span>
           </button>
           <button
             type="button"
@@ -187,17 +193,19 @@ export function HabitTracker({
           activeHabits.length === 0
             ? "grid-cols-1"
             : activeHabits.length === 1
-            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            : activeHabits.length === 2
-            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4"
-            : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+              : activeHabits.length === 2
+                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4"
+                : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
         }`}
       >
         {activeHabits.map((habit) => {
           const typing = isTypingHabit(habit);
           const practice = typing ? typingPracticeSummary(habit, counterDate) : null;
           const daysSince = habit.trackingMode === "days-since";
-          const isDoneToday = daysSince ? habit.counterStartDate===todayStr : habit.completedDates.includes(todayStr);
+          const isDoneToday = daysSince
+            ? habit.counterStartDate === todayStr
+            : habit.completedDates.includes(todayStr);
           const IconComp = HABIT_ICON_MAP[habit.icon || "flame"] || Flame;
 
           return (
@@ -211,19 +219,23 @@ export function HabitTracker({
             >
               {/* Top row: Check toggle & Title */}
               <div className="flex items-start gap-2.5">
-                {!typing && !daysSince && <button
-                  type="button"
-                  disabled={!habitActive(habit,todayStr)&&!habit.completedDates.includes(todayStr)}
+                {!typing && !daysSince && (
+                  <button
+                    type="button"
+                    disabled={
+                      !habitActive(habit, todayStr) && !habit.completedDates.includes(todayStr)
+                    }
                     onClick={() => onToggleHabit(habit.id)}
-                  aria-label={`Toggle habit ${habit.name}`}
-                  className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-all ${
-                    isDoneToday
-                      ? "border-forest bg-forest text-white scale-110 shadow-sm"
-                      : "border-[#d1d7ce] text-transparent hover:border-forest/60 bg-white"
-                  }`}
-                >
-                  <Check size={12} className={isDoneToday ? "opacity-100" : "opacity-0"} />
-                </button>}
+                    aria-label={`Toggle habit ${habit.name}`}
+                    className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-all ${
+                      isDoneToday
+                        ? "border-forest bg-forest text-white scale-110 shadow-sm"
+                        : "border-[#d1d7ce] text-transparent hover:border-forest/60 bg-white"
+                    }`}
+                  >
+                    <Check size={12} className={isDoneToday ? "opacity-100" : "opacity-0"} />
+                  </button>
+                )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
@@ -261,54 +273,110 @@ export function HabitTracker({
                   <div className="mt-1 flex items-center gap-1.5">
                     <span
                       className={`inline-flex items-start gap-1.5 rounded px-2 py-1 text-[9px] font-bold ${
-                        typing ? "bg-[#eef8f0] text-[#326345]" : habit.streak > 0
-                          ? "bg-[#fff7ed] text-[#c2410c]"
-                          : "bg-[#f1f3ed] text-muted"
+                        typing
+                          ? "bg-[#eef8f0] text-[#326345]"
+                          : habit.streak > 0
+                            ? "bg-[#fff7ed] text-[#c2410c]"
+                            : "bg-[#f1f3ed] text-muted"
                       }`}
                     >
                       <IconComp
                         size={10}
                         className={`mt-0.5 shrink-0 ${!typing && habit.streak > 0 ? "fill-orange-500 text-orange-500" : ""}`}
                       />
-                      <span className="min-w-0 leading-relaxed">{habitCounter(habit, counterDate)}</span>
+                      <span className="min-w-0 leading-relaxed">
+                        {habitCounter(habit, counterDate)}
+                      </span>
                     </span>
                   </div>
-                  {practice && <div className="mt-2 space-y-2">
-                    <p className="text-[10px] text-muted">This week: {practice.week} {practice.week===1?'day':'days'} <span title="Monday through today">· Mon–Sun</span></p>
-                    <button type="button" aria-pressed={isDoneToday} title={isDoneToday?'Undo today’s typing check-in':'Record typing practice for today'} disabled={!habitActive(habit,todayStr)&&!isDoneToday} onClick={()=>onToggleHabit(habit.id)} className="btn-theme inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-forest disabled:opacity-40"><Check size={13}/>{isDoneToday?'Practised today':'Check in'}</button>
-                    {onUpdateHabit&&<button type="button" onClick={event=>{practiceTrigger.current=event.currentTarget;setPracticeHabitId(habit.id);}} className="btn-theme min-h-11 rounded-lg border border-line px-3 text-xs">Practice tools</button>}
-                    {habit.target?.frequency==='weekly'&&<p className="text-[10px] text-muted">Weekly goal: {habitWeek(habit,todayStr).count}/{habitWeek(habit,todayStr).required} eligible days</p>}
-                    <p className="text-[9px] text-muted">Current streak: {practice.streak} {practice.streak===1?'day':'days'}</p>
-                  </div>}
+                  {practice && (
+                    <div className="mt-2 space-y-2">
+                      <p className="text-[10px] text-muted">
+                        This week: {practice.week} {practice.week === 1 ? "day" : "days"}{" "}
+                        <span title="Monday through today">· Mon–Sun</span>
+                      </p>
+                      <button
+                        type="button"
+                        aria-pressed={isDoneToday}
+                        title={
+                          isDoneToday
+                            ? "Undo today’s typing check-in"
+                            : "Record typing practice for today"
+                        }
+                        disabled={!habitActive(habit, todayStr) && !isDoneToday}
+                        onClick={() => onToggleHabit(habit.id)}
+                        className="btn-theme inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-forest disabled:opacity-40"
+                      >
+                        <Check size={13} />
+                        {isDoneToday ? "Practised today" : "Check in"}
+                      </button>
+                      {onUpdateHabit && (
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            practiceTrigger.current = event.currentTarget;
+                            setPracticeHabitId(habit.id);
+                          }}
+                          className="btn-theme min-h-11 rounded-lg border border-line px-3 text-xs"
+                        >
+                          Practice tools
+                        </button>
+                      )}
+                      {habit.target?.frequency === "weekly" && (
+                        <p className="text-[10px] text-muted">
+                          Weekly goal: {habitWeek(habit, todayStr).count}/
+                          {habitWeek(habit, todayStr).required} eligible days
+                        </p>
+                      )}
+                      <p className="text-[9px] text-muted">
+                        Current streak: {practice.streak} {practice.streak === 1 ? "day" : "days"}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {daysSince && onUpdateHabit && <DaysSinceHabitControls habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
-              {!daysSince && onUpdateHabit&&<HabitQuickContext key={`${habit.id}:${todayStr}`} habit={habit} today={todayStr} onChange={updates=>onUpdateHabit(habit.id,updates)}/>}
+              {daysSince && onUpdateHabit && (
+                <DaysSinceHabitControls
+                  habit={habit}
+                  today={todayStr}
+                  onChange={(updates) => onUpdateHabit(habit.id, updates)}
+                />
+              )}
+              {!daysSince && onUpdateHabit && (
+                <HabitQuickContext
+                  key={`${habit.id}:${todayStr}`}
+                  habit={habit}
+                  today={todayStr}
+                  onChange={(updates) => onUpdateHabit(habit.id, updates)}
+                />
+              )}
               {/* Bottom row: Weekly 7-day mini progress dots */}
-              {!daysSince && <div className="mt-3 flex items-center justify-between border-t border-[#f1f3ed] pt-2">
-                <span className="text-[9px] font-medium text-[#929c93]">Past 7 days</span>
-                <div className="flex items-center gap-1">
-                  {last7Days.map((day) => {
-                    const completed = habit.completedDates.includes(day.dateStr);
-                    return (
-                      <span
-                        key={day.dateStr}
-                        title={`${day.dateStr}: ${completed ? "Done" : "Missed"}`}
-                        className={`grid h-3.5 w-3.5 place-items-center rounded-sm text-[7px] font-bold transition-colors ${
-                          completed
-                            ? "bg-forest text-white"
-                            : day.isToday
-                            ? "border border-dashed border-[#c0cbbe] text-[#929c93]"
-                            : "bg-[#edf0eb] text-[#a4aca2]"
-                        }`}
-                      >
-                        {day.dayLetter}
-                      </span>
-                    );
-                  })}
+              {!daysSince && (
+                <div className="mt-3 flex items-center justify-between border-t border-[#f1f3ed] pt-2">
+                  <span className="text-[9px] font-medium text-[#929c93]">Past 7 days</span>
+                  <div className="flex items-center gap-1">
+                    {last7Days.map((day) => {
+                      const completed = habit.completedDates.includes(day.dateStr);
+                      return (
+                        <span
+                          key={day.dateStr}
+                          title={`${day.dateStr}: ${completed ? "Done" : "Missed"}`}
+                          className={`grid h-3.5 w-3.5 place-items-center rounded-sm text-[7px] font-bold transition-colors ${
+                            completed
+                              ? "bg-forest text-white"
+                              : day.isToday
+                                ? "border border-dashed border-[#c0cbbe] text-[#929c93]"
+                                : "bg-[#edf0eb] text-[#a4aca2]"
+                          }`}
+                        >
+                          {day.dayLetter}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>}
+              )}
             </div>
           );
         })}
@@ -326,9 +394,7 @@ export function HabitTracker({
             <span className="text-[11px] font-semibold text-[#5c6960] group-hover:text-forest transition">
               Add habit
             </span>
-            <span className="text-[9px] text-muted">
-              Keep building momentum
-            </span>
+            <span className="text-[9px] text-muted">Keep building momentum</span>
           </button>
         )}
       </div>
@@ -336,7 +402,16 @@ export function HabitTracker({
       {/* Collapsible 7-day Weekly Habit & Routine Insights */}
       {showWeeklyInsights && <WeeklyInsightsPanel habits={dailyHabits} />}
 
-      {practiceHabit && onUpdateHabit && <TypingPracticeDialog returnFocus={practiceTrigger.current} key={practiceHabit.id} habit={practiceHabit} today={todayStr} onChange={updates=>onUpdateHabit(practiceHabit.id,updates)} onClose={()=>setPracticeHabitId(null)}/>}
+      {practiceHabit && onUpdateHabit && (
+        <TypingPracticeDialog
+          returnFocus={practiceTrigger.current}
+          key={practiceHabit.id}
+          habit={practiceHabit}
+          today={todayStr}
+          onChange={(updates) => onUpdateHabit(practiceHabit.id, updates)}
+          onClose={() => setPracticeHabitId(null)}
+        />
+      )}
       {/* Habit Create / Edit Modal */}
       <HabitModal
         isOpen={showHabitModal}

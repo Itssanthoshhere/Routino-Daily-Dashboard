@@ -89,7 +89,8 @@ export function FlightTravelCard({ events, onViewEvent }: FlightTravelCardProps)
               </span>
               {flightCode && (
                 <span className="rounded-md bg-white border border-[#bae6fd] px-2 py-0.5 text-[10px] font-bold text-[#0369a1]">
-                  {airline ? `${airline} · ` : ""}{flightCode}
+                  {airline ? `${airline} · ` : ""}
+                  {flightCode}
                 </span>
               )}
             </div>
@@ -115,7 +116,8 @@ export function FlightTravelCard({ events, onViewEvent }: FlightTravelCardProps)
             </span>
           ) : minutesUntilDeparture > 0 ? (
             <span className="rounded-lg bg-[#f0f9ff] border border-[#bae6fd] px-2.5 py-1 text-[11px] font-bold text-[#0284c7] flex items-center gap-1">
-              <Clock3 size={12} /> Departing in {Math.floor(minutesUntilDeparture / 60)}h {minutesUntilDeparture % 60}m
+              <Clock3 size={12} /> Departing in {Math.floor(minutesUntilDeparture / 60)}h{" "}
+              {minutesUntilDeparture % 60}m
             </span>
           ) : null}
 
@@ -137,8 +139,12 @@ export function FlightTravelCard({ events, onViewEvent }: FlightTravelCardProps)
             DEP
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted block">Departure</span>
-            <span className="text-[17px] font-extrabold text-ink tracking-tight">{departureTimeStr}</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-muted block">
+              Departure
+            </span>
+            <span className="text-[17px] font-extrabold text-ink tracking-tight">
+              {departureTimeStr}
+            </span>
           </div>
         </div>
 
@@ -167,7 +173,9 @@ export function FlightTravelCard({ events, onViewEvent }: FlightTravelCardProps)
             <span className="text-[10px] uppercase font-bold tracking-wider text-muted block">
               {destination ? destination : "Arrival"}
             </span>
-            <span className="text-[17px] font-extrabold text-ink tracking-tight">{arrivalTimeStr}</span>
+            <span className="text-[17px] font-extrabold text-ink tracking-tight">
+              {arrivalTimeStr}
+            </span>
           </div>
         </div>
       </div>
@@ -181,7 +189,9 @@ export function FlightTravelCard({ events, onViewEvent }: FlightTravelCardProps)
             className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0284c7] hover:text-[#0369a1] transition cursor-pointer"
           >
             <Luggage size={13} />
-            <span>Travel Essentials Checklist ({completedCount}/{DEFAULT_ESSENTIALS.length})</span>
+            <span>
+              Travel Essentials Checklist ({completedCount}/{DEFAULT_ESSENTIALS.length})
+            </span>
             {showChecklist ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
 

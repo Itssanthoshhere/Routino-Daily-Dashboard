@@ -2,7 +2,9 @@ const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const socket = process.env.ROUTINO_TEST_CALENDAR_PG_SOCKET;
 if (!socket) {
-  console.log("Calendar delta PostgreSQL integration skipped. Set a private local test socket to run.");
+  console.log(
+    "Calendar delta PostgreSQL integration skipped. Set a private local test socket to run.",
+  );
   process.exit(0);
 }
 if (!/^\/private\/tmp\/routino-calendar-test\.[A-Za-z0-9]+$/.test(socket)) {
@@ -11,8 +13,12 @@ if (!/^\/private\/tmp\/routino-calendar-test\.[A-Za-z0-9]+$/.test(socket)) {
 const port = process.env.ROUTINO_TEST_CALENDAR_PG_PORT || "55491";
 if (!/^\d{4,5}$/.test(port)) throw Error("Invalid test port");
 const base = fs.readFileSync("migrations/20261208_calendar_history.sql", "utf8");
-const delta = fs.readFileSync("migrations/20261228_calendar_deltas.sql", "utf8")
-  .split("\n-- statement\n").map(s => s.trim()).filter(Boolean).join(";\n");
+const delta = fs
+  .readFileSync("migrations/20261228_calendar_deltas.sql", "utf8")
+  .split("\n-- statement\n")
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .join(";\n");
 const sql = `BEGIN;
 CREATE SCHEMA routino_calendar_delta_test;
 SET LOCAL search_path TO routino_calendar_delta_test, public;
@@ -48,7 +54,14 @@ DO $$ BEGIN
 END; $$;
 ROLLBACK;
 `;
-const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("PG") && key !== "DATABASE_URL"));
-const result = spawnSync("psql", ["-X", "-h", socket, "-p", port, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q"], {input: sql, encoding:"utf8", env});
-if (result.status !== 0) throw Error(result.stderr || result.error?.message || "Local PostgreSQL test failed");
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !key.startsWith("PG") && key !== "DATABASE_URL"),
+);
+const result = spawnSync(
+  "psql",
+  ["-X", "-h", socket, "-p", port, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q"],
+  { input: sql, encoding: "utf8", env },
+);
+if (result.status !== 0)
+  throw Error(result.stderr || result.error?.message || "Local PostgreSQL test failed");
 console.log("Calendar delta PostgreSQL triggers, isolation, rollback and cleanup passed.");

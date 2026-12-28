@@ -10,7 +10,7 @@ previous push. Set `FORMAT_BASE_SHA` to check against another available commit.
 
 Use `npx prettier --write path/to/file` for an individual file. The commands
 `npm run format` and `npm run format:check` operate on the whole repository.
-Existing files are being formatted separately. Generated outputs, lockfiles,
+The repository has been formatted with Prettier. Generated outputs, lockfiles,
 and immutable historical fixtures are excluded.
 
 The committed `eslint-suppressions.json` records existing errors by file and

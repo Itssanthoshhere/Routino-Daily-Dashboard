@@ -13,8 +13,11 @@ async function fetchTrackerData(accountKey: string) {
   if (existing) return existing;
   const pending = syncSpreadsheetTrackers();
   pendingBySource.set(key, pending);
-  try { return await pending; }
-  finally { if (pendingBySource.get(key) === pending) pendingBySource.delete(key); }
+  try {
+    return await pending;
+  } finally {
+    if (pendingBySource.get(key) === pending) pendingBySource.delete(key);
+  }
 }
 const CACHE_TTL_MS = 15 * 1000; // 15 seconds cache for fast live updates
 
@@ -45,7 +48,10 @@ export async function GET(request: Request) {
 
     const accountKey = session.user.email.toLowerCase().trim();
     if (!isTrackerOwner(accountKey)) {
-      return jsonNoStore({ success: false, error: "Tracker access is not configured for this account." }, { status: 403 });
+      return jsonNoStore(
+        { success: false, error: "Tracker access is not configured for this account." },
+        { status: 403 },
+      );
     }
 
     const { searchParams } = new URL(request.url);
@@ -53,7 +59,12 @@ export async function GET(request: Request) {
     const now = Date.now();
 
     const cached = cacheByAccount.get(accountKey);
-    if (!force && cached && cached.data.spreadsheetId === GOOGLE_SHEET_ID && now - cached.fetchedAt < CACHE_TTL_MS) {
+    if (
+      !force &&
+      cached &&
+      cached.data.spreadsheetId === GOOGLE_SHEET_ID &&
+      now - cached.fetchedAt < CACHE_TTL_MS
+    ) {
       return jsonNoStore({
         success: true,
         source: "cache",
@@ -63,9 +74,18 @@ export async function GET(request: Request) {
 
     const fetched = await fetchTrackerData(accountKey);
     if (!fetched.isLive) {
-      return jsonNoStore({ success: false, error: "Could not refresh the spreadsheet. Previously loaded data is unchanged." }, { status: 503 });
+      return jsonNoStore(
+        {
+          success: false,
+          error: "Could not refresh the spreadsheet. Previously loaded data is unchanged.",
+        },
+        { status: 503 },
+      );
     }
-    const data = mergeTrackerSync(cacheByAccount.get(accountKey)?.data, { ...fetched, syncAccount: accountKey });
+    const data = mergeTrackerSync(cacheByAccount.get(accountKey)?.data, {
+      ...fetched,
+      syncAccount: accountKey,
+    });
     cacheByAccount.set(accountKey, { data, fetchedAt: now });
 
     return jsonNoStore({
@@ -80,7 +100,7 @@ export async function GET(request: Request) {
         success: false,
         error: "Could not load tracker data.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -91,16 +111,29 @@ export async function POST(request: Request) {
     if (!session?.user?.email) {
       return jsonNoStore(
         { error: "Unauthorized. Please sign in to update trackers." },
-        { status: 401 }
+        { status: 401 },
       );
     }
     const accountKey = session.user.email.toLowerCase().trim();
     if (!isTrackerOwner(accountKey)) {
-      return jsonNoStore({ success: false, error: "Tracker access is not configured for this account." }, { status: 403 });
+      return jsonNoStore(
+        { success: false, error: "Tracker access is not configured for this account." },
+        { status: 403 },
+      );
     }
-    return jsonNoStore({ success: false, error: "Use the revision-checked tracker workspace save path. Spreadsheet sync is read-only." }, { status: 410 });
+    return jsonNoStore(
+      {
+        success: false,
+        error:
+          "Use the revision-checked tracker workspace save path. Spreadsheet sync is read-only.",
+      },
+      { status: 410 },
+    );
   } catch (error) {
     console.error("Error updating tracker data:", error);
-    return jsonNoStore({ success: false, error: "Could not update tracker data." }, { status: 500 });
+    return jsonNoStore(
+      { success: false, error: "Could not update tracker data." },
+      { status: 500 },
+    );
   }
 }

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { X, Sun, Moon, CheckCircle2, Sparkles, Plus, ArrowRight, Flame } from "lucide-react";
 import type { Task, Habit } from "@/types/dashboard";
-import {routineCompletions,morningPriorityReview} from "@/lib/routineReview";
+import { routineCompletions, morningPriorityReview } from "@/lib/routineReview";
 import { inferTaskCategory } from "@/lib/meeting";
 
 type DailyRoutineModalProps = {
@@ -35,10 +35,17 @@ export function DailyRoutineModal({
   const [priority3, setPriority3] = useState("");
   const [morningSaved, setMorningSaved] = useState(false);
 
-  const [previewKey,setPreviewKey]=useState('');
-  const [createAnyway,setCreateAnyway]=useState<string[]>([]);
-  const morningSaving=useRef(false);
-  useEffect(()=>{if(!isOpen){morningSaving.current=false;setMorningSaved(false);setPreviewKey('');setCreateAnyway([]);}},[isOpen]);
+  const [previewKey, setPreviewKey] = useState("");
+  const [createAnyway, setCreateAnyway] = useState<string[]>([]);
+  const morningSaving = useRef(false);
+  useEffect(() => {
+    if (!isOpen) {
+      morningSaving.current = false;
+      setMorningSaved(false);
+      setPreviewKey("");
+      setCreateAnyway([]);
+    }
+  }, [isOpen]);
   // Evening State
   const [reflection, setReflection] = useState("");
   const [eveningSaved, setEveningSaved] = useState(false);
@@ -47,29 +54,42 @@ export function DailyRoutineModal({
 
   const todayStr = new Intl.DateTimeFormat("en-CA").format(new Date()); // YYYY-MM-DD
   const completedTasksToday = routineCompletions(tasks);
-  const pendingTasks = tasks.filter((t) => !t.checked&&!t.skipped);
+  const pendingTasks = tasks.filter((t) => !t.checked && !t.skipped);
 
-  const priorities=morningPriorityReview([priority1,priority2,priority3],tasks);
-  const reviewKey=JSON.stringify(priorities.map(p=>[p.title,p.matches.map(t=>[t.id,t.title,t.checked,t.skipped])]));
+  const priorities = morningPriorityReview([priority1, priority2, priority3], tasks);
+  const reviewKey = JSON.stringify(
+    priorities.map((p) => [p.title, p.matches.map((t) => [t.id, t.title, t.checked, t.skipped])]),
+  );
   const handleSaveMorning = (e: React.FormEvent) => {
     e.preventDefault();
-    if(morningSaving.current||!priorities.length)return;
-    if(previewKey!==reviewKey){setPreviewKey(reviewKey);setCreateAnyway([]);return;}
-    morningSaving.current=true;
-    priorities.filter(p=>!p.matches.length||createAnyway.includes(p.title)).forEach(({title:text}, i) => {
-      const inferred = inferTaskCategory(text.trim());
-      const category = (inferred === "project" || inferred === "travel") ? inferred : "urgent";
-      const catLabel = category === "project" ? "Project Focus" : category === "travel" ? "Travel Focus" : "Daily Focus";
-      onAddTask({
-        id: crypto.randomUUID(),
-        title: text.trim(),
-        meta: `High Priority · ${catLabel}`,
-        checked: false,
-        priority: true,
-        category,
-        createdAt: Date.now(),
+    if (morningSaving.current || !priorities.length) return;
+    if (previewKey !== reviewKey) {
+      setPreviewKey(reviewKey);
+      setCreateAnyway([]);
+      return;
+    }
+    morningSaving.current = true;
+    priorities
+      .filter((p) => !p.matches.length || createAnyway.includes(p.title))
+      .forEach(({ title: text }, i) => {
+        const inferred = inferTaskCategory(text.trim());
+        const category = inferred === "project" || inferred === "travel" ? inferred : "urgent";
+        const catLabel =
+          category === "project"
+            ? "Project Focus"
+            : category === "travel"
+              ? "Travel Focus"
+              : "Daily Focus";
+        onAddTask({
+          id: crypto.randomUUID(),
+          title: text.trim(),
+          meta: `High Priority · ${catLabel}`,
+          checked: false,
+          priority: true,
+          category,
+          createdAt: Date.now(),
+        });
       });
-    });
     setMorningSaved(true);
     setTimeout(() => {
       setMorningSaved(false);
@@ -91,15 +111,18 @@ export function DailyRoutineModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div role="dialog" aria-modal="true" aria-label="Daily routine" className="relative max-h-[90dvh] overflow-y-auto w-full max-w-lg rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Daily routine"
+        className="relative max-h-[90dvh] overflow-y-auto w-full max-w-lg rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-2">
             <span
               className={`grid h-8 w-8 place-items-center rounded-xl shadow-xs ${
-                mode === "morning"
-                  ? "bg-[#fff7ed] text-[#ea580c]"
-                  : "bg-[#f5f3ff] text-[#7c3aed]"
+                mode === "morning" ? "bg-[#fff7ed] text-[#ea580c]" : "bg-[#f5f3ff] text-[#7c3aed]"
               }`}
             >
               {mode === "morning" ? <Sun size={17} /> : <Moon size={17} />}
@@ -221,7 +244,50 @@ export function DailyRoutineModal({
               </div>
             )}
 
-            {previewKey===reviewKey&&priorities.length>0&&<section aria-label="Morning priority review" className="rounded-xl border border-line bg-white p-3 text-xs"><h4 className="font-semibold">Review priorities before creating</h4><p className="mt-2 text-muted">Repeated draft titles are combined. Possible existing unfinished matches are skipped by default; existing tasks are never changed. Check Create another only when intentional.</p><ul className="mt-2 space-y-3">{priorities.map(p=><li key={p.title} className="break-words"><strong>{p.title}</strong>{p.matches.length?<><p className="mt-1 text-muted">Existing matches: {p.matches.map(t=>t.title).join(' · ')}</p><label className="mt-1 flex min-h-11 items-center gap-2"><input type="checkbox" aria-label={`Create another ${p.title}`} checked={createAnyway.includes(p.title)} onChange={e=>setCreateAnyway(v=>e.target.checked?[...v,p.title]:v.filter(t=>t!==p.title))}/>Create another task anyway</label></>:<p className="mt-1 text-muted">Will create a new priority task</p>}</li>)}</ul></section>}
+            {previewKey === reviewKey && priorities.length > 0 && (
+              <section
+                aria-label="Morning priority review"
+                className="rounded-xl border border-line bg-white p-3 text-xs"
+              >
+                <h4 className="font-semibold">Review priorities before creating</h4>
+                <p className="mt-2 text-muted">
+                  Repeated draft titles are combined. Possible existing unfinished matches are
+                  skipped by default; existing tasks are never changed. Check Create another only
+                  when intentional.
+                </p>
+                <ul className="mt-2 space-y-3">
+                  {priorities.map((p) => (
+                    <li key={p.title} className="break-words">
+                      <strong>{p.title}</strong>
+                      {p.matches.length ? (
+                        <>
+                          <p className="mt-1 text-muted">
+                            Existing matches: {p.matches.map((t) => t.title).join(" · ")}
+                          </p>
+                          <label className="mt-1 flex min-h-11 items-center gap-2">
+                            <input
+                              type="checkbox"
+                              aria-label={`Create another ${p.title}`}
+                              checked={createAnyway.includes(p.title)}
+                              onChange={(e) =>
+                                setCreateAnyway((v) =>
+                                  e.target.checked
+                                    ? [...v, p.title]
+                                    : v.filter((t) => t !== p.title),
+                                )
+                              }
+                            />
+                            Create another task anyway
+                          </label>
+                        </>
+                      ) : (
+                        <p className="mt-1 text-muted">Will create a new priority task</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div className="pt-3 border-t border-black/[0.04] flex items-center justify-end gap-2.5">
               <button
                 type="button"
@@ -232,27 +298,43 @@ export function DailyRoutineModal({
               </button>
               <button
                 type="submit"
-                disabled={morningSaved || (!priority1.trim() && !priority2.trim() && !priority3.trim())}
+                disabled={
+                  morningSaved || (!priority1.trim() && !priority2.trim() && !priority3.trim())
+                }
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-2.5 text-[12px] font-bold text-white shadow-xs hover:bg-[#8b1116] transition disabled:opacity-40 whitespace-nowrap cursor-pointer shrink-0"
               >
                 <Sparkles size={14} className="shrink-0" />
-                <span>{morningSaved ? "Priorities Set!" : previewKey===reviewKey ? "Confirm priorities" : "Review priorities"}</span>
+                <span>
+                  {morningSaved
+                    ? "Priorities Set!"
+                    : previewKey === reviewKey
+                      ? "Confirm priorities"
+                      : "Review priorities"}
+                </span>
               </button>
             </div>
           </form>
         ) : (
           /* ─── EVENING MODE ─── */
           <form onSubmit={handleSaveEvening} className="mt-4 space-y-4">
-            <p className="text-[10px] text-muted">Task totals use dated completions today, still checked and not skipped. Undated legacy completions and reopened tasks are excluded.</p>
+            <p className="text-[10px] text-muted">
+              Task totals use dated completions today, still checked and not skipped. Undated legacy
+              completions and reopened tasks are excluded.
+            </p>
             {/* Wins Summary */}
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-[#dcfce7] bg-[#f0fdf4] p-3 text-center">
-                <span className="text-[20px] font-bold text-[#16a34a]">{completedTasksToday.length}</span>
-                <span className="block text-[10px] font-medium text-[#166534]">Tasks completed today</span>
+                <span className="text-[20px] font-bold text-[#16a34a]">
+                  {completedTasksToday.length}
+                </span>
+                <span className="block text-[10px] font-medium text-[#166534]">
+                  Tasks completed today
+                </span>
               </div>
               <div className="rounded-xl border border-[#fed7aa] bg-[#fffaf5] p-3 text-center">
                 <span className="text-[20px] font-bold text-[#c2410c]">
-                  {habits.filter((h) => h.completedDates.includes(todayStr)).length} / {habits.length}
+                  {habits.filter((h) => h.completedDates.includes(todayStr)).length} /{" "}
+                  {habits.length}
                 </span>
                 <span className="block text-[10px] font-medium text-[#9a3412]">Habits Checked</span>
               </div>
@@ -282,7 +364,9 @@ export function DailyRoutineModal({
                           <Flame size={12} className={isDone ? "text-[#16a34a]" : "text-muted"} />
                           <span>{habit.name}</span>
                         </span>
-                        <span className="text-[10px] font-bold">{isDone ? "✓ Done" : "Mark Done"}</span>
+                        <span className="text-[10px] font-bold">
+                          {isDone ? "✓ Done" : "Mark Done"}
+                        </span>
                       </button>
                     );
                   })}

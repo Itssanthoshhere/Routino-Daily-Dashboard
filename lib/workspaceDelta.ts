@@ -17,16 +17,44 @@ export type WorkspaceDelta = {
   updatedAt?: string;
 };
 const hash = /^[a-f0-9]{64}$/;
-export const validDeltaVersion = (value: unknown): value is string => typeof value === "string" && hash.test(value);
+export const validDeltaVersion = (value: unknown): value is string =>
+  typeof value === "string" && hash.test(value);
 export function validDeltaCheckpoint(value: unknown): value is DeltaCheckpoint {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const c = value as DeltaCheckpoint;
-  if (typeof c.version !== "string" || !hash.test(c.version) || !c.fields || !c.records ||
-      typeof c.fields !== "object" || typeof c.records !== "object" || Array.isArray(c.fields) || Array.isArray(c.records)) return false;
+  if (
+    typeof c.version !== "string" ||
+    !hash.test(c.version) ||
+    !c.fields ||
+    !c.records ||
+    typeof c.fields !== "object" ||
+    typeof c.records !== "object" ||
+    Array.isArray(c.fields) ||
+    Array.isArray(c.records)
+  )
+    return false;
   const entries = Object.entries(c.fields);
-  if (entries.length > 40 || entries.some(([key, value]) => !/^[A-Za-z]{1,64}(\.[A-Za-z]{1,64})?$/.test(key) || typeof value !== "string" || !hash.test(value))) return false;
-  return Object.entries(c.records).every(([key, rows]) => recordDeltaFields.includes(key) && !!rows && typeof rows === "object" &&
-    !Array.isArray(rows) && Object.entries(rows).every(([id, digest]) => id.length > 0 && id.length <= 256 && typeof digest === "string" && hash.test(digest)));
+  if (
+    entries.length > 40 ||
+    entries.some(
+      ([key, value]) =>
+        !/^[A-Za-z]{1,64}(\.[A-Za-z]{1,64})?$/.test(key) ||
+        typeof value !== "string" ||
+        !hash.test(value),
+    )
+  )
+    return false;
+  return Object.entries(c.records).every(
+    ([key, rows]) =>
+      recordDeltaFields.includes(key) &&
+      !!rows &&
+      typeof rows === "object" &&
+      !Array.isArray(rows) &&
+      Object.entries(rows).every(
+        ([id, digest]) =>
+          id.length > 0 && id.length <= 256 && typeof digest === "string" && hash.test(digest),
+      ),
+  );
 }
 
 /** Cheap wire response for unchanged polls. The database hashes the projection in place. */
@@ -34,18 +62,25 @@ export async function checkWorkspaceDeltaVersion(email: string, scope: DeltaScop
   if (!process.env.DATABASE_URL) throw new Error("Workspace deltas require PostgreSQL.");
   const sql = neon(process.env.DATABASE_URL);
   const fields = scope === "core" ? [...coreWorkspaceFields] : [...trackerDeltaFields];
-  const rows = await sql`SELECT encode(sha256(convert_to((p.payload - 'updatedAt')::text,'UTF8')),'hex') AS version,
+  const rows =
+    await sql`SELECT encode(sha256(convert_to((p.payload - 'updatedAt')::text,'UTF8')),'hex') AS version,
       p.payload->>'updatedAt' AS "updatedAt"
     FROM routino_workspaces w CROSS JOIN LATERAL (
       SELECT COALESCE(jsonb_object_agg(key,value),'{}'::jsonb) AS payload
       FROM jsonb_each(w.data) WHERE key=ANY(${fields}::text[])
     ) p WHERE w.email=${email.trim().toLowerCase()} LIMIT 1`;
-  return rows[0] ? { version: rows[0].version as string, updatedAt: rows[0].updatedAt as string | null } : null;
+  return rows[0]
+    ? { version: rows[0].version as string, updatedAt: rows[0].updatedAt as string | null }
+    : null;
 }
 
 /** SQL projects and hashes inside Postgres. Only changed records or a snapshot leave the database.
  * Unusual arrays without unique string IDs are treated as whole fields. */
-export async function readWorkspaceDelta(email: string, scope: DeltaScope, prior: DeltaCheckpoint | null): Promise<WorkspaceDelta | null> {
+export async function readWorkspaceDelta(
+  email: string,
+  scope: DeltaScope,
+  prior: DeltaCheckpoint | null,
+): Promise<WorkspaceDelta | null> {
   if (!process.env.DATABASE_URL) throw new Error("Workspace deltas require PostgreSQL.");
   const sql = neon(process.env.DATABASE_URL);
   const fields = scope === "core" ? [...coreWorkspaceFields] : [...trackerDeltaFields];
@@ -113,7 +148,20 @@ export async function readWorkspaceDelta(email: string, scope: DeltaScope, prior
   FROM versions`;
   const row = rows[0];
   if (!row) return null;
-  if (row.unchanged) return { checkpoint: checkpoint as DeltaCheckpoint, unchanged: true, ...(row.updatedAt ? {updatedAt:row.updatedAt} : {}) };
-  if (row.snapshot) return { checkpoint: row.initial_checkpoint as DeltaCheckpoint, snapshot: row.snapshot as Record<string, unknown>, ...(row.updatedAt ? {updatedAt:row.updatedAt} : {}) };
-  return { ...(row.patch as Omit<WorkspaceDelta,"updatedAt">), ...(row.updatedAt ? {updatedAt:row.updatedAt} : {}) };
+  if (row.unchanged)
+    return {
+      checkpoint: checkpoint as DeltaCheckpoint,
+      unchanged: true,
+      ...(row.updatedAt ? { updatedAt: row.updatedAt } : {}),
+    };
+  if (row.snapshot)
+    return {
+      checkpoint: row.initial_checkpoint as DeltaCheckpoint,
+      snapshot: row.snapshot as Record<string, unknown>,
+      ...(row.updatedAt ? { updatedAt: row.updatedAt } : {}),
+    };
+  return {
+    ...(row.patch as Omit<WorkspaceDelta, "updatedAt">),
+    ...(row.updatedAt ? { updatedAt: row.updatedAt } : {}),
+  };
 }

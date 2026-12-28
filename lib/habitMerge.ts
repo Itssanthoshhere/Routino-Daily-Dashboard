@@ -32,7 +32,10 @@ export function mergeHabitRecords(
       ...old,
       ...habit,
       completedDates: Array.from(
-        new Set([...(Array.isArray(old.completedDates) ? old.completedDates : []), ...habit.completedDates]),
+        new Set([
+          ...(Array.isArray(old.completedDates) ? old.completedDates : []),
+          ...habit.completedDates,
+        ]),
       ).sort(),
       streak: Math.max(old.streak || 0, habit.streak || 0),
     };

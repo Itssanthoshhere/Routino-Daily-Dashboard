@@ -21,18 +21,32 @@ type TaskModalProps = {
   editing?: boolean;
   isOpen: boolean;
   onClose: () => void;
-  onAddTask: (task: Omit<Task, "id" | "checked" | "createdAt">, scope?: "occurrence" | "future") => void;
+  onAddTask: (
+    task: Omit<Task, "id" | "checked" | "createdAt">,
+    scope?: "occurrence" | "future",
+  ) => void;
   initialTask?: Partial<Omit<Task, "id" | "checked" | "createdAt">> | null;
   availableTasks?: Task[];
 };
 
-export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTaskId, editing = false, availableTasks = [], templates = [], onTemplatesChange }: TaskModalProps) {
+export function TaskModal({
+  isOpen,
+  onClose,
+  onAddTask,
+  initialTask,
+  relatedTaskId,
+  editing = false,
+  availableTasks = [],
+  templates = [],
+  onTemplatesChange,
+}: TaskModalProps) {
   const [organizationError, setOrganizationError] = useState("");
   const [documentSession, setDocumentSession] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [inbox, setInbox] = useState(false);
   const [tags, setTags] = useState("");
-  const [applicationStage, setApplicationStage] = useState<OpportunityProgress["stage"]>("To apply");
+  const [applicationStage, setApplicationStage] =
+    useState<OpportunityProgress["stage"]>("To apply");
   const [followUpDate, setFollowUpDate] = useState("");
   const [projectName, setProjectName] = useState("");
   const [milestone, setMilestone] = useState("");
@@ -41,10 +55,12 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   const [templateMessage, setTemplateMessage] = useState("");
   const [editScope, setEditScope] = useState<"occurrence" | "future">("future");
   const [title, setTitle] = useState("");
-  const [estimatedMinutes,setEstimatedMinutes]=useState("");
+  const [estimatedMinutes, setEstimatedMinutes] = useState("");
   const [meta, setMeta] = useState("");
   const [priority, setPriority] = useState(false);
-  const [category, setCategory] = useState<"work" | "personal" | "meeting" | "urgent" | "project" | "travel">("work");
+  const [category, setCategory] = useState<
+    "work" | "personal" | "meeting" | "urgent" | "project" | "travel"
+  >("work");
   const [repeat, setRepeat] = useState<TaskRecurrence["frequency"] | "none">("none");
   const [repeatInterval, setRepeatInterval] = useState("1");
   const [repeatUntil, setRepeatUntil] = useState("");
@@ -52,19 +68,32 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   const [hasUserPickedCategory, setHasUserPickedCategory] = useState(false);
   const [subtasks, setSubtasks] = useState<SubTask[]>([]);
   const [subtaskInput, setSubtaskInput] = useState("");
-  const [dependsOn, setDependsOn] = useState<string[]>((initialTask as Task | null)?.dependsOn || []);
+  const [dependsOn, setDependsOn] = useState<string[]>(
+    (initialTask as Task | null)?.dependsOn || [],
+  );
 
   useEffect(() => {
     if (isOpen) {
       setOrganizationError("");
-      setEstimatedMinutes(initialTask?.estimatedMinutes ? String(initialTask.estimatedMinutes) : "");
+      setEstimatedMinutes(
+        initialTask?.estimatedMinutes ? String(initialTask.estimatedMinutes) : "",
+      );
       setApplicationStage(initialTask?.opportunityProgress?.stage || "To apply");
       setFollowUpDate(initialTask?.opportunityProgress?.followUpDate || "");
-      setUploading(false); setDocumentSession(session=>session+1);
+      setUploading(false);
+      setDocumentSession((session) => session + 1);
       setInbox(initialTask?.inbox || false);
-      setTags(initialTask ? taskTags({meta:initialTask.meta || "",tags:initialTask.tags}).join(", ") : "");
-      setProjectName(initialTask?.projectName || ""); setMilestone(initialTask?.milestone || ""); setDocuments(initialTask?.documents || []);
-      setEditScope("future"); setSelectedTemplate(""); setTemplateMessage("");
+      setTags(
+        initialTask
+          ? taskTags({ meta: initialTask.meta || "", tags: initialTask.tags }).join(", ")
+          : "",
+      );
+      setProjectName(initialTask?.projectName || "");
+      setMilestone(initialTask?.milestone || "");
+      setDocuments(initialTask?.documents || []);
+      setEditScope("future");
+      setSelectedTemplate("");
+      setTemplateMessage("");
       setRepeat(initialTask?.recurrence?.frequency || "none");
       setRepeatInterval(String(initialTask?.recurrence?.interval || 1));
       setRepeatUntil(initialTask?.recurrence?.until || "");
@@ -118,20 +147,55 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
   };
 
   const draftDueDate = rescheduleTaskDate(initialTask?.dueDate, dueDate);
-  const draftRecurrence: TaskRecurrence | undefined = repeat === "none" ? undefined : { frequency: repeat, paused: initialTask?.recurrence?.paused, interval: repeat === "weekdays" ? 1 : Number(repeatInterval), until: repeatUntil || undefined, anchorDate: dueDate === taskDueDay(initialTask?.dueDate) ? initialTask?.recurrence?.anchorDate || dueDate : dueDate };
+  const draftRecurrence: TaskRecurrence | undefined =
+    repeat === "none"
+      ? undefined
+      : {
+          frequency: repeat,
+          paused: initialTask?.recurrence?.paused,
+          interval: repeat === "weekdays" ? 1 : Number(repeatInterval),
+          until: repeatUntil || undefined,
+          anchorDate:
+            dueDate === taskDueDay(initialTask?.dueDate)
+              ? initialTask?.recurrence?.anchorDate || dueDate
+              : dueDate,
+        };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || uploading) return;
-    const tagTokens=tags.split(/[,\s]+/).filter(Boolean);
-    const normalizedTokens=tagTokens.map(tag=>normalizeTaskTags([tag])[0]);
-    if(normalizedTokens.some(tag=>!tag)||new Set(normalizedTokens).size>20){setOrganizationError("Use up to 20 tags with letters, numbers, hyphens, or underscores. Separate them with commas or spaces.");return;}
-    if(estimatedMinutes && (!Number.isInteger(Number(estimatedMinutes)) || Number(estimatedMinutes)<1 || Number(estimatedMinutes)>360)){setOrganizationError("Estimate must be 1–360 whole minutes.");return;}
+    const tagTokens = tags.split(/[,\s]+/).filter(Boolean);
+    const normalizedTokens = tagTokens.map((tag) => normalizeTaskTags([tag])[0]);
+    if (normalizedTokens.some((tag) => !tag) || new Set(normalizedTokens).size > 20) {
+      setOrganizationError(
+        "Use up to 20 tags with letters, numbers, hyphens, or underscores. Separate them with commas or spaces.",
+      );
+      return;
+    }
+    if (
+      estimatedMinutes &&
+      (!Number.isInteger(Number(estimatedMinutes)) ||
+        Number(estimatedMinutes) < 1 ||
+        Number(estimatedMinutes) > 360)
+    ) {
+      setOrganizationError("Estimate must be 1–360 whole minutes.");
+      return;
+    }
     const interval = Number(repeatInterval);
-    if (repeat !== "none" && repeat !== "weekdays" && (!Number.isInteger(interval) || interval < 1 || interval > 365)) return;
+    if (
+      repeat !== "none" &&
+      repeat !== "weekdays" &&
+      (!Number.isInteger(interval) || interval < 1 || interval > 365)
+    )
+      return;
 
     const finalCategory = category;
-    const catLabel = finalCategory === "project" ? "Project" : finalCategory === "travel" ? "Travel" : finalCategory.charAt(0).toUpperCase() + finalCategory.slice(1);
+    const catLabel =
+      finalCategory === "project"
+        ? "Project"
+        : finalCategory === "travel"
+          ? "Travel"
+          : finalCategory.charAt(0).toUpperCase() + finalCategory.slice(1);
 
     const todayStr = new Intl.DateTimeFormat("en-CA").format(new Date());
     let defaultMeta = `${inbox ? "Inbox" : "Today"} · ${catLabel}`;
@@ -140,24 +204,29 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
       else defaultMeta = `Due ${dueDate} · ${catLabel}`;
     }
 
-    onAddTask({
-      title: title.trim(),
-      estimatedMinutes: estimatedMinutes ? Number(estimatedMinutes) : undefined,
-      inbox: inbox && !dueDate,
-      tags: normalizeTaskTags(tags),
-      opportunityProgress: normalizeTaskTags(tags).includes("opportunity") ? { stage: applicationStage, ...(followUpDate ? { followUpDate } : {}) } : initialTask?.opportunityProgress,
-      projectName: projectName.trim() || undefined,
-      milestone: projectName.trim() ? milestone.trim() || undefined : undefined,
-      documents,
-      meta: meta.trim() || defaultMeta,
-      priority,
-      category: finalCategory,
-      dueDate: draftDueDate,
-      recurrence: draftRecurrence,
-      subtasks: subtasks.length > 0 ? subtasks : undefined,
-      link: initialTask?.link || undefined,
-      dependsOn: dependsOn.length ? dependsOn : undefined,
-    }, editScope);
+    onAddTask(
+      {
+        title: title.trim(),
+        estimatedMinutes: estimatedMinutes ? Number(estimatedMinutes) : undefined,
+        inbox: inbox && !dueDate,
+        tags: normalizeTaskTags(tags),
+        opportunityProgress: normalizeTaskTags(tags).includes("opportunity")
+          ? { stage: applicationStage, ...(followUpDate ? { followUpDate } : {}) }
+          : initialTask?.opportunityProgress,
+        projectName: projectName.trim() || undefined,
+        milestone: projectName.trim() ? milestone.trim() || undefined : undefined,
+        documents,
+        meta: meta.trim() || defaultMeta,
+        priority,
+        category: finalCategory,
+        dueDate: draftDueDate,
+        recurrence: draftRecurrence,
+        subtasks: subtasks.length > 0 ? subtasks : undefined,
+        link: initialTask?.link || undefined,
+        dependsOn: dependsOn.length ? dependsOn : undefined,
+      },
+      editScope,
+    );
 
     setTitle("");
     setMeta("");
@@ -172,15 +241,26 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div role="dialog" aria-modal="true" aria-label="Task editor" className="relative w-full max-w-md rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Task editor"
+        className="relative w-full max-w-md rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+      >
         <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#fdf2f2] text-forest">
               <Plus size={16} />
             </span>
             <div>
-              <h3 className="text-[15px] font-semibold text-ink">{editing ? "Edit Task" : "Add New Task"}</h3>
-              <p className="text-[11px] text-muted">{editing ? "Update task details, checklist, and repeat settings" : "Create a priority with checklist sub-steps"}</p>
+              <h3 className="text-[15px] font-semibold text-ink">
+                {editing ? "Edit Task" : "Add New Task"}
+              </h3>
+              <p className="text-[11px] text-muted">
+                {editing
+                  ? "Update task details, checklist, and repeat settings"
+                  : "Create a priority with checklist sub-steps"}
+              </p>
             </div>
           </div>
           <button
@@ -193,7 +273,103 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
         </div>
 
         <form id="task-editor-form" onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {!editing && <div className="rounded-xl border border-line bg-white p-3 text-xs"><label>Start from a template<select aria-label="Task template" className="mt-1 w-full rounded-lg border border-line p-2" value={selectedTemplate} onChange={event => { const id = event.target.value; setSelectedTemplate(id); const template = [...builtInTaskTemplates,...templates].find(item=>item.id===id); if (!template) return; setEstimatedMinutes(template.estimatedMinutes ? String(template.estimatedMinutes) : ""); setTitle(template.title); setCategory(template.category); setPriority(template.priority); setSubtasks(templateSubtasks(template)); setHasUserPickedCategory(true); setTemplateMessage("Template applied. Review your deadline and repeat settings before adding."); }}><option value="">Choose a template</option>{[...builtInTaskTemplates,...templates].map(template=><option key={template.id} value={template.id}>{template.name}</option>)}</select></label><p className="mt-1 text-muted">Templates fill title, category, priority, optional effort estimate, and a fresh checklist. Dates and completed history are not copied.</p>{onTemplatesChange && <div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={!title.trim() || templates.length>=100 || !!estimatedMinutes && (!Number.isInteger(Number(estimatedMinutes)) || Number(estimatedMinutes)<1 || Number(estimatedMinutes)>360)} className="btn-theme rounded border border-line p-2" onClick={()=>{onTemplatesChange([...templates,{id:crypto.randomUUID(),name:title.trim(),title:title.trim(),category,priority,...(estimatedMinutes ? {estimatedMinutes:Number(estimatedMinutes)} : {}),steps:subtasks.map(step=>step.title)}]);setTemplateMessage("Template saved to your workspace.");}}>Save current task as template</button>{templates.some(template=>template.id===selectedTemplate) && <button type="button" className="btn-theme rounded border border-line p-2" onClick={()=>{onTemplatesChange(templates.filter(template=>template.id!==selectedTemplate));setSelectedTemplate("");setTemplateMessage("Template removed. Existing tasks are unchanged.");}}>Remove saved template</button>}</div>}{templateMessage && <p role="status" className="mt-2 text-muted">{templateMessage}</p>}</div>}
+          {!editing && (
+            <div className="rounded-xl border border-line bg-white p-3 text-xs">
+              <label>
+                Start from a template
+                <select
+                  aria-label="Task template"
+                  className="mt-1 w-full rounded-lg border border-line p-2"
+                  value={selectedTemplate}
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    setSelectedTemplate(id);
+                    const template = [...builtInTaskTemplates, ...templates].find(
+                      (item) => item.id === id,
+                    );
+                    if (!template) return;
+                    setEstimatedMinutes(
+                      template.estimatedMinutes ? String(template.estimatedMinutes) : "",
+                    );
+                    setTitle(template.title);
+                    setCategory(template.category);
+                    setPriority(template.priority);
+                    setSubtasks(templateSubtasks(template));
+                    setHasUserPickedCategory(true);
+                    setTemplateMessage(
+                      "Template applied. Review your deadline and repeat settings before adding.",
+                    );
+                  }}
+                >
+                  <option value="">Choose a template</option>
+                  {[...builtInTaskTemplates, ...templates].map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {template.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="mt-1 text-muted">
+                Templates fill title, category, priority, optional effort estimate, and a fresh
+                checklist. Dates and completed history are not copied.
+              </p>
+              {onTemplatesChange && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      !title.trim() ||
+                      templates.length >= 100 ||
+                      (!!estimatedMinutes &&
+                        (!Number.isInteger(Number(estimatedMinutes)) ||
+                          Number(estimatedMinutes) < 1 ||
+                          Number(estimatedMinutes) > 360))
+                    }
+                    className="btn-theme rounded border border-line p-2"
+                    onClick={() => {
+                      onTemplatesChange([
+                        ...templates,
+                        {
+                          id: crypto.randomUUID(),
+                          name: title.trim(),
+                          title: title.trim(),
+                          category,
+                          priority,
+                          ...(estimatedMinutes
+                            ? { estimatedMinutes: Number(estimatedMinutes) }
+                            : {}),
+                          steps: subtasks.map((step) => step.title),
+                        },
+                      ]);
+                      setTemplateMessage("Template saved to your workspace.");
+                    }}
+                  >
+                    Save current task as template
+                  </button>
+                  {templates.some((template) => template.id === selectedTemplate) && (
+                    <button
+                      type="button"
+                      className="btn-theme rounded border border-line p-2"
+                      onClick={() => {
+                        onTemplatesChange(
+                          templates.filter((template) => template.id !== selectedTemplate),
+                        );
+                        setSelectedTemplate("");
+                        setTemplateMessage("Template removed. Existing tasks are unchanged.");
+                      }}
+                    >
+                      Remove saved template
+                    </button>
+                  )}
+                </div>
+              )}
+              {templateMessage && (
+                <p role="status" className="mt-2 text-muted">
+                  {templateMessage}
+                </p>
+              )}
+            </div>
+          )}
           <div>
             <label className="block text-[11px] font-semibold text-ink">Task Title</label>
             <input
@@ -208,21 +384,126 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
           </div>
 
           <div className="space-y-3 rounded-xl border border-line bg-white p-3 text-xs">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={inbox} onChange={event => { setInbox(event.target.checked); if(event.target.checked){setDueDate("");setRepeat("none");} }} />Keep in Task inbox (no deadline)</label>
-            <label className="block">Tags<input aria-label="Task tags" maxLength={900} className="mt-1 w-full rounded-lg border border-line p-2" placeholder="finance, college, family" value={tags} onChange={event=>{setTags(event.target.value);setOrganizationError("");}} /></label><p className="text-muted">Up to 20 custom tags; separate with commas or spaces. Project-category and grouped tasks also show #project automatically.</p><button type="button" className="btn-theme rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-40" disabled={normalizeTaskTags(tags).includes("project") || normalizeTaskTags(tags).length>=20} onClick={()=>setTags(previous=>previous.trim()?`${previous}, project`:"project")}>Add #project tag</button>
-            <label className="block">Project group<input aria-label="Project group" list="task-project-options" maxLength={100} className="mt-1 w-full rounded-lg border border-line p-2" placeholder="Optional project name" value={projectName} onChange={event=>setProjectName(event.target.value)} /></label>
-            <datalist id="task-project-options">{Array.from(new Set(availableTasks.map(task=>task.projectName).filter(Boolean))).map(name=><option key={name} value={name} />)}</datalist>
-            <label className="block">Milestone<input aria-label="Project milestone" maxLength={100} disabled={!projectName.trim()} className="mt-1 w-full rounded-lg border border-line p-2 disabled:opacity-40" placeholder="Optional milestone name" value={milestone} onChange={event=>setMilestone(event.target.value)} /></label>
-            {organizationError && <p role="alert" className="text-red-700">{organizationError}</p>}
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={inbox}
+                onChange={(event) => {
+                  setInbox(event.target.checked);
+                  if (event.target.checked) {
+                    setDueDate("");
+                    setRepeat("none");
+                  }
+                }}
+              />
+              Keep in Task inbox (no deadline)
+            </label>
+            <label className="block">
+              Tags
+              <input
+                aria-label="Task tags"
+                maxLength={900}
+                className="mt-1 w-full rounded-lg border border-line p-2"
+                placeholder="finance, college, family"
+                value={tags}
+                onChange={(event) => {
+                  setTags(event.target.value);
+                  setOrganizationError("");
+                }}
+              />
+            </label>
+            <p className="text-muted">
+              Up to 20 custom tags; separate with commas or spaces. Project-category and grouped
+              tasks also show #project automatically.
+            </p>
+            <button
+              type="button"
+              className="btn-theme rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-40"
+              disabled={
+                normalizeTaskTags(tags).includes("project") || normalizeTaskTags(tags).length >= 20
+              }
+              onClick={() =>
+                setTags((previous) => (previous.trim() ? `${previous}, project` : "project"))
+              }
+            >
+              Add #project tag
+            </button>
+            <label className="block">
+              Project group
+              <input
+                aria-label="Project group"
+                list="task-project-options"
+                maxLength={100}
+                className="mt-1 w-full rounded-lg border border-line p-2"
+                placeholder="Optional project name"
+                value={projectName}
+                onChange={(event) => setProjectName(event.target.value)}
+              />
+            </label>
+            <datalist id="task-project-options">
+              {Array.from(
+                new Set(availableTasks.map((task) => task.projectName).filter(Boolean)),
+              ).map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+            <label className="block">
+              Milestone
+              <input
+                aria-label="Project milestone"
+                maxLength={100}
+                disabled={!projectName.trim()}
+                className="mt-1 w-full rounded-lg border border-line p-2 disabled:opacity-40"
+                placeholder="Optional milestone name"
+                value={milestone}
+                onChange={(event) => setMilestone(event.target.value)}
+              />
+            </label>
+            {organizationError && (
+              <p role="alert" className="text-red-700">
+                {organizationError}
+              </p>
+            )}
           </div>
-          {normalizeTaskTags(tags).includes("opportunity") && <section aria-label="Application progress" className="space-y-3 rounded-xl border border-line bg-[#fbfcf8] p-3">
-            <h3 className="text-xs font-semibold">Application progress</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-[11px]">Application stage<select aria-label="Application stage" value={applicationStage} onChange={e=>setApplicationStage(e.target.value as OpportunityProgress["stage"])} className="mt-1 w-full rounded-lg border border-line bg-white p-2 text-xs">{opportunityStages.map(stage=><option key={stage}>{stage}</option>)}</select></label>
-              <label className="block text-[11px]">Follow-up date (optional)<input type="date" aria-label="Follow-up date (optional)" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} className="mt-1 w-full min-w-0 rounded-lg border border-line bg-white p-2 text-xs"/></label>
-            </div>
-            <p className="text-[10px] text-muted">Planning only. This does not apply for a role, send messages, change the application deadline or mark the task complete. Follow-up dates do not send notifications.</p>
-          </section>}
+          {normalizeTaskTags(tags).includes("opportunity") && (
+            <section
+              aria-label="Application progress"
+              className="space-y-3 rounded-xl border border-line bg-[#fbfcf8] p-3"
+            >
+              <h3 className="text-xs font-semibold">Application progress</h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-[11px]">
+                  Application stage
+                  <select
+                    aria-label="Application stage"
+                    value={applicationStage}
+                    onChange={(e) =>
+                      setApplicationStage(e.target.value as OpportunityProgress["stage"])
+                    }
+                    className="mt-1 w-full rounded-lg border border-line bg-white p-2 text-xs"
+                  >
+                    {opportunityStages.map((stage) => (
+                      <option key={stage}>{stage}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-[11px]">
+                  Follow-up date (optional)
+                  <input
+                    type="date"
+                    aria-label="Follow-up date (optional)"
+                    value={followUpDate}
+                    onChange={(e) => setFollowUpDate(e.target.value)}
+                    className="mt-1 w-full min-w-0 rounded-lg border border-line bg-white p-2 text-xs"
+                  />
+                </label>
+              </div>
+              <p className="text-[10px] text-muted">
+                Planning only. This does not apply for a role, send messages, change the application
+                deadline or mark the task complete. Follow-up dates do not send notifications.
+              </p>
+            </section>
+          )}
           <div>
             <label className="block text-[11px] font-semibold text-ink">Context / Timing</label>
             <input
@@ -252,7 +533,10 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
               <select
                 value={category}
                 onChange={(e) => {
-                  setCategory(e.target.value as "work" | "personal" | "meeting" | "urgent" | "project" | "travel");
+                  setCategory(
+                    e.target.value as
+                      "work" | "personal" | "meeting" | "urgent" | "project" | "travel",
+                  );
                   setHasUserPickedCategory(true);
                 }}
                 className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-[12px] text-ink outline-none focus:border-forest"
@@ -284,18 +568,58 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
           </div>
 
           {relatedTaskId && <RelatedNotes kind="task" id={relatedTaskId} />}
-          {editing && (initialTask?.recurrence || initialTask?.recurrenceTemplate) && <label className="block text-xs font-semibold">Apply changes to<select className="mt-1 w-full rounded-lg border border-line px-3 py-2" value={editScope} onChange={event => setEditScope(event.target.value as typeof editScope)}><option value="future">This and future occurrences</option><option value="occurrence">Only this occurrence</option></select><span className="mt-1 block font-normal text-muted">Completed history is preserved. Existing future dates and checklist progress stay intact.</span></label>}
-          {availableTasks.filter(task => !task.checked).length > 0 && <label className="block text-xs font-semibold">Blocked until these tasks are complete<select multiple className="mt-1 h-20 w-full rounded-lg border border-line px-3 py-2" value={dependsOn} onChange={event => setDependsOn(Array.from(event.target.selectedOptions, option => option.value))}>{availableTasks.filter(task => !task.checked).map(task => <option key={task.id} value={task.id}>{task.title}</option>)}</select><span className="mt-1 block font-normal text-muted">Dependencies stay attached to the task and are preserved across devices.</span></label>}
+          {editing && (initialTask?.recurrence || initialTask?.recurrenceTemplate) && (
+            <label className="block text-xs font-semibold">
+              Apply changes to
+              <select
+                className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+                value={editScope}
+                onChange={(event) => setEditScope(event.target.value as typeof editScope)}
+              >
+                <option value="future">This and future occurrences</option>
+                <option value="occurrence">Only this occurrence</option>
+              </select>
+              <span className="mt-1 block font-normal text-muted">
+                Completed history is preserved. Existing future dates and checklist progress stay
+                intact.
+              </span>
+            </label>
+          )}
+          {availableTasks.filter((task) => !task.checked).length > 0 && (
+            <label className="block text-xs font-semibold">
+              Blocked until these tasks are complete
+              <select
+                multiple
+                className="mt-1 h-20 w-full rounded-lg border border-line px-3 py-2"
+                value={dependsOn}
+                onChange={(event) =>
+                  setDependsOn(Array.from(event.target.selectedOptions, (option) => option.value))
+                }
+              >
+                {availableTasks
+                  .filter((task) => !task.checked)
+                  .map((task) => (
+                    <option key={task.id} value={task.id}>
+                      {task.title}
+                    </option>
+                  ))}
+              </select>
+              <span className="mt-1 block font-normal text-muted">
+                Dependencies stay attached to the task and are preserved across devices.
+              </span>
+            </label>
+          )}
           <div className="rounded-xl border border-line bg-white p-3 space-y-3">
             <label className="block text-xs font-semibold">
               Repeat
               <select
                 className="mt-1.5 w-full rounded-lg border border-line px-3 py-2 text-sm"
                 value={repeat}
-                onChange={event => {
+                onChange={(event) => {
                   setRepeat(event.target.value as typeof repeat);
                   if (event.target.value !== "none") setInbox(false);
-                  if (!dueDate && event.target.value !== "none") setDueDate(new Intl.DateTimeFormat("en-CA").format(new Date()));
+                  if (!dueDate && event.target.value !== "none")
+                    setDueDate(new Intl.DateTimeFormat("en-CA").format(new Date()));
                 }}
               >
                 <option value="none">Never</option>
@@ -306,27 +630,74 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                 <option value="yearly">Yearly</option>
               </select>
             </label>
-            {repeat !== "none" && <>
-              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-                {repeat !== "weekdays" && <label className="text-xs">
-                  Repeat every ({repeat === "daily" ? "days" : repeat === "weekly" ? "weeks" : repeat === "monthly" ? "months" : "years"})
-                  <input
-                    required min="1" max="365" step="1" type="number"
-                    className="mt-1 w-full rounded-lg border border-line px-3 py-2"
-                    value={repeatInterval}
-                    onChange={event => setRepeatInterval(event.target.value)}
+            {repeat !== "none" && (
+              <>
+                <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                  {repeat !== "weekdays" && (
+                    <label className="text-xs">
+                      Repeat every (
+                      {repeat === "daily"
+                        ? "days"
+                        : repeat === "weekly"
+                          ? "weeks"
+                          : repeat === "monthly"
+                            ? "months"
+                            : "years"}
+                      )
+                      <input
+                        required
+                        min="1"
+                        max="365"
+                        step="1"
+                        type="number"
+                        className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+                        value={repeatInterval}
+                        onChange={(event) => setRepeatInterval(event.target.value)}
+                      />
+                    </label>
+                  )}
+                  <label className="text-xs">
+                    End repeat (optional)
+                    <input
+                      type="date"
+                      min={dueDate || undefined}
+                      className="mt-1 w-full rounded-lg border border-line px-3 py-2"
+                      value={repeatUntil}
+                      onChange={(event) => setRepeatUntil(event.target.value)}
+                    />
+                  </label>
+                </div>
+                {draftRecurrence && (
+                  <TaskRecurrencePreview
+                    dueDate={draftDueDate}
+                    rule={draftRecurrence}
+                    occurrenceOnly={
+                      editing &&
+                      editScope === "occurrence" &&
+                      !!(initialTask?.recurrence || initialTask?.recurrenceTemplate)
+                    }
                   />
-                </label>}
-                <label className="text-xs">
-                  End repeat (optional)
-                  <input type="date" min={dueDate || undefined} className="mt-1 w-full rounded-lg border border-line px-3 py-2" value={repeatUntil} onChange={event => setRepeatUntil(event.target.value)} />
-                </label>
-              </div>
-              {draftRecurrence && <TaskRecurrencePreview dueDate={draftDueDate} rule={draftRecurrence} occurrenceOnly={editing && editScope === "occurrence" && !!(initialTask?.recurrence || initialTask?.recurrenceTemplate)} />}
-            </>}
+                )}
+              </>
+            )}
           </div>
 
-          <label className="block text-xs font-semibold">Estimated effort (minutes, optional)<input aria-label="Estimated effort (minutes, optional)" type="number" min="1" max="360" step="1" value={estimatedMinutes} onChange={e=>setEstimatedMinutes(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2 text-base sm:text-xs"/><span className="mt-1 block text-[10px] font-normal text-muted">An estimate only. Deadlines and recorded sessions stay unchanged.</span></label>
+          <label className="block text-xs font-semibold">
+            Estimated effort (minutes, optional)
+            <input
+              aria-label="Estimated effort (minutes, optional)"
+              type="number"
+              min="1"
+              max="360"
+              step="1"
+              value={estimatedMinutes}
+              onChange={(e) => setEstimatedMinutes(e.target.value)}
+              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2 text-base sm:text-xs"
+            />
+            <span className="mt-1 block text-[10px] font-normal text-muted">
+              An estimate only. Deadlines and recorded sessions stay unchanged.
+            </span>
+          </label>
           {/* Due Date & Presets */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -337,7 +708,10 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
               {dueDate && (
                 <button
                   type="button"
-                  onClick={() => { setInbox(false); setDueDate(""); }}
+                  onClick={() => {
+                    setInbox(false);
+                    setDueDate("");
+                  }}
                   className="btn-theme-quiet text-[10px] text-muted hover:text-[#b91c1c] transition cursor-pointer"
                 >
                   Clear date
@@ -350,8 +724,14 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                 aria-label="Due date"
                 required={repeat !== "none"}
                 value={dueDate}
-                onInput={event=>{setDueDate(event.currentTarget.value);if(event.currentTarget.value)setInbox(false);}}
-                onChange={(e) => { setDueDate(e.target.value); if(e.target.value) setInbox(false); }}
+                onInput={(event) => {
+                  setDueDate(event.currentTarget.value);
+                  if (event.currentTarget.value) setInbox(false);
+                }}
+                onChange={(e) => {
+                  setDueDate(e.target.value);
+                  if (e.target.value) setInbox(false);
+                }}
                 className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 text-[12px] text-ink outline-none focus:border-forest"
               />
               <div className="flex items-center gap-1">
@@ -359,7 +739,8 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                   type="button"
                   onClick={() => {
                     const today = new Intl.DateTimeFormat("en-CA").format(new Date());
-                    setDueDate(today); setInbox(false);
+                    setDueDate(today);
+                    setInbox(false);
                   }}
                   className={`rounded-lg px-2 py-1.5 text-[10.5px] font-semibold transition cursor-pointer ${
                     dueDate === new Intl.DateTimeFormat("en-CA").format(new Date())
@@ -372,11 +753,15 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
                 <button
                   type="button"
                   onClick={() => {
-                    const tomorrow = new Intl.DateTimeFormat("en-CA").format(new Date(Date.now() + 86400000));
-                    setDueDate(tomorrow); setInbox(false);
+                    const tomorrow = new Intl.DateTimeFormat("en-CA").format(
+                      new Date(Date.now() + 86400000),
+                    );
+                    setDueDate(tomorrow);
+                    setInbox(false);
                   }}
                   className={`rounded-lg px-2 py-1.5 text-[10.5px] font-semibold transition cursor-pointer ${
-                    dueDate === new Intl.DateTimeFormat("en-CA").format(new Date(Date.now() + 86400000))
+                    dueDate ===
+                    new Intl.DateTimeFormat("en-CA").format(new Date(Date.now() + 86400000))
                       ? "bg-forest text-white"
                       : "border border-line bg-white text-muted hover:bg-[#f1f3ed]"
                   }`}
@@ -441,27 +826,35 @@ export function TaskModal({ isOpen, onClose, onAddTask, initialTask, relatedTask
               </button>
             </div>
           </div>
-
         </form>
-        <RecordDocuments key={documentSession} recordName={title || "Task"} label="Attachments & reference links" uploadLabel="Upload attachment" saveHint="References save with this occurrence when you save the task. Later repeating occurrences start without attachments. Canceling leaves the saved task unchanged." documents={documents} onChange={setDocuments} onBusyChange={setUploading} disabled={false} />
-          <div className="flex items-center justify-end gap-2 border-t border-line pt-4 mt-6">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl px-4 py-2.5 text-[12px] font-medium text-muted hover:bg-[#f1f3ed] transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="task-editor-form"
-              disabled={uploading}
-              className="rounded-xl bg-forest px-5 py-2.5 text-[12px] font-semibold text-white shadow transition hover:bg-[#8b1116] disabled:opacity-40"
-            >
-              {editing ? "Save changes" : "Add Priority"}
-            </button>
-          </div>
-
+        <RecordDocuments
+          key={documentSession}
+          recordName={title || "Task"}
+          label="Attachments & reference links"
+          uploadLabel="Upload attachment"
+          saveHint="References save with this occurrence when you save the task. Later repeating occurrences start without attachments. Canceling leaves the saved task unchanged."
+          documents={documents}
+          onChange={setDocuments}
+          onBusyChange={setUploading}
+          disabled={false}
+        />
+        <div className="flex items-center justify-end gap-2 border-t border-line pt-4 mt-6">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl px-4 py-2.5 text-[12px] font-medium text-muted hover:bg-[#f1f3ed] transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="task-editor-form"
+            disabled={uploading}
+            className="rounded-xl bg-forest px-5 py-2.5 text-[12px] font-semibold text-white shadow transition hover:bg-[#8b1116] disabled:opacity-40"
+          >
+            {editing ? "Save changes" : "Add Priority"}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -19,8 +19,7 @@ function loader(mocks = {}) {
       }).outputText,
     )(
       (name) =>
-        mocks[name] ||
-        (name.startsWith("@/") ? load(name.slice(2) + ".ts") : require(name)),
+        mocks[name] || (name.startsWith("@/") ? load(name.slice(2) + ".ts") : require(name)),
       m,
       m.exports,
     );
@@ -50,9 +49,7 @@ function loader(mocks = {}) {
             .map((pathname) => ({
               pathname,
               uploadedAt: new Date(
-                pathname.includes("2000-01-01")
-                  ? "2000-01-01T00:00:00Z"
-                  : Date.now(),
+                pathname.includes("2000-01-01") ? "2000-01-01T00:00:00Z" : Date.now(),
               ),
               size: paths.get(pathname).length,
             })),
@@ -94,10 +91,7 @@ function loader(mocks = {}) {
     const external = load("lib/externalBackups.ts"),
       data = { tasks: [{ id: "keep", title: "Example" }] };
     const before = JSON.stringify(data);
-    const result = await external.createExternalBackup(
-      "owner@example.test",
-      data,
-    );
+    const result = await external.createExternalBackup("owner@example.test", data);
     assert.equal(result.verified, true);
     assert(operations.indexOf("snapshot") < operations.indexOf("attachments"));
     assert(operations.indexOf("verify") < operations.indexOf("attachments"));
@@ -106,10 +100,7 @@ function loader(mocks = {}) {
     paths.set(path.replace(today, "2000-01-01"), "expired");
     attachmentFails = true;
     operations.length = 0;
-    const again = await external.createExternalBackup(
-      "owner@example.test",
-      data,
-    );
+    const again = await external.createExternalBackup("owner@example.test", data);
     assert.equal(again.created, false);
     assert.equal(again.attachments.complete, false);
     assert(operations.includes("cleanup"));
@@ -149,9 +140,8 @@ function loader(mocks = {}) {
       const order = [];
       const sql = async (parts) => {
         const query = parts.join(" ");
-        if (query.includes("SELECT email FROM")) return [
-          { email: "a@example.test" }, { email: "b@example.test" },
-        ];
+        if (query.includes("SELECT email FROM"))
+          return [{ email: "a@example.test" }, { email: "b@example.test" }];
         if (query.includes("SELECT data,")) return [{ data: {}, fingerprint: "a".repeat(64) }];
         if (query.includes("AS fingerprint")) return [{ fingerprint: "a".repeat(64) }];
         throw Error("Unexpected backup query");
@@ -186,30 +176,37 @@ function loader(mocks = {}) {
       await assert.rejects(scheduled.backupExternalWorkspaces(500), /budget/);
       time = 1000;
       const limited = loader({
-        "@neondatabase/serverless": {neon: () => sql},
-        "@/lib/externalBackups": {externalBackupConfigured: () => true, listExternalBackups: async () => [], readExternalBackup: async () => null, createExternalBackup: async () => {time = 2000;}},
-        "@/lib/attachmentBackups": {backupAttachments: async () => {throw Error("must be deferred");}},
+        "@neondatabase/serverless": { neon: () => sql },
+        "@/lib/externalBackups": {
+          externalBackupConfigured: () => true,
+          listExternalBackups: async () => [],
+          readExternalBackup: async () => null,
+          createExternalBackup: async () => {
+            time = 2000;
+          },
+        },
+        "@/lib/attachmentBackups": {
+          backupAttachments: async () => {
+            throw Error("must be deferred");
+          },
+        },
       })("lib/scheduledExternalBackups.ts");
       const partial = await limited.backupExternalWorkspaces(1500);
       assert.equal(partial.verified, 1);
       assert.equal(partial.deferred, 1);
       assert.equal(partial.attachmentFailures, 1);
-
     } finally {
       Date.now = oldNow;
     }
     // Verify actual Next.js header precedence: a preconfigured DENY suppresses route SAMEORIGIN.
     const { sendResponse } = require("next/dist/server/send-response");
     const config = (await import("../next.config.mjs")).default;
-    const {
-      getPathMatch,
-    } = require("next/dist/shared/lib/router/utils/path-match");
+    const { getPathMatch } = require("next/dist/shared/lib/router/utils/path-match");
     const apply = async (path, routeHeader) => {
       const headers = new Map();
       for (const rule of await config.headers())
         if (getPathMatch(rule.source)(path))
-          for (const h of rule.headers)
-            headers.set(h.key.toLowerCase(), h.value);
+          for (const h of rule.headers) headers.set(h.key.toLowerCase(), h.value);
       await sendResponse(
         { method: "HEAD" },
         {
@@ -222,10 +219,7 @@ function loader(mocks = {}) {
       return headers.get("x-frame-options");
     };
     assert.equal(await apply("/dashboard", "SAMEORIGIN"), "DENY");
-    assert.equal(
-      await apply("/api/subscription-documents", "SAMEORIGIN"),
-      "SAMEORIGIN",
-    );
+    assert.equal(await apply("/api/subscription-documents", "SAMEORIGIN"), "SAMEORIGIN");
     assert.equal(await apply("/api/subscription-documents", "DENY"), "DENY");
     console.log(
       "Passed: snapshot-before-attachments, immutable daily copies, existing-slot cleanup, deadline cancellation, deferred reporting, multi-account ordering and actual Next response/header precedence. All storage mocked.",

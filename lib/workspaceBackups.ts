@@ -5,7 +5,12 @@ import { randomUUID } from "node:crypto";
 
 function database(deadline?: number) {
   if (!process.env.DATABASE_URL) throw new Error("Automatic backups require Neon Postgres.");
-  return neon(process.env.DATABASE_URL, deadline === undefined ? undefined : { fetchOptions: { signal: backupSignal(deadline, 50_000) } });
+  return neon(
+    process.env.DATABASE_URL,
+    deadline === undefined
+      ? undefined
+      : { fetchOptions: { signal: backupSignal(deadline, 50_000) } },
+  );
 }
 async function prepare(deadline?: number) {
   const sql = database(deadline);
@@ -18,11 +23,17 @@ async function prepare(deadline?: number) {
 }
 
 /** Capture the first state of each UTC day before any supported application write. */
-export async function backupWorkspace(email: string, reason: "daily" | "manual" | "before-restore" = "daily") {
+export async function backupWorkspace(
+  email: string,
+  reason: "daily" | "manual" | "before-restore" = "daily",
+) {
   const sql = await prepare();
   const normalized = email.trim().toLowerCase();
   const id = randomUUID();
-  const bucket = reason === "daily" ? `${normalized}:daily:${new Date().toISOString().slice(0, 10)}` : `${normalized}:${id}`;
+  const bucket =
+    reason === "daily"
+      ? `${normalized}:daily:${new Date().toISOString().slice(0, 10)}`
+      : `${normalized}:${id}`;
   const rows = await sql`INSERT INTO routino_workspace_backups (id, email, bucket, data, reason)
     SELECT ${id}, email, ${bucket}, data, ${reason} FROM routino_workspaces WHERE email = ${normalized}
     ON CONFLICT (bucket) DO NOTHING RETURNING id`;
@@ -47,7 +58,8 @@ export async function listWorkspaceBackups(email: string) {
 
 export async function readWorkspaceBackup(email: string, id: string) {
   const sql = await prepare();
-  const rows = await sql`SELECT id, data, reason, created_at AS "createdAt" FROM routino_workspace_backups
+  const rows =
+    await sql`SELECT id, data, reason, created_at AS "createdAt" FROM routino_workspace_backups
     WHERE email = ${email.trim().toLowerCase()} AND id = ${id}`;
   return rows[0] || null;
 }
@@ -57,9 +69,13 @@ export async function restoreWorkspaceBackup(email: string, id: string, expected
   const normalized = email.trim().toLowerCase();
   const source = await readWorkspaceBackup(normalized, id);
   if (!source) return { success: false, missing: true };
-  const [current] = await sql`SELECT data FROM routino_workspaces WHERE email = ${normalized} AND data->>'updatedAt' = ${expectedUpdatedAt}`;
+  const [current] =
+    await sql`SELECT data FROM routino_workspaces WHERE email = ${normalized} AND data->>'updatedAt' = ${expectedUpdatedAt}`;
   if (!current) return { success: false, conflict: true };
-  const restoredData = { ...source.data, recycleBin: retainRestoreRecycleBin(current.data?.recycleBin, source.data?.recycleBin) };
+  const restoredData = {
+    ...source.data,
+    recycleBin: retainRestoreRecycleBin(current.data?.recycleBin, source.data?.recycleBin),
+  };
   // Preserve the current version in the same transaction as replacement, even on concurrent restores.
   const beforeId = randomUUID();
   const updatedAt = new Date().toISOString();
@@ -78,5 +94,7 @@ export async function restoreWorkspaceBackup(email: string, id: string, expected
           COALESCE((${JSON.stringify(restoredData)}::jsonb->'calendarColorState'->>'revision')::integer, 0)
         ) + 1)) ELSE '{}'::jsonb END,
     updated_at = NOW() WHERE email IN (SELECT email FROM target) AND EXISTS (SELECT 1 FROM saved) RETURNING data`;
-  return result.length ? { success: true, data: result[0].data } : { success: false, conflict: true };
+  return result.length
+    ? { success: true, data: result[0].data }
+    : { success: false, conflict: true };
 }

@@ -20,12 +20,10 @@ const json = (body: unknown, status = 200) =>
 export async function GET(request: Request) {
   const session = await auth(),
     email = session?.user?.email?.toLowerCase().trim();
-  if (!email)
-    return json({ error: "Sign in to read your calendar history." }, 401);
+  if (!email) return json({ error: "Sign in to read your calendar history." }, 401);
   const params = new URL(request.url).searchParams;
   const cursor = params.get("cursor");
-  if (cursor && cursor.length > 8192)
-    return json({ error: "Invalid cursor." }, 400);
+  if (cursor && cursor.length > 8192) return json({ error: "Invalid cursor." }, 400);
   try {
     if (cursor) return json(await calendarHistoryPage(email, cursor));
     if (params.get("incremental") === "1") {
@@ -34,8 +32,11 @@ export async function GET(request: Request) {
       // If tracking cannot be installed, retain the existing full-snapshot
       // protocol until the schema is available.
       let initialCheckpoint: string | null = null;
-      try { initialCheckpoint = await calendarCheckpoint(email); } catch {}
-      if (initialCheckpoint) return json({ ...(await calendarHistoryPage(email)), checkpoint: initialCheckpoint });
+      try {
+        initialCheckpoint = await calendarCheckpoint(email);
+      } catch {}
+      if (initialCheckpoint)
+        return json({ ...(await calendarHistoryPage(email)), checkpoint: initialCheckpoint });
     }
     const version = await calendarHistoryVersion(email);
     if (new URL(request.url).searchParams.get("knownVersion") === version)
@@ -44,8 +45,7 @@ export async function GET(request: Request) {
   } catch {
     return json(
       {
-        error:
-          "Could not load the calendar archive. Previously loaded events are preserved.",
+        error: "Could not load the calendar archive. Previously loaded events are preserved.",
       },
       503,
     );
@@ -57,8 +57,7 @@ export async function POST(request: Request) {
     return json({ error: "Invalid origin." }, 403);
   const session = await auth(),
     email = session?.user?.email?.toLowerCase().trim();
-  if (!email)
-    return json({ error: "Sign in to sync your calendar history." }, 401);
+  if (!email) return json({ error: "Sign in to sync your calendar history." }, 401);
   let body;
   try {
     body = await request.json();
@@ -71,10 +70,7 @@ export async function POST(request: Request) {
     if (body.action === "start") {
       const refreshToken = await googleHistoryRefreshToken(email);
       await setupCalendarHistory();
-      await enrollCalendarHistory(
-        email,
-        sealHistoryCredential(email, refreshToken),
-      );
+      await enrollCalendarHistory(email, sealHistoryCredential(email, refreshToken));
     } else if (!(await historyCredential(email)))
       return json({ error: "Start calendar history before resuming." }, 409);
     const store = calendarHistoryStore(email),

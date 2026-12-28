@@ -4,7 +4,8 @@ export function retainRestoreRecycleBin(current: unknown, backup: unknown): Recy
   const entries = new Map<string, RecycleEntry>();
   for (const value of [backup, current]) {
     if (!Array.isArray(value)) continue;
-    for (const entry of value) if (entry && typeof entry.id === "string") entries.set(entry.id, entry);
+    for (const entry of value)
+      if (entry && typeof entry.id === "string") entries.set(entry.id, entry);
   }
   return Array.from(entries.values());
 }

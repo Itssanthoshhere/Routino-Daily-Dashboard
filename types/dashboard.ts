@@ -29,7 +29,10 @@ export type Task = {
   dueDate?: string;
   recurrence?: TaskRecurrence;
   recurrenceSeriesId?: string;
-  recurrenceTemplate?: Omit<Task, "id" | "checked" | "createdAt" | "recurrenceTemplate" | "activity">;
+  recurrenceTemplate?: Omit<
+    Task,
+    "id" | "checked" | "createdAt" | "recurrenceTemplate" | "activity"
+  >;
   createdAt: number;
   subtasks?: SubTask[];
   link?: string;
@@ -40,11 +43,11 @@ export type Habit = {
   typingSourceSummaries?: import("@/lib/typingStats").TypingSourceSummary[];
   typingSessions?: import("@/lib/typingPractice").TypingSession[];
   occurrenceDates?: string[];
-  scheduleHistory?:import("@/lib/habitScheduleHistory").HabitScheduleVersion[];
+  scheduleHistory?: import("@/lib/habitScheduleHistory").HabitScheduleVersion[];
   archived?: boolean;
   target?: import("@/lib/habitTargets").HabitTarget;
   pauses?: import("@/lib/habitTargets").HabitPause[];
-  completionNotes?: Record<string,string>;
+  completionNotes?: Record<string, string>;
   counterStartDate?: string;
   trackingMode?: "daily" | "days-since";
   id: string;
@@ -108,7 +111,7 @@ export type DashboardMail = {
 
 export type QuickLink = {
   readingReviewNote?: string;
-  shortcutGroup?:string;
+  shortcutGroup?: string;
   readingCollection?: string;
   readingHistory?: import("@/lib/savedLinkHistory").SavedLinkReviewEvent[];
   savedAt?: number;
@@ -124,7 +127,19 @@ export type QuickLink = {
   title: string;
   subtitle: string;
   url: string;
-  iconName: "calendar" | "mail" | "drive" | "keep" | "sites" | "link" | "file" | "github" | "linkedin" | "portfolio" | "globe" | "outlook";
+  iconName:
+    | "calendar"
+    | "mail"
+    | "drive"
+    | "keep"
+    | "sites"
+    | "link"
+    | "file"
+    | "github"
+    | "linkedin"
+    | "portfolio"
+    | "globe"
+    | "outlook";
   available: boolean;
 };
 
@@ -137,7 +152,7 @@ export type KeepNoteChecklistItem = {
 export type KeepNotePriority = "high" | "medium" | "low" | "none";
 
 export type KeepNote = {
-  archived?:boolean;
+  archived?: boolean;
   versions?: import("@/lib/noteVersions").NoteVersion[];
   references?: import("@/lib/noteOrganization").NoteReference[];
   meetingEventId?: string;
@@ -181,7 +196,15 @@ export type NotificationItem = {
   trackerTab?: "airtel" | "subscriptions" | "purchases";
   taskId?: string;
   savedLinkId?: string;
-  navTarget?: "Overview" | "Calendar" | "Inbox" | "Tasks" | "Notes" | "Time Audit" | "Trackers" | "Saved for Later";
+  navTarget?:
+    | "Overview"
+    | "Calendar"
+    | "Inbox"
+    | "Tasks"
+    | "Notes"
+    | "Time Audit"
+    | "Trackers"
+    | "Saved for Later";
 };
 
 export type TimeAuditCategory = {

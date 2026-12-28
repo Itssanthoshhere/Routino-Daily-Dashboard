@@ -22,7 +22,13 @@ import {
   ListTodo,
   HardDrive,
 } from "lucide-react";
-import type { Task, DashboardEvent, DashboardMail, CalendarCheckInfo, SourcesStatus } from "@/types/dashboard";
+import type {
+  Task,
+  DashboardEvent,
+  DashboardMail,
+  CalendarCheckInfo,
+  SourcesStatus,
+} from "@/types/dashboard";
 import { classifyEmail } from "@/lib/email-classifier";
 import { appConfig } from "@/lib/config";
 import { findTaskForEmail } from "@/lib/email-task";
@@ -84,14 +90,16 @@ export function MorningDigestModal({
 
   // Today's calendar events
   const todayEvents = useMemo(() => {
-    return events.filter((e) => {
-      const dt = e.start?.dateTime || e.start?.date;
-      return dt && dt.startsWith(todayStr);
-    }).sort((a, b) => {
-      const aT = new Date(a.start?.dateTime || a.start?.date || 0).getTime();
-      const bT = new Date(b.start?.dateTime || b.start?.date || 0).getTime();
-      return aT - bT;
-    });
+    return events
+      .filter((e) => {
+        const dt = e.start?.dateTime || e.start?.date;
+        return dt && dt.startsWith(todayStr);
+      })
+      .sort((a, b) => {
+        const aT = new Date(a.start?.dateTime || a.start?.date || 0).getTime();
+        const bT = new Date(b.start?.dateTime || b.start?.date || 0).getTime();
+        return aT - bT;
+      });
   }, [events, todayStr]);
 
   // Calendar conflicts check for today
@@ -125,19 +133,19 @@ export function MorningDigestModal({
 
   const securityEmails = useMemo(
     () => classifiedEmails.filter((m) => m.classification?.variant === "security"),
-    [classifiedEmails]
+    [classifiedEmails],
   );
   const financeEmails = useMemo(
     () => classifiedEmails.filter((m) => m.classification?.variant === "finance"),
-    [classifiedEmails]
+    [classifiedEmails],
   );
   const infraEmails = useMemo(
     () => classifiedEmails.filter((m) => m.classification?.variant === "infra"),
-    [classifiedEmails]
+    [classifiedEmails],
   );
   const careerEmails = useMemo(
     () => classifiedEmails.filter((m) => m.classification?.variant === "career"),
-    [classifiedEmails]
+    [classifiedEmails],
   );
 
   const isOutlookHealthy = !isOutlookConnected || outlookSyncStatus === "checked";
@@ -173,7 +181,11 @@ export function MorningDigestModal({
     nextWeek.setDate(nextWeek.getDate() + 7);
     const nextWeekStr = new Intl.DateTimeFormat("en-CA").format(nextWeek);
     return tasks.filter(
-      (t) => !t.checked && t.dueDate && taskDueDay(t.dueDate)! >= todayStr && taskDueDay(t.dueDate)! <= nextWeekStr
+      (t) =>
+        !t.checked &&
+        t.dueDate &&
+        taskDueDay(t.dueDate)! >= todayStr &&
+        taskDueDay(t.dueDate)! <= nextWeekStr,
     );
   }, [tasks, todayStr]);
 
@@ -193,7 +205,9 @@ export function MorningDigestModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[14px] font-bold text-ink sm:text-[15px]">Executive Daily Briefing</h2>
+                <h2 className="text-[14px] font-bold text-ink sm:text-[15px]">
+                  Executive Daily Briefing
+                </h2>
                 <span className="rounded-md bg-[#eaf3e9] px-2 py-0.5 text-[9.5px] font-bold text-forest tracking-wide">
                   REVIEW COMPLETED
                 </span>
@@ -228,18 +242,28 @@ export function MorningDigestModal({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 sidebar-scroll">
-          <MorningCheckIn key={opportunityAccount || "guest"} mail={mail} tasks={tasks} onSave={onSaveOpportunity} />
+          <MorningCheckIn
+            key={opportunityAccount || "guest"}
+            mail={mail}
+            tasks={tasks}
+            onSave={onSaveOpportunity}
+          />
           {/* Greeting banner */}
           <div className="rounded-xl border border-line bg-gradient-to-r from-[#faf6ed] via-[#f7f9f3] to-white p-4">
             <h3 className="text-[13px] font-bold text-ink">
               Good day, {userName?.split(" ")[0] || "there"}!
             </h3>
             <p className="mt-1 text-[11.5px] text-[#556358] leading-relaxed">
-              Your connected Gmail, Google Calendar profiles, and active priorities have been consolidated.
-              {securityEmails.length > 0 && " There are security & authentication notices requiring verification."}
-              {infraEmails.length > 0 && " Developer infrastructure alerts detected in recent preview."}
-              {urgentDeadlines.length > 0 && ` You have ${urgentDeadlines.length} tracked task deadline(s) coming up.`}
-              {overdueTasks.length > 0 && ` You have ${overdueTasks.length} overdue task commitment(s).`}
+              Your connected Gmail, Google Calendar profiles, and active priorities have been
+              consolidated.
+              {securityEmails.length > 0 &&
+                " There are security & authentication notices requiring verification."}
+              {infraEmails.length > 0 &&
+                " Developer infrastructure alerts detected in recent preview."}
+              {urgentDeadlines.length > 0 &&
+                ` You have ${urgentDeadlines.length} tracked task deadline(s) coming up.`}
+              {overdueTasks.length > 0 &&
+                ` You have ${overdueTasks.length} overdue task commitment(s).`}
             </p>
           </div>
 
@@ -251,7 +275,11 @@ export function MorningDigestModal({
               </span>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-[20px] font-black text-ink">
-                  {unread48hEstimate !== null ? `~${unread48hEstimate}` : (unreadTotalEstimate ? `~${unreadTotalEstimate}` : mail.length)}
+                  {unread48hEstimate !== null
+                    ? `~${unread48hEstimate}`
+                    : unreadTotalEstimate
+                      ? `~${unreadTotalEstimate}`
+                      : mail.length}
                 </span>
                 <span className="text-[10px] text-muted">messages</span>
               </div>
@@ -263,16 +291,22 @@ export function MorningDigestModal({
             </div>
 
             <div className="rounded-xl border border-line bg-[#fafbf8] p-3.5">
-              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">Active Priorities</span>
+              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">
+                Active Priorities
+              </span>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-[20px] font-black text-forest">{activeTasks.length}</span>
                 <span className="text-[10px] text-muted">pending</span>
               </div>
-              <span className="mt-1 block text-[9.5px] text-[#6d7970]">{tasks.filter(t => t.checked).length} completed</span>
+              <span className="mt-1 block text-[9.5px] text-[#6d7970]">
+                {tasks.filter((t) => t.checked).length} completed
+              </span>
             </div>
 
             <div className="rounded-xl border border-line bg-[#fafbf8] p-3.5">
-              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">Today&apos;s Calendar</span>
+              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">
+                Today&apos;s Calendar
+              </span>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-[20px] font-black text-ink">{todayEvents.length}</span>
                 <span className="text-[10px] text-muted">events</span>
@@ -283,9 +317,13 @@ export function MorningDigestModal({
             </div>
 
             <div className="rounded-xl border border-line bg-[#fafbf8] p-3.5">
-              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">Critical Deadlines</span>
+              <span className="text-[10px] font-semibold text-muted uppercase tracking-wider block">
+                Critical Deadlines
+              </span>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className={`text-[20px] font-black ${overdueTasks.length > 0 ? "text-[#b91c1c]" : "text-ink"}`}>
+                <span
+                  className={`text-[20px] font-black ${overdueTasks.length > 0 ? "text-[#b91c1c]" : "text-ink"}`}
+                >
                   {overdueTasks.length + urgentDeadlines.length}
                 </span>
                 <span className="text-[10px] text-muted">items</span>
@@ -301,7 +339,9 @@ export function MorningDigestModal({
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2">
                 <Calendar size={14} className="text-forest" />
-                <h4 className="text-[12px] font-bold text-ink">Today&apos;s Schedule & Commitments</h4>
+                <h4 className="text-[12px] font-bold text-ink">
+                  Today&apos;s Schedule & Commitments
+                </h4>
               </div>
               <span className="text-[10px] font-medium text-muted">
                 {todayEvents.length} commitments today
@@ -312,41 +352,57 @@ export function MorningDigestModal({
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#fff1f1] px-3 py-2 text-[10.5px] text-[#b91c1c] border border-[#fecaca]">
                 <AlertTriangle size={13} className="shrink-0" />
                 <span>
-                  <strong>Schedule Overlap:</strong> &quot;{conflicts[0].a.summary}&quot; overlaps with &quot;{conflicts[0].b.summary}&quot;.
+                  <strong>Schedule Overlap:</strong> &quot;{conflicts[0].a.summary}&quot; overlaps
+                  with &quot;{conflicts[0].b.summary}&quot;.
                 </span>
               </div>
             )}
 
             <div className="mt-3 space-y-2">
               {todayEvents.length === 0 ? (
-                <p className="py-4 text-center text-[11px] text-muted">No scheduled calendar events for today. Open calendar for deep work!</p>
+                <p className="py-4 text-center text-[11px] text-muted">
+                  No scheduled calendar events for today. Open calendar for deep work!
+                </p>
               ) : (
                 todayEvents.map((evt, idx) => {
                   const startTime = evt.start?.dateTime
-                    ? new Date(evt.start.dateTime).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+                    ? new Date(evt.start.dateTime).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })
                     : "All day";
                   const endTime = evt.end?.dateTime
-                    ? new Date(evt.end.dateTime).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+                    ? new Date(evt.end.dateTime).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })
                     : "";
-                  const isPast = evt.end?.dateTime ? new Date(evt.end.dateTime).getTime() < Date.now() : false;
+                  const isPast = evt.end?.dateTime
+                    ? new Date(evt.end.dateTime).getTime() < Date.now()
+                    : false;
 
                   return (
                     <div
                       key={evt.id + idx}
                       className={`flex items-center justify-between p-2.5 rounded-lg border text-[11px] transition ${
-                        isPast ? "bg-[#fafbf8] border-[#edf0e9] opacity-70" : "bg-white border-[#e6ebe3]"
+                        isPast
+                          ? "bg-[#fafbf8] border-[#edf0e9] opacity-70"
+                          : "bg-white border-[#e6ebe3]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-20 shrink-0 font-medium tabular-nums text-muted text-[10px]">
-                          {startTime}{endTime ? `–${endTime}` : ""}
+                          {startTime}
+                          {endTime ? `–${endTime}` : ""}
                         </span>
                         <div className="flex items-center gap-2">
                           <span
                             className="h-2 w-2 rounded-full shrink-0"
                             style={{ backgroundColor: evt.color || evt.calendarColor || "#a82025" }}
                           />
-                          <span className={`font-semibold ${isPast ? "line-through text-muted" : "text-ink"}`}>
+                          <span
+                            className={`font-semibold ${isPast ? "line-through text-muted" : "text-ink"}`}
+                          >
                             {evt.summary || "Untitled Event"}
                           </span>
                         </div>
@@ -366,10 +422,13 @@ export function MorningDigestModal({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-line gap-1">
               <div className="flex items-center gap-2">
                 <Mail size={14} className="text-forest" />
-                <h4 className="text-[12px] font-bold text-ink">Actionable Communications ({mail.length} Loaded Preview Messages)</h4>
+                <h4 className="text-[12px] font-bold text-ink">
+                  Actionable Communications ({mail.length} Loaded Preview Messages)
+                </h4>
               </div>
               <span className="text-[10px] text-muted">
-                Classified from recent preview · Not a full scan of all {unread48hEstimate !== null ? `~${unread48hEstimate}` : "unread"} emails
+                Classified from recent preview · Not a full scan of all{" "}
+                {unread48hEstimate !== null ? `~${unread48hEstimate}` : "unread"} emails
               </span>
             </div>
 
@@ -382,9 +441,14 @@ export function MorningDigestModal({
                     Security & Authentication ({securityEmails.length})
                   </span>
                   {securityEmails.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-[#fecaca] bg-[#fff8f8] p-2.5">
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-[#fecaca] bg-[#fff8f8] p-2.5"
+                    >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[11.5px] font-semibold text-ink">{m.subject || "Security Notice"}</span>
+                        <span className="text-[11.5px] font-semibold text-ink">
+                          {m.subject || "Security Notice"}
+                        </span>
                         <span className="rounded px-1.5 py-0.5 text-[8px] font-bold uppercase bg-[#fce8e6] text-[#b91c1c]">
                           ACTION NEEDED
                         </span>
@@ -451,7 +515,10 @@ export function MorningDigestModal({
                     Cloud & Dev Infrastructure ({infraEmails.length})
                   </span>
                   {infraEmails.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-[#bae6fd] bg-[#f0f9ff] p-2.5">
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-[#bae6fd] bg-[#f0f9ff] p-2.5"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-[11.5px] font-semibold text-ink">{m.subject}</span>
                         <span className="rounded px-1.5 py-0.5 text-[8px] font-bold uppercase bg-[#e0f2fe] text-[#0369a1]">
@@ -520,7 +587,10 @@ export function MorningDigestModal({
                     Finance & Transaction Alerts ({financeEmails.length})
                   </span>
                   {financeEmails.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-[#fde68a] bg-[#fffdf5] p-2.5">
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-[#fde68a] bg-[#fffdf5] p-2.5"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-[11.5px] font-semibold text-ink">{m.subject}</span>
                         <span className="rounded px-1.5 py-0.5 text-[8px] font-bold uppercase bg-[#fef3c7] text-[#92400e]">
@@ -589,7 +659,10 @@ export function MorningDigestModal({
                     Career & Recruitment ({careerEmails.length})
                   </span>
                   {careerEmails.map((m) => (
-                    <div key={m.id} className="rounded-lg border border-[#e9d5ff] bg-[#faf5ff] p-2.5">
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-[#e9d5ff] bg-[#faf5ff] p-2.5"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-[11.5px] font-semibold text-ink">{m.subject}</span>
                         <span className="rounded px-1.5 py-0.5 text-[8px] font-bold uppercase bg-[#f3e8ff] text-[#7e22ce]">
@@ -650,11 +723,14 @@ export function MorningDigestModal({
                 </div>
               )}
 
-              {securityEmails.length === 0 && infraEmails.length === 0 && financeEmails.length === 0 && careerEmails.length === 0 && (
-                <p className="py-3 text-center text-[11px] text-muted">
-                  No urgent security or vendor warnings in recent unread items.
-                </p>
-              )}
+              {securityEmails.length === 0 &&
+                infraEmails.length === 0 &&
+                financeEmails.length === 0 &&
+                careerEmails.length === 0 && (
+                  <p className="py-3 text-center text-[11px] text-muted">
+                    No urgent security or vendor warnings in recent unread items.
+                  </p>
+                )}
             </div>
           </div>
 
@@ -663,19 +739,26 @@ export function MorningDigestModal({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-line gap-1">
               <div className="flex items-center gap-2">
                 <Clock3 size={14} className="text-forest" />
-                <h4 className="text-[12px] font-bold text-ink">Tracked Task Deadlines (Routino Board)</h4>
+                <h4 className="text-[12px] font-bold text-ink">
+                  Tracked Task Deadlines (Routino Board)
+                </h4>
               </div>
               <span className="text-[10px] text-muted">
-                From your tracked tasks & goals · {urgentDeadlines.length + overdueTasks.length} commitments
+                From your tracked tasks & goals · {urgentDeadlines.length + overdueTasks.length}{" "}
+                commitments
               </span>
             </div>
             <p className="mt-2 text-[10px] text-muted">
-              Note: Deadlines are sourced from your active tasks in Routino. (Auto-extracting deadlines from raw email bodies is not active; add detected dates as tasks).
+              Note: Deadlines are sourced from your active tasks in Routino. (Auto-extracting
+              deadlines from raw email bodies is not active; add detected dates as tasks).
             </p>
 
             <div className="mt-3 space-y-2">
               {overdueTasks.map((t) => (
-                <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg border border-[#fecaca] bg-[#fff5f5]">
+                <div
+                  key={t.id}
+                  className="flex items-center justify-between p-2.5 rounded-lg border border-[#fecaca] bg-[#fff5f5]"
+                >
                   <div className="flex items-center gap-2.5">
                     <span className="h-2 w-2 rounded-full bg-[#b91c1c] shrink-0" />
                     <div>
@@ -690,7 +773,10 @@ export function MorningDigestModal({
               ))}
 
               {urgentDeadlines.map((t) => (
-                <div key={t.id} className="flex items-center justify-between p-2.5 rounded-lg border border-[#edf0e9] bg-[#fafbf8]">
+                <div
+                  key={t.id}
+                  className="flex items-center justify-between p-2.5 rounded-lg border border-[#edf0e9] bg-[#fafbf8]"
+                >
                   <div className="flex items-center gap-2.5">
                     <span className="h-2 w-2 rounded-full bg-forest shrink-0" />
                     <div>
@@ -719,12 +805,16 @@ export function MorningDigestModal({
                 <CheckCircle2 size={13} className="text-forest" />
                 Data Sources Review Checklist
               </h4>
-              <span className={`text-[10px] font-semibold ${allSourcesChecked ? "text-forest" : "text-[#b45309]"}`}>
+              <span
+                className={`text-[10px] font-semibold ${allSourcesChecked ? "text-forest" : "text-[#b45309]"}`}
+              >
                 {allSourcesChecked
-                  ? (isOutlookConnected ? "All Connected Sources Checked" : "Google Sources Checked")
+                  ? isOutlookConnected
+                    ? "All Connected Sources Checked"
+                    : "Google Sources Checked"
                   : hasSourceFailure
-                  ? "Partial Sync Warning"
-                  : "Status Incomplete"}
+                    ? "Partial Sync Warning"
+                    : "Status Incomplete"}
               </span>
             </div>
 
@@ -743,14 +833,18 @@ export function MorningDigestModal({
                 <div className="flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      calendarsChecked.some((c) => c.status === "failed") ? "bg-[#d97706]" : "bg-forest"
+                      calendarsChecked.some((c) => c.status === "failed")
+                        ? "bg-[#d97706]"
+                        : "bg-forest"
                     }`}
                   />
                   <span className="text-[#455248]">Google Calendars</span>
                 </div>
                 <span
                   className={`font-semibold text-[10px] ${
-                    calendarsChecked.some((c) => c.status === "failed") ? "text-[#b45309]" : "text-forest"
+                    calendarsChecked.some((c) => c.status === "failed")
+                      ? "text-[#b45309]"
+                      : "text-forest"
                   }`}
                 >
                   {calendarsChecked.filter((c) => c.status === "checked").length} Checked
@@ -765,12 +859,16 @@ export function MorningDigestModal({
                 <div className="flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                    unread48hStatus === "ok" && sourcesStatus?.gmail !== "failed" ? "bg-forest" : "bg-[#d97706]"
+                      unread48hStatus === "ok" && sourcesStatus?.gmail !== "failed"
+                        ? "bg-forest"
+                        : "bg-[#d97706]"
                     }`}
                   />
                   <span className="text-[#455248]">Gmail Unread Query</span>
                 </div>
-                <span className={`font-semibold text-[10px] ${unread48hStatus === "ok" && sourcesStatus?.gmail !== "failed" ? "text-forest" : "text-[#b45309]"}`}>
+                <span
+                  className={`font-semibold text-[10px] ${unread48hStatus === "ok" && sourcesStatus?.gmail !== "failed" ? "text-forest" : "text-[#b45309]"}`}
+                >
                   {sourcesStatus?.gmail === "failed"
                     ? "Gmail query failed"
                     : unread48hStatus === "ok"
@@ -789,10 +887,10 @@ export function MorningDigestModal({
                       !isOutlookConnected
                         ? "bg-muted/40"
                         : outlookSyncStatus === "checked"
-                        ? "bg-[#0078d4]"
-                        : outlookSyncStatus === "unknown"
-                        ? "bg-muted/40"
-                        : "bg-[#d97706]"
+                          ? "bg-[#0078d4]"
+                          : outlookSyncStatus === "unknown"
+                            ? "bg-muted/40"
+                            : "bg-[#d97706]"
                     }`}
                   />
                   <span className="text-[#455248]">Microsoft Outlook</span>
@@ -802,21 +900,21 @@ export function MorningDigestModal({
                     !isOutlookConnected
                       ? "text-muted"
                       : outlookSyncStatus === "checked"
-                      ? "text-[#0078d4]"
-                      : outlookSyncStatus === "unknown"
-                      ? "text-muted"
-                      : "text-[#b45309]"
+                        ? "text-[#0078d4]"
+                        : outlookSyncStatus === "unknown"
+                          ? "text-muted"
+                          : "text-[#b45309]"
                   }`}
                 >
                   {!isOutlookConnected
                     ? "Not Connected"
                     : outlookSyncStatus === "checked"
-                    ? "Connected & Synced"
-                    : outlookSyncStatus === "partial"
-                    ? "Partial Sync"
-                    : outlookSyncStatus === "unknown"
-                    ? "Status Incomplete"
-                    : "Sync Failed"}
+                      ? "Connected & Synced"
+                      : outlookSyncStatus === "partial"
+                        ? "Partial Sync"
+                        : outlookSyncStatus === "unknown"
+                          ? "Status Incomplete"
+                          : "Sync Failed"}
                 </span>
               </div>
 
@@ -828,10 +926,10 @@ export function MorningDigestModal({
                       sourcesStatus?.drive === "checked"
                         ? "bg-forest"
                         : sourcesStatus?.drive === "needs_consent" ||
-                          sourcesStatus?.drive === "failed" ||
-                          sourcesStatus?.drive === "permission_denied"
-                        ? "bg-[#d97706]"
-                        : "bg-muted/40"
+                            sourcesStatus?.drive === "failed" ||
+                            sourcesStatus?.drive === "permission_denied"
+                          ? "bg-[#d97706]"
+                          : "bg-muted/40"
                     }`}
                   />
                   <span className="text-[#455248]">Google Drive</span>
@@ -841,21 +939,21 @@ export function MorningDigestModal({
                     sourcesStatus?.drive === "checked"
                       ? "text-forest"
                       : sourcesStatus?.drive === "needs_consent" ||
-                        sourcesStatus?.drive === "failed" ||
-                        sourcesStatus?.drive === "permission_denied"
-                      ? "text-[#b45309]"
-                      : "text-muted"
+                          sourcesStatus?.drive === "failed" ||
+                          sourcesStatus?.drive === "permission_denied"
+                        ? "text-[#b45309]"
+                        : "text-muted"
                   }`}
                 >
                   {sourcesStatus?.drive === "checked"
                     ? "Metadata Sync Active"
                     : sourcesStatus?.drive === "needs_consent"
-                    ? "Re-consent Required"
-                    : sourcesStatus?.drive === "permission_denied"
-                    ? "API Disabled / Access Denied"
-                    : sourcesStatus?.drive === "failed"
-                    ? "Metadata Check Failed"
-                    : "Status unavailable"}
+                      ? "Re-consent Required"
+                      : sourcesStatus?.drive === "permission_denied"
+                        ? "API Disabled / Access Denied"
+                        : sourcesStatus?.drive === "failed"
+                          ? "Metadata Check Failed"
+                          : "Status unavailable"}
                 </span>
               </div>
 
@@ -865,14 +963,18 @@ export function MorningDigestModal({
                   <span className="h-2 w-2 rounded-full bg-forest" />
                   <span className="text-[#455248]">Privacy & Data Policy</span>
                 </div>
-                <span className="font-semibold text-forest text-[10px]">AES-256 Client-Encrypted Notes</span>
+                <span className="font-semibold text-forest text-[10px]">
+                  AES-256 Client-Encrypted Notes
+                </span>
               </div>
             </div>
 
             {/* Detailed per-calendar breakdown */}
             {calendarsChecked.length > 0 && (
               <div className="mt-3.5 pt-3 border-t border-[#edf0e9] space-y-1.5">
-                <span className="text-[10px] font-semibold text-muted block">Calendar Query Breakdown:</span>
+                <span className="text-[10px] font-semibold text-muted block">
+                  Calendar Query Breakdown:
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {calendarsChecked.map((c) => {
                     const isChecked = c.status === "checked";
@@ -884,8 +986,8 @@ export function MorningDigestModal({
                           isChecked
                             ? "bg-white text-[#455248] border-[#edf0e9]"
                             : isFailed
-                            ? "bg-[#fff5f5] text-[#b91c1c] border-[#fecaca]"
-                            : "bg-[#f5f5f5] text-muted border-line"
+                              ? "bg-[#fff5f5] text-[#b91c1c] border-[#fecaca]"
+                              : "bg-[#f5f5f5] text-muted border-line"
                         }`}
                         title={
                           isFailed
@@ -899,7 +1001,11 @@ export function MorningDigestModal({
                         />
                         <span>{c.summary}</span>
                         <span className="font-bold text-[8.5px] opacity-75">
-                          {isChecked ? `(✓ ${c.eventCount ?? 0})` : isFailed ? "(✗ Failed)" : "(Connected)"}
+                          {isChecked
+                            ? `(✓ ${c.eventCount ?? 0})`
+                            : isFailed
+                              ? "(✗ Failed)"
+                              : "(Connected)"}
                         </span>
                       </span>
                     );
@@ -910,11 +1016,16 @@ export function MorningDigestModal({
 
             <div className="mt-3 pt-2.5 border-t border-[#edf0e9] flex flex-col sm:flex-row sm:items-center justify-between text-[10px] text-muted gap-1">
               <span>
-                Workspace tasks and settings persist securely. Keep Notes are client-side encrypted before storage.
+                Workspace tasks and settings persist securely. Keep Notes are client-side encrypted
+                before storage.
               </span>
               {lastSyncedAt && (
                 <span className="shrink-0">
-                  Last refreshed {new Date(lastSyncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  Last refreshed{" "}
+                  {new Date(lastSyncedAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </span>
               )}
             </div>

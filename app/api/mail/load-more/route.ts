@@ -3,9 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { googleFetch } from "@/lib/google";
 import { getOutlookAccount } from "@/lib/db";
-import {
-  fetchOutlookMessages,
-} from "@/lib/outlook";
+import { fetchOutlookMessages } from "@/lib/outlook";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +21,10 @@ export async function GET(request: Request) {
   // ─── Microsoft Outlook ───
   if (source === "outlook") {
     if (!outlookNextLink) {
-      return NextResponse.json({ messages: [], hasMore: false, error: "Missing Outlook paging link" }, { status: 400 });
+      return NextResponse.json(
+        { messages: [], hasMore: false, error: "Missing Outlook paging link" },
+        { status: 400 },
+      );
     }
     const userEmail = session.user?.email;
     if (!userEmail) return NextResponse.json({ messages: [], hasMore: false });
@@ -33,10 +34,20 @@ export async function GET(request: Request) {
     }
 
     let accessToken: string;
-    try { accessToken = await outlookAccessToken(userEmail, account); }
-    catch (error) {
+    try {
+      accessToken = await outlookAccessToken(userEmail, account);
+    } catch (error) {
       const needsReconnect = error instanceof OutlookReconnectError;
-      return NextResponse.json({ error: needsReconnect ? "Reconnect Outlook to continue." : "Outlook is temporarily unavailable. Try again later.", needsReconnect, connected: true }, { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } });
+      return NextResponse.json(
+        {
+          error: needsReconnect
+            ? "Reconnect Outlook to continue."
+            : "Outlook is temporarily unavailable. Try again later.",
+          needsReconnect,
+          connected: true,
+        },
+        { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
     try {
@@ -50,7 +61,7 @@ export async function GET(request: Request) {
       console.error("[outlook] Load more error:", err);
       return NextResponse.json(
         { messages: [], hasMore: false, error: "Failed to load more Outlook messages" },
-        { status: 500 }
+        { status: 500 },
       );
     }
   }
@@ -63,7 +74,7 @@ export async function GET(request: Request) {
     if (!res.ok) {
       return NextResponse.json(
         { messages: [], hasMore: false, error: "Gmail API error" },
-        { status: res.status }
+        { status: res.status },
       );
     }
 
@@ -74,7 +85,7 @@ export async function GET(request: Request) {
     const messages = await Promise.all(
       messageList.map(async ({ id }: { id: string }) => {
         const detailRes = await googleFetch(
-          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`
+          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
         );
         if (!detailRes.ok) return null;
         const msg = await detailRes.json();
@@ -91,7 +102,7 @@ export async function GET(request: Request) {
           source: "google" as const,
           href: `https://mail.google.com/mail/u/0/#all/${msg.id}`,
         };
-      })
+      }),
     );
 
     return NextResponse.json({
@@ -103,7 +114,7 @@ export async function GET(request: Request) {
     console.error("[gmail] Load more error:", err);
     return NextResponse.json(
       { messages: [], hasMore: false, error: err?.message || "Could not retrieve messages." },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

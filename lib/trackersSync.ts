@@ -1,6 +1,10 @@
-import {parseInvestmentJournal} from "@/lib/investmentJournal";
+import { parseInvestmentJournal } from "@/lib/investmentJournal";
 import "server-only";
-import { discoverJournalSources, primaryJournalKey, type JournalSource } from "@/lib/journalCatalog";
+import {
+  discoverJournalSources,
+  primaryJournalKey,
+  type JournalSource,
+} from "@/lib/journalCatalog";
 import { parseJournalSummaryRows } from "@/lib/journalSummary";
 import { SEED_TRACKERS_DATA, SEED_ANTIGRAVITY_TOKENS } from "@/lib/trackersSeed";
 import type {
@@ -20,8 +24,7 @@ import type {
   EducationLevelSummary,
 } from "@/types/dashboard";
 
-export const GOOGLE_SHEET_ID =
-  process.env.TRACKERS_SPREADSHEET_ID || "";
+export const GOOGLE_SHEET_ID = process.env.TRACKERS_SPREADSHEET_ID || "";
 export const GOOGLE_SHEET_URL = GOOGLE_SHEET_ID
   ? `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/edit?usp=sharing`
   : "";
@@ -72,12 +75,21 @@ function parseNumber(val: unknown): number {
   return isNaN(num) ? 0 : num;
 }
 
-export function parsePurchasePrice(cell: GVizCell | null | undefined): { price: number; priceFormatted: string } {
+export function parsePurchasePrice(cell: GVizCell | null | undefined): {
+  price: number;
+  priceFormatted: string;
+} {
   // Mixed-type Sheets columns can expose a blank raw value alongside formatted currency.
   const raw = cell?.v;
-  const usableRaw = typeof raw === "number" ? Number.isFinite(raw) : typeof raw === "string" && /\d/.test(raw);
+  const usableRaw =
+    typeof raw === "number" ? Number.isFinite(raw) : typeof raw === "string" && /\d/.test(raw);
   const price = parseNumber(usableRaw ? raw : cell?.f);
-  return { price, priceFormatted: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(price) };
+  return {
+    price,
+    priceFormatted: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
+      price,
+    ),
+  };
 }
 
 function parseString(cell: GVizCell | null | undefined): string {
@@ -92,7 +104,10 @@ function parseGVizDate(cell: GVizCell | null | undefined): string {
   if (cell.f) return cell.f.trim();
   const raw = String(cell.v || "");
   if (raw.startsWith("Date(")) {
-    const parts = raw.slice(5, -1).split(",").map((n) => parseInt(n.trim(), 10));
+    const parts = raw
+      .slice(5, -1)
+      .split(",")
+      .map((n) => parseInt(n.trim(), 10));
     const year = parts[0] || 2026;
     const month = (parts[1] ?? 0) + 1;
     const day = parts[2] ?? 1;
@@ -101,17 +116,28 @@ function parseGVizDate(cell: GVizCell | null | undefined): string {
   return raw;
 }
 
-export function parseTokenExpiryRows(rows: GVizRow[] | undefined, prefix: string): TrackerAntigravityToken[] {
+export function parseTokenExpiryRows(
+  rows: GVizRow[] | undefined,
+  prefix: string,
+): TrackerAntigravityToken[] {
   const tokens: TrackerAntigravityToken[] = [];
   rows?.forEach((row, idx) => {
-    const email = parseString(row.c[0]).replace(/^[-\s]+/, "").trim();
+    const email = parseString(row.c[0])
+      .replace(/^[-\s]+/, "")
+      .trim();
     if (!email || !email.includes("@")) return;
     const lastUsed = parseString(row.c[1]) || parseGVizDate(row.c[1]);
     const cooldownDays = parseNumber(row.c[2]?.v ?? row.c[2]?.f) || 7;
     const availableAgain = parseString(row.c[3]) || parseGVizDate(row.c[3]);
     const daysLeft = parseNumber(row.c[4]?.v ?? row.c[4]?.f);
     const hasDays = row.c[4]?.v != null && String(row.c[4].v).trim() !== "";
-    const status = parseString(row.c[5]) || (prefix !== "token" && !hasDays ? "Unknown" : daysLeft <= 0 ? "✅ Available" : `⏳ ${daysLeft} days left`);
+    const status =
+      parseString(row.c[5]) ||
+      (prefix !== "token" && !hasDays
+        ? "Unknown"
+        : daysLeft <= 0
+          ? "✅ Available"
+          : `⏳ ${daysLeft} days left`);
     const chromeProfile = parseString(row.c[6]) || "Unknown";
     tokens.push({
       id: `${prefix}-${idx}`,
@@ -122,25 +148,34 @@ export function parseTokenExpiryRows(rows: GVizRow[] | undefined, prefix: string
       daysLeft,
       status,
       chromeProfile,
-      isAvailable: prefix === "token"
-        ? daysLeft <= 0 || status.toLowerCase().includes("available")
-        : !/cooldown|unavailable|not available/i.test(status) &&
-          (hasDays ? daysLeft <= 0 : /\bavailable\b/i.test(status)),
+      isAvailable:
+        prefix === "token"
+          ? daysLeft <= 0 || status.toLowerCase().includes("available")
+          : !/cooldown|unavailable|not available/i.test(status) &&
+            (hasDays ? daysLeft <= 0 : /\bavailable\b/i.test(status)),
     });
   });
   return tokens;
 }
 
 function summarizeTokenExpiry(tokens: TrackerAntigravityToken[]): TrackerAntigravityTokenSummary {
-  const available = tokens.filter(token => token.isAvailable).length;
+  const available = tokens.filter((token) => token.isAvailable).length;
   const profiles = new Map<string, number>();
-  tokens.forEach(token => profiles.set(token.chromeProfile || "Unknown", (profiles.get(token.chromeProfile || "Unknown") || 0) + 1));
-  const cooldownTokens = tokens.filter(token => !token.isAvailable).sort((a, b) => a.daysLeft - b.daysLeft);
+  tokens.forEach((token) =>
+    profiles.set(
+      token.chromeProfile || "Unknown",
+      (profiles.get(token.chromeProfile || "Unknown") || 0) + 1,
+    ),
+  );
+  const cooldownTokens = tokens
+    .filter((token) => !token.isAvailable)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
   return {
     total: tokens.length,
     available,
     inCooldown: tokens.length - available,
-    nextAvailableDate: cooldownTokens.find(token => token.daysLeft > 0 && token.availableAgain)?.availableAgain ||
+    nextAvailableDate:
+      cooldownTokens.find((token) => token.daysLeft > 0 && token.availableAgain)?.availableAgain ||
       (cooldownTokens[0]?.availableAgain ?? (tokens.length ? "All Available" : "No accounts")),
     profiles: Array.from(profiles.entries()).map(([profile, count]) => ({ profile, count })),
   };
@@ -149,7 +184,7 @@ function summarizeTokenExpiry(tokens: TrackerAntigravityToken[]): TrackerAntigra
 export function parseExpenseJournalRows(
   rows: GVizRow[] | undefined,
   journalKey: string,
-  is2023 = false
+  is2023 = false,
 ): TrackerExpense[] {
   const result: TrackerExpense[] = [];
   if (!rows) return result;
@@ -160,23 +195,35 @@ export function parseExpenseJournalRows(
     const inc = row.c[3] ? parseNumber(row.c[3].v ?? row.c[3].f) : null;
     if (!item && !amt && !inc) return;
 
-    const year = row.c[0] ? parseNumber(row.c[0].v ?? row.c[0].f) : parseInt(journalKey.slice(0, 4), 10) || new Date().getFullYear();
+    const year = row.c[0]
+      ? parseNumber(row.c[0].v ?? row.c[0].f)
+      : parseInt(journalKey.slice(0, 4), 10) || new Date().getFullYear();
     const day = is2023
-      ? (row.c[4] ? parseNumber(row.c[4].v ?? row.c[4].f) : undefined)
-      : (row.c[5] ? parseNumber(row.c[5].v ?? row.c[5].f) : undefined);
+      ? row.c[4]
+        ? parseNumber(row.c[4].v ?? row.c[4].f)
+        : undefined
+      : row.c[5]
+        ? parseNumber(row.c[5].v ?? row.c[5].f)
+        : undefined;
     const month = is2023
-      ? (row.c[5] ? parseNumber(row.c[5].v ?? row.c[5].f) : undefined)
-      : (row.c[6] ? parseNumber(row.c[6].v ?? row.c[6].f) : undefined);
+      ? row.c[5]
+        ? parseNumber(row.c[5].v ?? row.c[5].f)
+        : undefined
+      : row.c[6]
+        ? parseNumber(row.c[6].v ?? row.c[6].f)
+        : undefined;
     const dateStr = is2023
-      ? (parseString(row.c[6]) || parseGVizDate(row.c[6]))
-      : (parseString(row.c[7]) || parseGVizDate(row.c[7]));
-    const cat = is2023
-      ? (parseString(row.c[7]) || "General")
-      : (parseString(row.c[8]) || "General");
+      ? parseString(row.c[6]) || parseGVizDate(row.c[6])
+      : parseString(row.c[7]) || parseGVizDate(row.c[7]);
+    const cat = is2023 ? parseString(row.c[7]) || "General" : parseString(row.c[8]) || "General";
     const notes = is2023 ? parseString(row.c[8]) : parseString(row.c[9]);
     const bal = is2023
-      ? (row.c[9] ? parseNumber(row.c[9].v ?? row.c[9].f) : null)
-      : (row.c[10] ? parseNumber(row.c[10].v ?? row.c[10].f) : null);
+      ? row.c[9]
+        ? parseNumber(row.c[9].v ?? row.c[9].f)
+        : null
+      : row.c[10]
+        ? parseNumber(row.c[10].v ?? row.c[10].f)
+        : null;
 
     result.push({
       id: `${journalKey}-${idx}`,
@@ -214,19 +261,57 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
   try {
     let discovered: JournalSource[] = [];
     try {
-      const response = await fetch(`https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/htmlview`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+      const response = await fetch(
+        `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/htmlview`,
+        { cache: "no-store", signal: AbortSignal.timeout(10000) },
+      );
       if (response.ok) discovered = discoverJournalSources(await response.text());
-    } catch { /* Retain historical sources and retry discovery on the next refresh. */ }
-    const legacy: JournalSource[] = [2023, 2024, 2025, 2026].flatMap(year => [
+    } catch {
+      /* Retain historical sources and retry discovery on the next refresh. */
+    }
+    const legacy: JournalSource[] = [2023, 2024, 2025, 2026].flatMap((year) => [
       { key: String(year), year, journal: `${year} Expense Journal`, summary: `${year} Summary` },
-      ...(year > 2023 ? [{ key: `${year}-fampay`, year, isFamPay: true, journal: `${year} Fam Pay Expense Journal`, summary: `${year} Fam Pay Summary ` }] : []),
+      ...(year > 2023
+        ? [
+            {
+              key: `${year}-fampay`,
+              year,
+              isFamPay: true,
+              journal: `${year} Fam Pay Expense Journal`,
+              summary: `${year} Fam Pay Summary `,
+            },
+          ]
+        : []),
     ]);
-    const sources = Array.from(new Map([...legacy, ...discovered].map(source => [source.key, source])).values());
-    const [budgetData, expPgData, summaryData, readingsData, placementData, purchaseData, timeData, investmentData, tokenExpiryData, codexTokenExpiryData, journalResults] = await Promise.all([
-      fetchGVizSheet("Category Budget"), fetchGVizSheet("PG Expense Journal"), fetchGVizSheet("Summary"),
-      fetchGVizSheet("Readings"), fetchGVizSheet("Placement Tracker"), fetchGVizSheet("Purchase Summary"),
-      fetchGVizSheet("Time Spent on Earth"), fetchGVizSheet("Investment Journal", "A1:I1000"), fetchGVizSheet("Antigravity Token Expiry"), fetchGVizSheet("Codex Token Expiry"),
-      Promise.all(sources.map(async source => ({ source, data: await fetchGVizSheet(source.journal) }))),
+    const sources = Array.from(
+      new Map([...legacy, ...discovered].map((source) => [source.key, source])).values(),
+    );
+    const [
+      budgetData,
+      expPgData,
+      summaryData,
+      readingsData,
+      placementData,
+      purchaseData,
+      timeData,
+      investmentData,
+      tokenExpiryData,
+      codexTokenExpiryData,
+      journalResults,
+    ] = await Promise.all([
+      fetchGVizSheet("Category Budget"),
+      fetchGVizSheet("PG Expense Journal"),
+      fetchGVizSheet("Summary"),
+      fetchGVizSheet("Readings"),
+      fetchGVizSheet("Placement Tracker"),
+      fetchGVizSheet("Purchase Summary"),
+      fetchGVizSheet("Time Spent on Earth"),
+      fetchGVizSheet("Investment Journal", "A1:I1000"),
+      fetchGVizSheet("Antigravity Token Expiry"),
+      fetchGVizSheet("Codex Token Expiry"),
+      Promise.all(
+        sources.map(async (source) => ({ source, data: await fetchGVizSheet(source.journal) })),
+      ),
     ]);
 
     // Parse Category Budget
@@ -252,11 +337,12 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       title: string,
       year: number,
       expList: TrackerExpense[],
-      extra?: { isFamPay?: boolean; isPG?: boolean }
+      extra?: { isFamPay?: boolean; isPG?: boolean },
     ): TrackerExpenseJournal => {
       const totalSpent = expList.reduce((acc, curr) => acc + (curr.amount || 0), 0);
       const totalIncome = expList.reduce((acc, curr) => acc + (curr.income || 0), 0);
-      const latestBalance = expList.find((e) => e.balance !== null && e.balance !== undefined)?.balance ?? null;
+      const latestBalance =
+        expList.find((e) => e.balance !== null && e.balance !== undefined)?.balance ?? null;
       return {
         key,
         title,
@@ -271,18 +357,45 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
 
     const journals: Record<string, TrackerExpenseJournal> = {};
     for (const { source, data } of journalResults) {
-      const rows = parseExpenseJournalRows(data?.table?.rows, source.key, source.year === 2023 && !source.isFamPay);
-      journals[source.key] = { ...makeJournal(source.key, `${source.year}${source.isFamPay ? " Fam Pay" : " Journal"}`, source.year, rows, { isFamPay: source.isFamPay }), journalSync: data ? "fresh" : "unavailable", journalUpdatedAt: data ? syncStartedAt : undefined };
+      const rows = parseExpenseJournalRows(
+        data?.table?.rows,
+        source.key,
+        source.year === 2023 && !source.isFamPay,
+      );
+      journals[source.key] = {
+        ...makeJournal(
+          source.key,
+          `${source.year}${source.isFamPay ? " Fam Pay" : " Journal"}`,
+          source.year,
+          rows,
+          { isFamPay: source.isFamPay },
+        ),
+        journalSync: data ? "fresh" : "unavailable",
+        journalUpdatedAt: data ? syncStartedAt : undefined,
+      };
     }
-    journals.pg = { ...makeJournal("pg", "PG Expenses", new Date().getFullYear(), parseExpenseJournalRows(expPgData?.table?.rows, "pg"), { isPG: true }), journalSync: expPgData ? "fresh" : "unavailable", journalUpdatedAt: expPgData ? syncStartedAt : undefined };
-    await Promise.all(sources.map(async source => {
-      const pivot = await fetchGVizSheet(source.summary, "A1:Z900");
-      const summary = parseJournalSummaryRows(pivot?.table?.rows, source.summary);
-      const journal = journals[source.key];
-      journal.summarySync = summary || (pivot && pivot.table.rows.length === 0) ? "fresh" : "unavailable";
-      if (journal.summarySync === "fresh") journal.summaryUpdatedAt = syncStartedAt;
-      if (summary) journal.sheetSummary = summary;
-    }));
+    journals.pg = {
+      ...makeJournal(
+        "pg",
+        "PG Expenses",
+        new Date().getFullYear(),
+        parseExpenseJournalRows(expPgData?.table?.rows, "pg"),
+        { isPG: true },
+      ),
+      journalSync: expPgData ? "fresh" : "unavailable",
+      journalUpdatedAt: expPgData ? syncStartedAt : undefined,
+    };
+    await Promise.all(
+      sources.map(async (source) => {
+        const pivot = await fetchGVizSheet(source.summary, "A1:Z900");
+        const summary = parseJournalSummaryRows(pivot?.table?.rows, source.summary);
+        const journal = journals[source.key];
+        journal.summarySync =
+          summary || (pivot && pivot.table.rows.length === 0) ? "fresh" : "unavailable";
+        if (journal.summarySync === "fresh") journal.summaryUpdatedAt = syncStartedAt;
+        if (summary) journal.sheetSummary = summary;
+      }),
+    );
     const expenses = journals[primaryJournalKey(journals)]?.expenses || [];
 
     // Parse EB Summary & Meta
@@ -303,7 +416,10 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
           ebMeta.currentRate = parseNumber(row.c[1]?.v ?? row.c[1]?.f) || 12;
         } else if (label.includes("Latest reading (units)")) {
           ebMeta.latestReading = parseNumber(row.c[1]?.v ?? row.c[1]?.f) || 0;
-        } else if (label.toLowerCase().includes("reading taken at") || label.toLowerCase().includes("latest reading taken")) {
+        } else if (
+          label.toLowerCase().includes("reading taken at") ||
+          label.toLowerCase().includes("latest reading taken")
+        ) {
           const dt = parseString(row.c[1]) || parseGVizDate(row.c[1]);
           if (dt) ebMeta.latestReadingDate = dt;
         } else if (["Aug", "Sep", "Oct", "Nov"].includes(label)) {
@@ -311,8 +427,12 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
           const computed = row.c[2] ? parseNumber(row.c[2].v ?? row.c[2].f) : 0;
           const billed = row.c[3] ? parseNumber(row.c[3].v ?? row.c[3].f) : computed;
           const people = row.c[4] ? parseNumber(row.c[4].v ?? row.c[4].f) : 2;
-          const share = row.c[5] ? parseNumber(row.c[5].v ?? row.c[5].f) : (billed || computed) / (people || 2);
-          const status = (parseString(row.c[6]) as "Paid" | "Running" | "Pending") || (label === "Nov" ? "Running" : "Paid");
+          const share = row.c[5]
+            ? parseNumber(row.c[5].v ?? row.c[5].f)
+            : (billed || computed) / (people || 2);
+          const status =
+            (parseString(row.c[6]) as "Paid" | "Running" | "Pending") ||
+            (label === "Nov" ? "Running" : "Paid");
           const notes = parseString(row.c[7]);
 
           ebCycles.push({
@@ -365,7 +485,10 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
           if (!ebMeta.latestReading || latestItem.meterReading >= ebMeta.latestReading) {
             ebMeta.latestReading = latestItem.meterReading;
           }
-          if (latestItem.dateTimeStr && (!ebMeta.latestReadingDate || latestItem.meterReading >= ebMeta.latestReading)) {
+          if (
+            latestItem.dateTimeStr &&
+            (!ebMeta.latestReadingDate || latestItem.meterReading >= ebMeta.latestReading)
+          ) {
             ebMeta.latestReadingDate = latestItem.dateTimeStr;
           }
         }
@@ -432,15 +555,23 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       // GViz discards minority string values in otherwise numeric columns.
       // Read missing prices in isolation, verifying the row identity before using them.
       const recoveredPrices = new Map<number, GVizCell>();
-      await Promise.all(purchaseData.table.rows.map(async (row, idx) => {
-        if (!parseString(row.c[1]) || row.c[8]?.v != null || row.c[8]?.f) return;
-        const sheetRow = idx + 2;
-        const isolated = await fetchGVizSheet("Purchase Summary", `A${sheetRow}:M${sheetRow}`);
-        const candidate = isolated?.table.rows[0];
-        if (candidate && [0, 1, 2, 3, 4, 7].every(column => parseString(candidate.c[column]) === parseString(row.c[column])) && candidate.c[8]) {
-          recoveredPrices.set(idx, candidate.c[8]);
-        }
-      }));
+      await Promise.all(
+        purchaseData.table.rows.map(async (row, idx) => {
+          if (!parseString(row.c[1]) || row.c[8]?.v != null || row.c[8]?.f) return;
+          const sheetRow = idx + 2;
+          const isolated = await fetchGVizSheet("Purchase Summary", `A${sheetRow}:M${sheetRow}`);
+          const candidate = isolated?.table.rows[0];
+          if (
+            candidate &&
+            [0, 1, 2, 3, 4, 7].every(
+              (column) => parseString(candidate.c[column]) === parseString(row.c[column]),
+            ) &&
+            candidate.c[8]
+          ) {
+            recoveredPrices.set(idx, candidate.c[8]);
+          }
+        }),
+      );
       purchaseData.table.rows.forEach((row, idx) => {
         const prod = parseString(row.c[1]);
         if (!prod || prod.toLowerCase() === "product") return;
@@ -489,7 +620,7 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
     };
 
     const birthdayRow = timeData?.table?.rows?.find((row) =>
-      parseString(row.c[0]).toLowerCase().includes("birthdate")
+      parseString(row.c[0]).toLowerCase().includes("birthdate"),
     );
     const birthdateValue = birthdayRow ? parseString(birthdayRow.c[1]) : "";
     const birthdate = birthdateValue ? new Date(birthdateValue) : null;
@@ -507,7 +638,9 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       if (nextBday.getTime() < now.getTime()) {
         nextBday = new Date(now.getFullYear() + 1, birthdate.getMonth(), birthdate.getDate());
       }
-      const daysUntilNextBirthday = Math.ceil((nextBday.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntilNextBirthday = Math.ceil(
+        (nextBday.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+      );
 
       Object.assign(lifeStats, {
         birthdate: birthdateValue,
@@ -597,7 +730,8 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       ebMeta,
       ebReadings: ebReadings.length > 0 ? ebReadings : SEED_TRACKERS_DATA.ebReadings,
       ebCycles: ebCycles.length > 0 ? ebCycles : SEED_TRACKERS_DATA.ebCycles,
-      jobApplications: jobApplications.length > 0 ? jobApplications : SEED_TRACKERS_DATA.jobApplications,
+      jobApplications:
+        jobApplications.length > 0 ? jobApplications : SEED_TRACKERS_DATA.jobApplications,
       lifeStats,
       purchases: purchases.length > 0 ? purchases : SEED_TRACKERS_DATA.purchases,
       investments,

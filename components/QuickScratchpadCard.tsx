@@ -2,7 +2,17 @@
 import { useAccountStorage } from "@/components/AccountStorage";
 
 import { useState, useEffect } from "react";
-import { StickyNote, Copy, Check, Plus, Trash2, ArrowRight, ListTodo, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  StickyNote,
+  Copy,
+  Check,
+  Plus,
+  Trash2,
+  ArrowRight,
+  ListTodo,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import type { Task, KeepNote } from "@/types/dashboard";
 import { inferTaskCategory } from "@/lib/meeting";
 
@@ -71,7 +81,12 @@ export function QuickScratchpadCard({
 
   const handleCreateTaskFromLine = (lineText: string, lineIndex: number) => {
     const inferred = inferTaskCategory(lineText);
-    const catLabel = inferred === "project" ? "Project" : inferred === "travel" ? "Travel" : inferred.charAt(0).toUpperCase() + inferred.slice(1);
+    const catLabel =
+      inferred === "project"
+        ? "Project"
+        : inferred === "travel"
+          ? "Travel"
+          : inferred.charAt(0).toUpperCase() + inferred.slice(1);
     onAddTask({
       id: "task-scratch-" + Date.now() + "-" + lineIndex,
       title: lineText.slice(0, 80),
@@ -89,7 +104,12 @@ export function QuickScratchpadCard({
     if (lines.length === 0) return;
     lines.forEach((lineText, idx) => {
       const inferred = inferTaskCategory(lineText);
-      const catLabel = inferred === "project" ? "Project" : inferred === "travel" ? "Travel" : inferred.charAt(0).toUpperCase() + inferred.slice(1);
+      const catLabel =
+        inferred === "project"
+          ? "Project"
+          : inferred === "travel"
+            ? "Travel"
+            : inferred.charAt(0).toUpperCase() + inferred.slice(1);
       onAddTask({
         id: "task-scratch-" + Date.now() + "-" + idx,
         title: lineText.slice(0, 80),
@@ -106,41 +126,46 @@ export function QuickScratchpadCard({
 
   return (
     <section className="overview-standard-card rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6 flex flex-col justify-between">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#fefce8] text-[#ca8a04]">
-              <StickyNote size={15} />
-            </span>
-            <div>
-              <h3 className="text-[12px] font-semibold text-ink">Quick Scratchpad</h3>
-              <p className="text-[10px] text-muted">Jot thoughts, ideas, or temporary text</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            {content.trim() && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  title="Copy text"
-                  className="rounded-lg p-1.5 text-muted hover:bg-black/5 hover:text-ink transition cursor-pointer"
-                >
-                  {copied ? <Check size={13} className="text-forest" /> : <Copy size={13} />}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  title="Clear scratchpad"
-                  className="rounded-lg p-1.5 text-muted hover:bg-black/5 hover:text-[#b91c1c] transition cursor-pointer"
-                >
-                  <Trash2 size={13} />
-                </button>
-              </>
-            )}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#fefce8] text-[#ca8a04]">
+            <StickyNote size={15} />
+          </span>
+          <div>
+            <h3 className="text-[12px] font-semibold text-ink">Quick Scratchpad</h3>
+            <p className="text-[10px] text-muted">Jot thoughts, ideas, or temporary text</p>
           </div>
         </div>
+        <div className="flex items-center gap-1">
+          {content.trim() && (
+            <>
+              <button
+                type="button"
+                onClick={handleCopy}
+                title="Copy text"
+                className="rounded-lg p-1.5 text-muted hover:bg-black/5 hover:text-ink transition cursor-pointer"
+              >
+                {copied ? <Check size={13} className="text-forest" /> : <Copy size={13} />}
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                title="Clear scratchpad"
+                className="rounded-lg p-1.5 text-muted hover:bg-black/5 hover:text-[#b91c1c] transition cursor-pointer"
+              >
+                <Trash2 size={13} />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
-      <div role="region" aria-label="Scratchpad editor" tabIndex={0} className="overview-card-scroll">
+      <div
+        role="region"
+        aria-label="Scratchpad editor"
+        tabIndex={0}
+        className="overview-card-scroll"
+      >
         {/* Textarea */}
         <div className="relative">
           <textarea

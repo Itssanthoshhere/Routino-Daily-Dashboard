@@ -33,12 +33,20 @@ export function projectWorkspace<T extends object>(
 ): T | null {
   if (!data) return null;
   const allowed = new Set(fields);
-  return Object.fromEntries(
-    Object.entries(data).filter(([key]) => allowed.has(key)),
-  ) as T;
+  return Object.fromEntries(Object.entries(data).filter(([key]) => allowed.has(key))) as T;
 }
 
 /** Document inventory consumes these fields only, including task/service/claim attachments. */
-export const documentWorkspaceFields = ["tasks", "subscriptions", "assetDocuments", "assetRecords"] as const;
+export const documentWorkspaceFields = [
+  "tasks",
+  "subscriptions",
+  "assetDocuments",
+  "assetRecords",
+] as const;
 /** Keep all health checks (including encrypted-note detection and duplicate IDs) intact. */
-export const healthWorkspaceFields = [...documentWorkspaceFields, "notes", "habits", "quickLinks"] as const;
+export const healthWorkspaceFields = [
+  ...documentWorkspaceFields,
+  "notes",
+  "habits",
+  "quickLinks",
+] as const;

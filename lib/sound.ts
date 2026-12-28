@@ -3,7 +3,9 @@
 export function playChime() {
   if (typeof window === "undefined") return;
   try {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
     const ctx = new AudioContextClass();
 
@@ -13,7 +15,7 @@ export function playChime() {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-      
+
       gain.gain.setValueAtTime(0, ctx.currentTime + start);
       gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + start + 0.05);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
@@ -25,7 +27,7 @@ export function playChime() {
     };
 
     playTone(587.33, 0, 0.4); // D5
-    playTone(880.00, 0.15, 0.6); // A5
+    playTone(880.0, 0.15, 0.6); // A5
   } catch {
     // Audio might be blocked by browser policy before first interaction
   }
@@ -34,7 +36,9 @@ export function playChime() {
 export function playTick() {
   if (typeof window === "undefined") return;
   try {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
     const ctx = new AudioContextClass();
     const osc = ctx.createOscillator();

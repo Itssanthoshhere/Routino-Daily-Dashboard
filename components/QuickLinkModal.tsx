@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link2, X, Plus } from "lucide-react";
-import {quickLinkIconName} from "@/lib/quickLinkIcons";
+import { quickLinkIconName } from "@/lib/quickLinkIcons";
 import { QuickLink } from "@/types/dashboard";
 
 type QuickLinkModalProps = {
@@ -12,7 +12,7 @@ type QuickLinkModalProps = {
 };
 
 export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalProps) {
-  const [group,setGroup]=useState("");
+  const [group, setGroup] = useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [url, setUrl] = useState("");
@@ -33,23 +33,28 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
     const detectedIcon = lower.includes("github.com")
       ? "github"
       : lower.includes("keep.google.com") || titleLower.includes("keep")
-      ? "keep"
-      : lower.includes("drive.google.com") || lower.includes("docs.google.com") || lower.includes("sheets.google.com")
-      ? "drive"
-      : lower.includes("outlook") || lower.includes("microsoft") || lower.includes("live.com") || lower.includes("office.com")
-      ? "outlook"
-      : lower.includes("portfolio") || lower.includes("vercel.app")
-      ? "globe"
-      : "link";
+        ? "keep"
+        : lower.includes("drive.google.com") ||
+            lower.includes("docs.google.com") ||
+            lower.includes("sheets.google.com")
+          ? "drive"
+          : lower.includes("outlook") ||
+              lower.includes("microsoft") ||
+              lower.includes("live.com") ||
+              lower.includes("office.com")
+            ? "outlook"
+            : lower.includes("portfolio") || lower.includes("vercel.app")
+              ? "globe"
+              : "link";
 
     onAddLink({
       id: "link-" + Date.now(),
       readLater: false,
-      ...(group.trim()?{shortcutGroup:group.trim()}:{}),
+      ...(group.trim() ? { shortcutGroup: group.trim() } : {}),
       title: title.trim(),
       subtitle: subtitle.trim() || "Custom link",
       url: formattedUrl,
-      iconName: quickLinkIconName({url:formattedUrl,iconName:detectedIcon}),
+      iconName: quickLinkIconName({ url: formattedUrl, iconName: detectedIcon }),
       available: true,
     });
 
@@ -82,7 +87,23 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
           </button>
         </div>
 
-        <label className="mt-4 block text-xs">Shortcut group (optional)<input aria-label="New shortcut group" list="new-shortcut-groups" maxLength={40} value={group} onChange={e=>setGroup(e.target.value)} placeholder="Work, College or Personal" className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2"/><datalist id="new-shortcut-groups"><option value="Work"/><option value="College"/><option value="Personal"/></datalist></label>
+        <label className="mt-4 block text-xs">
+          Shortcut group (optional)
+          <input
+            aria-label="New shortcut group"
+            list="new-shortcut-groups"
+            maxLength={40}
+            value={group}
+            onChange={(e) => setGroup(e.target.value)}
+            placeholder="Work, College or Personal"
+            className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white p-2"
+          />
+          <datalist id="new-shortcut-groups">
+            <option value="Work" />
+            <option value="College" />
+            <option value="Personal" />
+          </datalist>
+        </label>
         {/* Quick Presets */}
         <div className="mt-4">
           <label className="block text-[10px] font-semibold uppercase tracking-wider text-muted mb-1.5">
@@ -91,9 +112,17 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
           <div className="flex flex-wrap gap-1.5">
             {[
               { label: "Google Keep", sub: "Notes & lists", url: "https://keep.google.com" },
-              { label: "Google Drive", sub: "Cloud files & storage", url: "https://drive.google.com/drive/my-drive" },
+              {
+                label: "Google Drive",
+                sub: "Cloud files & storage",
+                url: "https://drive.google.com/drive/my-drive",
+              },
               { label: "Google Docs", sub: "Documents & drafts", url: "https://docs.google.com" },
-              { label: "Google Sheets", sub: "Spreadsheets & data", url: "https://sheets.google.com" },
+              {
+                label: "Google Sheets",
+                sub: "Spreadsheets & data",
+                url: "https://sheets.google.com",
+              },
               { label: "GitHub", sub: "Repositories & code", url: "https://github.com" },
               { label: "Notion", sub: "Workspace & docs", url: "https://notion.so" },
             ].map((preset) => (
@@ -128,7 +157,9 @@ export function QuickLinkModal({ isOpen, onClose, onAddLink }: QuickLinkModalPro
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-ink">Subtitle / Description</label>
+            <label className="block text-[11px] font-semibold text-ink">
+              Subtitle / Description
+            </label>
             <input
               type="text"
               value={subtitle}

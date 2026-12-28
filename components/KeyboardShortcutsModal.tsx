@@ -9,10 +9,7 @@ type KeyboardShortcutsModalProps = {
   onClose: () => void;
 };
 
-export function KeyboardShortcutsModal({
-  isOpen,
-  onClose,
-}: KeyboardShortcutsModalProps) {
+export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsModalProps) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && isOpen) {
@@ -38,7 +35,9 @@ export function KeyboardShortcutsModal({
             </span>
             <div>
               <h3 className="text-[16px] font-bold text-ink">Keyboard Shortcuts</h3>
-              <p className="text-[11px] text-muted">Single-key shortcuts work outside text fields.</p>
+              <p className="text-[11px] text-muted">
+                Single-key shortcuts work outside text fields.
+              </p>
             </div>
           </div>
           <button
@@ -79,7 +78,11 @@ export function KeyboardShortcutsModal({
 
         {/* Footer */}
         <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[11px] text-muted">
-          <span>Press <kbd className="font-mono font-bold text-ink bg-[#f1f3ed] px-1 py-0.5 rounded">?</kbd> outside text fields to open</span>
+          <span>
+            Press{" "}
+            <kbd className="font-mono font-bold text-ink bg-[#f1f3ed] px-1 py-0.5 rounded">?</kbd>{" "}
+            outside text fields to open
+          </span>
           <button
             onClick={onClose}
             className="rounded-xl bg-forest px-4 py-2 text-[11px] font-semibold text-white shadow hover:bg-[#8b1116] transition"

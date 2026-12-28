@@ -125,9 +125,15 @@ export type InvestmentContributor = {
 };
 
 export type TrackerInvestmentJournal = {
-  calculations?: {title:string;lines:string[]}[];
+  calculations?: { title: string; lines: string[] }[];
   sourceStatus?: "loaded" | "unavailable" | "stale";
-  schoolYears?: {year:string;grade:string;level:string;annualExpense:number;cumulativeExpense:number}[];
+  schoolYears?: {
+    year: string;
+    grade: string;
+    level: string;
+    annualExpense: number;
+    cumulativeExpense: number;
+  }[];
   issues?: string[];
   detailedUniversityTotal?: number;
   grandTotal: number;
@@ -145,8 +151,8 @@ export type TrackerInvestmentJournal = {
 export type TrackerJournalSummary = {
   sheetName: string;
   totalSpent: number;
-  months: {month:number;amount:number}[];
-  categoryTotals: {category:string;amount:number}[];
+  months: { month: number; amount: number }[];
+  categoryTotals: { category: string; amount: number }[];
 };
 
 export type TrackerExpenseJournal = {

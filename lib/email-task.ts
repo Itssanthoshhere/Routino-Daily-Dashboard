@@ -45,10 +45,7 @@ export function findTaskForEmail(mail: DashboardMail, tasks: Task[]): Task | und
     }
 
     // 2. Task link explicitly contains the unique message ID
-    if (
-      t.link &&
-      (t.link.includes(mail.id) || (mailIdClean && t.link.includes(mailIdClean)))
-    ) {
+    if (t.link && (t.link.includes(mail.id) || (mailIdClean && t.link.includes(mailIdClean)))) {
       return true;
     }
 
@@ -58,10 +55,9 @@ export function findTaskForEmail(mail: DashboardMail, tasks: Task[]): Task | und
         (st) =>
           (!isGenericUrl(st.link) && !isGenericUrl(directLink) && st.link === directLink) ||
           (st.link &&
-            (st.link.includes(mail.id) ||
-              (mailIdClean && st.link.includes(mailIdClean)))) ||
+            (st.link.includes(mail.id) || (mailIdClean && st.link.includes(mailIdClean)))) ||
           st.title.includes(mail.id) ||
-          (mailIdClean && st.title.includes(mailIdClean))
+          (mailIdClean && st.title.includes(mailIdClean)),
       )
     ) {
       return true;

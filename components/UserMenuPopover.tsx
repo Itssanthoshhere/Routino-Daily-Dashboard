@@ -28,8 +28,9 @@ export function UserMenuPopover({
 }: UserMenuPopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  const displayName = isConnected && userName ? userName : (isConnected ? "User" : "Demo Guest");
-  const displayInitial = isConnected && userName ? userName.charAt(0).toUpperCase() : (isConnected ? "U" : "D");
+  const displayName = isConnected && userName ? userName : isConnected ? "User" : "Demo Guest";
+  const displayInitial =
+    isConnected && userName ? userName.charAt(0).toUpperCase() : isConnected ? "U" : "D";
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -54,7 +55,11 @@ export function UserMenuPopover({
       <div className="flex items-center gap-3 border-b border-line pb-3">
         {userImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={userImage} alt={displayName} className="h-10 w-10 rounded-full object-cover ring-1 ring-line" />
+          <img
+            src={userImage}
+            alt={displayName}
+            className="h-10 w-10 rounded-full object-cover ring-1 ring-line"
+          />
         ) : (
           <div className="grid h-10 w-10 place-items-center rounded-full bg-[#e4d4c2] text-[13px] font-bold text-[#614d3f]">
             {displayInitial}
@@ -63,8 +68,12 @@ export function UserMenuPopover({
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-ink leading-tight truncate">{displayName}</p>
           <span className="text-[10px] text-muted flex items-center gap-1 mt-0.5 truncate">
-            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isConnected ? "bg-forest" : "bg-[#efbd60]"}`} />
-            <span className="truncate">{isConnected ? (userEmail || "Google Connected") : "Demo Preview Mode"}</span>
+            <span
+              className={`h-1.5 w-1.5 rounded-full shrink-0 ${isConnected ? "bg-forest" : "bg-[#efbd60]"}`}
+            />
+            <span className="truncate">
+              {isConnected ? userEmail || "Google Connected" : "Demo Preview Mode"}
+            </span>
           </span>
         </div>
       </div>
@@ -108,7 +117,9 @@ export function UserMenuPopover({
           <span className="flex items-center gap-2.5">
             <Keyboard size={14} /> Keyboard Shortcuts
           </span>
-          <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">?</kbd>
+          <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">
+            ?
+          </kbd>
         </button>
       </div>
 

@@ -38,7 +38,7 @@ async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKe
     enc.encode(passphrase),
     "PBKDF2",
     false,
-    ["deriveKey"]
+    ["deriveKey"],
   );
 
   return crypto.subtle.deriveKey(
@@ -51,7 +51,7 @@ async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKe
     keyMaterial,
     { name: "AES-GCM", length: AES_KEY_LENGTH },
     false,
-    ["encrypt", "decrypt"]
+    ["encrypt", "decrypt"],
   );
 }
 
@@ -83,7 +83,7 @@ export async function encryptPayload(plaintext: string, passphrase: string): Pro
       iv,
     },
     key,
-    enc.encode(plaintext)
+    enc.encode(plaintext),
   );
 
   const saltB64 = arrayBufferToBase64(salt);
@@ -121,7 +121,7 @@ export async function decryptPayload(payload: string, passphrase: string): Promi
         iv,
       },
       key,
-      ciphertext
+      ciphertext,
     );
 
     const dec = new TextDecoder();
@@ -134,7 +134,9 @@ export async function decryptPayload(payload: string, passphrase: string): Promi
 /**
  * Generates a verification hash to confirm the passphrase without storing the raw passphrase.
  */
-export async function createPassphraseVerification(passphrase: string): Promise<{ hash: string; salt: string }> {
+export async function createPassphraseVerification(
+  passphrase: string,
+): Promise<{ hash: string; salt: string }> {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
@@ -142,7 +144,7 @@ export async function createPassphraseVerification(passphrase: string): Promise<
     enc.encode(passphrase),
     "PBKDF2",
     false,
-    ["deriveBits"]
+    ["deriveBits"],
   );
 
   const bits = await crypto.subtle.deriveBits(
@@ -153,7 +155,7 @@ export async function createPassphraseVerification(passphrase: string): Promise<
       hash: "SHA-256",
     },
     keyMaterial,
-    256
+    256,
   );
 
   return {
@@ -165,7 +167,11 @@ export async function createPassphraseVerification(passphrase: string): Promise<
 /**
  * Verifies if an entered passphrase matches the stored verification hash.
  */
-export async function verifyPassphrase(passphrase: string, saltB64: string, expectedHashB64: string): Promise<boolean> {
+export async function verifyPassphrase(
+  passphrase: string,
+  saltB64: string,
+  expectedHashB64: string,
+): Promise<boolean> {
   try {
     const salt = new Uint8Array(base64ToArrayBuffer(saltB64));
     const enc = new TextEncoder();
@@ -174,7 +180,7 @@ export async function verifyPassphrase(passphrase: string, saltB64: string, expe
       enc.encode(passphrase),
       "PBKDF2",
       false,
-      ["deriveBits"]
+      ["deriveBits"],
     );
 
     const bits = await crypto.subtle.deriveBits(
@@ -185,7 +191,7 @@ export async function verifyPassphrase(passphrase: string, saltB64: string, expe
         hash: "SHA-256",
       },
       keyMaterial,
-      256
+      256,
     );
 
     const actualHashB64 = arrayBufferToBase64(bits);

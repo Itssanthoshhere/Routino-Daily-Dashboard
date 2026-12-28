@@ -65,7 +65,10 @@ export default async function SignOutPage() {
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 size={15} className="mt-0.5 text-[#5fa77d] shrink-0" />
-                  <span>Your custom tasks and focus timer records will remain safely saved in this browser.</span>
+                  <span>
+                    Your custom tasks and focus timer records will remain safely saved in this
+                    browser.
+                  </span>
                 </div>
               </div>
             </div>
@@ -107,7 +110,9 @@ export default async function SignOutPage() {
 
       {/* Footer */}
       <footer className="mt-8 text-center text-[10px] text-muted">
-        <p>{appConfig.name} · Private by design · {appConfig.tagline}</p>
+        <p>
+          {appConfig.name} · Private by design · {appConfig.tagline}
+        </p>
       </footer>
     </div>
   );

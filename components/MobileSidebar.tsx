@@ -1,6 +1,6 @@
 "use client";
 
-import {UserGuideLink} from "@/components/UserGuideLink";
+import { UserGuideLink } from "@/components/UserGuideLink";
 import { useEffect, useRef } from "react";
 import {
   CalendarDays,
@@ -25,8 +25,6 @@ type MobileSidebarProps = {
   onOpenPreferences?: () => void;
   onOpenShortcuts?: () => void;
 };
-
-
 
 export function MobileSidebar({
   isOpen,
@@ -63,21 +61,40 @@ export function MobileSidebar({
       />
 
       {/* Drawer */}
-      <div ref={drawerRef} role="dialog" aria-modal="true" aria-label="Workspace navigation" onKeyDown={event=>{
-        if (event.key === "Escape") { event.stopPropagation(); onClose(); }
-        if (event.key !== "Tab") return;
-        const controls = drawerRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
-        if (!controls?.length) return;
-        const first = controls[0], last = controls[controls.length-1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }} className="relative flex w-[280px] max-w-[85vw] flex-col bg-[#fbfcf8] p-6 shadow-2xl animate-in slide-in-from-left duration-200 overflow-y-auto max-h-[100dvh]">
+      <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Workspace navigation"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onClose();
+          }
+          if (event.key !== "Tab") return;
+          const controls = drawerRef.current?.querySelectorAll<HTMLElement>(
+            "button:not(:disabled), a[href]",
+          );
+          if (!controls?.length) return;
+          const first = controls[0],
+            last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
+        className="relative flex w-[280px] max-w-[85vw] flex-col bg-[#fbfcf8] p-6 shadow-2xl animate-in slide-in-from-left duration-200 overflow-y-auto max-h-[100dvh]"
+      >
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/favicon.svg" alt="Routino" className="h-9 w-9 rounded-[13px]" />
             <span className="text-[16px] font-bold tracking-tight">
-              {appConfig.name.toLowerCase()}<span className="text-[#9eaaa1]">.</span>
+              {appConfig.name.toLowerCase()}
+              <span className="text-[#9eaaa1]">.</span>
             </span>
           </div>
           <button
@@ -111,8 +128,21 @@ export function MobileSidebar({
               <Icon size={16} />
               {label}
               {label === "Inbox" && unreadCount !== null && (
-                <span aria-label={unreadCount === "—" ? "48-hour unread count unavailable" : `${unreadCount} unread in the last 48 hours`} title={unreadCount === "—" ? "48-hour unread count unavailable; refresh account sync" : "Unread in the last 48 hours · Gmail excludes Promotions and Social"} className="ml-auto rounded-full bg-[#f0dfc4] px-2 py-0.5 text-[10px] font-bold text-[#9b6c2a]">
-                  {unreadCount}<span className="ml-1 text-[8px] font-medium">48h</span>
+                <span
+                  aria-label={
+                    unreadCount === "—"
+                      ? "48-hour unread count unavailable"
+                      : `${unreadCount} unread in the last 48 hours`
+                  }
+                  title={
+                    unreadCount === "—"
+                      ? "48-hour unread count unavailable; refresh account sync"
+                      : "Unread in the last 48 hours · Gmail excludes Promotions and Social"
+                  }
+                  className="ml-auto rounded-full bg-[#f0dfc4] px-2 py-0.5 text-[10px] font-bold text-[#9b6c2a]"
+                >
+                  {unreadCount}
+                  <span className="ml-1 text-[8px] font-medium">48h</span>
                 </span>
               )}
             </button>
@@ -129,10 +159,12 @@ export function MobileSidebar({
                 <Keyboard size={16} />
                 Shortcuts
               </span>
-              <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">?</kbd>
+              <kbd className="rounded bg-[#f1f3ed] px-1.5 py-0.5 text-[9px] font-mono font-bold text-muted">
+                ?
+              </kbd>
             </button>
           )}
-          <UserGuideLink onOpen={onClose}/>
+          <UserGuideLink onOpen={onClose} />
         </nav>
 
         <div className="mt-8">

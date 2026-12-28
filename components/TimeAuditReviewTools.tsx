@@ -1,7 +1,7 @@
 "use client";
-import {AuditRuleWorkbench} from "@/components/AuditRuleWorkbench";
+import { AuditRuleWorkbench } from "@/components/AuditRuleWorkbench";
 import { timeAuditKeywordOverlaps } from "@/lib/timeAuditPreferences";
-import {TimeAuditTrustInsights} from "@/components/TimeAuditTrustInsights";
+import { TimeAuditTrustInsights } from "@/components/TimeAuditTrustInsights";
 import { useMemo, useState } from "react";
 import type { DashboardEvent, TimeAuditCategory } from "@/types/dashboard";
 import { withFoodCategory, formatMinutes } from "@/lib/timeAudit";
@@ -20,8 +20,7 @@ import {
 } from "@/lib/timeAuditTools";
 const button =
   "min-h-10 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-forest disabled:opacity-40";
-const field =
-  "min-h-10 w-full min-w-0 rounded-xl border border-line bg-white p-2 text-sm";
+const field = "min-h-10 w-full min-w-0 rounded-xl border border-line bg-white p-2 text-sm";
 export function AuditRuleImpact({
   events,
   before,
@@ -34,8 +33,20 @@ export function AuditRuleImpact({
   now: Date;
 }) {
   const conflicts = timeAuditKeywordOverlaps(after);
-  const titleConflicts = useMemo(()=>{const seen=new Set<string>();return groupedAuditReview(auditReviewRows(events,after,now)).flatMap(group=>{const title=group[0].row.title;if(seen.has(title))return [];seen.add(title);const matches=auditTitleConflicts(title,after);return matches.length>1?[{title,matches}]:[];});},[events,after,now]);
-  const impact = useMemo(() => auditRuleImpact(events, before, after, now), [events, before, after, now]);
+  const titleConflicts = useMemo(() => {
+    const seen = new Set<string>();
+    return groupedAuditReview(auditReviewRows(events, after, now)).flatMap((group) => {
+      const title = group[0].row.title;
+      if (seen.has(title)) return [];
+      seen.add(title);
+      const matches = auditTitleConflicts(title, after);
+      return matches.length > 1 ? [{ title, matches }] : [];
+    });
+  }, [events, after, now]);
+  const impact = useMemo(
+    () => auditRuleImpact(events, before, after, now),
+    [events, before, after, now],
+  );
   return (
     <section
       aria-label="Rule impact preview"
@@ -47,18 +58,49 @@ export function AuditRuleImpact({
         {formatMinutes(Math.round(impact.minutes))} would change category
       </p>
       <p className="mt-1 text-muted">
-        Loaded eligible history through now; not a complete calendar unless
-        coverage is complete. One-event corrections take priority. Preview only.
+        Loaded eligible history through now; not a complete calendar unless coverage is complete.
+        One-event corrections take priority. Preview only.
       </p>
-      {conflicts.length > 0 && <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><strong>Rule conflicts · {conflicts.length}</strong><ul className="mt-2 max-h-32 overflow-y-auto">{conflicts.map(c=><li key={c.keyword}>“{c.keyword}” matches {c.categories.map(x=>x.name).join(', ')}. {c.categories[0].name} wins by category priority.</li>)}</ul><p>Different keywords can also match the same title; inspect Explain match and the impact preview before saving.</p></div>}
-      {titleConflicts.length>0 && <details className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"><summary className="cursor-pointer font-semibold">Titles matching multiple categories · {titleConflicts.length}</summary><ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">{titleConflicts.slice(0,30).map(c=><li key={JSON.stringify([c.title,c.matches.map(m=>m.category.id)])}><strong>{c.title}</strong>: {c.matches.map(m=>`${m.category.name} (“${m.keyword}”)`).join(' → ')}. First match wins unless a one-event correction overrides it.</li>)}</ul><p>Showing up to 30 title groups in loaded history.</p></details>}
+      {conflicts.length > 0 && (
+        <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <strong>Rule conflicts · {conflicts.length}</strong>
+          <ul className="mt-2 max-h-32 overflow-y-auto">
+            {conflicts.map((c) => (
+              <li key={c.keyword}>
+                “{c.keyword}” matches {c.categories.map((x) => x.name).join(", ")}.{" "}
+                {c.categories[0].name} wins by category priority.
+              </li>
+            ))}
+          </ul>
+          <p>
+            Different keywords can also match the same title; inspect Explain match and the impact
+            preview before saving.
+          </p>
+        </div>
+      )}
+      {titleConflicts.length > 0 && (
+        <details className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <summary className="cursor-pointer font-semibold">
+            Titles matching multiple categories · {titleConflicts.length}
+          </summary>
+          <ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">
+            {titleConflicts.slice(0, 30).map((c) => (
+              <li key={JSON.stringify([c.title, c.matches.map((m) => m.category.id)])}>
+                <strong>{c.title}</strong>:{" "}
+                {c.matches.map((m) => `${m.category.name} (“${m.keyword}”)`).join(" → ")}. First
+                match wins unless a one-event correction overrides it.
+              </li>
+            ))}
+          </ul>
+          <p>Showing up to 30 title groups in loaded history.</p>
+        </details>
+      )}
       <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto">
         {impact.changed.slice(0, 30).map((item) => (
           <li key={item.key} className="rounded-lg bg-white p-2">
             <strong className="break-words">{item.row.title}</strong>
             <p>
-              {item.row.category.name} → {item.to.name} ·{" "}
-              {formatMinutes(Math.round(item.minutes))}
+              {item.row.category.name} → {item.to.name} · {formatMinutes(Math.round(item.minutes))}
             </p>
           </li>
         ))}
@@ -84,10 +126,7 @@ export function TimeAuditReviewTools({
   categories: TimeAuditCategory[];
   tools: TimeAuditToolsPreference;
   confidence: AuditCoverageConfidence;
-  onSave: (
-    next: TimeAuditToolsPreference,
-    baseline: TimeAuditToolsPreference,
-  ) => Promise<void>;
+  onSave: (next: TimeAuditToolsPreference, baseline: TimeAuditToolsPreference) => Promise<void>;
   onRules: (categories: TimeAuditCategory[]) => Promise<void>;
   ready: boolean;
   saveStatus: string;
@@ -105,22 +144,15 @@ export function TimeAuditReviewTools({
   const [goalCategory, setGoalCategory] = useState(""),
     [goalHours, setGoalHours] = useState(""),
     [goalKind, setGoalKind] = useState<"minimum" | "maximum">("minimum");
-  const rows = useMemo(
-    () => auditReviewRows(events, categories, now),
-    [events, categories, now],
-  );
+  const rows = useMemo(() => auditReviewRows(events, categories, now), [events, categories, now]);
   const other = rows.filter(
-    (item) =>
-      item.row.category.id === "other" ||
-      item.row.category.name.toLowerCase() === "other",
+    (item) => item.row.category.id === "other" || item.row.category.name.toLowerCase() === "other",
   );
   const visible = (all ? rows : other).filter((item) =>
-    (item.row.title + " " + item.row.calendarName)
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    (item.row.title + " " + item.row.calendarName).toLowerCase().includes(search.toLowerCase()),
   );
   const groups = groupedAuditReview(visible);
-  const displayRows = grouped ? groups.map(group=>group[0]) : visible;
+  const displayRows = grouped ? groups.map((group) => group[0]) : visible;
   const active = rows.find((item) => item.key === selected),
     week = useMemo(() => auditWeekProgress(events, categories, now), [events, categories, now]);
   const save = async (next: TimeAuditToolsPreference | (() => TimeAuditToolsPreference)) => {
@@ -129,16 +161,10 @@ export function TimeAuditReviewTools({
     setMessage("");
     try {
       await onSave(typeof next === "function" ? next() : next, tools);
-      setMessage(
-        "Changes saved on this device. Account sync status is shown below.",
-      );
+      setMessage("Changes saved on this device. Account sync status is shown below.");
       return true;
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Could not save. Your draft remains here.",
-      );
+      setError(e instanceof Error ? e.message : "Could not save. Your draft remains here.");
       return false;
     } finally {
       setBusy(false);
@@ -151,11 +177,29 @@ export function TimeAuditReviewTools({
     >
       <h3 className="text-base font-semibold">Review & plan your time</h3>
       <p className="mt-1 text-xs text-muted">
-        Review loaded history, correct one event, or set optional weekly goals.
-        Calendar entries are never edited.
+        Review loaded history, correct one event, or set optional weekly goals. Calendar entries are
+        never edited.
       </p>
-      <AuditRuleWorkbench categories={categories} disabled={!ready||busy} onSave={onRules} onBusy={setBusy} renderImpact={after=><AuditRuleImpact events={events} before={categories} after={after} now={now}/>}/>
-      <TimeAuditTrustInsights events={events} categories={categories} tools={tools} confidence={confidence} now={now} disabled={!ready||busy} onUndo={id=>{void save(()=>undoAuditCorrection(tools,id));}}/>
+      <AuditRuleWorkbench
+        categories={categories}
+        disabled={!ready || busy}
+        onSave={onRules}
+        onBusy={setBusy}
+        renderImpact={(after) => (
+          <AuditRuleImpact events={events} before={categories} after={after} now={now} />
+        )}
+      />
+      <TimeAuditTrustInsights
+        events={events}
+        categories={categories}
+        tools={tools}
+        confidence={confidence}
+        now={now}
+        disabled={!ready || busy}
+        onUndo={(id) => {
+          void save(() => undoAuditCorrection(tools, id));
+        }}
+      />
       <details className="mt-4 rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-sm font-semibold">
           Uncategorised review · {other.length} {other.length === 1 ? "event" : "events"}
@@ -173,11 +217,19 @@ export function TimeAuditReviewTools({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <button className={button} aria-pressed={grouped} onClick={()=>setGrouped(!grouped)}>{grouped ? "Show individual events" : "Group repeated titles"}</button>
-          {grouped && <p className="text-xs text-muted">{groups.length} title {groups.length === 1 ? "group" : "groups"}. Save a reusable rule to classify matching titles together; one-event corrections still apply only to the selected occurrence.</p>}
+          <button className={button} aria-pressed={grouped} onClick={() => setGrouped(!grouped)}>
+            {grouped ? "Show individual events" : "Group repeated titles"}
+          </button>
+          {grouped && (
+            <p className="text-xs text-muted">
+              {groups.length} title {groups.length === 1 ? "group" : "groups"}. Save a reusable rule
+              to classify matching titles together; one-event corrections still apply only to the
+              selected occurrence.
+            </p>
+          )}
           <p className="text-xs text-muted">
-            {visible.length} matching {visible.length === 1 ? "event" : "events"} in loaded elapsed history. Showing
-            up to 30; search to find more.
+            {visible.length} matching {visible.length === 1 ? "event" : "events"} in loaded elapsed
+            history. Showing up to 30; search to find more.
           </p>
           <ul className="max-h-72 space-y-2 overflow-y-auto">
             {displayRows.slice(0, 30).map((item) => (
@@ -187,14 +239,26 @@ export function TimeAuditReviewTools({
               >
                 <div className="min-w-0">
                   <p className="break-words text-sm font-semibold">
-                    {item.row.title}{grouped && <span className="ml-2 text-xs text-muted">{groups.find(g=>g[0].key===item.key)?.length} occurrences</span>}
+                    {item.row.title}
+                    {grouped && (
+                      <span className="ml-2 text-xs text-muted">
+                        {groups.find((g) => g[0].key === item.key)?.length} occurrences
+                      </span>
+                    )}
                   </p>
                   <p className="text-xs text-muted">
-                    {item.row.start.toLocaleDateString()} ·{" "}
-                    {item.row.calendarName} · {item.row.category.name}
+                    {item.row.start.toLocaleDateString()} · {item.row.calendarName} ·{" "}
+                    {item.row.category.name}
                     {item.event.auditCategoryId ? " · Corrected" : ""}
                   </p>
-                  <details className="mt-2 text-xs"><summary className="cursor-pointer font-semibold text-forest">Explain match</summary><p className="mt-1 max-w-lg text-muted">{explainAuditMatch(item.event,categories)}</p></details>
+                  <details className="mt-2 text-xs">
+                    <summary className="cursor-pointer font-semibold text-forest">
+                      Explain match
+                    </summary>
+                    <p className="mt-1 max-w-lg text-muted">
+                      {explainAuditMatch(item.event, categories)}
+                    </p>
+                  </details>
                 </div>
                 <button
                   className={button}
@@ -203,7 +267,13 @@ export function TimeAuditReviewTools({
                   onClick={() => {
                     setSelected(item.key);
                     setCategoryId(item.row.category.id);
-                    setKeyword((item.row.category.id === "other" || item.row.category.name.toLowerCase() === "other") && item.row.title.length <= 200 ? item.row.title.trim().toLowerCase() : "");
+                    setKeyword(
+                      (item.row.category.id === "other" ||
+                        item.row.category.name.toLowerCase() === "other") &&
+                        item.row.title.length <= 200
+                        ? item.row.title.trim().toLowerCase()
+                        : "",
+                    );
                     setError("");
                   }}
                 >
@@ -213,20 +283,17 @@ export function TimeAuditReviewTools({
             ))}
           </ul>
           {!visible.length && (
-            <p className="text-sm text-muted">
-              No matching events in loaded history.
-            </p>
+            <p className="text-sm text-muted">No matching events in loaded history.</p>
           )}
           {active && (
             <div className="space-y-3 rounded-2xl border border-line p-4">
-              <h4 className="break-words text-sm font-semibold">
-                Correct: {active.row.title}
-              </h4>
+              <h4 className="break-words text-sm font-semibold">Correct: {active.row.title}</h4>
               <label className="block text-xs">
                 Category for this event
                 <select
                   className={field + " mt-1"}
-                  aria-label="Category for this event" value={categoryId}
+                  aria-label="Category for this event"
+                  value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                 >
                   {categories.map((c) => (
@@ -248,27 +315,29 @@ export function TimeAuditReviewTools({
                 />
               </label>
               <p className="text-xs text-muted">
-                Uncategorized titles are prefilled as a specific phrase. Choose a category and save once to classify all matching loaded and future events. You can shorten the phrase for a broader match; review the impact first.
+                Uncategorized titles are prefilled as a specific phrase. Choose a category and save
+                once to classify all matching loaded and future events. You can shorten the phrase
+                for a broader match; review the impact first.
               </p>
               {keyword.trim() &&
                 (() => {
-                  const draft = withFoodCategory(categories.map((c) =>
-                    c.id === categoryId
-                      ? {
-                          ...c,
-                          keys: [
-                            ...c.keys,
-                            ...(c.keys.some(
-                              (k) =>
-                                k.toLowerCase() ===
-                                keyword.trim().toLowerCase(),
-                            )
-                              ? []
-                              : [keyword.trim().toLowerCase()]),
-                          ],
-                        }
-                      : c,
-                  ));
+                  const draft = withFoodCategory(
+                    categories.map((c) =>
+                      c.id === categoryId
+                        ? {
+                            ...c,
+                            keys: [
+                              ...c.keys,
+                              ...(c.keys.some(
+                                (k) => k.toLowerCase() === keyword.trim().toLowerCase(),
+                              )
+                                ? []
+                                : [keyword.trim().toLowerCase()]),
+                            ],
+                          }
+                        : c,
+                    ),
+                  );
                   return (
                     <>
                       <AuditRuleImpact
@@ -282,7 +351,12 @@ export function TimeAuditReviewTools({
                         disabled={
                           busy ||
                           !ready ||
-                          !categories.some((c) => c.id === categoryId && c.id !== "other" && c.name.toLowerCase() !== "other")
+                          !categories.some(
+                            (c) =>
+                              c.id === categoryId &&
+                              c.id !== "other" &&
+                              c.name.toLowerCase() !== "other",
+                          )
                         }
                         onClick={async () => {
                           setBusy(true);
@@ -291,11 +365,11 @@ export function TimeAuditReviewTools({
                             await onRules(draft);
                             setKeyword("");
                             setSelected("");
-                            setMessage("Rule saved. Matching loaded and future events use your category rules; existing one-event corrections still take priority.");
-                          } catch {
-                            setError(
-                              "Could not save keyword. Your draft is preserved.",
+                            setMessage(
+                              "Rule saved. Matching loaded and future events use your category rules; existing one-event corrections still take priority.",
                             );
+                          } catch {
+                            setError("Could not save keyword. Your draft is preserved.");
                           } finally {
                             setBusy(false);
                           }
@@ -310,17 +384,9 @@ export function TimeAuditReviewTools({
               <div className="flex flex-wrap gap-2">
                 <button
                   className={button}
-                  disabled={
-                    busy ||
-                    !ready ||
-                    !categories.some((c) => c.id === categoryId)
-                  }
+                  disabled={busy || !ready || !categories.some((c) => c.id === categoryId)}
                   onClick={async () => {
-                    if (
-                      await save(
-                        () => setAuditCorrection(tools, active.event, categoryId),
-                      )
-                    )
+                    if (await save(() => setAuditCorrection(tools, active.event, categoryId)))
                       setSelected("");
                   }}
                 >
@@ -329,14 +395,10 @@ export function TimeAuditReviewTools({
                 <button
                   className={button}
                   disabled={
-                    busy ||
-                    !ready ||
-                    !tools.corrections.some((c) => c.eventKey === active.key)
+                    busy || !ready || !tools.corrections.some((c) => c.eventKey === active.key)
                   }
                   onClick={async () => {
-                    if (
-                      await save(() => setAuditCorrection(tools, active.event, null))
-                    )
+                    if (await save(() => setAuditCorrection(tools, active.event, null)))
                       setSelected("");
                   }}
                 >
@@ -347,24 +409,23 @@ export function TimeAuditReviewTools({
                 </button>
               </div>
               <p className="text-xs text-muted">
-                Only this provider/calendar/event is corrected. Other
-                occurrences and category keywords are unchanged.
+                Only this provider/calendar/event is corrected. Other occurrences and category
+                keywords are unchanged.
               </p>
-
             </div>
           )}
         </div>
       </details>
       <details className="mt-3 rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-sm font-semibold">
-          Weekly category targets · {tools.goals.length} {tools.goals.length === 1 ? "goal" : "goals"}
+          Weekly category targets · {tools.goals.length}{" "}
+          {tools.goals.length === 1 ? "goal" : "goals"}
         </summary>
         <div className="mt-4 space-y-4">
           <p className="text-xs text-muted">
-            Monday {week.from.toLocaleDateString()} through now, using loaded
-            eligible events. Partial history can undercount progress;
-            overlapping events count separately. Targets are optional and never
-            schedule or complete anything.
+            Monday {week.from.toLocaleDateString()} through now, using loaded eligible events.
+            Partial history can undercount progress; overlapping events count separately. Targets
+            are optional and never schedule or complete anything.
           </p>
           <ul className="grid max-h-80 gap-3 overflow-y-auto sm:grid-cols-2">
             {tools.goals.map((goal) => {
@@ -372,13 +433,8 @@ export function TimeAuditReviewTools({
                 actual = Math.round(week.minutes.get(goal.categoryId) || 0),
                 pacing = auditTargetPacing(goal, actual, now);
               return (
-                <li
-                  key={goal.categoryId}
-                  className="rounded-xl bg-[#f5f7f1] p-4"
-                >
-                  <h4 className="text-sm font-semibold">
-                    {category?.name || "Removed category"}
-                  </h4>
+                <li key={goal.categoryId} className="rounded-xl bg-[#f5f7f1] p-4">
+                  <h4 className="text-sm font-semibold">{category?.name || "Removed category"}</h4>
                   <p className="mt-1 text-xs">
                     {formatMinutes(actual)} / {formatMinutes(goal.minutes)} ·{" "}
                     {goal.kind === "minimum" ? "At least" : "At most"}
@@ -398,16 +454,23 @@ export function TimeAuditReviewTools({
                         ? formatMinutes(actual - goal.minutes) + " over limit"
                         : formatMinutes(goal.minutes - actual) + " remaining"}
                   </p>
-                  <p className="mt-2 text-xs text-muted">{goal.kind === 'minimum' ? (pacing.remaining ? `${formatMinutes(pacing.perDay)} per day needed over ${pacing.days} remaining calendar days (including today).` : 'Weekly goal reached.') : (pacing.over ? `${formatMinutes(pacing.over)} above your weekly limit.` : `${formatMinutes(pacing.perDay)} per day average allowance over ${pacing.days} remaining calendar days (including today).`)} Based on loaded elapsed activity, not a schedule.</p>
+                  <p className="mt-2 text-xs text-muted">
+                    {goal.kind === "minimum"
+                      ? pacing.remaining
+                        ? `${formatMinutes(pacing.perDay)} per day needed over ${pacing.days} remaining calendar days (including today).`
+                        : "Weekly goal reached."
+                      : pacing.over
+                        ? `${formatMinutes(pacing.over)} above your weekly limit.`
+                        : `${formatMinutes(pacing.perDay)} per day average allowance over ${pacing.days} remaining calendar days (including today).`}{" "}
+                    Based on loaded elapsed activity, not a schedule.
+                  </p>
                   <button
                     className={button + " mt-3"}
                     disabled={busy || !ready}
                     onClick={() =>
                       void save({
                         ...tools,
-                        goals: tools.goals.filter(
-                          (g) => g.categoryId !== goal.categoryId,
-                        ),
+                        goals: tools.goals.filter((g) => g.categoryId !== goal.categoryId),
                       })
                     }
                   >
@@ -422,12 +485,11 @@ export function TimeAuditReviewTools({
               Target category
               <select
                 className={field + " mt-1"}
-                aria-label="Target category" value={goalCategory}
+                aria-label="Target category"
+                value={goalCategory}
                 onChange={(e) => {
                   setGoalCategory(e.target.value);
-                  const existing = tools.goals.find(
-                    (g) => g.categoryId === e.target.value,
-                  );
+                  const existing = tools.goals.find((g) => g.categoryId === e.target.value);
                   setGoalHours(existing ? String(existing.minutes / 60) : "");
                   setGoalKind(existing?.kind || "minimum");
                 }}
@@ -444,10 +506,9 @@ export function TimeAuditReviewTools({
               Target direction
               <select
                 className={field + " mt-1"}
-                aria-label="Target direction" value={goalKind}
-                onChange={(e) =>
-                  setGoalKind(e.target.value as "minimum" | "maximum")
-                }
+                aria-label="Target direction"
+                value={goalKind}
+                onChange={(e) => setGoalKind(e.target.value as "minimum" | "maximum")}
               >
                 <option value="minimum">At least</option>
                 <option value="maximum">At most</option>
@@ -461,7 +522,8 @@ export function TimeAuditReviewTools({
                 min="0.02"
                 max="168"
                 step="any"
-                aria-label="Weekly hours" value={goalHours}
+                aria-label="Weekly hours"
+                value={goalHours}
                 onChange={(e) => setGoalHours(e.target.value)}
               />
             </label>

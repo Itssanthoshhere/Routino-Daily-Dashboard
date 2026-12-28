@@ -4,34 +4,34 @@
 
 The listed layout changes are implemented and browser-checked. This does **not** mean every item below has been solved or tested on a physical phone.
 
-| Status | Item |
-| --- | --- |
-| Fixed | Header, tracker navigation, inbox layout, touch actions, dialog sizing, career filters and snooze placement |
-| Fixed in follow-up | Notes unlock on a device without the original browser-local PIN verifier; incorrect-PIN feedback and opening the requested note after successful decryption |
-| Fixed in follow-up | Monthly budget uses the chosen month’s Summary amount, with an explicitly labelled journal fallback; Overview uses the current month |
-| Fixed in follow-up | Failed journal/Summary fetches retain successful data from the same account and spreadsheet, with stale/unavailable notices |
-| Not verified | Physical-device gestures, virtual keyboard/safe-area behavior, install prompts and notification delivery |
-| Not verified | Real account save/restore flows and final calendar focus-finder panel inspection |
-| Environment limitation | Default Turbopack build worker cannot bind a local port here; Webpack production build passes |
+| Status                 | Item                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fixed                  | Header, tracker navigation, inbox layout, touch actions, dialog sizing, career filters and snooze placement                                                 |
+| Fixed in follow-up     | Notes unlock on a device without the original browser-local PIN verifier; incorrect-PIN feedback and opening the requested note after successful decryption |
+| Fixed in follow-up     | Monthly budget uses the chosen month’s Summary amount, with an explicitly labelled journal fallback; Overview uses the current month                        |
+| Fixed in follow-up     | Failed journal/Summary fetches retain successful data from the same account and spreadsheet, with stale/unavailable notices                                 |
+| Not verified           | Physical-device gestures, virtual keyboard/safe-area behavior, install prompts and notification delivery                                                    |
+| Not verified           | Real account save/restore flows and final calendar focus-finder panel inspection                                                                            |
+| Environment limitation | Default Turbopack build worker cannot bind a local port here; Webpack production build passes                                                               |
 
 ## Scope and evidence
 
 Reviewed the existing app with its connected account, using browser viewport overrides. This is a responsive UI audit, not certification on physical iOS/Android devices. No save, delete, restore, email-send, calendar-write, file-upload, notification-permission, or payment action was exercised.
 
-| Area | Browser coverage |
-| --- | --- |
-| Overview, Calendar, Time Audit, Trackers, Inbox, Tasks, Notes, Recycle Bin | Phone widths 360/390; desktop 1440 |
-| Airtel, subscriptions, PG electricity, expenses, tokens, investments, career, life, assets | Phone widths 360/390; tablet 768; desktop 1440 |
-| Tracker selection and yearly summaries | Phone selection, expand/collapse, desktop navigation retained |
-| Header and notifications | 44px controls, two-row header at 360px, panel bounds and repeated open/close verified |
-| Task and event forms | Opened and dismissed; scrolling and layout inspected without submitting |
-| Task snooze | Opened and dismissed; bottom panel at 360px measured inside viewport (x12–333, y490–788) |
-| Preferences | General, Database & Sync, Shortcuts, About; backup/restore controls inspected without restoring |
-| Asset manager | Documents, Warranty, Service history, Claims, Maintenance panels opened; full-height 390px layout verified |
-| Overview tools | Focus timer, Daily Routine, habits manager, Morning Brief, Desk Sheet preview, quick-link manager opened without saving |
-| Quick Capture | Opened at 390×600; bounded dialog measured at 538px high; no capture submitted |
-| Workspace search | Empty-result query and Escape dismissal checked |
-| Calendar focus finder | Entry opened; final panel inspection was interrupted by browser tooling timeout, so this flow is not marked verified |
+| Area                                                                                       | Browser coverage                                                                                                        |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Overview, Calendar, Time Audit, Trackers, Inbox, Tasks, Notes, Recycle Bin                 | Phone widths 360/390; desktop 1440                                                                                      |
+| Airtel, subscriptions, PG electricity, expenses, tokens, investments, career, life, assets | Phone widths 360/390; tablet 768; desktop 1440                                                                          |
+| Tracker selection and yearly summaries                                                     | Phone selection, expand/collapse, desktop navigation retained                                                           |
+| Header and notifications                                                                   | 44px controls, two-row header at 360px, panel bounds and repeated open/close verified                                   |
+| Task and event forms                                                                       | Opened and dismissed; scrolling and layout inspected without submitting                                                 |
+| Task snooze                                                                                | Opened and dismissed; bottom panel at 360px measured inside viewport (x12–333, y490–788)                                |
+| Preferences                                                                                | General, Database & Sync, Shortcuts, About; backup/restore controls inspected without restoring                         |
+| Asset manager                                                                              | Documents, Warranty, Service history, Claims, Maintenance panels opened; full-height 390px layout verified              |
+| Overview tools                                                                             | Focus timer, Daily Routine, habits manager, Morning Brief, Desk Sheet preview, quick-link manager opened without saving |
+| Quick Capture                                                                              | Opened at 390×600; bounded dialog measured at 538px high; no capture submitted                                          |
+| Workspace search                                                                           | Empty-result query and Escape dismissal checked                                                                         |
+| Calendar focus finder                                                                      | Entry opened; final panel inspection was interrupted by browser tooling timeout, so this flow is not marked verified    |
 
 The repaired career filters no longer expand the 360px page: measured document width 345px (remaining 15px is the browser scrollbar). Other checked pages stayed within their viewport. Wide data tables retain their existing local scrolling containers.
 
@@ -110,7 +110,6 @@ Both previously outstanding data issues are implemented and regression-tested.
 - Added 15-minute and 30-minute focus-time options while retaining 25/45/60/90 minutes. Scheduling tests confirm the returned slot lengths for both new durations.
 - Physical-device behavior, successful unlock with the user's actual PIN, real save/restore flows, and the final focus-finder booking flow remain outside this non-writing verification. No account records were changed for the review.
 
-
 ## Phone and iPad visual refinement — 20 November 2026
 
 - Compact header below 1280px: navigation, current view, search, quick capture, and an expandable Workspace tools panel. Secondary actions and the existing sync status remain available. The panel supports outside-pointer dismissal and Escape with focus returned to its trigger.
@@ -123,7 +122,6 @@ Both previously outstanding data issues are implemented and regression-tested.
 
 - Commit review: native dialogs retain Escape handling without closing the parent Workspace tools panel; browser verification confirmed first Escape closes Undo history while tools remain expanded, and the next Escape dismisses tools.
 
-
 ## Remember last workspace position
 
 - Save the last section, tracker and vertical scroll offset on this device, using account-scoped storage. No journal, note, task or other account records are changed or copied into the navigation record.
@@ -134,14 +132,12 @@ Both previously outstanding data issues are implemented and regression-tested.
 
 - Commit review: wheel, touch and browser-history input during account loading suppress late restoration. Mocked lifecycle regressions cover these inputs, active restore cancellation, timer cleanup, hide-time flushes and explicit launch precedence.
 
-
 ## Review findings — 21 November 2026
 
 - Email classification now matches UPI, ATM, AWS and viva as whole words while retaining existing rule priority and other keywords.
 - Conflict and travel detection use local midnight-to-midnight overlap instead of timestamp prefixes. Overnight events remain visible on the next day; conflict minutes are clipped to that day. Exclusive midnight ends and DST day lengths are respected. All-day events remain excluded from timed conflict reports.
 - Core workspace and tracker persistence paths report quota/access failures through a persistent PWA alert while rethrowing the original error. The warning does not infer localStorage capacity from the origin-wide storage estimate or recommend deleting user records. It does not replace backup/sync verification.
 - Isolated regression checks cover false-positive/positive email examples, classification precedence, IST/Los Angeles offsets, overnight travel, midnight edges, invalid dates, all-day travel, a 23-hour DST day, and failure notifications with original errors preserved. Full regression suite, TypeScript and Webpack production build pass. No provider or account records were written for these checks.
-
 
 ## Selected security and data-preservation fixes — 21 November 2026
 
@@ -153,7 +149,6 @@ Both previously outstanding data issues are implemented and regression-tested.
 - Tests mock Sheets discovery/GViz, tracker API writes, Outlook provider failures, browser storage and account isolation; no actual provider/account records are written. Browser inspection verified tracker forms and dynamic Overview totals without submission. Physical device and new-year real-sheet checks remain separate.
 
 - Journal summaries render only in Expense & Budget; other tracker tabs retain their own content without the journal-summary section.
-
 
 ## Explicitly combined Time Audit keyword lists — 22 November 2026
 

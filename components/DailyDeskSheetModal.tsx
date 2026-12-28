@@ -122,7 +122,9 @@ export function DailyDeskSheetModal({
                   Single-Page Print
                 </span>
               </div>
-              <p className="text-[11px] text-muted">A structured physical companion for your desk (Cmd+P)</p>
+              <p className="text-[11px] text-muted">
+                A structured physical companion for your desk (Cmd+P)
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -189,7 +191,9 @@ export function DailyDeskSheetModal({
                       <Sparkles size={12} className="text-forest" />
                       <span>Top 3 Non-Negotiables</span>
                     </h3>
-                    <span className="text-[8.5px] font-semibold text-muted uppercase">Core Focus</span>
+                    <span className="text-[8.5px] font-semibold text-muted uppercase">
+                      Core Focus
+                    </span>
                   </div>
 
                   <div className="space-y-1.5">
@@ -287,7 +291,9 @@ export function DailyDeskSheetModal({
                       </div>
                     ))}
                     {habits.length === 0 && (
-                      <span className="text-[9.5px] text-muted italic col-span-2">No habits logged</span>
+                      <span className="text-[9.5px] text-muted italic col-span-2">
+                        No habits logged
+                      </span>
                     )}
                   </div>
 
@@ -334,9 +340,10 @@ export function DailyDeskSheetModal({
                     {todayEvents.length > 0 ? (
                       todayEvents.slice(0, 4).map((ev) => {
                         const timeStr = ev.start?.dateTime
-                          ? new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(
-                              new Date(ev.start.dateTime)
-                            )
+                          ? new Intl.DateTimeFormat([], {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            }).format(new Date(ev.start.dateTime))
                           : "All day";
                         return (
                           <div
@@ -347,7 +354,9 @@ export function DailyDeskSheetModal({
                               {timeStr}
                             </span>
                             <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                              {ev.tag === "TRAVEL" && <Plane size={10} className="shrink-0 text-[#0284c7]" />}
+                              {ev.tag === "TRAVEL" && (
+                                <Plane size={10} className="shrink-0 text-[#0284c7]" />
+                              )}
                               <span className="font-semibold text-ink truncate flex-1">
                                 {ev.summary || "Event"}
                               </span>
@@ -361,16 +370,20 @@ export function DailyDeskSheetModal({
                         );
                       })
                     ) : (
-                      <p className="text-[10px] text-muted italic py-0.5">No scheduled meetings today.</p>
+                      <p className="text-[10px] text-muted italic py-0.5">
+                        No scheduled meetings today.
+                      </p>
                     )}
 
                     {/* Lined slots for manual time blocking */}
-                    {Array.from({ length: Math.max(2, 4 - Math.min(4, todayEvents.length)) }).map((_, idx) => (
-                      <div key={`empty-sched-${idx}`} className="flex items-center gap-2 pt-0.5">
-                        <span className="w-12 shrink-0 border-b border-black/15 border-dashed h-3.5" />
-                        <span className="flex-1 border-b border-black/15 border-dashed h-3.5" />
-                      </div>
-                    ))}
+                    {Array.from({ length: Math.max(2, 4 - Math.min(4, todayEvents.length)) }).map(
+                      (_, idx) => (
+                        <div key={`empty-sched-${idx}`} className="flex items-center gap-2 pt-0.5">
+                          <span className="w-12 shrink-0 border-b border-black/15 border-dashed h-3.5" />
+                          <span className="flex-1 border-b border-black/15 border-dashed h-3.5" />
+                        </div>
+                      ),
+                    )}
                   </div>
                 </div>
 
@@ -404,7 +417,9 @@ export function DailyDeskSheetModal({
 
             {/* Sheet Footer */}
             <div className="mt-4 pt-2 border-t border-black/15 flex items-center justify-between text-[8.5px] text-muted print:text-gray-500">
-              <span className="font-semibold uppercase tracking-wider">Printed from Routino Workspace</span>
+              <span className="font-semibold uppercase tracking-wider">
+                Printed from Routino Workspace
+              </span>
               <span>getroutino.vercel.app · Private by design</span>
             </div>
           </div>

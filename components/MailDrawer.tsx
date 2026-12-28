@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Star, ExternalLink, X, Reply, Check, Trash2, ListTodo, CheckCircle2 } from "lucide-react";
+import {
+  Mail,
+  Star,
+  ExternalLink,
+  X,
+  Reply,
+  Check,
+  Trash2,
+  ListTodo,
+  CheckCircle2,
+} from "lucide-react";
 import { DashboardMail, Task } from "@/types/dashboard";
 import { findTaskForEmail } from "@/lib/email-task";
 
@@ -154,7 +164,8 @@ export function MailDrawer({
                     <span>Task already tracked</span>
                   </p>
                   <p className="text-[10px] text-muted truncate max-w-[240px]">
-                    &quot;{existingTask.title}&quot; ({existingTask.checked ? "Completed" : "Active"})
+                    &quot;{existingTask.title}&quot; (
+                    {existingTask.checked ? "Completed" : "Active"})
                   </p>
                 </div>
                 <button
@@ -172,7 +183,9 @@ export function MailDrawer({
               <div className="flex items-center justify-between rounded-xl border border-[#edf0e9] bg-[#fafbf8] p-3 text-[11px]">
                 <div>
                   <p className="font-semibold text-ink">Turn into an action item?</p>
-                  <p className="text-[10px] text-muted">Prefill title & link, then pick your deadline.</p>
+                  <p className="text-[10px] text-muted">
+                    Prefill title & link, then pick your deadline.
+                  </p>
                 </div>
                 <button
                   type="button"

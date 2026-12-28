@@ -3,7 +3,18 @@
 import { RelatedNotes } from "@/components/NoteConnections";
 import { meetingReferenceId } from "@/lib/noteOrganization";
 import { useState } from "react";
-import { CalendarDays, Clock, Video, Users, ExternalLink, X, Plus, MapPin, Calendar, Plane } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  Video,
+  Users,
+  ExternalLink,
+  X,
+  Plus,
+  MapPin,
+  Calendar,
+  Plane,
+} from "lucide-react";
 import { DashboardEvent } from "@/types/dashboard";
 import { appConfig } from "@/lib/config";
 import { getMeetingUrl } from "@/lib/meeting";
@@ -19,7 +30,14 @@ type EventModalProps = {
   onFocusChange?: (event: DashboardEvent, deleted: boolean) => void;
 };
 
-export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusChange, onCreateMeetingNote }: EventModalProps) {
+export function EventModal({
+  isOpen,
+  onClose,
+  eventToView,
+  onAddEvent,
+  onFocusChange,
+  onCreateMeetingNote,
+}: EventModalProps) {
   const [summary, setSummary] = useState("");
   const [time, setTime] = useState("10:00 AM");
   const [endTime, setEndTime] = useState("11:00 AM");
@@ -47,14 +65,14 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
         tag === "BANANA"
           ? "#eab308"
           : tag === "TRAVEL"
-          ? "#0284c7"
-          : tag === "PROJECT"
-          ? "#7c3aed"
-          : tag === "MEETING"
-          ? "#2563eb"
-          : tag === "PERSONAL"
-          ? "#d97706"
-          : "#16a34a",
+            ? "#0284c7"
+            : tag === "PROJECT"
+              ? "#7c3aed"
+              : tag === "MEETING"
+                ? "#2563eb"
+                : tag === "PERSONAL"
+                  ? "#d97706"
+                  : "#16a34a",
       isCustom: true,
     };
 
@@ -66,8 +84,19 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div role="dialog" aria-modal="true" aria-label="Event editor" className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl">
-        {eventToView && <RelatedNotes kind="meeting" id={meetingReferenceId(eventToView)} legacyMeetingId={eventToView.id} />}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Event editor"
+        className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-[#fbfcf8] p-6 shadow-2xl"
+      >
+        {eventToView && (
+          <RelatedNotes
+            kind="meeting"
+            id={meetingReferenceId(eventToView)}
+            legacyMeetingId={eventToView.id}
+          />
+        )}
         <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#edf0ff] text-[#6088d1]">
@@ -96,8 +125,12 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
             <div className="rounded-xl border border-line bg-white p-4 overflow-hidden">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-[16px] font-semibold text-ink break-words">{eventToView.summary || "Untitled Event"}</h4>
-                  <p className="mt-1 text-[12px] text-muted break-words [overflow-wrap:anywhere] leading-relaxed">{eventToView.description || "No description provided."}</p>
+                  <h4 className="text-[16px] font-semibold text-ink break-words">
+                    {eventToView.summary || "Untitled Event"}
+                  </h4>
+                  <p className="mt-1 text-[12px] text-muted break-words [overflow-wrap:anywhere] leading-relaxed">
+                    {eventToView.description || "No description provided."}
+                  </p>
                 </div>
                 {eventToView.tag && (
                   <span
@@ -105,16 +138,16 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
                       eventToView.tag === "BANANA"
                         ? "bg-[#fef9c3] text-[#854d0e] border border-[#fef08a]"
                         : eventToView.tag === "TRAVEL"
-                        ? "bg-[#f0f9ff] text-[#0284c7] border border-[#bae6fd]"
-                        : eventToView.tag === "PROJECT"
-                        ? "bg-[#f5f3ff] text-[#7c3aed] border border-[#ddd6fe]"
-                        : eventToView.tag === "MEETING"
-                        ? "bg-[#eff6ff] text-[#2563eb] border border-[#bfdbfe]"
-                        : eventToView.tag === "PERSONAL"
-                        ? "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"
-                        : eventToView.tag === "OUTLOOK"
-                        ? "bg-[#ebf3fc] text-[#0078d4] border border-[#c7e0f4]"
-                        : "bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]"
+                          ? "bg-[#f0f9ff] text-[#0284c7] border border-[#bae6fd]"
+                          : eventToView.tag === "PROJECT"
+                            ? "bg-[#f5f3ff] text-[#7c3aed] border border-[#ddd6fe]"
+                            : eventToView.tag === "MEETING"
+                              ? "bg-[#eff6ff] text-[#2563eb] border border-[#bfdbfe]"
+                              : eventToView.tag === "PERSONAL"
+                                ? "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"
+                                : eventToView.tag === "OUTLOOK"
+                                  ? "bg-[#ebf3fc] text-[#0078d4] border border-[#c7e0f4]"
+                                  : "bg-[#f0fdf4] text-[#16a34a] border border-[#bbf7d0]"
                     }`}
                   >
                     {eventToView.tag === "BANANA" && <span>🟡</span>}
@@ -129,7 +162,10 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
                   <Clock size={14} className="text-muted" />
                   <span>
                     {eventToView.start?.dateTime
-                      ? new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date(eventToView.start.dateTime))
+                      ? new Intl.DateTimeFormat("en", {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        }).format(new Date(eventToView.start.dateTime))
                       : "Today"}
                     {eventToView.end?.dateTime &&
                       ` – ${new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date(eventToView.end.dateTime))}`}
@@ -137,7 +173,11 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
                 </div>
                 <div className="flex items-center gap-2 text-[12px] text-[#58645c]">
                   <Users size={14} className="text-muted" />
-                  <span>{eventToView.attendees?.length ? `${eventToView.attendees.length} guests` : "Self / Workspace"}</span>
+                  <span>
+                    {eventToView.attendees?.length
+                      ? `${eventToView.attendees.length} guests`
+                      : "Self / Workspace"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -146,40 +186,63 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
               const videoMeetUrl = getMeetingUrl(eventToView);
               return (
                 <>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                  {videoMeetUrl ? (
-                    <a
-                      href={videoMeetUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#8b1116] cursor-pointer"
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+                    {videoMeetUrl ? (
+                      <a
+                        href={videoMeetUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#8b1116] cursor-pointer"
+                      >
+                        <Video size={14} /> Join Meeting <ExternalLink size={12} />
+                      </a>
+                    ) : eventToView.htmlLink ? (
+                      <a
+                        href={eventToView.htmlLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-[12px] font-semibold text-[#5c6960] hover:bg-[#f1f3ed] hover:text-ink transition cursor-pointer"
+                      >
+                        <Calendar size={13} /> View on Google Calendar <ExternalLink size={12} />
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f5f0] px-3 py-1.5 text-[11px] font-medium text-muted">
+                        <Calendar size={13} /> In-person / Local Event
+                      </span>
+                    )}
+                    <button
+                      onClick={onClose}
+                      className="rounded-xl px-4 py-2 text-[12px] font-medium text-muted hover:bg-[#f1f3ed] cursor-pointer"
                     >
-                      <Video size={14} /> Join Meeting <ExternalLink size={12} />
-                    </a>
-                  ) : eventToView.htmlLink ? (
-                    <a
-                      href={eventToView.htmlLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-[12px] font-semibold text-[#5c6960] hover:bg-[#f1f3ed] hover:text-ink transition cursor-pointer"
-                    >
-                      <Calendar size={13} /> View on Google Calendar <ExternalLink size={12} />
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f5f0] px-3 py-1.5 text-[11px] font-medium text-muted">
-                      <Calendar size={13} /> In-person / Local Event
-                    </span>
+                      Done
+                    </button>
+                  </div>
+                  {eventToView?.calendarId &&
+                    eventToView.id &&
+                    eventToView.start?.dateTime &&
+                    !eventToView.isCustom &&
+                    eventToView.source !== "custom" &&
+                    eventToView.source !== "outlook" && (
+                      <EventColorProtection
+                        key={`${eventToView.calendarId}:${eventToView.id}`}
+                        event={eventToView}
+                      />
+                    )}
+                  {eventToView?.summary?.startsWith("Focus: ") && onFocusChange && (
+                    <FocusEventActions
+                      key={eventToView.id}
+                      event={eventToView}
+                      onChange={onFocusChange}
+                    />
                   )}
-                  <button
-                    onClick={onClose}
-                    className="rounded-xl px-4 py-2 text-[12px] font-medium text-muted hover:bg-[#f1f3ed] cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-                {eventToView?.calendarId && eventToView.id && eventToView.start?.dateTime && !eventToView.isCustom && eventToView.source !== "custom" && eventToView.source !== "outlook" && <EventColorProtection key={`${eventToView.calendarId}:${eventToView.id}`} event={eventToView} />}
-                {eventToView?.summary?.startsWith("Focus: ") && onFocusChange && <FocusEventActions key={eventToView.id} event={eventToView} onChange={onFocusChange} />}
-                {onCreateMeetingNote && <button className="btn-theme mt-3 rounded-xl border border-line px-4 py-2 text-xs font-semibold" onClick={() => onCreateMeetingNote(eventToView)}>Create Meeting Note</button>}
+                  {onCreateMeetingNote && (
+                    <button
+                      className="btn-theme mt-3 rounded-xl border border-line px-4 py-2 text-xs font-semibold"
+                      onClick={() => onCreateMeetingNote(eventToView)}
+                    >
+                      Create Meeting Note
+                    </button>
+                  )}
                 </>
               );
             })()}
@@ -226,12 +289,36 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
               <label className="block text-[11px] font-semibold text-ink">Category / Tag</label>
               <div className="mt-1.5 flex gap-1.5">
                 {[
-                  { id: "PROJECT", label: "Project", color: "bg-[#f5f3ff] text-[#7c3aed] border-[#ddd6fe]" },
-                  { id: "TRAVEL", label: "Travel", color: "bg-[#f0f9ff] text-[#0284c7] border-[#bae6fd]" },
-                  { id: "BANANA", label: "Banana", color: "bg-[#fef9c3] text-[#854d0e] border-[#fef08a]" },
-                  { id: "WORK", label: "Work", color: "bg-[#f0fdf4] text-[#16a34a] border-[#bbf7d0]" },
-                  { id: "MEETING", label: "Meeting", color: "bg-[#eff6ff] text-[#2563eb] border-[#bfdbfe]" },
-                  { id: "PERSONAL", label: "Personal", color: "bg-[#fffbeb] text-[#b45309] border-[#fde68a]" },
+                  {
+                    id: "PROJECT",
+                    label: "Project",
+                    color: "bg-[#f5f3ff] text-[#7c3aed] border-[#ddd6fe]",
+                  },
+                  {
+                    id: "TRAVEL",
+                    label: "Travel",
+                    color: "bg-[#f0f9ff] text-[#0284c7] border-[#bae6fd]",
+                  },
+                  {
+                    id: "BANANA",
+                    label: "Banana",
+                    color: "bg-[#fef9c3] text-[#854d0e] border-[#fef08a]",
+                  },
+                  {
+                    id: "WORK",
+                    label: "Work",
+                    color: "bg-[#f0fdf4] text-[#16a34a] border-[#bbf7d0]",
+                  },
+                  {
+                    id: "MEETING",
+                    label: "Meeting",
+                    color: "bg-[#eff6ff] text-[#2563eb] border-[#bfdbfe]",
+                  },
+                  {
+                    id: "PERSONAL",
+                    label: "Personal",
+                    color: "bg-[#fffbeb] text-[#b45309] border-[#fde68a]",
+                  },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -250,7 +337,9 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-ink">Meeting / Meet Link</label>
+              <label className="block text-[11px] font-semibold text-ink">
+                Meeting / Meet Link
+              </label>
               <input
                 type="url"
                 value={meetLink}
@@ -261,7 +350,9 @@ export function EventModal({ isOpen, onClose, eventToView, onAddEvent, onFocusCh
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-ink">Description / Agenda</label>
+              <label className="block text-[11px] font-semibold text-ink">
+                Description / Agenda
+              </label>
               <textarea
                 rows={2}
                 value={description}

@@ -1,4 +1,8 @@
-import { bufferedFocusEvents, defaultFocusPreferences, type FocusPreferences } from "@/lib/focusWorkspace";
+import {
+  bufferedFocusEvents,
+  defaultFocusPreferences,
+  type FocusPreferences,
+} from "@/lib/focusWorkspace";
 import { DashboardEvent } from "@/types/dashboard";
 
 export type FocusSlot = { start: Date; end: Date; minutes: number };
@@ -8,7 +12,7 @@ export function findFocusSlots(
   from = new Date(),
   days = 7,
   duration = 45,
-  preferences: FocusPreferences = defaultFocusPreferences
+  preferences: FocusPreferences = defaultFocusPreferences,
 ): FocusSlot[] {
   const slots: FocusSlot[] = [];
   if (!Number.isFinite(duration) || duration <= 0) return slots;
@@ -30,8 +34,16 @@ export function findFocusSlots(
 
     const busy = buffered
       .flatMap((event) => {
-        const start = event.start?.dateTime ? new Date(event.start.dateTime) : event.start?.date ? new Date(`${event.start.date}T00:00:00`) : null;
-        const end = event.end?.dateTime ? new Date(event.end.dateTime) : event.end?.date ? new Date(`${event.end.date}T00:00:00`) : null;
+        const start = event.start?.dateTime
+          ? new Date(event.start.dateTime)
+          : event.start?.date
+            ? new Date(`${event.start.date}T00:00:00`)
+            : null;
+        const end = event.end?.dateTime
+          ? new Date(event.end.dateTime)
+          : event.end?.date
+            ? new Date(`${event.end.date}T00:00:00`)
+            : null;
         return start && end && end > dayStart && start < dayEnd
           ? [{ start: start < dayStart ? dayStart : start, end: end > dayEnd ? dayEnd : end }]
           : [];
@@ -51,9 +63,7 @@ export function findFocusSlots(
     let cursor = dayStart;
     for (const item of merged) {
       let slotStart =
-        cursor < from
-          ? new Date(Math.ceil(from.getTime() / (15 * 60000)) * (15 * 60000))
-          : cursor;
+        cursor < from ? new Date(Math.ceil(from.getTime() / (15 * 60000)) * (15 * 60000)) : cursor;
 
       while (slotStart.getTime() + duration * 60000 <= item.start.getTime() && slots.length < 12) {
         slots.push({
@@ -67,9 +77,7 @@ export function findFocusSlots(
     }
 
     let finalStart =
-      cursor < from
-        ? new Date(Math.ceil(from.getTime() / (15 * 60000)) * (15 * 60000))
-        : cursor;
+      cursor < from ? new Date(Math.ceil(from.getTime() / (15 * 60000)) * (15 * 60000)) : cursor;
 
     while (finalStart.getTime() + duration * 60000 <= dayEnd.getTime() && slots.length < 12) {
       slots.push({

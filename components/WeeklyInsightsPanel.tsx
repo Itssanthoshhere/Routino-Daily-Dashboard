@@ -1,6 +1,6 @@
 "use client";
 
-import {HabitTrends} from "@/components/HabitTrends";
+import { HabitTrends } from "@/components/HabitTrends";
 import { habitActive, habitPaused, pauseAwareStreak } from "@/lib/habitTargets";
 import { useMemo } from "react";
 import { TrendingUp, Flame, CheckCircle2, Award, Calendar } from "lucide-react";
@@ -31,10 +31,10 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
 
       let completedCount = 0;
       habits.forEach((h) => {
-        if (habitActive(h,dateStr)&&h.completedDates.includes(dateStr)) completedCount++;
+        if (habitActive(h, dateStr) && h.completedDates.includes(dateStr)) completedCount++;
       });
 
-      const scheduled=habits.filter(h=>habitActive(h,dateStr)).length;
+      const scheduled = habits.filter((h) => habitActive(h, dateStr)).length;
       const percentage = scheduled > 0 ? Math.round((completedCount / scheduled) * 100) : 0;
 
       return {
@@ -48,10 +48,20 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
     });
 
     const totalCheckins = days.reduce((acc, d) => acc + d.completedCount, 0);
-    const expected=habits.map(h=>{const active=days.filter(day=>habitActive(h,day.dateStr));const target=h.target?.frequency==="weekly"?Math.min(h.target.count,active.length):active.length;const actual=active.filter(day=>h.completedDates.includes(day.dateStr)).length;return {target,met:Math.min(target,actual)};});
-    const maxPossibleCheckins = expected.reduce((sum,item)=>sum+item.target,0);
+    const expected = habits.map((h) => {
+      const active = days.filter((day) => habitActive(h, day.dateStr));
+      const target =
+        h.target?.frequency === "weekly" ? Math.min(h.target.count, active.length) : active.length;
+      const actual = active.filter((day) => h.completedDates.includes(day.dateStr)).length;
+      return { target, met: Math.min(target, actual) };
+    });
+    const maxPossibleCheckins = expected.reduce((sum, item) => sum + item.target, 0);
     const overallPercentage =
-      maxPossibleCheckins > 0 ? Math.round((expected.reduce((sum,item)=>sum+item.met,0) / maxPossibleCheckins) * 100) : 0;
+      maxPossibleCheckins > 0
+        ? Math.round(
+            (expected.reduce((sum, item) => sum + item.met, 0) / maxPossibleCheckins) * 100,
+          )
+        : 0;
 
     // Find habit with highest completions in last 7 days
     let topHabit: Habit | null = null;
@@ -64,7 +74,12 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
         maxCompletions = countInLast7;
         topHabit = h;
       }
-      const daily=h.target?.frequency==="weekly"?0:h.pauses?.length||h.target?.frequency==='weekdays'?pauseAwareStreak(h,getLocalDateString()):h.streak;
+      const daily =
+        h.target?.frequency === "weekly"
+          ? 0
+          : h.pauses?.length || h.target?.frequency === "weekdays"
+            ? pauseAwareStreak(h, getLocalDateString())
+            : h.streak;
       if (daily > bestStreak) bestStreak = daily;
     });
 
@@ -126,10 +141,10 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
                       day.isToday
                         ? "bg-forest shadow-2xs"
                         : day.percentage >= 70
-                        ? "bg-[#4ade80]"
-                        : day.percentage > 0
-                        ? "bg-[#a3e635]"
-                        : "bg-transparent"
+                          ? "bg-[#4ade80]"
+                          : day.percentage > 0
+                            ? "bg-[#a3e635]"
+                            : "bg-transparent"
                     }`}
                   />
                 </div>
@@ -146,7 +161,7 @@ export function WeeklyInsightsPanel({ habits }: WeeklyInsightsPanelProps) {
         </div>
       </div>
 
-      <HabitTrends habits={habits}/>
+      <HabitTrends habits={habits} />
       {/* Quick stats footer row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t border-black/[0.04] pt-3 text-[11px]">
         <div className="rounded-lg bg-white border border-line p-2.5 flex items-center gap-2">

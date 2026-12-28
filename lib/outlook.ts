@@ -19,7 +19,9 @@ export function getOutlookRedirectUri(): string {
   if (process.env.OUTLOOK_REDIRECT_URI) {
     return process.env.OUTLOOK_REDIRECT_URI;
   }
-  const appUrl = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  const appUrl =
+    process.env.NEXTAUTH_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
   return `${appUrl.replace(/\/$/, "")}${OUTLOOK_CALLBACK_PATH}`;
 }
 
@@ -64,7 +66,9 @@ export async function exchangeOutlookCode(code: string, redirectUri: string) {
 }
 
 export class OutlookTokenRefreshError extends Error {
-  constructor(public readonly needsReconnect: boolean) { super("Outlook token refresh failed."); }
+  constructor(public readonly needsReconnect: boolean) {
+    super("Outlook token refresh failed.");
+  }
 }
 
 /**
@@ -92,7 +96,9 @@ export async function refreshOutlookToken(refreshToken: string, redirectUri: str
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new OutlookTokenRefreshError(["invalid_grant", "interaction_required", "consent_required"].includes(body.error));
+    throw new OutlookTokenRefreshError(
+      ["invalid_grant", "interaction_required", "consent_required"].includes(body.error),
+    );
   }
 
   return (await res.json()) as {
@@ -125,7 +131,10 @@ export async function fetchOutlookUser(accessToken: string) {
 /**
  * Fetch upcoming events from Microsoft Outlook Calendar via Microsoft Graph.
  */
-export async function fetchOutlookEvents(accessToken: string, range?: {start:string;end:string}): Promise<DashboardEvent[]> {
+export async function fetchOutlookEvents(
+  accessToken: string,
+  range?: { start: string; end: string },
+): Promise<DashboardEvent[]> {
   const now = new Date();
   const week = new Date(now);
   week.setDate(week.getDate() + 7);
@@ -149,22 +158,45 @@ export async function fetchOutlookEvents(accessToken: string, range?: {start:str
     throw new Error(`Outlook calendar events fetch failed (HTTP ${res.status}): ${errorBody}`);
   }
 
-  const items = await calendarPages(url, next => fetch(next, { headers: { Authorization: `Bearer ${accessToken}`, Prefer: 'outlook.timezone="UTC"' }, cache: "no-store" }), "outlook", res);
+  const items = await calendarPages(
+    url,
+    (next) =>
+      fetch(next, {
+        headers: { Authorization: `Bearer ${accessToken}`, Prefer: 'outlook.timezone="UTC"' },
+        cache: "no-store",
+      }),
+    "outlook",
+    res,
+  );
 
   return items.map((item: any): DashboardEvent => ({
     id: `outlook-${item.id}`,
     summary: item.subject || "Untitled meeting",
-    status: item.isCancelled === true ? "cancelled" : item.showAs === "tentative" ? "tentative" : "confirmed",
+    status:
+      item.isCancelled === true
+        ? "cancelled"
+        : item.showAs === "tentative"
+          ? "tentative"
+          : "confirmed",
     // Match Graph availability: working elsewhere, like free, does not reserve time.
     // Unknown/missing availability remains busy rather than silently freeing a slot.
-    transparency: item.showAs === "free" || item.showAs === "workingElsewhere" ? "transparent" : "opaque",
+    transparency:
+      item.showAs === "free" || item.showAs === "workingElsewhere" ? "transparent" : "opaque",
     description: item.bodyPreview || "",
     htmlLink: item.webLink || "https://outlook.live.com/calendar",
     start: {
-      dateTime: item.start?.dateTime ? /(?:Z|[+-]\d{2}:\d{2})$/.test(item.start.dateTime) ? item.start.dateTime : `${item.start.dateTime}Z` : undefined,
+      dateTime: item.start?.dateTime
+        ? /(?:Z|[+-]\d{2}:\d{2})$/.test(item.start.dateTime)
+          ? item.start.dateTime
+          : `${item.start.dateTime}Z`
+        : undefined,
     },
     end: {
-      dateTime: item.end?.dateTime ? /(?:Z|[+-]\d{2}:\d{2})$/.test(item.end.dateTime) ? item.end.dateTime : `${item.end.dateTime}Z` : undefined,
+      dateTime: item.end?.dateTime
+        ? /(?:Z|[+-]\d{2}:\d{2})$/.test(item.end.dateTime)
+          ? item.end.dateTime
+          : `${item.end.dateTime}Z`
+        : undefined,
     },
     meetLink: item.onlineMeeting?.joinUrl,
     location: item.location?.displayName,
@@ -185,7 +217,7 @@ export type OutlookMessagesPage = {
 export async function fetchOutlookMessages(
   accessToken: string,
   top = 8,
-  nextLink?: string
+  nextLink?: string,
 ): Promise<OutlookMessagesPage> {
   const initialUrl = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$filter=isRead eq false&$top=${top}&$orderby=receivedDateTime desc`;
   let url = initialUrl;
@@ -227,7 +259,9 @@ export async function fetchOutlookMessages(
       read: false,
       starred: msg.importance === "high",
       category: "outlook",
-      href: msg.webLink || `https://outlook.live.com/mail/0/deeplink/read/${encodeURIComponent(msg.id)}`,
+      href:
+        msg.webLink ||
+        `https://outlook.live.com/mail/0/deeplink/read/${encodeURIComponent(msg.id)}`,
       source: "outlook",
     };
   });
@@ -240,21 +274,41 @@ export async function fetchOutlookMessages(
 
 /** Count unread Outlook Inbox messages received in the last 48 hours. */
 export async function fetchOutlookRecentUnreadCount(accessToken: string): Promise<number> {
-  const initial = new URL('https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages');
-  initial.searchParams.set('$filter', `isRead eq false and receivedDateTime ge ${new Date(Date.now() - 48 * 3600000).toISOString()}`);
-  initial.searchParams.set('$top', '500'); initial.searchParams.set('$select', 'id');
-  let url = initial.toString(); const ids = new Set<string>(), seen = new Set<string>();
+  const initial = new URL("https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages");
+  initial.searchParams.set(
+    "$filter",
+    `isRead eq false and receivedDateTime ge ${new Date(Date.now() - 48 * 3600000).toISOString()}`,
+  );
+  initial.searchParams.set("$top", "500");
+  initial.searchParams.set("$select", "id");
+  let url = initial.toString();
+  const ids = new Set<string>(),
+    seen = new Set<string>();
   for (let page = 0; page < 10; page++) {
     const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || parsed.hostname !== 'graph.microsoft.com' || parsed.pathname !== initial.pathname || seen.has(url)) throw new Error('Invalid Outlook count pagination.');
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.hostname !== "graph.microsoft.com" ||
+      parsed.pathname !== initial.pathname ||
+      seen.has(url)
+    )
+      throw new Error("Invalid Outlook count pagination.");
     seen.add(url);
-    const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' });
-    if (!response.ok) throw new Error('Recent Outlook unread count unavailable.');
-    const data = await response.json(); if (!Array.isArray(data.value)) throw new Error('Invalid Outlook unread count.');
-    for (const message of data.value) { if (typeof message?.id !== 'string') throw new Error('Invalid Outlook message ID.'); ids.add(message.id); }
-    if (!data['@odata.nextLink']) return ids.size;
-    if (typeof data['@odata.nextLink'] !== 'string') throw new Error('Invalid Outlook count pagination.');
-    url = data['@odata.nextLink'];
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Recent Outlook unread count unavailable.");
+    const data = await response.json();
+    if (!Array.isArray(data.value)) throw new Error("Invalid Outlook unread count.");
+    for (const message of data.value) {
+      if (typeof message?.id !== "string") throw new Error("Invalid Outlook message ID.");
+      ids.add(message.id);
+    }
+    if (!data["@odata.nextLink"]) return ids.size;
+    if (typeof data["@odata.nextLink"] !== "string")
+      throw new Error("Invalid Outlook count pagination.");
+    url = data["@odata.nextLink"];
   }
-  throw new Error('Recent Outlook unread count exceeded the pagination limit.');
+  throw new Error("Recent Outlook unread count exceeded the pagination limit.");
 }

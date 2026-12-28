@@ -43,16 +43,28 @@ export async function GET() {
     }
 
     let accessToken: string;
-    try { accessToken = await outlookAccessToken(userEmail, account); }
-    catch (error) {
+    try {
+      accessToken = await outlookAccessToken(userEmail, account);
+    } catch (error) {
       const needsReconnect = error instanceof OutlookReconnectError;
-      return NextResponse.json({ error: needsReconnect ? "Reconnect Outlook to continue." : "Outlook is temporarily unavailable. Try again later.", needsReconnect, connected: true }, { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } });
+      return NextResponse.json(
+        {
+          error: needsReconnect
+            ? "Reconnect Outlook to continue."
+            : "Outlook is temporarily unavailable. Try again later.",
+          needsReconnect,
+          connected: true,
+        },
+        { status: needsReconnect ? 401 : 503, headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
-    const rangeStart=new Date(),rangeEnd=new Date(rangeStart);rangeEnd.setDate(rangeEnd.getDate()+7);
-    const range={start:rangeStart.toISOString(),end:rangeEnd.toISOString()};
+    const rangeStart = new Date(),
+      rangeEnd = new Date(rangeStart);
+    rangeEnd.setDate(rangeEnd.getDate() + 7);
+    const range = { start: rangeStart.toISOString(), end: rangeEnd.toISOString() };
     const [eventsResult, messagesResult, inboxCountResult] = await Promise.allSettled([
-      fetchOutlookEvents(accessToken,range),
+      fetchOutlookEvents(accessToken, range),
       fetchOutlookMessages(accessToken),
       fetchOutlookRecentUnreadCount(accessToken),
     ]);
@@ -61,9 +73,7 @@ export async function GET() {
     const messagesOk = messagesResult.status === "fulfilled";
 
     const events = eventsOk ? eventsResult.value : [];
-    const unreadPage = messagesOk
-      ? messagesResult.value
-      : { messages: [], nextLink: null };
+    const unreadPage = messagesOk ? messagesResult.value : { messages: [], nextLink: null };
     const unread = unreadPage.messages;
 
     const syncStatus = {
@@ -73,8 +83,8 @@ export async function GET() {
         eventsOk && messagesOk
           ? ("checked" as const)
           : !eventsOk && !messagesOk
-          ? ("failed" as const)
-          : ("partial" as const),
+            ? ("failed" as const)
+            : ("partial" as const),
     };
 
     return NextResponse.json({
@@ -84,7 +94,12 @@ export async function GET() {
         email: account.email,
         name: account.name,
       },
-      calendarCoverage:{source:"Outlook Calendar",...range,checkedAt:new Date().toISOString(),complete:eventsOk},
+      calendarCoverage: {
+        source: "Outlook Calendar",
+        ...range,
+        checkedAt: new Date().toISOString(),
+        complete: eventsOk,
+      },
       events,
       unread,
       unreadNextLink: unreadPage.nextLink,
@@ -106,7 +121,7 @@ export async function GET() {
         },
         error: "Failed to load Outlook data",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

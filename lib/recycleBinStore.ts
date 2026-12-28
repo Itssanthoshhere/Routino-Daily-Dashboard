@@ -31,27 +31,51 @@ BEGIN
 END $$`;
 export async function ensureRecycleBin() {
   if (!process.env.DATABASE_URL) throw new Error("Database Recycle Bin requires Neon Postgres.");
-  if (!installation) installation = (async () => {
-    const sql = neon(process.env.DATABASE_URL!);
-    await sql`CREATE TABLE IF NOT EXISTS routino_workspaces (email TEXT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-    await sql.query(captureFunction, []);
-    await sql.query("CREATE OR REPLACE TRIGGER routino_capture_deletions_trigger BEFORE UPDATE OF data ON routino_workspaces FOR EACH ROW EXECUTE FUNCTION routino_capture_deletions()", []);
-  })().catch(error => { installation = undefined; throw error; });
+  if (!installation)
+    installation = (async () => {
+      const sql = neon(process.env.DATABASE_URL!);
+      await sql`CREATE TABLE IF NOT EXISTS routino_workspaces (email TEXT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+      await sql.query(captureFunction, []);
+      await sql.query(
+        "CREATE OR REPLACE TRIGGER routino_capture_deletions_trigger BEFORE UPDATE OF data ON routino_workspaces FOR EACH ROW EXECUTE FUNCTION routino_capture_deletions()",
+        [],
+      );
+    })().catch((error) => {
+      installation = undefined;
+      throw error;
+    });
   await installation;
 }
 export async function readRecycleBin(email: string) {
-  await ensureRecycleBin(); const sql = neon(process.env.DATABASE_URL!);
-  const [row] = await sql`SELECT COALESCE(data->'recycleBin','[]'::jsonb) AS entries, updated_at::text AS version FROM routino_workspaces WHERE email=${email.trim().toLowerCase()}`;
+  await ensureRecycleBin();
+  const sql = neon(process.env.DATABASE_URL!);
+  const [row] =
+    await sql`SELECT COALESCE(data->'recycleBin','[]'::jsonb) AS entries, updated_at::text AS version FROM routino_workspaces WHERE email=${email.trim().toLowerCase()}`;
   return { entries: (row?.entries || []) as RecycleEntry[], version: row?.version || "" };
 }
-export async function restoreRecycleEntry(email: string, id: string, version: string): Promise<{ success: true } | { success: false; conflict: true } | { success: false; error: string }> {
-  await ensureRecycleBin(); const sql = neon(process.env.DATABASE_URL!); const account = email.trim().toLowerCase();
-  const [row] = await sql`SELECT data, updated_at::text AS version FROM routino_workspaces WHERE email=${account}`;
+export async function restoreRecycleEntry(
+  email: string,
+  id: string,
+  version: string,
+): Promise<
+  { success: true } | { success: false; conflict: true } | { success: false; error: string }
+> {
+  await ensureRecycleBin();
+  const sql = neon(process.env.DATABASE_URL!);
+  const account = email.trim().toLowerCase();
+  const [row] =
+    await sql`SELECT data, updated_at::text AS version FROM routino_workspaces WHERE email=${account}`;
   if (!row || row.version !== version) return { success: false, conflict: true };
   const restored = restoreDeletedRecord(row.data, id);
   if (!restored.success) return restored;
   await backupWorkspace(account);
-  const next = { ...restored.data, coreRevision: (row.data.coreRevision || 0) + 1, updatedAt: new Date().toISOString(), trackerRevision: (row.data.trackerRevision || 0) + 1 };
-  const result = await sql`UPDATE routino_workspaces SET data=${JSON.stringify(next)}::jsonb, updated_at=NOW() WHERE email=${account} AND updated_at::text=${version} RETURNING email`;
+  const next = {
+    ...restored.data,
+    coreRevision: (row.data.coreRevision || 0) + 1,
+    updatedAt: new Date().toISOString(),
+    trackerRevision: (row.data.trackerRevision || 0) + 1,
+  };
+  const result =
+    await sql`UPDATE routino_workspaces SET data=${JSON.stringify(next)}::jsonb, updated_at=NOW() WHERE email=${account} AND updated_at::text=${version} RETURNING email`;
   return result.length ? { success: true } : { success: false, conflict: true };
 }

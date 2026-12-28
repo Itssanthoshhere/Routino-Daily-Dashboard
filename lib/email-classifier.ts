@@ -85,7 +85,9 @@ export function classifyEmail(mail: Partial<DashboardMail>): ClassifiedActionBad
     text.includes("job alert") ||
     /\brecruiter\b/i.test(text) ||
     /\binterview\b/i.test(text) ||
-    /\b(?:job|internship|admission|college|university|scholarship|employment)\s+applications?\b|\bapplications?\s+(?:status|received|submitted|shortlisted|rejected|accepted)\b|\bthank you for applying\b/i.test(text) ||
+    /\b(?:job|internship|admission|college|university|scholarship|employment)\s+applications?\b|\bapplications?\s+(?:status|received|submitted|shortlisted|rejected|accepted)\b|\bthank you for applying\b/i.test(
+      text,
+    ) ||
     /\buniversity\b/i.test(text) ||
     /\bcollege\b/i.test(text) ||
     /\bevaluation\b/i.test(text) ||
