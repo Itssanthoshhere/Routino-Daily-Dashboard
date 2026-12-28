@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
     const email = session?.user?.email;
     if (!email) return respond({ error: "Sign in to sync trackers." }, 401);
     if (request?.url && new URL(request.url).searchParams.get("delta") === "1" && process.env.DATABASE_URL) {
-      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "trackers", null));
+      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "trackers", null))
+        .catch(error => { if ((error as { code?: string })?.code === "42P01") return null; throw error; });
       if (initial?.snapshot) {
         const { trackerRevision, ...data } = initial.snapshot;
         return NextResponse.json({ email: email.toLowerCase(), data: { ...data,

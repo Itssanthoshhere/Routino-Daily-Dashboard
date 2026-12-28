@@ -54,6 +54,19 @@ async function main() {
   try {
     process.env.DATABASE_URL = "mock-only";
     assert((await readWorkspaceDelta("owner@test", "core", first)).unchanged);
+    let account = "owner@test";
+    const route = load("app/api/workspace-delta/route.ts", {
+      "next/server": { NextResponse: { json: (body, options) => Response.json(body, options) } },
+      "@/lib/auth": { auth: async () => account ? { user: { email: account } } : null },
+      "@/lib/workspaceDelta": { validDeltaCheckpoint, validDeltaVersion: value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value),
+        checkWorkspaceDeltaVersion: async () => ({ version: first.version }), readWorkspaceDelta: async () => delta },
+    });
+    const request = body => new Request("http://localhost/api/workspace-delta", { method: "POST", body: JSON.stringify(body) });
+    assert.equal((await route.POST(request({ scope: "core", expectedAccount: "other@test", checkpoint: first }))).status, 409);
+    assert.equal((await route.POST(request({ scope: "core", expectedAccount: "owner@test", version: first.version }))).status, 200);
+    assert.equal((await route.POST(new Request("http://localhost/api/workspace-delta", { method: "POST", headers: { "Content-Length": "9000000" }, body: "{}" }))).status, 413);
+    account = null;
+    assert.equal((await route.POST(request({ scope: "core", checkpoint: first }))).status, 401);
   } finally { if (old === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = old; }
   console.log("Passed: ordered record edits, additions, deletions, missing-record guards, account isolation, snapshot fallback and unchanged checkpoints. No external database.");
 }

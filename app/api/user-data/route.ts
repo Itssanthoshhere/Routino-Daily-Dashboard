@@ -35,7 +35,9 @@ export async function GET(req: NextRequest) {
 
     const scope = req?.url ? new URL(req.url).searchParams.get("scope") : null;
     if (scope === "core" && new URL(req.url).searchParams.get("delta") === "1" && process.env.DATABASE_URL) {
-      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "core", null));
+      // The existing snapshot reader initializes the workspace table on a fresh database.
+      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "core", null))
+        .catch(error => { if ((error as { code?: string })?.code === "42P01") return null; throw error; });
       if (initial?.snapshot) return NextResponse.json({
         authenticated: true, email, exists: true, data: initial.snapshot, dbStatus, workspaceCheckpoint: initial.checkpoint,
       }, { headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header(),
