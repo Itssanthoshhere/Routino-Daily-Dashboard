@@ -63,7 +63,9 @@ function loader(mocks){const cache={};return function load(file){if(cache[file])
   response=await trackerRoute.GET(new Request('http://localhost/api/tracker-workspace',{headers:{'If-None-Match':trackerTag}}));assert.equal(response.status,304);assert.equal(await response.text(),'');assert.equal(response.headers.get('Cache-Control'),'private, no-store');
   account=null;response=await trackerRoute.GET(new Request('http://localhost/api/tracker-workspace'));assert.equal(response.status,401);account='owner@example.test';
   const coreRoute=routeLoad('app/api/user-data/route.ts');response=await coreRoute.GET(new Request('http://localhost/api/user-data?scope=core'));assert.equal(response.status,200);assert(!('manualTrackerRecords' in (await response.json()).data));
-  response=await coreRoute.GET(new Request('http://localhost/api/user-data'));assert('manualTrackerRecords' in (await response.json()).data);
+  response=await coreRoute.GET(new Request('http://localhost/api/user-data'));assert(!('manualTrackerRecords' in (await response.json()).data),'Default reads must remain core-only');
+  response=await coreRoute.GET(new Request('http://localhost/api/user-data?scope=full'));assert('manualTrackerRecords' in (await response.json()).data);
+  response=await coreRoute.GET(new Request('http://localhost/api/user-data?scope=habits'));assert.deepEqual(Object.keys((await response.json()).data).sort(),['coreRevision','habits'].filter(key=>key in stored).sort());
   missing=true;assert.equal(await db.getUserWorkspace('owner@example.test',['coreRevision']),null);assert.deepEqual(await db.getTrackerWorkspaceForSync('owner@example.test'),{data:null,unchanged:false});
   console.log('Passed: projected rule/metadata reads; synthetic 2 MB tracker archive excluded from sub-500-byte core response; full export preserved; scope/account-safe ETags; unchanged tracker polls transfer no payload; tracker changes detected; metadata-only tracker acknowledgments; backup and revision guards; unrelated fields preserved. All database calls mocked.');
  }finally{if(old===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=old;}

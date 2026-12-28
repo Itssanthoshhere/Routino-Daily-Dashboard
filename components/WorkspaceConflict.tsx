@@ -9,7 +9,7 @@ export function WorkspaceConflict({ account, onResolve }: { account: string; onR
   const [snapshot,setSnapshot]=useState("");
   const [error,setError]=useState("");const [busy,setBusy]=useState(false);
   const load=async()=>{setBusy(true);setError("");try{
-    const response=await fetch("/api/user-data",{cache:"no-store"});const json=await response.json();
+    const response=await fetch("/api/user-data?scope=core",{cache:"no-store"});const json=await response.json();
     if(!response.ok || json.email?.toLowerCase()!==account)throw new Error("Sign in to the same account to review this conflict.");
     const local=localStorage.getItem(`routino_workspace_pending:${account}`)||"{}";JSON.parse(local);
     setSnapshot(local);setRemote({data:json.data||{}});

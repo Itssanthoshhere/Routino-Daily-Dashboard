@@ -1,8 +1,9 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.29.1",
+  version: "2026.12.29.2",
   date: "29 December 2026",
   updates: [
+    {date:"2026-12-29",title:"Keep workspace reads scoped",description:"Conflict review and typing previews load only their required workspace fields. Backup controls show an estimated JSON size before an explicit download."},
     {date:"2026-12-29",title:"Pause device reports during quota limits",description:"Device activity uses a three-minute visible heartbeat and pauses on recognised database quota failures until Retry sync."},
     {date:"2026-12-28",title:"Adaptive workspace sync",description:"Active devices check every 30 seconds, idle devices every two or five minutes. Background tabs pause polling, and supported browsers share one polling tab per account."},
     {date:"2026-12-28",title:"Sync calendar history incrementally",description:"Devices download changed and deleted calendar events using saved checkpoints. New devices and expired checkpoints safely reload the full archive."},
@@ -76,6 +77,7 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {id:"2026-12-29-scoped-workspace-exports",date:"2026-12-29",title:"Keep workspace reads scoped",details:"Default workspace reads return core fields, typing previews request habits and their revision, and full server snapshots require an explicit full scope. Backup download controls estimate the size of loaded portable JSON locally. Scheduled backups and recovery remain available."},
   {id:"2026-12-29-device-report-quota",date:"2026-12-29",title:"Pause device reports during quota limits",details:"Device activity reports on status changes and a three-minute visible heartbeat. Recognised database quota failures pause automatic device reports with workspace sync until an explicit retry. Pending changes remain local."},
   { id: "2026-11-05-routino-begins", date: "2026-11-05", title: "Routino begins", details: "The first daily dashboard, live Google Calendar and Gmail, Google sign-in, Routino branding, interactive views, quick links and saved workspace state." },
   { id: "2026-11-06-a-personal-workspace-takes-shape", date: "2026-11-06", title: "A personal workspace takes shape", details: "Account database persistence, Outlook mail and calendar, habits and streaks, task checklists, keyboard shortcuts, focus soundscapes, weather and daily intentions. Notes gained formatting, images, auto-save and a private encrypted vault. Drive metadata, meeting countdowns, daily routines, scratchpad and habit insights followed." },

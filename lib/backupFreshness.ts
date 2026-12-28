@@ -16,6 +16,16 @@ export function serializeBackupData(data: Record<string, unknown>): string {
   const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, canonical(v)])) : value;
   return JSON.stringify(canonical(data));
 }
+/** Estimate the same UTF-8 JSON file produced by the explicit download action. */
+export function estimateWorkspaceExportBytes(serialized: string, appName: string): number {
+  const json = JSON.stringify({ version: "1.0.0", exportedAt: "2000-01-01T00:00:00.000Z", appName, data: JSON.parse(serialized) }, null, 2);
+  return new TextEncoder().encode(json).byteLength;
+}
+export function formatWorkspaceExportSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+}
 export async function backupFingerprint(serialized: string): Promise<string> {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");

@@ -3,6 +3,9 @@ const cache={};function load(file){if(cache[file])return cache[file].exports;con
 const {webcrypto}=require('node:crypto');
 Object.defineProperty(global,'crypto',{value:webcrypto,configurable:true});
 const {backupFreshnessKey,parseBackupFreshness,serializeBackupData,backupFingerprint,backupFreshness,requestWorkspaceExport}=load('lib/backupFreshness.ts');
+const {estimateWorkspaceExportBytes,formatWorkspaceExportSize}=load('lib/backupFreshness.ts');
+assert.equal(estimateWorkspaceExportBytes(serializeBackupData({text:'नमस्ते'}),'Routino'),Buffer.byteLength(JSON.stringify({version:'1.0.0',exportedAt:'2000-01-01T00:00:00.000Z',appName:'Routino',data:{text:'नमस्ते'}},null,2)));
+assert.equal(formatWorkspaceExportSize(1024),'1.0 KiB');
 (async()=>{
 const store=new Map();let failWrite=false,failClick=false,downloads=0,blob;
 global.localStorage={getItem:key=>store.get(key)||null,setItem:(key,value)=>{if(failWrite)throw Object.assign(new Error('quota'),{name:'QuotaExceededError'});store.set(key,value);}};
