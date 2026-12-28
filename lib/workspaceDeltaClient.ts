@@ -80,7 +80,7 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
       // Most polls are unchanged. Send the small version first and upload the
       // record manifest only when a patch is actually needed.
       const check = await post({ version: checkpoint.version });
-      if (check.status === 501 || check.status === 400) {
+      if (check.status === 501 || check.status === 400 || check.status === 413) {
         supported = false; disabled = true; checkpoint = null;
         return legacy(false);
       }
@@ -94,7 +94,7 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
         return new Response(null, { status: 304, headers });
       }
       const response = await post({ checkpoint });
-      if (response.status === 501 || response.status === 400) {
+      if (response.status === 501 || response.status === 400 || response.status === 413) {
         supported = false; disabled = true; checkpoint = null;
         return legacy(false);
       }
