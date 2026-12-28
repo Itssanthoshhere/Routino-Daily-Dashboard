@@ -25,7 +25,7 @@ export async function GET() {
   } catch {
     return NextResponse.json(
       { error: "Could not load Outlook connection status." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

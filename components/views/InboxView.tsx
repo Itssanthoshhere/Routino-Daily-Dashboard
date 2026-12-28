@@ -23,15 +23,7 @@ import { classifyEmail } from "@/lib/email-classifier";
 import { findTaskForEmail } from "@/lib/email-task";
 
 type InboxFilterType =
-  | "all"
-  | "unread"
-  | "security"
-  | "finance"
-  | "infra"
-  | "career"
-  | "starred"
-  | "reply"
-  | "outlook";
+  "all" | "unread" | "security" | "finance" | "infra" | "career" | "starred" | "reply" | "outlook";
 
 type InboxViewProps = {
   mailList: DashboardMail[];
@@ -133,7 +125,8 @@ export function InboxView({
         <div className="flex items-center gap-2">
           <Filter size={13} className="shrink-0 text-[#b45309]" />
           <span>
-            <strong>Loaded Messages:</strong> Showing {mailList.length} recent unread message{mailList.length !== 1 ? "s" : ""}. Category filters reflect these loaded emails.
+            <strong>Loaded Messages:</strong> Showing {mailList.length} recent unread message
+            {mailList.length !== 1 ? "s" : ""}. Category filters reflect these loaded emails.
           </span>
         </div>
         {onLoadMore && hasMore && (
@@ -143,7 +136,10 @@ export function InboxView({
             disabled={isLoadingMore}
             className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg bg-white/90 border border-[#e2d5c0] px-2.5 py-1 text-[10px] font-bold text-[#856c3e] hover:bg-white hover:border-[#b45309]/40 transition cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw size={10} className={isLoadingMore ? "animate-spin text-[#b45309]" : "text-[#b45309]"} />
+            <RefreshCw
+              size={10}
+              className={isLoadingMore ? "animate-spin text-[#b45309]" : "text-[#b45309]"}
+            />
             <span>{isLoadingMore ? "Loading..." : "Load more unread +"}</span>
           </button>
         )}
@@ -264,7 +260,8 @@ export function InboxView({
                   : "bg-white border border-line text-[#0078d4] hover:bg-[#ebf3fc]"
               }`}
             >
-              Outlook ({mailList.filter((m) => m.category === "outlook" || m.source === "outlook").length})
+              Outlook (
+              {mailList.filter((m) => m.category === "outlook" || m.source === "outlook").length})
             </button>
           )}
         </div>
@@ -377,7 +374,8 @@ export function InboxView({
                 {/* Actions */}
                 <div className="col-start-2 flex flex-wrap items-center gap-1.5 shrink-0 self-center">
                   {(() => {
-                    const existingTask = tasks.length > 0 ? findTaskForEmail(mail, tasks) : undefined;
+                    const existingTask =
+                      tasks.length > 0 ? findTaskForEmail(mail, tasks) : undefined;
                     if (existingTask) {
                       return (
                         <button
@@ -446,8 +444,15 @@ export function InboxView({
               disabled={isLoadingMore}
               className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-[11px] font-semibold text-ink hover:bg-[#f1f3ed] hover:border-forest/40 transition disabled:opacity-50 cursor-pointer shadow-sm"
             >
-              <RefreshCw size={12} className={isLoadingMore ? "animate-spin text-forest" : "text-forest"} />
-              <span>{isLoadingMore ? "Loading more unread messages..." : `Load more unread messages (${mailList.length} loaded)`}</span>
+              <RefreshCw
+                size={12}
+                className={isLoadingMore ? "animate-spin text-forest" : "text-forest"}
+              />
+              <span>
+                {isLoadingMore
+                  ? "Loading more unread messages..."
+                  : `Load more unread messages (${mailList.length} loaded)`}
+              </span>
             </button>
           </div>
         )}

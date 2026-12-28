@@ -4,14 +4,14 @@ The `Checks` GitHub Actions workflow runs `npm run test:mobile` against the prod
 
 ## Coverage
 
-| Configuration | Engine | Viewport |
-| --- | --- | --- |
-| iPhone 15 browser | WebKit | Playwright's iPhone 15 browser viewport (393×659 at introduction) |
-| iPhone 15 home-screen size | WebKit | 393×852 |
-| iPad Pro portrait | WebKit | 1024×1366 |
-| iPad Pro landscape | WebKit | 1366×1024 |
-| Small phone | Chromium | 320×568 |
-| Desktop regression | Chromium | 1440×900 |
+| Configuration              | Engine   | Viewport                                                          |
+| -------------------------- | -------- | ----------------------------------------------------------------- |
+| iPhone 15 browser          | WebKit   | Playwright's iPhone 15 browser viewport (393×659 at introduction) |
+| iPhone 15 home-screen size | WebKit   | 393×852                                                           |
+| iPad Pro portrait          | WebKit   | 1024×1366                                                         |
+| iPad Pro landscape         | WebKit   | 1366×1024                                                         |
+| Small phone                | Chromium | 320×568                                                           |
+| Desktop regression         | Chromium | 1440×900                                                          |
 
 Each configuration checks Overview, Calendar, Time Audit, Trackers, Inbox, Tasks, Notes, and Recycle Bin for page-level horizontal overflow. It also checks navigation and Task editor, Habit editor, Focus timer, Quick capture, and Customize Rules dialogs. Dialog bounds and close controls must fit the viewport, and the last enabled control must be reachable by scrolling. Quick capture is additionally checked at a shortened 420px viewport height.
 

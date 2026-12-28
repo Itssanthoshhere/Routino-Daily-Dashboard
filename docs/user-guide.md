@@ -602,7 +602,6 @@ The saved Airtel plan card separates remaining validity, plan start/end and paym
 
 The Airtel import panel groups preparation and preview, with **Supported fields & formats** available on demand. Gmail receipt panels group service/date filters and keep original-message review and explicit payment confirmation. Opening either panel does not import a payment.
 
-
 CSV starts with `date` and supports `number,amount,status,kind,method,time,notes`; JSON accepts an array with the same keys. Dates accept ISO or day/month/year. Same-date, same-amount, same-status records are conservatively treated as duplicates; distinct payments can be entered manually.
 
 Renewal records the confirmed payment and validity, archives the previous plan, and explicitly confirms included benefits. Linked subscriptions and the plan update together through the revision-checked save path. Restoring a payment does not activate an old plan. **Routino does not purchase recharges or automatically fetch future Airtel transactions.**

@@ -23,14 +23,27 @@ export async function GET() {
     const timeMin = encodeURIComponent(pastWindow.toISOString());
     const timeMax = encodeURIComponent(futureWindow.toISOString());
     const [calendarListRes, mail, recentUnread, driveRes] = await Promise.all([
-      googleFetch("https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader"),
-      googleFetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:unread+-category:promotions+-category:social&maxResults=8"),
+      googleFetch(
+        "https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader",
+      ),
+      googleFetch(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:unread+-category:promotions+-category:social&maxResults=8",
+      ),
       countRecentGmailUnread(googleFetch),
-      googleFetch("https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)&spaces=drive").catch(() => null),
+      googleFetch(
+        "https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)&spaces=drive",
+      ).catch(() => null),
     ]);
 
     if (!mail.ok && !calendarListRes.ok) {
-      return NextResponse.json({ connected: true, error: "Google returned an API error. Check that Calendar and Gmail APIs are enabled and reconnect if needed." }, { status: 502 });
+      return NextResponse.json(
+        {
+          connected: true,
+          error:
+            "Google returned an API error. Check that Calendar and Gmail APIs are enabled and reconnect if needed.",
+        },
+        { status: 502 },
+      );
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,26 +51,36 @@ export async function GET() {
 
     // Build unique list of calendars to query. Always include "primary" calendar!
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const calendarMap = new Map<string, { id: string; summary?: string; backgroundColor?: string }>();
+    const calendarMap = new Map<
+      string,
+      { id: string; summary?: string; backgroundColor?: string }
+    >();
     calendarMap.set("primary", { id: "primary", summary: "Primary Calendar" });
 
     let calendarListComplete = calendarListRes.ok;
     if (calendarListRes.ok) {
       try {
-      const calListItems = await calendarPages("https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader", googleFetch, "google", calendarListRes);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const allCals: any[] = calListItems;
-      allCals.forEach((cal: any) => {
-        if (cal && cal.id) {
-          if (cal.primary) calendarMap.delete("primary");
-          calendarMap.set(cal.id, {
-            id: cal.id,
-            summary: cal.summary,
-            backgroundColor: cal.backgroundColor,
-          });
-        }
-      });
-      } catch { calendarListComplete = false; }
+        const calListItems = await calendarPages(
+          "https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader",
+          googleFetch,
+          "google",
+          calendarListRes,
+        );
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const allCals: any[] = calListItems;
+        allCals.forEach((cal: any) => {
+          if (cal && cal.id) {
+            if (cal.primary) calendarMap.delete("primary");
+            calendarMap.set(cal.id, {
+              id: cal.id,
+              summary: cal.summary,
+              backgroundColor: cal.backgroundColor,
+            });
+          }
+        });
+      } catch {
+        calendarListComplete = false;
+      }
     }
 
     const targetCals = Array.from(calendarMap.values());
@@ -69,15 +92,22 @@ export async function GET() {
       error?: string;
       eventCount?: number;
     }> = [];
-    if (!calendarListComplete) calendarResults.push({ id: "calendar-list", summary: "Calendar discovery incomplete", status: "failed", error: "Some calendars could not be discovered. Retry sync before relying on availability." });
+    if (!calendarListComplete)
+      calendarResults.push({
+        id: "calendar-list",
+        summary: "Calendar discovery incomplete",
+        status: "failed",
+        error: "Some calendars could not be discovered. Retry sync before relying on availability.",
+      });
 
     if (targetCals.length > 0) {
-      const eventsPerCal = await mapCalendarBatches(targetCals,
+      const eventsPerCal = await mapCalendarBatches(
+        targetCals,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         async (cal: any) => {
           try {
             const res = await googleFetch(
-              `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`
+              `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`,
             );
             if (!res.ok) {
               calendarResults.push({
@@ -89,7 +119,12 @@ export async function GET() {
               });
               return [];
             }
-            const items = await calendarPages(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`, googleFetch, "google", res) as any[];
+            const items = (await calendarPages(
+              `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`,
+              googleFetch,
+              "google",
+              res,
+            )) as any[];
             calendarResults.push({
               id: cal.id,
               summary: cal.summary || (cal.id === "primary" ? "Primary Calendar" : cal.id),
@@ -114,7 +149,7 @@ export async function GET() {
             });
             return [];
           }
-        }
+        },
       );
       calendarEvents = eventsPerCal.flat();
     }
@@ -122,11 +157,16 @@ export async function GET() {
     // Fallback to primary if calendarList returned no events or failed
     if (calendarEvents.length === 0) {
       const primaryRes = await googleFetch(
-        `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`
+        `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`,
       );
       if (primaryRes.ok) {
-        calendarEvents = await calendarPages(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`, googleFetch, "google", primaryRes);
-        if (!calendarResults.some(c => c.id === "primary")) {
+        calendarEvents = await calendarPages(
+          `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500`,
+          googleFetch,
+          "google",
+          primaryRes,
+        );
+        if (!calendarResults.some((c) => c.id === "primary")) {
           calendarResults.push({
             id: "primary",
             summary: "Primary Calendar",
@@ -198,42 +238,71 @@ export async function GET() {
       }
     }
 
-    const messages = await Promise.all((mailData.messages ?? []).slice(0, 8).map(async ({ id }: { id: string }) => {
-      const response = await googleFetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`);
-      if (!response.ok) return null;
-      const message = await response.json();
-      const headers: Array<{ name: string; value: string }> = message.payload?.headers ?? [];
-      const header = (name: string) => headers.find((item) => item.name.toLowerCase() === name.toLowerCase())?.value ?? "";
-      return { id: message.id, threadId: message.threadId, from: header("From"), subject: header("Subject"), date: header("Date"), snippet: message.snippet ?? "" };
-    }));
+    const messages = await Promise.all(
+      (mailData.messages ?? []).slice(0, 8).map(async ({ id }: { id: string }) => {
+        const response = await googleFetch(
+          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
+        );
+        if (!response.ok) return null;
+        const message = await response.json();
+        const headers: Array<{ name: string; value: string }> = message.payload?.headers ?? [];
+        const header = (name: string) =>
+          headers.find((item) => item.name.toLowerCase() === name.toLowerCase())?.value ?? "";
+        return {
+          id: message.id,
+          threadId: message.threadId,
+          from: header("From"),
+          subject: header("Subject"),
+          date: header("Date"),
+          snippet: message.snippet ?? "",
+        };
+      }),
+    );
 
-    return NextResponse.json({
-      connected: true,
-      user: {
-        name: session.user?.name ?? null,
-        email: session.user?.email ?? null,
-        image: session.user?.image ?? null,
+    return NextResponse.json(
+      {
+        connected: true,
+        user: {
+          name: session.user?.name ?? null,
+          email: session.user?.email ?? null,
+          image: session.user?.image ?? null,
+        },
+        events: finalEvents,
+        unread: messages.filter(Boolean),
+        recentUnreadCount: recentUnread.count,
+        unreadEstimate:
+          typeof mailData.resultSizeEstimate === "number"
+            ? mailData.resultSizeEstimate
+            : messages.filter(Boolean).length,
+        unread48hEstimate,
+        unread48hStatus,
+        nextPageToken: mailData.nextPageToken || null,
+        lastSyncedAt: new Date().toISOString(),
+        calendarCoverage: {
+          source: "Google Calendar",
+          start: pastWindow.toISOString(),
+          end: futureWindow.toISOString(),
+          checkedAt: new Date().toISOString(),
+          complete:
+            calendarListComplete &&
+            calendarResults.every((calendar) => calendar.status === "checked"),
+        },
+        calendarsChecked: calendarResults,
+        sourcesStatus: {
+          gmail: mail.ok ? "checked" : "failed",
+          calendarList: calendarListComplete ? "checked" : "failed",
+          calendarsTotal: targetCals.length,
+          calendarsChecked: calendarResults.filter((c) => c.status === "checked").length,
+          calendarsFailed: calendarResults.filter((c) => c.status === "failed").length,
+          drive: driveStatus,
+        },
       },
-      events: finalEvents,
-      unread: messages.filter(Boolean),
-      recentUnreadCount: recentUnread.count,
-      unreadEstimate: typeof mailData.resultSizeEstimate === "number" ? mailData.resultSizeEstimate : messages.filter(Boolean).length,
-      unread48hEstimate,
-      unread48hStatus,
-      nextPageToken: mailData.nextPageToken || null,
-      lastSyncedAt: new Date().toISOString(),
-      calendarCoverage: {source:"Google Calendar",start:pastWindow.toISOString(),end:futureWindow.toISOString(),checkedAt:new Date().toISOString(),complete:calendarListComplete&&calendarResults.every(calendar=>calendar.status==="checked")},
-      calendarsChecked: calendarResults,
-      sourcesStatus: {
-        gmail: mail.ok ? "checked" : "failed",
-        calendarList: calendarListComplete ? "checked" : "failed",
-        calendarsTotal: targetCals.length,
-        calendarsChecked: calendarResults.filter(c => c.status === "checked").length,
-        calendarsFailed: calendarResults.filter(c => c.status === "failed").length,
-        drive: driveStatus,
-      },
-    }, { headers: { "Cache-Control": "private, no-store" } });
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch {
-    return NextResponse.json({ connected: true, error: "Could not retrieve dashboard data." }, { status: 502 });
+    return NextResponse.json(
+      { connected: true, error: "Could not retrieve dashboard data." },
+      { status: 502 },
+    );
   }
 }

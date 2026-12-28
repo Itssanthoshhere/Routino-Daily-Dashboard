@@ -13,39 +13,44 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
     name: "Projects",
     color: "#0891B2",
     keys: [
-      "chaptapp", "flutter - expense tracker", "flutter expense tracker",
-      "real-time stock market app", "real time stock market app",
-      "subscription-management-app", "subscription management app",
-      "lms saas app", "full stack systems architecture webapp", "sweet bite",
-      "go - cli", "go cli", "feasto", "real estate app", "zonomo", "drivora",
-      "expo ecommerce app", "expo e-commerce app", "mfapi fetch"
-    ]
+      "chaptapp",
+      "flutter - expense tracker",
+      "flutter expense tracker",
+      "real-time stock market app",
+      "real time stock market app",
+      "subscription-management-app",
+      "subscription management app",
+      "lms saas app",
+      "full stack systems architecture webapp",
+      "sweet bite",
+      "go - cli",
+      "go cli",
+      "feasto",
+      "real estate app",
+      "zonomo",
+      "drivora",
+      "expo ecommerce app",
+      "expo e-commerce app",
+      "mfapi fetch",
+    ],
   },
   {
-    "id": "sleep",
-    "name": "Sleep",
-    "color": "#534AB7",
-    "keys": [
-      "sleep",
-      "slee",
-      "sle"
-    ]
+    id: "sleep",
+    name: "Sleep",
+    color: "#534AB7",
+    keys: ["sleep", "slee", "sle"],
   },
   {
-    "id": "typing",
-    "name": "Typing / Journaling",
-    "color": "#9B59B6",
-    "keys": [
-      "typing",
-      "journal",
-      "notes"
-    ]
+    id: "typing",
+    name: "Typing / Journaling",
+    color: "#9B59B6",
+    keys: ["typing", "journal", "notes"],
   },
   {
-    "id": "social",
-    "name": "Social Media",
-    "color": "#D85A30",
-    "keys": [
+    id: "social",
+    name: "Social Media",
+    color: "#D85A30",
+    keys: [
       "instaa",
       "instagram",
       "youtube",
@@ -60,14 +65,14 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "time pass",
       "reels",
       "twitter",
-      "reddit"
-    ]
+      "reddit",
+    ],
   },
   {
-    "id": "study_work",
-    "name": "Study / Work",
-    "color": "#1D9E75",
-    "keys": [
+    id: "study_work",
+    name: "Study / Work",
+    color: "#1D9E75",
+    keys: [
       "cset",
       "assignment",
       "project",
@@ -94,28 +99,20 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "linkedin",
       "certificate",
       "routino",
-      "building"
-    ]
+      "building",
+    ],
   },
   {
-    "id": "entertainment",
-    "name": "Entertainment",
-    "color": "#378ADD",
-    "keys": [
-      "movie",
-      "series",
-      "cinema",
-      "watch",
-      "netflix",
-      "hotstar",
-      "i'm game movie"
-    ]
+    id: "entertainment",
+    name: "Entertainment",
+    color: "#378ADD",
+    keys: ["movie", "series", "cinema", "watch", "netflix", "hotstar", "i'm game movie"],
   },
   {
-    "id": "routine",
-    "name": "Daily Routine",
-    "color": "#BA7517",
-    "keys": [
+    id: "routine",
+    name: "Daily Routine",
+    color: "#BA7517",
+    keys: [
       "bath",
       "freshup",
       "fresh up",
@@ -130,20 +127,35 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "oil",
       "trim",
       "haircut",
-      "head bath"
-    ]
+      "head bath",
+    ],
   },
   {
-    "id": "food",
-    "name": "Food & meals",
-    "color": "#E89B45",
-    "keys": ["fish", "soup", "chicken", "breakfast", "lunch", "dinner", "snack", "meal", "food", "maggi", "biryani", "chai", "coffee", "cooking"]
+    id: "food",
+    name: "Food & meals",
+    color: "#E89B45",
+    keys: [
+      "fish",
+      "soup",
+      "chicken",
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack",
+      "meal",
+      "food",
+      "maggi",
+      "biryani",
+      "chai",
+      "coffee",
+      "cooking",
+    ],
   },
   {
-    "id": "travel",
-    "name": "Travel / Outings",
-    "color": "#888780",
-    "keys": [
+    id: "travel",
+    name: "Travel / Outings",
+    color: "#888780",
+    keys: [
       "manali",
       "train",
       "travel",
@@ -158,14 +170,14 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "airport",
       "station",
       "central",
-      "gate"
-    ]
+      "gate",
+    ],
   },
   {
-    "id": "gaming",
-    "name": "Games / Gaming",
-    "color": "#E11D48",
-    "keys": [
+    id: "gaming",
+    name: "Games / Gaming",
+    color: "#E11D48",
+    keys: [
       "coc",
       "clash of clans",
       "bgmi",
@@ -183,37 +195,52 @@ export const DEFAULT_TIME_AUDIT_CATEGORIES: TimeAuditCategory[] = [
       "call of duty",
       "cod",
       "steam",
-      "playstation"
-    ]
+      "playstation",
+    ],
   },
   {
-    "id": "josh_talks",
-    "name": "Josh Talks",
-    "color": "#2563EB",
-    "keys": ["joshtalks", "josh talks", "josh talk", "josh-talks"]
+    id: "josh_talks",
+    name: "Josh Talks",
+    color: "#2563EB",
+    keys: ["joshtalks", "josh talks", "josh talk", "josh-talks"],
   },
   { id: "isac", name: "ISAC", color: "#7C3AED", keys: ["isac"] },
   {
-    "id": "other",
-    "name": "Other",
-    "color": "#D4537E",
-    "keys": []
-  }
+    id: "other",
+    name: "Other",
+    color: "#D4537E",
+    keys: [],
+  },
 ];
 
 export const TIME_AUDIT_STORAGE_KEY = "routino_time_audit_categories_v2";
 
 /** Append missing keywords within each category; never move cross-category matches. */
 export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  const result = saved.map(category => ({ ...category, keys: [...category.keys] }));
+  const result = saved.map((category) => ({ ...category, keys: [...category.keys] }));
   for (const required of DEFAULT_TIME_AUDIT_CATEGORIES) {
-    const existing = result.find(category => category.id === required.id || category.name.toLowerCase() === required.name.toLowerCase());
+    const existing = result.find(
+      (category) =>
+        category.id === required.id || category.name.toLowerCase() === required.name.toLowerCase(),
+    );
     if (existing) {
-      const known = new Set(existing.keys.map(key => key.trim().toLowerCase()));
-      for (const key of required.keys) if (!known.has(key.toLowerCase())) { existing.keys.push(key); known.add(key.toLowerCase()); }
+      const known = new Set(existing.keys.map((key) => key.trim().toLowerCase()));
+      for (const key of required.keys)
+        if (!known.has(key.toLowerCase())) {
+          existing.keys.push(key);
+          known.add(key.toLowerCase());
+        }
     } else {
-      const index = result.findIndex(category => category.id === "other");
-      result.splice(["projects", "instaa", "mf360"].includes(required.id) ? 0 : index < 0 ? result.length : index, 0, { ...required, keys: [...required.keys] });
+      const index = result.findIndex((category) => category.id === "other");
+      result.splice(
+        ["projects", "instaa", "mf360"].includes(required.id)
+          ? 0
+          : index < 0
+            ? result.length
+            : index,
+        0,
+        { ...required, keys: [...required.keys] },
+      );
     }
   }
   return result;
@@ -221,23 +248,29 @@ export function combineTimeAuditCategories(saved: TimeAuditCategory[]): TimeAudi
 
 /** Move meal keywords to Food without changing unrelated rules or their order. */
 export function withFoodCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  const defaults = DEFAULT_TIME_AUDIT_CATEGORIES.find(category => category.id === "food")!;
-  const food = saved.find(category => category.id === "food" || category.name.toLowerCase() === "food & meals");
+  const defaults = DEFAULT_TIME_AUDIT_CATEGORIES.find((category) => category.id === "food")!;
+  const food = saved.find(
+    (category) => category.id === "food" || category.name.toLowerCase() === "food & meals",
+  );
   const normalize = (key: string) => key.trim().toLowerCase();
   const mealKeys = new Set([...defaults.keys, ...(food?.keys || [])].map(normalize));
-  const moved = saved.filter(category => category !== food).flatMap(category => category.keys.filter(key => mealKeys.has(normalize(key))));
+  const moved = saved
+    .filter((category) => category !== food)
+    .flatMap((category) => category.keys.filter((key) => mealKeys.has(normalize(key))));
   const keys = [...(food?.keys || defaults.keys)];
-  for (const key of moved) if (!keys.some(existing => normalize(existing) === normalize(key))) keys.push(key);
+  for (const key of moved)
+    if (!keys.some((existing) => normalize(existing) === normalize(key))) keys.push(key);
   let changed = !food || keys.length !== food.keys.length;
-  const result = saved.map(category => {
-    if (category === food) return keys.length === category.keys.length ? category : { ...category, keys };
-    const remaining = category.keys.filter(key => !mealKeys.has(normalize(key)));
+  const result = saved.map((category) => {
+    if (category === food)
+      return keys.length === category.keys.length ? category : { ...category, keys };
+    const remaining = category.keys.filter((key) => !mealKeys.has(normalize(key)));
     if (remaining.length === category.keys.length) return category;
     changed = true;
     return { ...category, keys: remaining };
   });
   if (!food) {
-    const other = result.findIndex(category => category.id === "other");
+    const other = result.findIndex((category) => category.id === "other");
     result.splice(other < 0 ? result.length : other, 0, { ...defaults, keys });
   }
   return changed ? result : saved;
@@ -245,45 +278,79 @@ export function withFoodCategory(saved: TimeAuditCategory[]): TimeAuditCategory[
 
 /** Add Josh Talks once without altering existing categories, priority or explicit edits. */
 export function withJoshTalksCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  if (saved.some(category => category.id === "josh_talks" || category.name.toLowerCase().replace(/[\s-]/g, "") === "joshtalks")) return saved;
+  if (
+    saved.some(
+      (category) =>
+        category.id === "josh_talks" ||
+        category.name.toLowerCase().replace(/[\s-]/g, "") === "joshtalks",
+    )
+  )
+    return saved;
   if (saved.length >= 100) return saved;
-  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "josh_talks")!;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find((item) => item.id === "josh_talks")!;
   const result = [...saved];
-  const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
+  const other = result.findIndex(
+    (item) => item.id === "other" || item.name.toLowerCase() === "other",
+  );
   result.splice(other < 0 ? result.length : other, 0, { ...category, keys: [...category.keys] });
   return result;
 }
 
 /** Specific project names precede general matches; existing rules keep their relative order. */
 export function withProjectsCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  if (saved.some(category => category.id === "projects" || ["project", "projects"].includes(category.name.trim().toLowerCase()))) return saved;
+  if (
+    saved.some(
+      (category) =>
+        category.id === "projects" ||
+        ["project", "projects"].includes(category.name.trim().toLowerCase()),
+    )
+  )
+    return saved;
   if (saved.length >= 100) return saved;
-  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "projects")!;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find((item) => item.id === "projects")!;
   return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
 /** Uppercase-only title rule is additive; preserve all existing category definitions. */
 export function withInstaaCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  if (saved.some(category => category.id === "instaa" || category.name.trim() === "INSTAA") || saved.length >= 100) return saved;
-  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "instaa")!;
+  if (
+    saved.some((category) => category.id === "instaa" || category.name.trim() === "INSTAA") ||
+    saved.length >= 100
+  )
+    return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find((item) => item.id === "instaa")!;
   return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
 /** Add ISAC without replacing existing custom category definitions. */
 export function withIsacCategory(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  if (saved.some(category => category.id === "isac" || category.name.trim().toLowerCase() === "isac") || saved.length >= 100) return saved;
-  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "isac")!;
+  if (
+    saved.some(
+      (category) => category.id === "isac" || category.name.trim().toLowerCase() === "isac",
+    ) ||
+    saved.length >= 100
+  )
+    return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find((item) => item.id === "isac")!;
   const result = [...saved];
-  const other = result.findIndex(item => item.id === "other" || item.name.toLowerCase() === "other");
-  result.splice(other < 0 ? result.length : other, 0, {...category, keys: [...category.keys]});
+  const other = result.findIndex(
+    (item) => item.id === "other" || item.name.toLowerCase() === "other",
+  );
+  result.splice(other < 0 ? result.length : other, 0, { ...category, keys: [...category.keys] });
   return result;
 }
 
 /** Give MF360 its own category before broader rules without deleting their keywords. */
 export function withMf360Category(saved: TimeAuditCategory[]): TimeAuditCategory[] {
-  if (saved.some(category => category.id === "mf360" || category.name.trim().toLowerCase() === "mf360") || saved.length >= 100) return saved;
-  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find(item => item.id === "mf360")!;
-  return [{...category, keys: [...category.keys]}, ...saved];
+  if (
+    saved.some(
+      (category) => category.id === "mf360" || category.name.trim().toLowerCase() === "mf360",
+    ) ||
+    saved.length >= 100
+  )
+    return saved;
+  const category = DEFAULT_TIME_AUDIT_CATEGORIES.find((item) => item.id === "mf360")!;
+  return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {
@@ -292,12 +359,29 @@ export function loadSavedCategories(account: string | null = null): TimeAuditCat
     let raw = localStorage.getItem(accountStorageKey(TIME_AUDIT_STORAGE_KEY, account));
     if (!raw) {
       // Only the previously verified owner can adopt legacy preferences; originals stay intact.
-      const owner = localStorage.getItem("routino_legacy_cache_owner") || localStorage.getItem("routino_verified_workspace_account");
-      if (account && owner?.toLowerCase() === account.toLowerCase()) raw = localStorage.getItem(TIME_AUDIT_STORAGE_KEY) || localStorage.getItem("routino_time_audit_categories_v1");
+      const owner =
+        localStorage.getItem("routino_legacy_cache_owner") ||
+        localStorage.getItem("routino_verified_workspace_account");
+      if (account && owner?.toLowerCase() === account.toLowerCase())
+        raw =
+          localStorage.getItem(TIME_AUDIT_STORAGE_KEY) ||
+          localStorage.getItem("routino_time_audit_categories_v1");
     }
     if (!raw) return DEFAULT_TIME_AUDIT_CATEGORIES;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(category => category && typeof category.id === "string" && typeof category.name === "string" && typeof category.color === "string" && Array.isArray(category.keys) && category.keys.every((key: unknown) => typeof key === "string"))) {
+    if (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.every(
+        (category) =>
+          category &&
+          typeof category.id === "string" &&
+          typeof category.name === "string" &&
+          typeof category.color === "string" &&
+          Array.isArray(category.keys) &&
+          category.keys.every((key: unknown) => typeof key === "string"),
+      )
+    ) {
       const migrationKey = `${accountStorageKey(TIME_AUDIT_STORAGE_KEY, account)}:combined-lists-v1`;
       if (localStorage.getItem(migrationKey)) return parsed;
       const combined = combineTimeAuditCategories(parsed);
@@ -305,9 +389,14 @@ export function loadSavedCategories(account: string | null = null): TimeAuditCat
       const backupKey = `${migrationKey}:original`;
       try {
         if (!localStorage.getItem(backupKey)) writeBrowserStorage(backupKey, raw);
-        writeBrowserStorage(accountStorageKey(TIME_AUDIT_STORAGE_KEY, account), JSON.stringify(combined));
+        writeBrowserStorage(
+          accountStorageKey(TIME_AUDIT_STORAGE_KEY, account),
+          JSON.stringify(combined),
+        );
         writeBrowserStorage(migrationKey, "1");
-      } catch { /* Keep original copies and show the storage failure warning. */ }
+      } catch {
+        /* Keep original copies and show the storage failure warning. */
+      }
       return combined;
     }
   } catch {
@@ -316,7 +405,10 @@ export function loadSavedCategories(account: string | null = null): TimeAuditCat
   return DEFAULT_TIME_AUDIT_CATEGORIES;
 }
 
-export function saveCategories(categories: TimeAuditCategory[], account: string | null = null): void {
+export function saveCategories(
+  categories: TimeAuditCategory[],
+  account: string | null = null,
+): void {
   if (typeof window === "undefined") return;
   try {
     const key = accountStorageKey(TIME_AUDIT_STORAGE_KEY, account);
@@ -329,48 +421,52 @@ export function saveCategories(categories: TimeAuditCategory[], account: string 
 
 export function previewCategoryMatch(
   title: string,
-  categories: TimeAuditCategory[]
+  categories: TimeAuditCategory[],
 ): { category: TimeAuditCategory; keyword: string | null } {
   const t = (title || "").toLowerCase();
   for (const cat of categories) {
     if (cat.id === "other" || cat.name === "Other") continue;
-    const wholeWords = cat.wholeWordKeys?.length ? new Set(cat.wholeWordKeys.map(key=>key.trim().toLowerCase())) : undefined;
+    const wholeWords = cat.wholeWordKeys?.length
+      ? new Set(cat.wholeWordKeys.map((key) => key.trim().toLowerCase()))
+      : undefined;
     const keyword = cat.keys.find((k) => {
-        if (!k) return false;
-        if (cat.matchMode === "exact-case") return title.trim() === k.trim();
-        const lk = k.toLowerCase().trim();
-        if (!lk) return false;
-        // If keyword is 3 chars or fewer (e.g. 'coc', 'sle', 'cod', 'gta', 'bus'), match with word boundary
-        if (lk.length <= 3 || wholeWords?.has(lk)) {
-          const literal = lk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          const regex = new RegExp(`(^|[^a-z0-9])${literal}([^a-z0-9]|$)`, "i");
-          return regex.test(t);
-        }
-        return t.includes(lk);
-      });
+      if (!k) return false;
+      if (cat.matchMode === "exact-case") return title.trim() === k.trim();
+      const lk = k.toLowerCase().trim();
+      if (!lk) return false;
+      // If keyword is 3 chars or fewer (e.g. 'coc', 'sle', 'cod', 'gta', 'bus'), match with word boundary
+      if (lk.length <= 3 || wholeWords?.has(lk)) {
+        const literal = lk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(^|[^a-z0-9])${literal}([^a-z0-9]|$)`, "i");
+        return regex.test(t);
+      }
+      return t.includes(lk);
+    });
     if (keyword !== undefined) return { category: cat, keyword };
   }
-  const otherCat = categories.find(
-    (c) => c.id === "other" || c.name.toLowerCase() === "other"
-  );
-  return { keyword: null, category: (
-    otherCat ||
-    categories[categories.length - 1] || {
-      id: "other",
-      name: "Other",
-      color: "#D4537E",
-      keys: [],
-    }
-  ) };
+  const otherCat = categories.find((c) => c.id === "other" || c.name.toLowerCase() === "other");
+  return {
+    keyword: null,
+    category: otherCat ||
+      categories[categories.length - 1] || {
+        id: "other",
+        name: "Other",
+        color: "#D4537E",
+        keys: [],
+      },
+  };
 }
 
-export function categorizeEventTitle(title: string, categories: TimeAuditCategory[]): TimeAuditCategory {
+export function categorizeEventTitle(
+  title: string,
+  categories: TimeAuditCategory[],
+): TimeAuditCategory {
   return previewCategoryMatch(title, categories).category;
 }
 
 export function processEventForAudit(
   event: DashboardEvent,
-  categories: TimeAuditCategory[]
+  categories: TimeAuditCategory[],
 ): AuditedEvent | null {
   const startRaw = event.start?.dateTime ?? event.start?.date;
   const endRaw = event.end?.dateTime ?? event.end?.date;
@@ -393,7 +489,9 @@ export function processEventForAudit(
 
   if (durationMinutes <= 0) return null;
 
-  const category = categories.find(category => category.id === event.auditCategoryId) || categorizeEventTitle(title, categories);
+  const category =
+    categories.find((category) => category.id === event.auditCategoryId) ||
+    categorizeEventTitle(title, categories);
 
   return {
     id: `${event.calendarId || event.source || "custom"}:${event.id}`,
@@ -432,7 +530,8 @@ export function generateAuditCSV(events: AuditedEvent[]): string {
     "Calendar",
   ];
 
-  const escapeCell = (value: string | number) => typeof value === "number" ? `"${value}"` : csvTextCell(value);
+  const escapeCell = (value: string | number) =>
+    typeof value === "number" ? `"${value}"` : csvTextCell(value);
 
   const rows = events.map((ev) => {
     const dateStr = ev.start.toLocaleDateString("en-CA"); // YYYY-MM-DD

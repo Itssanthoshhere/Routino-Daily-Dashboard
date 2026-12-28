@@ -22,14 +22,15 @@ async function getGoogleSessionToken() {
   return token;
 }
 
-export async function googleHistoryRefreshToken(email:string) {
-  const token=await getGoogleSessionToken();
-  if(token?.email?.toLowerCase()!==email.toLowerCase()||!token.googleRefreshToken)throw Error("Reconnect Google to enable resumable calendar history.");
+export async function googleHistoryRefreshToken(email: string) {
+  const token = await getGoogleSessionToken();
+  if (token?.email?.toLowerCase() !== email.toLowerCase() || !token.googleRefreshToken)
+    throw Error("Reconnect Google to enable resumable calendar history.");
   return token.googleRefreshToken;
 }
 
 async function getGoogleToken() {
-  const token=await getGoogleSessionToken();
+  const token = await getGoogleSessionToken();
   if (!token?.googleAccessToken) throw new Error("Google account is not connected.");
   const expiresAt = token.googleExpiresAt ?? 0;
   if (expiresAt * 1000 > Date.now() + 60_000) return token.googleAccessToken;
@@ -37,17 +38,32 @@ async function getGoogleToken() {
   // Scope by Google client and refresh credential; never put raw credentials in cache keys.
   // Authentication above still runs for every request, including cache hits.
   const refreshToken = token.googleRefreshToken;
-  const key = createHash("sha256").update(JSON.stringify([process.env.GOOGLE_CLIENT_ID, refreshToken])).digest("hex");
+  const key = createHash("sha256")
+    .update(JSON.stringify([process.env.GOOGLE_CLIENT_ID, refreshToken]))
+    .digest("hex");
   return refreshedTokens.get(key, async () => {
     const refresh = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "", refresh_token: refreshToken, grant_type: "refresh_token" }),
+      body: new URLSearchParams({
+        client_id: process.env.GOOGLE_CLIENT_ID ?? "",
+        client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      }),
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
     const result = await refresh.json();
-    if (!refresh.ok || typeof result.access_token !== "string" || !result.access_token || typeof result.expires_in !== "number" || !Number.isFinite(result.expires_in) || result.expires_in <= 0) throw new Error("Google session expired. Reconnect your account.");
+    if (
+      !refresh.ok ||
+      typeof result.access_token !== "string" ||
+      !result.access_token ||
+      typeof result.expires_in !== "number" ||
+      !Number.isFinite(result.expires_in) ||
+      result.expires_in <= 0
+    )
+      throw new Error("Google session expired. Reconnect your account.");
     return { accessToken: result.access_token, expiresAt: Date.now() + result.expires_in * 1000 };
   });
 }

@@ -22,7 +22,7 @@ export async function GET() {
       supportsAllDrives: "true",
     });
     const response = await googleFetch(
-      `https://www.googleapis.com/drive/v3/files?${params.toString()}`
+      `https://www.googleapis.com/drive/v3/files?${params.toString()}`,
     );
 
     if (response.status === 401 || response.status === 403) {
@@ -53,10 +53,11 @@ export async function GET() {
             {
               connected: true,
               needsConsent: true,
-              error: "Drive requires authorization or re-consent. Please reconnect Google with Drive metadata permissions.",
+              error:
+                "Drive requires authorization or re-consent. Please reconnect Google with Drive metadata permissions.",
               files: [],
             },
-            { status: response.status, headers: { "Cache-Control": "private, no-store" } }
+            { status: response.status, headers: { "Cache-Control": "private, no-store" } },
           );
         }
 
@@ -67,7 +68,7 @@ export async function GET() {
             error: errJson?.error?.message || "Google Drive API is disabled or access was denied.",
             files: [],
           },
-          { status: response.status, headers: { "Cache-Control": "private, no-store" } }
+          { status: response.status, headers: { "Cache-Control": "private, no-store" } },
         );
       } catch {
         return NextResponse.json(
@@ -80,14 +81,14 @@ export async function GET() {
                 : "Google Drive permission or access was denied.",
             files: [],
           },
-          { status: response.status, headers: { "Cache-Control": "private, no-store" } }
+          { status: response.status, headers: { "Cache-Control": "private, no-store" } },
         );
       }
     }
     if (!response.ok) {
       return NextResponse.json(
         { connected: true, error: "Google Drive could not return file metadata.", files: [] },
-        { status: 502, headers: { "Cache-Control": "private, no-store" } }
+        { status: 502, headers: { "Cache-Control": "private, no-store" } },
       );
     }
 
@@ -102,12 +103,12 @@ export async function GET() {
 
     return NextResponse.json(
       { connected: true, files },
-      { headers: { "Cache-Control": "private, no-store" } }
+      { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch {
     return NextResponse.json(
       { connected: true, error: "Connect Google again to load Drive metadata.", files: [] },
-      { status: 502, headers: { "Cache-Control": "private, no-store" } }
+      { status: 502, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 }

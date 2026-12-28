@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, FileText, FolderOpen, LoaderCircle, Plus, FileSpreadsheet, Presentation } from "lucide-react";
+import {
+  ExternalLink,
+  FileText,
+  FolderOpen,
+  LoaderCircle,
+  Plus,
+  FileSpreadsheet,
+  Presentation,
+} from "lucide-react";
 import { connectGoogle } from "@/app/actions";
 import type { DriveFile } from "@/types/dashboard";
 
@@ -62,7 +70,9 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
           setFiles(result.files ?? []);
           setMessage(result.files?.length ? "" : "No recent Drive files found.");
         } else if (result.needsConsent) {
-          setMessage("Drive access is unavailable. Enable the Google Drive API and approve read-only file metadata access, then reconnect Google.");
+          setMessage(
+            "Drive access is unavailable. Enable the Google Drive API and approve read-only file metadata access, then reconnect Google.",
+          );
         } else {
           setMessage(result.error ?? "Drive metadata is unavailable right now.");
         }
@@ -148,7 +158,13 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
             <Plus size={11} />
             <span>PowerPoint</span>
           </a>
-          {loading && <LoaderCircle size={14} className="ml-1 animate-spin text-muted" aria-label="Loading Drive files" />}
+          {loading && (
+            <LoaderCircle
+              size={14}
+              className="ml-1 animate-spin text-muted"
+              aria-label="Loading Drive files"
+            />
+          )}
         </div>
       </div>
 
@@ -182,7 +198,12 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
 
       {files.length > 0 ? (
         filteredFiles.length > 0 ? (
-          <div role="region" aria-label="Recent Drive files" tabIndex={0} className="overview-card-scroll space-y-2">
+          <div
+            role="region"
+            aria-label="Recent Drive files"
+            tabIndex={0}
+            className="overview-card-scroll space-y-2"
+          >
             {filteredFiles.map((file) => (
               <a
                 key={file.id}
@@ -193,11 +214,17 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
               >
                 <FileText size={14} className="shrink-0 text-[#6088d1]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[10px] font-semibold text-ink">{file.name}</span>
+                  <span className="block truncate text-[10px] font-semibold text-ink">
+                    {file.name}
+                  </span>
                   <span className="mt-0.5 block text-[9px] text-muted">
                     <span>{getDriveFileType(file.mimeType)}</span>
                     {file.modifiedTime && formatDriveTimestamp(file.modifiedTime) && (
-                      <time className="ml-1.5" dateTime={file.modifiedTime} title={new Date(file.modifiedTime).toISOString()}>
+                      <time
+                        className="ml-1.5"
+                        dateTime={file.modifiedTime}
+                        title={new Date(file.modifiedTime).toISOString()}
+                      >
                         · Modified {formatDriveTimestamp(file.modifiedTime)}
                       </time>
                     )}
@@ -227,7 +254,8 @@ export function GoogleDriveFilesCard({ googleConnected }: { googleConnected: boo
       )}
 
       <p className="mt-3 text-[9px] leading-relaxed text-muted">
-        Routino reads file names, types, dates, and Drive links. It does not read or download file contents.
+        Routino reads file names, types, dates, and Drive links. It does not read or download file
+        contents.
       </p>
     </section>
   );

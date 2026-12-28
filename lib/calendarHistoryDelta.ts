@@ -11,22 +11,35 @@ function database() {
 
 /** Install the additive tracking schema atomically before issuing checkpoints. */
 export function ensureCalendarDeltas(): Promise<boolean> {
-  if (!setup) setup = (async () => {
-    const sql = database();
-    const [tables] = await sql`SELECT to_regclass('routino_calendar_accounts') AS accounts,
+  if (!setup)
+    setup = (async () => {
+      const sql = database();
+      const [tables] = await sql`SELECT to_regclass('routino_calendar_accounts') AS accounts,
       to_regclass('routino_calendar_sync_state') AS state`;
-    if (!tables.accounts) return false;
-    if (tables.state) return true;
-    const migration = await fs.readFile(path.join(process.cwd(), "migrations/20261228_calendar_deltas.sql"), "utf8");
-    const statements = migration.split("\n-- statement\n").map(s => s.trim()).filter(Boolean);
-    await sql.transaction([
-      sql`SELECT pg_advisory_xact_lock(7261281201)`,
-      ...statements.map(statement => sql.query(statement)),
-    ]);
-    return true;
-  })().catch(error => { setup = undefined; throw error; });
+      if (!tables.accounts) return false;
+      if (tables.state) return true;
+      const migration = await fs.readFile(
+        path.join(process.cwd(), "migrations/20261228_calendar_deltas.sql"),
+        "utf8",
+      );
+      const statements = migration
+        .split("\n-- statement\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(7261281201)`,
+        ...statements.map((statement) => sql.query(statement)),
+      ]);
+      return true;
+    })().catch((error) => {
+      setup = undefined;
+      throw error;
+    });
   // An installation may happen later when the first account is enrolled.
-  return setup.then(ready => { if (!ready) setup = undefined; return ready; });
+  return setup.then((ready) => {
+    if (!ready) setup = undefined;
+    return ready;
+  });
 }
 
 function encodeCheckpoint(epoch: string, revision: string) {
@@ -36,16 +49,24 @@ function decodeCheckpoint(token: string) {
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(token)) return null;
   try {
     const value = JSON.parse(Buffer.from(token, "base64url").toString("utf8"));
-    if (!Array.isArray(value) || value.length !== 2 ||
-      typeof value[0] !== "string" || !/^[a-f0-9-]{36}$/.test(value[0]) ||
-      typeof value[1] !== "string" || !/^(0|[1-9][0-9]{0,17})$/.test(value[1])) return null;
+    if (
+      !Array.isArray(value) ||
+      value.length !== 2 ||
+      typeof value[0] !== "string" ||
+      !/^[a-f0-9-]{36}$/.test(value[0]) ||
+      typeof value[1] !== "string" ||
+      !/^(0|[1-9][0-9]{0,17})$/.test(value[1])
+    )
+      return null;
     return { epoch: value[0] as string, revision: value[1] as string };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 /** Capture before the first snapshot page. Later writes are replayed after paging. */
 export async function calendarCheckpoint(email: string) {
-  if (!await ensureCalendarDeltas()) return null;
+  if (!(await ensureCalendarDeltas())) return null;
   const sql = database();
   const [row] = await sql`INSERT INTO routino_calendar_sync_state(email)
     SELECT email FROM routino_calendar_accounts WHERE email=${email}
@@ -56,21 +77,28 @@ export async function calendarCheckpoint(email: string) {
 
 export async function calendarHistoryCoverage(email: string) {
   const sql = database();
-  const [account] = await sql`SELECT catalog_complete FROM routino_calendar_accounts WHERE email=${email}`;
+  const [account] =
+    await sql`SELECT catalog_complete FROM routino_calendar_accounts WHERE email=${email}`;
   if (!account) return null;
   const sources = await sql`SELECT name,calendar_id,complete,pages,last_checked_at,error
     FROM routino_calendar_sources s WHERE email=${email} AND s.active
     AND NOT EXISTS(SELECT 1 FROM unnest(${AUDIT_CALENDAR_EXCLUSIONS}::text[]) word
       WHERE strpos(lower(s.calendar_id||' '||s.name),word)>0) ORDER BY calendar_id`;
-  const [totals] = await sql`SELECT count(*)::integer AS count,min(starts_at) AS earliest,max(starts_at) AS latest
+  const [totals] =
+    await sql`SELECT count(*)::integer AS count,min(starts_at) AS earliest,max(starts_at) AS latest
     FROM routino_calendar_events e JOIN routino_calendar_sources s USING(email,calendar_id)
     WHERE e.email=${email} AND s.active
     AND NOT EXISTS(SELECT 1 FROM unnest(${AUDIT_CALENDAR_EXCLUSIONS}::text[]) word WHERE strpos(lower(s.calendar_id||' '||s.name),word)>0)
     AND e.payload->'start'->>'dateTime' IS NOT NULL AND e.payload->'end'->>'dateTime' IS NOT NULL
     AND NOT EXISTS(SELECT 1 FROM unnest(${AUDIT_TITLE_EXCLUSIONS}::text[]) word WHERE strpos(lower(coalesce(e.payload->>'summary','')),word)>0)`;
-  return { complete: account.catalog_complete && sources.every(s => s.complete),
-    catalogComplete: account.catalog_complete, count: totals.count, earliest: totals.earliest,
-    latest: totals.latest, sources };
+  return {
+    complete: account.catalog_complete && sources.every((s) => s.complete),
+    catalogComplete: account.catalog_complete,
+    count: totals.count,
+    earliest: totals.earliest,
+    latest: totals.latest,
+    sources,
+  };
 }
 
 /** Bound each changes query by the committed watermark. Missing revisions or
@@ -78,12 +106,17 @@ export async function calendarHistoryCoverage(email: string) {
  * actually returned, including invisible/deleted events. */
 export async function calendarHistoryChanges(email: string, token: string) {
   const checkpoint = decodeCheckpoint(token);
-  if (!checkpoint || !await ensureCalendarDeltas()) return { reset: true as const };
+  if (!checkpoint || !(await ensureCalendarDeltas())) return { reset: true as const };
   const sql = database();
-  const [state] = await sql`SELECT epoch::text,revision::text FROM routino_calendar_sync_state WHERE email=${email}`;
-  if (!state || state.epoch !== checkpoint.epoch ||
-      BigInt(checkpoint.revision) > BigInt(state.revision) ||
-      BigInt(state.revision) - BigInt(checkpoint.revision) > BigInt(100000)) return { reset: true as const };
+  const [state] =
+    await sql`SELECT epoch::text,revision::text FROM routino_calendar_sync_state WHERE email=${email}`;
+  if (
+    !state ||
+    state.epoch !== checkpoint.epoch ||
+    BigInt(checkpoint.revision) > BigInt(state.revision) ||
+    BigInt(state.revision) - BigInt(checkpoint.revision) > BigInt(100000)
+  )
+    return { reset: true as const };
   const rows = await sql`WITH changes AS (
       SELECT revision,kind,calendar_id,event_id FROM routino_calendar_changes
       WHERE email=${email} AND revision>${checkpoint.revision}::bigint AND revision<=${state.revision}::bigint
@@ -101,17 +134,34 @@ export async function calendarHistoryChanges(email: string, token: string) {
   // Revisions are contiguous. A missing row indicates pruned/incomplete history.
   let expected = BigInt(checkpoint.revision) + BigInt(1);
   for (const row of rows) {
-    if (BigInt(row.revision) !== expected++ || row.kind === "reset") return { reset: true as const };
+    if (BigInt(row.revision) !== expected++ || row.kind === "reset")
+      return { reset: true as const };
   }
-  if (rows.length < 501 && expected !== BigInt(state.revision) + BigInt(1)) return { reset: true as const };
+  if (rows.length < 501 && expected !== BigInt(state.revision) + BigInt(1))
+    return { reset: true as const };
   const more = rows.length > 500;
   const selected = rows.slice(0, 500);
   const revision = more ? selected[selected.length - 1].revision : state.revision;
-  const changes = selected.map(row => {
+  const changes = selected.map((row) => {
     const id = `history:${encodeURIComponent(row.calendar_id)}:${row.event_id}`;
-    return row.payload ? { id, event: { ...row.payload, id, calendarId: row.calendar_id,
-      calendarSummary: row.name, source: "google" } } : { id, event: null };
+    return row.payload
+      ? {
+          id,
+          event: {
+            ...row.payload,
+            id,
+            calendarId: row.calendar_id,
+            calendarSummary: row.name,
+            source: "google",
+          },
+        }
+      : { id, event: null };
   });
-  return { reset: false as const, changes, more, checkpoint: encodeCheckpoint(state.epoch, revision),
-    coverage: await calendarHistoryCoverage(email) };
+  return {
+    reset: false as const,
+    changes,
+    more,
+    checkpoint: encodeCheckpoint(state.epoch, revision),
+    coverage: await calendarHistoryCoverage(email),
+  };
 }

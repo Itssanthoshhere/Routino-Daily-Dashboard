@@ -28,13 +28,26 @@ export type AirtelRecharge = {
 };
 
 export type AirtelFamilyObservation = {
-  id:string;recordedOn:string;capturedOn?:string;expiresOn?:string;source:'screenshot'|'airtel-website'|'manual';
-  planAmount:number;planLabel:string;reportedDaysLeft?:number;remainingDataGB?:number;dailyDataGB?:number;notes:string;
+  id: string;
+  recordedOn: string;
+  capturedOn?: string;
+  expiresOn?: string;
+  source: "screenshot" | "airtel-website" | "manual";
+  planAmount: number;
+  planLabel: string;
+  reportedDaysLeft?: number;
+  remainingDataGB?: number;
+  dailyDataGB?: number;
+  notes: string;
 };
 export type AirtelFamilyMember = {
-  id:string;name:string;relationship:'mother'|'sister'|'father'|'brother'|'other';phone:string;archived?:boolean;
-  observations:AirtelFamilyObservation[];
-  recharge:Omit<AirtelData,'familyMembers'>;
+  id: string;
+  name: string;
+  relationship: "mother" | "sister" | "father" | "brother" | "other";
+  phone: string;
+  archived?: boolean;
+  observations: AirtelFamilyObservation[];
+  recharge: Omit<AirtelData, "familyMembers">;
 };
 export type AirtelData = {
   familyMembers?: AirtelFamilyMember[];

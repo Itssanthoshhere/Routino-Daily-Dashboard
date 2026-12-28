@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import {
-  exchangeOutlookCode,
-  fetchOutlookUser,
-  getOutlookRedirectUri,
-} from "@/lib/outlook";
+import { exchangeOutlookCode, fetchOutlookUser, getOutlookRedirectUri } from "@/lib/outlook";
 import { saveOutlookAccount } from "@/lib/db";
 
 export const runtime = "nodejs";

@@ -133,4 +133,3 @@ export const SEED_TRACKERS_DATA: TrackersData = {
   codexTokenSummary: SEED_CODEX_TOKEN_SUMMARY,
   codexTokenSync: "unavailable",
 };
-

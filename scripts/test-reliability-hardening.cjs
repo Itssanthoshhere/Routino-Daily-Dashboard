@@ -17,8 +17,7 @@ function loader(mocks = {}) {
     }).outputText;
     new Function("require", "module", "exports", output)(
       (name) =>
-        mocks[name] ||
-        (name.startsWith("@/") ? load(name.slice(2) + ".ts") : require(name)),
+        mocks[name] || (name.startsWith("@/") ? load(name.slice(2) + ".ts") : require(name)),
       module,
       module.exports,
     );
@@ -48,14 +47,8 @@ const json = (body, options) => Response.json(body, options);
     mergeHabitRecords([first, second], [stale], { change })[0].completedDates,
     first.completedDates,
   );
-  assert.equal(
-    mergeHabitRecords([first, second], [stale], { change })[0].name,
-    stale.name,
-  );
-  assert.equal(
-    mergeHabitRecords([first, second], [stale], { change }).length,
-    2,
-  );
+  assert.equal(mergeHabitRecords([first, second], [stale], { change })[0].name, stale.name);
+  assert.equal(mergeHabitRecords([first, second], [stale], { change }).length, 2);
   assert.deepEqual(
     mergeHabitRecords([first, second], [stale], {
       change,
@@ -69,10 +62,7 @@ const json = (body, options) => Response.json(body, options);
     }).map((h) => h.id),
     ["b"],
   );
-  assert.deepEqual(
-    mergeHabitRecords([first, second], [], { replaceAllHabits: true }),
-    [],
-  );
+  assert.deepEqual(mergeHabitRecords([first, second], [], { replaceAllHabits: true }), []);
   assert.deepEqual(
     mergeHabitRecords([first, second], [stale], {
       change: { ...change, orderIds: ["b", "a"] },
@@ -81,13 +71,33 @@ const json = (body, options) => Response.json(body, options);
   );
   assert.equal(JSON.stringify([first, second]), before);
 
-  const {queueWorkspacePatch}=load('lib/workspacePatch.ts');
-  const deletedPatch={habits:[],deletedHabitIds:['a'],collectionChanges:{habits:{replaceIds:[],deletedIds:['a']}}};
-  const restorePatch={habits:[first],replaceHabitIds:['a'],collectionChanges:{habits:{replaceIds:['a'],deletedIds:[]}}};
-  const queuedRestore=queueWorkspacePatch(deletedPatch,restorePatch);
-  assert.deepEqual(mergeHabitRecords([second],queuedRestore.habits,{...queuedRestore,change:queuedRestore.collectionChanges.habits}).map(h=>h.id),['b','a']);
-  const queuedDelete=queueWorkspacePatch(restorePatch,deletedPatch);
-  assert.deepEqual(mergeHabitRecords([first,second],queuedDelete.habits,{...queuedDelete,change:queuedDelete.collectionChanges.habits}).map(h=>h.id),['b']);
+  const { queueWorkspacePatch } = load("lib/workspacePatch.ts");
+  const deletedPatch = {
+    habits: [],
+    deletedHabitIds: ["a"],
+    collectionChanges: { habits: { replaceIds: [], deletedIds: ["a"] } },
+  };
+  const restorePatch = {
+    habits: [first],
+    replaceHabitIds: ["a"],
+    collectionChanges: { habits: { replaceIds: ["a"], deletedIds: [] } },
+  };
+  const queuedRestore = queueWorkspacePatch(deletedPatch, restorePatch);
+  assert.deepEqual(
+    mergeHabitRecords([second], queuedRestore.habits, {
+      ...queuedRestore,
+      change: queuedRestore.collectionChanges.habits,
+    }).map((h) => h.id),
+    ["b", "a"],
+  );
+  const queuedDelete = queueWorkspacePatch(restorePatch, deletedPatch);
+  assert.deepEqual(
+    mergeHabitRecords([first, second], queuedDelete.habits, {
+      ...queuedDelete,
+      change: queuedDelete.collectionChanges.habits,
+    }).map((h) => h.id),
+    ["b"],
+  );
 
   let outage = false,
     saveFails = false,
@@ -99,7 +109,7 @@ const json = (body, options) => Response.json(body, options);
       auth: async () => ({ user: { email: "owner@example.test" } }),
     },
     "@/lib/db": {
-      getDatabaseStatus: () => ({configured: true}),
+      getDatabaseStatus: () => ({ configured: true }),
       getUserWorkspace: async () => {
         if (outage) throw Error("Synthetic storage outage");
         return { coreRevision: 2, habits: [first, second] };
@@ -130,7 +140,7 @@ const json = (body, options) => Response.json(body, options);
   assert.equal((await userRoute.POST(request(base))).status, 503);
   outage = false;
   saveFails = true;
-  const failed = await userRoute.POST(request({...base, focusMinutes: 90}));
+  const failed = await userRoute.POST(request({ ...base, focusMinutes: 90 }));
   assert.equal(failed.status, 503);
   assert(!("revision" in (await failed.json())));
   saveFails = false;
@@ -153,11 +163,7 @@ const json = (body, options) => Response.json(body, options);
     }),
   );
   assert.deepEqual(captured.habits[0].completedDates, stale.completedDates);
-  assert.equal(
-    (await userRoute.POST(request({ ...base, expectedCoreRevision: 1 })))
-      .status,
-    409,
-  );
+  assert.equal((await userRoute.POST(request({ ...base, expectedCoreRevision: 1 }))).status, 409);
 
   const priorOwner = process.env.TRACKERS_OWNER_EMAIL;
   process.env.TRACKERS_OWNER_EMAIL = "owner@example.test";
@@ -174,9 +180,7 @@ const json = (body, options) => Response.json(body, options);
         },
       },
     })("app/api/trackers/sync/route.ts");
-    const failure = await sync.GET(
-      new Request("http://example.test/api/trackers/sync"),
-    );
+    const failure = await sync.GET(new Request("http://example.test/api/trackers/sync"));
     assert.equal(failure.status, 500);
     assert(!("data" in (await failure.json())));
   } finally {
@@ -195,10 +199,7 @@ const json = (body, options) => Response.json(body, options);
       googleSessionCookie([{ name: "unrelated" }, { name }]).name,
       name.replace(/\.\d+$/, ""),
     );
-  assert.equal(
-    googleSessionCookie([{ name: "authjs.session-token.bad" }]),
-    undefined,
-  );
+  assert.equal(googleSessionCookie([{ name: "authjs.session-token.bad" }]), undefined);
   let decoded;
   const google = loader({
     "next/headers": {
@@ -241,25 +242,16 @@ const json = (body, options) => Response.json(body, options);
       calendarName: "@cmd",
     },
   ]);
-  for (const literal of ["'=1+1", "'+Formula", "'@cmd"])
-    assert(csv.includes(literal));
+  for (const literal of ["'=1+1", "'+Formula", "'@cmd"]) assert(csv.includes(literal));
   assert(csv.includes('"60"'));
   const ReactDOM = require("react-dom/server");
   const links = loader()("lib/text-links.tsx");
-  for (const url of [
-    "javascript:alert(1)",
-    "data:text/html,example",
-    "file:///example",
-  ])
-    assert(
-      !ReactDOM.renderToStaticMarkup(
-        links.renderLinkedText("Task", url),
-      ).includes("<a"),
-    );
+  for (const url of ["javascript:alert(1)", "data:text/html,example", "file:///example"])
+    assert(!ReactDOM.renderToStaticMarkup(links.renderLinkedText("Task", url)).includes("<a"));
   assert(
-    ReactDOM.renderToStaticMarkup(
-      links.renderLinkedText("Task", "https://example.test"),
-    ).includes('href="https://example.test"'),
+    ReactDOM.renderToStaticMarkup(links.renderLinkedText("Task", "https://example.test")).includes(
+      'href="https://example.test"',
+    ),
   );
 
   const { retainRestoreRecycleBin } = load("lib/restoreRecycleBin.ts");
@@ -272,10 +264,8 @@ const json = (body, options) => Response.json(body, options);
   let updateValues;
   const sql = async (strings, ...values) => {
     const text = strings.join("?");
-    if (text.includes("SELECT id, data"))
-      return [{ data: { tasks: [], recycleBin: oldBin } }];
-    if (text.includes("SELECT data FROM"))
-      return [{ data: { recycleBin: newBin } }];
+    if (text.includes("SELECT id, data")) return [{ data: { tasks: [], recycleBin: oldBin } }];
+    if (text.includes("SELECT data FROM")) return [{ data: { recycleBin: newBin } }];
     if (text.includes("WITH target AS")) {
       updateValues = values;
       return [{ data: {} }];
@@ -289,13 +279,7 @@ const json = (body, options) => Response.json(body, options);
       "lib/workspaceBackups.ts",
     );
     assert.equal(
-      (
-        await backups.restoreWorkspaceBackup(
-          "owner@example.test",
-          "snapshot",
-          "version",
-        )
-      ).success,
+      (await backups.restoreWorkspaceBackup("owner@example.test", "snapshot", "version")).success,
       true,
     );
     const payload = updateValues.find(
@@ -351,9 +335,7 @@ const json = (body, options) => Response.json(body, options);
   };
   assert.deepEqual(
     await Promise.all(
-      Array.from({ length: 12 }, () =>
-        outlook.outlookAccessToken("owner@example.test", account),
-      ),
+      Array.from({ length: 12 }, () => outlook.outlookAccessToken("owner@example.test", account)),
     ),
     Array(12).fill("fresh"),
   );
@@ -369,10 +351,7 @@ const json = (body, options) => Response.json(body, options);
     outlook.OutlookReconnectError,
   );
   rejectSave = true;
-  await assert.rejects(
-    outlook.outlookAccessToken("other@example.test", account),
-    /save failed/,
-  );
+  await assert.rejects(outlook.outlookAccessToken("other@example.test", account), /save failed/);
   rejectSave = false;
   await outlook.outlookAccessToken("other@example.test", account);
   assert.equal(saves, 3);
@@ -397,9 +376,7 @@ const json = (body, options) => Response.json(body, options);
       "@/lib/outlookAccess": {
         OutlookReconnectError: outlook.OutlookReconnectError,
         outlookAccessToken: async () => {
-          throw reconnect
-            ? new outlook.OutlookReconnectError("reconnect")
-            : Error("temporary");
+          throw reconnect ? new outlook.OutlookReconnectError("reconnect") : Error("temporary");
         },
       },
       "@/lib/outlook": {
@@ -414,10 +391,7 @@ const json = (body, options) => Response.json(body, options);
         },
       },
     });
-    for (const file of [
-      "app/api/outlook/data/route.ts",
-      "app/api/mail/load-more/route.ts",
-    ]) {
+    for (const file of ["app/api/outlook/data/route.ts", "app/api/mail/load-more/route.ts"]) {
       const response = await routeLoad(file).GET(
         new Request(
           "http://example.test/api/mail/load-more?source=outlook&nextLink=https://graph.microsoft.com/next",

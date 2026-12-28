@@ -1,12 +1,18 @@
-import { neon } from '@neondatabase/serverless';
-import { ownsDocument } from '@/lib/subscriptionDocuments';
+import { neon } from "@neondatabase/serverless";
+import { ownsDocument } from "@/lib/subscriptionDocuments";
 
 /** Install the guard only when cleanup is used. Every database workspace write, including
  * recovery and legacy callers, must reject references to a file reserved for deletion. */
 export async function reserveDocumentDeletion(email: string, paths: string[]) {
   const account = email.trim().toLowerCase();
   const unique = Array.from(new Set(paths));
-  if (!process.env.DATABASE_URL || !unique.length || unique.length > 100 || unique.some(path => !ownsDocument(account, path))) throw new Error('Invalid document cleanup selection.');
+  if (
+    !process.env.DATABASE_URL ||
+    !unique.length ||
+    unique.length > 100 ||
+    unique.some((path) => !ownsDocument(account, path))
+  )
+    throw new Error("Invalid document cleanup selection.");
   const sql = neon(process.env.DATABASE_URL);
   await sql`CREATE TABLE IF NOT EXISTS routino_document_deletions (
     email TEXT NOT NULL, pathname TEXT NOT NULL, reserved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -40,5 +46,6 @@ export async function reserveDocumentDeletion(email: string, paths: string[]) {
       ON CONFLICT (email, pathname) DO UPDATE SET pathname = EXCLUDED.pathname
       RETURNING pathname`,
   ]);
-  if (result[1].length !== unique.length) throw new Error('File references changed. Review unused files again; nothing was deleted.');
+  if (result[1].length !== unique.length)
+    throw new Error("File references changed. Review unused files again; nothing was deleted.");
 }

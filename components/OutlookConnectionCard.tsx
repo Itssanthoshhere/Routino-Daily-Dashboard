@@ -152,7 +152,8 @@ export function OutlookConnectionCard({
                 {callbackUri}
               </code>
               <p className="mt-1">
-                Set <code>AZURE_AD_CLIENT_ID</code> and <code>AZURE_AD_CLIENT_SECRET</code> in your <code>.env.local</code> / Vercel project settings.
+                Set <code>AZURE_AD_CLIENT_ID</code> and <code>AZURE_AD_CLIENT_SECRET</code> in your{" "}
+                <code>.env.local</code> / Vercel project settings.
               </p>
             </div>
           )}
@@ -160,7 +161,8 @@ export function OutlookConnectionCard({
       )}
 
       <p className="mt-3 text-[10px] leading-relaxed text-muted">
-        Syncs upcoming meetings to your Daily Schedule and unread messages to your Inbox. Data stays private to your workspace.
+        Syncs upcoming meetings to your Daily Schedule and unread messages to your Inbox. Data stays
+        private to your workspace.
       </p>
     </div>
   );

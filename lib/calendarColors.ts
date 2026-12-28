@@ -1,6 +1,16 @@
 export function isEntertainmentEvent(title: string): boolean {
-  if (/\b(movies?|cinema|netflix|hotstar|prime video|show|super|latent|doraemon|tv show|tv series|web series|episodes?|seasons?|binge(?: watching)?|s\d{1,2}(?:\s*e\d{1,3})?)\b/i.test(title)) return true;
-  return /\bseries\b/i.test(title) && !/\b(time series|fourier series|taylor series|series [abc] funding|series circuit|series analysis)\b/i.test(title);
+  if (
+    /\b(movies?|cinema|netflix|hotstar|prime video|show|super|latent|doraemon|tv show|tv series|web series|episodes?|seasons?|binge(?: watching)?|s\d{1,2}(?:\s*e\d{1,3})?)\b/i.test(
+      title,
+    )
+  )
+    return true;
+  return (
+    /\bseries\b/i.test(title) &&
+    !/\b(time series|fourier series|taylor series|series [abc] funding|series circuit|series analysis)\b/i.test(
+      title,
+    )
+  );
 }
 
 export const COLOR_RULES = [
@@ -87,8 +97,10 @@ export const COLOR_RULES = [
 
 export function calendarColorRule(title: string): { name: string; colorId: string } | undefined {
   if (isEntertainmentEvent(title)) return { name: "Entertainment", colorId: "4" };
-  return COLOR_RULES.find(rule => rule.keywords.some(keyword => {
-    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`\\b${escaped}\\b`, "i").test(title);
-  }));
+  return COLOR_RULES.find((rule) =>
+    rule.keywords.some((keyword) => {
+      const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`\\b${escaped}\\b`, "i").test(title);
+    }),
+  );
 }

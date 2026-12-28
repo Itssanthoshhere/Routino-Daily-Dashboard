@@ -1,18 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
-import {
-  calendarHistoryStore,
-  historyAccounts,
-} from "@/lib/calendarHistoryStore";
+import { calendarHistoryStore, historyAccounts } from "@/lib/calendarHistoryStore";
 import { historyGoogleFetch } from "@/lib/calendarHistoryCredentials";
 import { syncHistoryPage } from "@/lib/calendarHistory";
 export const maxDuration = 60;
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret)
-    return Response.json(
-      { error: "Calendar schedule is not configured." },
-      { status: 503 },
-    );
+    return Response.json({ error: "Calendar schedule is not configured." }, { status: 503 });
   const got = Buffer.from(request.headers.get("authorization") || ""),
     expected = Buffer.from(`Bearer ${secret}`);
   if (got.length !== expected.length || !timingSafeEqual(got, expected))
@@ -38,9 +32,6 @@ export async function GET(request: Request) {
     }
     return Response.json({ pages, failed }, { status: failed ? 503 : 200 });
   } catch {
-    return Response.json(
-      { error: "Calendar history schedule is unavailable." },
-      { status: 503 },
-    );
+    return Response.json({ error: "Calendar history schedule is unavailable." }, { status: 503 });
   }
 }

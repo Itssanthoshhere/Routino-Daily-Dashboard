@@ -18,11 +18,11 @@ The test now reads a **verbatim historical route fixture** and checks its pinned
 
 The existing comparison assertions remain and now also pin the exact serialized result byte counts. On identical inputs, both timezones still produce:
 
-| Empty POST measurement | Historical route | Current route |
-| --- | ---: | ---: |
-| Serialized mocked PostgreSQL result bytes | 152 | 66 |
-| Explicit database requests | 5 | 2 |
-| Backup preparation calls | 1 | 0 |
+| Empty POST measurement                    | Historical route | Current route |
+| ----------------------------------------- | ---------------: | ------------: |
+| Serialized mocked PostgreSQL result bytes |              152 |            66 |
+| Explicit database requests                |                5 |             2 |
+| Backup preparation calls                  |                1 |             0 |
 
 Browser empty-sync bypass remains zero requests/bytes. These are synthetic JSON query-result proxies, not billed protocol/TLS bytes. Both versions consistently exclude mocked backup/Recycle Bin setup queries. The current database save implementation is unchanged.
 

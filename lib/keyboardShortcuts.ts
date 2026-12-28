@@ -7,7 +7,11 @@ export const KEYBOARD_SHORTCUTS = [
   { key: "5", description: "Open Notes & Scratchpad", category: "Navigation" },
   { key: "6", description: "Open Trackers", category: "Navigation" },
   { key: "7", description: "Open Saved for Later", category: "Navigation" },
-  { key: "Q", description: "Quick capture tasks, notes, scratchpad or saved links; open Focus", category: "Actions" },
+  {
+    key: "Q",
+    description: "Quick capture tasks, notes, scratchpad or saved links; open Focus",
+    category: "Actions",
+  },
   { key: "F", description: "Open focus timer", category: "Actions" },
   { key: "T", description: "Create a task (including repeat options)", category: "Actions" },
   { key: "E", description: "Create a calendar event", category: "Actions" },

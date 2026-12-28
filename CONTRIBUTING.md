@@ -11,38 +11,46 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interact
 ## 🛠️ Getting Started Locally
 
 ### Prerequisites
+
 - **Node.js** >= 20.9.0
 - **npm** >= 9.0.0 (or pnpm / yarn)
 - A modern web browser with Web Audio API support
 
 ### 1. Fork & Clone
+
 ```bash
 git clone https://github.com/YOUR_USERNAME/Routino-Daily-Dashboard.git
 cd Routino-Daily-Dashboard
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Setup Environment Variables
+
 Copy `.env.example` to `.env.local`:
+
 ```bash
 cp .env.example .env.local
 ```
 
 Routino runs out of the box in **Preview Mode** without any Google credentials configured.
 
-*(Optional)* To test live Google Calendar and Gmail integration:
+_(Optional)_ To test live Google Calendar and Gmail integration:
+
 1. Follow the [Google OAuth setup in the User Guide](docs/user-guide.md#google-oauth-setup)
 2. Add your `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `.env.local`
 3. Generate a secret for `NEXTAUTH_SECRET`: `openssl rand -base64 32`
 
 ### 4. Run Development Server
+
 ```bash
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---

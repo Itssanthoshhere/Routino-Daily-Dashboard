@@ -7,7 +7,7 @@ import { isEntertainmentEvent } from "@/lib/calendarColors";
 export function isVideoConferenceUrl(url?: string | null): boolean {
   if (!url) return false;
   return /https?:\/\/(?:meet\.google\.com|[\w-]+\.zoom\.us\/[jw]|teams\.microsoft\.com|teams\.live\.com|[\w-]+\.webex\.com\/|join\.skype\.com)/i.test(
-    url
+    url,
   );
 }
 
@@ -32,7 +32,7 @@ export function getMeetingUrl(event: DashboardEvent): string | null {
   // Scan location or description for video link
   const textToScan = `${event.location || ""} ${event.description || ""}`;
   const meetMatch = textToScan.match(
-    /https?:\/\/(?:meet\.google\.com\/[a-z0-9-]+|[\w-]+\.zoom\.us\/[jw]\/[a-z0-9?=_&-]+|teams\.microsoft\.com\/[^\s"'>]+|teams\.live\.com\/[^\s"'>]+|[\w-]+\.webex\.com\/[^\s"'>]+)/i
+    /https?:\/\/(?:meet\.google\.com\/[a-z0-9-]+|[\w-]+\.zoom\.us\/[jw]\/[a-z0-9?=_&-]+|teams\.microsoft\.com\/[^\s"'>]+|teams\.live\.com\/[^\s"'>]+|[\w-]+\.webex\.com\/[^\s"'>]+)/i,
   );
   if (meetMatch) {
     return meetMatch[0];
@@ -138,18 +138,18 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
         (t === "BANANA" || t === "YELLOW"
           ? "#eab308"
           : t === "TRAVEL"
-          ? "#0284c7"
-          : t === "PROJECT"
-          ? "#7c3aed"
-          : t === "MEETING"
-          ? "#2563eb"
-          : t === "GAMING"
-          ? "#ef4444"
-          : t === "ENTERTAINMENT"
-          ? "#e67c73"
-          : t === "PERSONAL"
-          ? "#d97706"
-          : "#16a34a"),
+            ? "#0284c7"
+            : t === "PROJECT"
+              ? "#7c3aed"
+              : t === "MEETING"
+                ? "#2563eb"
+                : t === "GAMING"
+                  ? "#ef4444"
+                  : t === "ENTERTAINMENT"
+                    ? "#e67c73"
+                    : t === "PERSONAL"
+                      ? "#d97706"
+                      : "#16a34a"),
     };
   }
 
@@ -178,7 +178,7 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 1. TRAVEL (highest priority: flights, trains, hotels, transit, airport, flight numbers)
   if (
     /\b(flight|train|hotel|airport|airline|boarding|terminal|travel|trip|stay|vacation|departure|arrival|transit|indigo|air india|vistara|spicejet|emirates|qatar|delta|united|lufthansa)\b/i.test(
-      summary
+      summary,
     ) ||
     /\b(6e|ai|uk|sg|g8|ix|qp)\s*\d{2,4}\b/i.test(summary) ||
     /\b(flight|airport|terminal|hotel booking|boarding pass)\b/i.test(cleanDesc)
@@ -193,8 +193,9 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 2. BANANA / YELLOW (explicit Google Calendar Banana color or user's banana project sessions)
   if (
     isBanana ||
-
-    /\b(deep work|focus session|sprint|project work|routino|mf360|fund disclosure|cs400|buddy ai agent|chatgpt work|report prep)\b/i.test(summary)
+    /\b(deep work|focus session|sprint|project work|routino|mf360|fund disclosure|cs400|buddy ai agent|chatgpt work|report prep)\b/i.test(
+      summary,
+    )
   ) {
     return { tag: "BANANA", color: "#eab308" };
   }
@@ -202,25 +203,21 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 3. MEALS (Pale Green / Sage: breakfast, lunch, dinner, cooking, snacks)
   if (
     /\b(breakfast|lunch|dinner|maggi|yippee|biryani|soup|snacks|snack|cooking|food|chai|coffee)\b/i.test(
-      summary
+      summary,
     )
   ) {
     return { tag: "MEAL", color: "#33b679" };
   }
 
   // 4. ROUTINE & SOCIAL (Blueberry / Blue: sleep, instaa, bath, freshup, youtube, chit chat)
-  if (
-    /\b(sleep|instaa|insta|bath|freshup|fresh up|youtube|chit|chit chat)\b/i.test(
-      summary
-    )
-  ) {
+  if (/\b(sleep|instaa|insta|bath|freshup|fresh up|youtube|chit|chit chat)\b/i.test(summary)) {
     return { tag: "ROUTINE", color: "#3b82f6" };
   }
 
   // 5. GAMING / GAMES (Rose / Crimson: coc, bgmi, pubg, games, gaming, candy crush, chess, valorant, fifa, gta)
   if (
     /\b(subway|coc|clash of clans|bgmi|pubg|games|game|gaming|candy crush|chess|valorant|fifa|gta|minecraft|free fire|cod)\b/i.test(
-      summary
+      summary,
     )
   ) {
     return { tag: "GAMING", color: "#ef4444" };
@@ -234,10 +231,12 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 7. PROJECT / BUILD / PRODUCT (project, product, website, building app, portfolio, dev, coding)
   if (
     /\b(project|projects|product|products|website|building|portfolio|coding|code|dev|develop|design|redesign|dashboard|api|feature|prototype|mvp|frontend|backend|fullstack|github|repo)\b/i.test(
-      summary
+      summary,
     ) ||
     /\b([a-z0-9_-]+\s+app|app\s+dev|build|ios\s+app|android\s+app|web\s+app)\b/i.test(summary) ||
-    (/\b(project|projects|product|products|website|building|portfolio|coding|dev|dashboard|api)\b/i.test(cleanDesc) &&
+    (/\b(project|projects|product|products|website|building|portfolio|coding|dev|dashboard|api)\b/i.test(
+      cleanDesc,
+    ) &&
       !/\bcalendar\b/i.test(cleanDesc))
   ) {
     return { tag: "PROJECT", color: "#7c3aed" };
@@ -246,7 +245,7 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 7. MEETING (syncs, standups, 1:1, interviews, calls, video conferences)
   if (
     /\b(sync|standup|1:1|one-on-one|interview|review|sync-up|check-in|catch-up|huddle|debrief|meeting|demo|call)\b/i.test(
-      summary
+      summary,
     ) ||
     !!event.meetLink ||
     (event.attendees && event.attendees.length > 1)
@@ -257,7 +256,7 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
   // 8. PERSONAL (doctor, dentist, gym, errand, family, movie, concert, spa, salon)
   if (
     /\b(doctor|dentist|gym|workout|personal|errand|family|movie|concert|spa|salon)\b/i.test(
-      titleAndDesc
+      titleAndDesc,
     )
   ) {
     return { tag: "PERSONAL", color: "#d97706" };
@@ -276,7 +275,7 @@ export function inferEventCategory(event: DashboardEvent): { tag: string; color:
  */
 export function inferTaskCategory(
   title: string,
-  explicitCategory?: Task["category"]
+  explicitCategory?: Task["category"],
 ): NonNullable<Task["category"]> {
   // If user explicitly picked project, travel, meeting, personal, urgent, keep it
   if (explicitCategory && explicitCategory !== "work") {
@@ -288,7 +287,7 @@ export function inferTaskCategory(
   // 1. TRAVEL (highest priority: flights, trains, hotel bookings, airport, trips)
   if (
     /\b(flight|train|hotel|airport|airline|boarding|terminal|travel|trip|stay|vacation|departure|arrival|transit|ticket)\b/i.test(
-      clean
+      clean,
     ) ||
     /\b(6e|ai|uk|sg|g8|ix|qp)\s*\d{2,4}\b/i.test(clean)
   ) {
@@ -298,7 +297,7 @@ export function inferTaskCategory(
   // 2. PROJECT / PRODUCT / BUILD
   if (
     /\b(project|projects|product|products|website|app|apps|building|build|portfolio|coding|code|dev|develop|developer|design|redesign|dashboard|api|feature|prototype|mvp|frontend|backend|fullstack|github|repo|spendo)\b/i.test(
-      clean
+      clean,
     )
   ) {
     return "project";
@@ -315,7 +314,11 @@ export function inferTaskCategory(
   }
 
   // 5. PERSONAL
-  if (/\b(doctor|dentist|gym|workout|dinner|lunch|groceries|shopping|movie|family|salon)\b/i.test(clean)) {
+  if (
+    /\b(doctor|dentist|gym|workout|dinner|lunch|groceries|shopping|movie|family|salon)\b/i.test(
+      clean,
+    )
+  ) {
     return "personal";
   }
 
@@ -336,17 +339,25 @@ export type ScheduleConflict = {
 /** Local calendar boundaries use consecutive midnights, including DST transitions. */
 function localDayRange(value?: string): { start: number; end: number } | null {
   const now = new Date();
-  const date = value || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const date =
+    value ||
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const start = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(start.getTime()) || `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}` !== date) return null;
+  if (
+    Number.isNaN(start.getTime()) ||
+    `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}` !==
+      date
+  )
+    return null;
   const end = new Date(start);
   end.setDate(end.getDate() + 1);
   return { start: start.getTime(), end: end.getTime() };
 }
 
 function eventRange(event: DashboardEvent): { start: number; end: number } | null {
-  const parse = (value: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value).getTime();
+  const parse = (value: string) =>
+    new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value).getTime();
   const startValue = event.start?.dateTime || event.start?.date;
   if (!startValue) return null;
   const start = parse(startValue);
@@ -357,7 +368,8 @@ function eventRange(event: DashboardEvent): { start: number; end: number } | nul
 
 /** End dates are exclusive; events spanning midnight belong to both local days. */
 export function eventOverlapsLocalDay(event: DashboardEvent, date: string): boolean {
-  const day = localDayRange(date), range = eventRange(event);
+  const day = localDayRange(date),
+    range = eventRange(event);
   return !!day && !!range && range.start < day.end && range.end > day.start;
 }
 
@@ -366,15 +378,22 @@ export function eventOverlapsLocalDay(event: DashboardEvent, date: string): bool
  */
 export function findScheduleConflicts(
   events: DashboardEvent[],
-  targetDateStr?: string
+  targetDateStr?: string,
 ): ScheduleConflict[] {
   const day = localDayRange(targetDateStr);
   if (!day) return [];
   const timedEvents = events
-    .filter(ev => ev.start?.dateTime && ev.end?.dateTime)
-    .map(event => ({ event, range: eventRange(event) }))
-    .filter((item): item is { event: DashboardEvent; range: { start: number; end: number } } => !!item.range && item.range.start < day.end && item.range.end > day.start)
-    .map(({ event, range }) => ({ event, start: Math.max(range.start, day.start), end: Math.min(range.end, day.end) }))
+    .filter((ev) => ev.start?.dateTime && ev.end?.dateTime)
+    .map((event) => ({ event, range: eventRange(event) }))
+    .filter(
+      (item): item is { event: DashboardEvent; range: { start: number; end: number } } =>
+        !!item.range && item.range.start < day.end && item.range.end > day.start,
+    )
+    .map(({ event, range }) => ({
+      event,
+      start: Math.max(range.start, day.start),
+      end: Math.min(range.end, day.end),
+    }))
     .sort((a, b) => a.start - b.start);
 
   const conflicts: ScheduleConflict[] = [];
@@ -448,13 +467,18 @@ const AIRLINE_CODES: Record<string, string> = {
  */
 export function getTodayTravelInfo(
   events: DashboardEvent[],
-  targetDateStr?: string
+  targetDateStr?: string,
 ): TravelInfo | null {
   const day = localDayRange(targetDateStr);
   if (!day) return null;
-  const travelEvent = events.find(event => {
+  const travelEvent = events.find((event) => {
     const range = eventRange(event);
-    return range && range.start < day.end && range.end > day.start && inferEventCategory(event).tag === "TRAVEL";
+    return (
+      range &&
+      range.start < day.end &&
+      range.end > day.start &&
+      inferEventCategory(event).tag === "TRAVEL"
+    );
   });
   if (!travelEvent) return null;
   const range = eventRange(travelEvent)!;
@@ -473,7 +497,9 @@ export function getTodayTravelInfo(
   // Extract Flight Code (e.g. 6E 2336, AI 102)
   let flightCode: string | undefined;
   let airline: string | undefined;
-  const flightMatch = fullText.match(/\b(6E|AI|UK|SG|QP|IX|G8|EK|QR|BA|DL|UA|AA|LH|AF|SQ)\s*(\d{2,4})\b/i);
+  const flightMatch = fullText.match(
+    /\b(6E|AI|UK|SG|QP|IX|G8|EK|QR|BA|DL|UA|AA|LH|AF|SQ)\s*(\d{2,4})\b/i,
+  );
   if (flightMatch) {
     const prefix = flightMatch[1].toUpperCase();
     const number = flightMatch[2];
@@ -483,7 +509,9 @@ export function getTodayTravelInfo(
 
   // Extract Destination
   let destination: string | undefined;
-  const destMatch = summary.match(/(?:flight|trip|travel)\s+to\s+([a-zA-Z\s]+?)(?:\s*\(|\s*-|\s*$)/i);
+  const destMatch = summary.match(
+    /(?:flight|trip|travel)\s+to\s+([a-zA-Z\s]+?)(?:\s*\(|\s*-|\s*$)/i,
+  );
   if (destMatch && destMatch[1].trim()) {
     destination = destMatch[1].trim();
   } else if (travelEvent.location) {

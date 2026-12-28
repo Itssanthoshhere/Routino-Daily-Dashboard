@@ -1,6 +1,6 @@
 "use client";
-import {downloadText} from "@/lib/downloadText";
-import { NoteVersionHistory } from '@/components/NoteVersionHistory';
+import { downloadText } from "@/lib/downloadText";
+import { NoteVersionHistory } from "@/components/NoteVersionHistory";
 import { NoteSearchHighlight } from "@/components/NoteSearchHighlight";
 import { noteSearchDocument, noteSearchMatches, noteSearchExcerpt } from "@/lib/noteSearch";
 import { NoteReferenceEditor, NoteReferenceChips } from "@/components/NoteConnections";
@@ -205,10 +205,7 @@ function parseInline(text: string): React.ReactNode {
     }
     if (part.startsWith("<u>") && part.endsWith("</u>") && part.length >= 7) {
       return (
-        <span
-          key={index}
-          className="underline decoration-current underline-offset-2 font-medium"
-        >
+        <span key={index} className="underline decoration-current underline-offset-2 font-medium">
           {part.slice(3, -4)}
         </span>
       );
@@ -262,7 +259,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
             className="my-2 rounded-xl bg-[#1e232a] p-3 text-white font-mono text-[11px] overflow-x-auto shadow-sm border border-black/20"
           >
             <pre className="whitespace-pre">{codeText}</pre>
-          </div>
+          </div>,
         );
         codeBlockLines = [];
         inCodeBlock = false;
@@ -279,17 +276,23 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
 
     if (line.startsWith("# ")) {
       elements.push(
-        <h2 key={i} className={`${isCompact ? "text-[13px]" : "text-[16px]"} font-bold text-ink mt-2 mb-1`}>
+        <h2
+          key={i}
+          className={`${isCompact ? "text-[13px]" : "text-[16px]"} font-bold text-ink mt-2 mb-1`}
+        >
           {parseInline(line.slice(2))}
-        </h2>
+        </h2>,
       );
       continue;
     }
     if (line.startsWith("## ")) {
       elements.push(
-        <h3 key={i} className={`${isCompact ? "text-[12px]" : "text-[14px]"} font-bold text-ink mt-1.5 mb-1`}>
+        <h3
+          key={i}
+          className={`${isCompact ? "text-[12px]" : "text-[14px]"} font-bold text-ink mt-1.5 mb-1`}
+        >
           {parseInline(line.slice(3))}
-        </h3>
+        </h3>,
       );
       continue;
     }
@@ -300,7 +303,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
           className="border-l-2 border-forest/50 pl-2.5 my-1 text-muted italic text-[11px] bg-black/[0.02] py-0.5"
         >
           {parseInline(line.slice(2))}
-        </blockquote>
+        </blockquote>,
       );
       continue;
     }
@@ -309,7 +312,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
         <div key={i} className="flex items-start gap-1.5 my-0.5 text-[12px]">
           <span className="text-forest mt-0.5">•</span>
           <span className="flex-1">{parseInline(line.slice(2))}</span>
-        </div>
+        </div>,
       );
       continue;
     }
@@ -319,7 +322,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
         <div key={i} className="flex items-start gap-1.5 my-0.5 text-[12px]">
           <span className="font-semibold text-muted text-[11px] min-w-[16px]">{numMatch[1]}.</span>
           <span className="flex-1">{parseInline(numMatch[2])}</span>
-        </div>
+        </div>,
       );
       continue;
     }
@@ -332,7 +335,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
     elements.push(
       <p key={i} className="my-0.5 text-[12px] leading-relaxed text-[#404c43]">
         {parseInline(line)}
-      </p>
+      </p>,
     );
   }
 
@@ -343,7 +346,7 @@ function FormattedContent({ text, isCompact = false }: { text: string; isCompact
         className="my-2 rounded-xl bg-[#1e232a] p-3 text-white font-mono text-[11px] overflow-x-auto shadow-sm border border-black/20"
       >
         <pre className="whitespace-pre">{codeBlockLines.join("\n")}</pre>
-      </div>
+      </div>,
     );
   }
 
@@ -365,7 +368,7 @@ export function NotesView({
   const handledSearchRequest = useRef<typeof searchRequest>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<"all" | KeepNotePriority>("all");
-  const [archiveView,setArchiveView]=useState('active');
+  const [archiveView, setArchiveView] = useState("active");
   const [sortBy, setSortBy] = useState<"custom" | "priority" | "newest">("custom");
 
   // Drag and Drop State
@@ -374,7 +377,7 @@ export function NotesView({
 
   // Composer State
   const [isComposing, setIsComposing] = useState(false);
-  const [composeReferences,setComposeReferences]=useState<NoteReference[]>([]);
+  const [composeReferences, setComposeReferences] = useState<NoteReference[]>([]);
   const [composeTitle, setComposeTitle] = useState("");
   const [composeContent, setComposeContent] = useState("");
   const [composeColor, setComposeColor] = useState<NonNullable<KeepNote["color"]>>("default");
@@ -406,7 +409,9 @@ export function NotesView({
   const [pendingUnlockNoteId, setPendingUnlockNoteId] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
   const unlockAttempt = useRef(0);
-  const hasConfiguredVault = Boolean(vaultVerifier) || notes.some(note => note.isEncrypted || isEncryptedPayload(note.content));
+  const hasConfiguredVault =
+    Boolean(vaultVerifier) ||
+    notes.some((note) => note.isEncrypted || isEncryptedPayload(note.content));
 
   // PIN Inputs
   const [pinInput, setPinInput] = useState("");
@@ -458,9 +463,20 @@ export function NotesView({
   // Formatting Insertion Helper with scroll & cursor preservation
   const applyFormatting = (
     textarea: HTMLTextAreaElement | null,
-    format: "bold" | "italic" | "underline" | "strike" | "code" | "codeblock" | "h1" | "h2" | "bullet" | "number" | "quote",
+    format:
+      | "bold"
+      | "italic"
+      | "underline"
+      | "strike"
+      | "code"
+      | "codeblock"
+      | "h1"
+      | "h2"
+      | "bullet"
+      | "number"
+      | "quote",
     currentValue: string,
-    setValue: (val: string) => void
+    setValue: (val: string) => void,
   ) => {
     if (!textarea) return;
 
@@ -557,7 +573,10 @@ export function NotesView({
         break;
       case "bullet":
         if (selected) {
-          replacement = selected.split("\n").map((l) => `- ${l}`).join("\n");
+          replacement = selected
+            .split("\n")
+            .map((l) => `- ${l}`)
+            .join("\n");
         } else {
           replacement = `- `;
         }
@@ -566,7 +585,10 @@ export function NotesView({
         break;
       case "number":
         if (selected) {
-          replacement = selected.split("\n").map((l, i) => `${i + 1}. ${l}`).join("\n");
+          replacement = selected
+            .split("\n")
+            .map((l, i) => `${i + 1}. ${l}`)
+            .join("\n");
         } else {
           replacement = `1. `;
         }
@@ -575,7 +597,10 @@ export function NotesView({
         break;
       case "quote":
         if (selected) {
-          replacement = selected.split("\n").map((l) => `> ${l}`).join("\n");
+          replacement = selected
+            .split("\n")
+            .map((l) => `> ${l}`)
+            .join("\n");
         } else {
           replacement = `> `;
         }
@@ -620,7 +645,7 @@ export function NotesView({
     e: React.KeyboardEvent<HTMLTextAreaElement>,
     textarea: HTMLTextAreaElement | null,
     currentValue: string,
-    setValue: (val: string) => void
+    setValue: (val: string) => void,
   ) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
       if (e.key === "b" || e.key === "B") {
@@ -639,15 +664,13 @@ export function NotesView({
   // Multiple image upload handler
   const handleImageFilesChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    appendImages: (newImages: string[]) => void
+    appendImages: (newImages: string[]) => void,
   ) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
     try {
-      const compressedList = await Promise.all(
-        files.map((file) => compressImageFile(file))
-      );
+      const compressedList = await Promise.all(files.map((file) => compressImageFile(file)));
       appendImages(compressedList);
     } catch {
       alert("Failed to process some image files. Please try again.");
@@ -675,7 +698,7 @@ export function NotesView({
   useEffect(() => {
     try {
       const minutes = Number(browserStore.getItem("routino_vault_autolock") ?? "5");
-      if ([0,1,5,15].includes(minutes)) setAutoLockMinutes(minutes);
+      if ([0, 1, 5, 15].includes(minutes)) setAutoLockMinutes(minutes);
       const storedVerifier = browserStore.getItem("routino_vault_verifier");
       if (storedVerifier) {
         setVaultVerifier(JSON.parse(storedVerifier));
@@ -738,7 +761,9 @@ export function NotesView({
     e.preventDefault();
     setPinError(null);
     if (hasConfiguredVault) {
-      setPinError("Private notes already have a master PIN. Close this dialog and unlock with the original PIN.");
+      setPinError(
+        "Private notes already have a master PIN. Close this dialog and unlock with the original PIN.",
+      );
       return;
     }
     if (!pinInput || pinInput.length < 4) {
@@ -774,7 +799,11 @@ export function NotesView({
     setPinError(null);
     setUnlocking(true);
     try {
-      const isValid = await verifyNoteVaultPin(pinInput, vaultVerifier, notes.map(note => note.content));
+      const isValid = await verifyNoteVaultPin(
+        pinInput,
+        vaultVerifier,
+        notes.map((note) => note.content),
+      );
       if (attempt !== unlockAttempt.current || generation !== lockGeneration.current) return;
       if (!isValid) {
         setPinError("Could not unlock with this PIN. Use the original master PIN for these notes.");
@@ -783,14 +812,17 @@ export function NotesView({
       const cache = await decryptAllNotes(pinInput, notes);
       if (attempt !== unlockAttempt.current || generation !== lockGeneration.current) return;
       if (pendingUnlockNoteId && !cache?.[pendingUnlockNoteId]) {
-        setPinError("This note could not be decrypted with that PIN. Its saved contents are unchanged.");
+        setPinError(
+          "This note could not be decrypted with that PIN. Its saved contents are unchanged.",
+        );
         return;
       }
       setSessionPin(pinInput);
       setShowUnlockModal(false);
       setPinInput("");
     } catch {
-      if (attempt === unlockAttempt.current) setPinError("Could not verify your PIN. Please try again on a secure connection.");
+      if (attempt === unlockAttempt.current)
+        setPinError("Could not verify your PIN. Please try again on a secure connection.");
     } finally {
       if (attempt === unlockAttempt.current) setUnlocking(false);
     }
@@ -802,19 +834,46 @@ export function NotesView({
     lockingVault.current = true;
     lockGeneration.current += 1;
     try {
-      if (editingNote && editIsEncrypted) { if (await saveCurrentNoteChanges(true) !== true) throw new Error("Could not save the open note."); }
+      if (editingNote && editIsEncrypted) {
+        if ((await saveCurrentNoteChanges(true)) !== true)
+          throw new Error("Could not save the open note.");
+      }
       if (isComposing && composeEncrypted) {
-        const draft = await encryptPayload(JSON.stringify({ title: composeTitle, content: composeContent, checklist: composeChecklist, images: composeImages, color: composeColor, priority: composePriority }), sessionPin);
+        const draft = await encryptPayload(
+          JSON.stringify({
+            title: composeTitle,
+            content: composeContent,
+            checklist: composeChecklist,
+            images: composeImages,
+            color: composeColor,
+            priority: composePriority,
+          }),
+          sessionPin,
+        );
         browserStore.setItem("routino_vault_draft", draft);
         setComposeReferences([]);
-        setComposeTitle(""); setComposeContent(""); setComposeChecklist([]); setComposeImages([]); setIsComposing(false);
+        setComposeTitle("");
+        setComposeContent("");
+        setComposeChecklist([]);
+        setComposeImages([]);
+        setIsComposing(false);
       }
-    } catch { lockingVault.current = false; setVaultStatus("Auto-lock could not preserve the open draft. Save it, then lock the vault."); return; }
+    } catch {
+      lockingVault.current = false;
+      setVaultStatus("Auto-lock could not preserve the open draft. Save it, then lock the vault.");
+      return;
+    }
     lockGeneration.current += 1;
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    setEditDecryptedContent(""); setEditDecryptedChecklist([]); setEditImages([]);
-    setPinInput(""); setPinConfirmInput(""); setOldPinInput("");
-    setVaultStatus("Vault locked. Saved notes are unchanged; encrypted composer drafts resume after unlocking.");
+    setEditDecryptedContent("");
+    setEditDecryptedChecklist([]);
+    setEditImages([]);
+    setPinInput("");
+    setPinConfirmInput("");
+    setOldPinInput("");
+    setVaultStatus(
+      "Vault locked. Saved notes are unchanged; encrypted composer drafts resume after unlocking.",
+    );
     setSessionPin(null);
     setDecryptedCache({});
     setComposeEncrypted(false);
@@ -825,14 +884,24 @@ export function NotesView({
     if (!sessionPin) return;
     const generation = lockGeneration.current;
     const draft = browserStore.getItem("routino_vault_draft");
-    if (draft) void decryptPayload(draft, sessionPin).then(value => {
-      if (generation !== lockGeneration.current) return;
-      const saved = JSON.parse(value);
-      setComposeTitle(saved.title || ""); setComposeContent(saved.content || "");
-      setComposeChecklist(saved.checklist || []); setComposeImages(saved.images || []);
-      setComposeColor(saved.color || "default"); setComposePriority(saved.priority || "none");
-      setComposeEncrypted(true); setIsComposing(true); setVaultStatus("Encrypted draft restored.");
-    }).catch(() => setVaultStatus("An encrypted draft is preserved but could not be opened with this PIN."));
+    if (draft)
+      void decryptPayload(draft, sessionPin)
+        .then((value) => {
+          if (generation !== lockGeneration.current) return;
+          const saved = JSON.parse(value);
+          setComposeTitle(saved.title || "");
+          setComposeContent(saved.content || "");
+          setComposeChecklist(saved.checklist || []);
+          setComposeImages(saved.images || []);
+          setComposeColor(saved.color || "default");
+          setComposePriority(saved.priority || "none");
+          setComposeEncrypted(true);
+          setIsComposing(true);
+          setVaultStatus("Encrypted draft restored.");
+        })
+        .catch(() =>
+          setVaultStatus("An encrypted draft is preserved but could not be opened with this PIN."),
+        );
   }, [sessionPin]);
 
   const latestLock = useRef(handleLockVault);
@@ -840,17 +909,34 @@ export function NotesView({
   useEffect(() => {
     if (!sessionPin || !autoLockMinutes) return;
     let timer: ReturnType<typeof setTimeout>;
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(() => void latestLock.current(), autoLockMinutes * 60000); };
-    const hidden = () => { if (document.visibilityState === "hidden") void latestLock.current(); };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void latestLock.current(), autoLockMinutes * 60000);
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") void latestLock.current();
+    };
     schedule();
-    window.addEventListener("pointerdown", schedule); window.addEventListener("keydown", schedule); document.addEventListener("visibilitychange", hidden);
-    return () => { clearTimeout(timer); window.removeEventListener("pointerdown", schedule); window.removeEventListener("keydown", schedule); document.removeEventListener("visibilitychange", hidden); };
+    window.addEventListener("pointerdown", schedule);
+    window.addEventListener("keydown", schedule);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", schedule);
+      window.removeEventListener("keydown", schedule);
+      document.removeEventListener("visibilitychange", hidden);
+    };
   }, [sessionPin, autoLockMinutes]);
 
   // Change Master PIN
   const handleChangePin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (browserStore.getItem("routino_vault_draft")) { setPinError("Save your recovered encrypted draft before changing the PIN. The existing PIN and notes are unchanged."); return; }
+    if (browserStore.getItem("routino_vault_draft")) {
+      setPinError(
+        "Save your recovered encrypted draft before changing the PIN. The existing PIN and notes are unchanged.",
+      );
+      return;
+    }
     setPinError(null);
     if (!vaultVerifier) return;
 
@@ -881,7 +967,20 @@ export function NotesView({
               images: imgs,
             });
             const reEncrypted = await encryptPayload(bundle, pinInput);
-            onUpdateNote(note.id, { content: reEncrypted, versions: note.versions ? await Promise.all(note.versions.map(async version=>({...version,content:await encryptPayload(await decryptPayload(version.content,sessionPin!),pinInput)}))) : undefined });
+            onUpdateNote(note.id, {
+              content: reEncrypted,
+              versions: note.versions
+                ? await Promise.all(
+                    note.versions.map(async (version) => ({
+                      ...version,
+                      content: await encryptPayload(
+                        await decryptPayload(version.content, sessionPin!),
+                        pinInput,
+                      ),
+                    })),
+                  )
+                : undefined,
+            });
           }
         }
       }
@@ -929,8 +1028,7 @@ export function NotesView({
     let finalContent = composeContent.trim();
     let finalChecklist: KeepNoteChecklistItem[] | undefined =
       composeChecklist.length > 0 ? composeChecklist : undefined;
-    let finalImages: string[] | undefined =
-      composeImages.length > 0 ? composeImages : undefined;
+    let finalImages: string[] | undefined = composeImages.length > 0 ? composeImages : undefined;
     let finalImageUrl: string | undefined = finalImages?.[0] || undefined;
 
     if (composeEncrypted) {
@@ -1014,7 +1112,7 @@ export function NotesView({
       }
       const cached = decryptedCache[noteId];
       const updatedChecklist = cached.checklist?.map((item) =>
-        item.id === itemId ? { ...item, done: !item.done } : item
+        item.id === itemId ? { ...item, done: !item.done } : item,
       );
       const imgs = getNoteImages(cached);
 
@@ -1034,52 +1132,58 @@ export function NotesView({
       onUpdateNote(noteId, { content: reEncrypted });
     } else if (note.checklist) {
       const nextChecklist = note.checklist.map((item) =>
-        item.id === itemId ? { ...item, done: !item.done } : item
+        item.id === itemId ? { ...item, done: !item.done } : item,
       );
       onUpdateNote(noteId, { checklist: nextChecklist });
     }
   };
 
   // Open note for viewing / editing (defaults to preview mode)
-  const handleOpenEdit = useCallback((note: KeepNote) => {
-    if ((note.isEncrypted || isEncryptedPayload(note.content)) && (!sessionPin || !decryptedCache[note.id])) {
-      requestUnlock(note.id);
-      return;
-    }
+  const handleOpenEdit = useCallback(
+    (note: KeepNote) => {
+      if (
+        (note.isEncrypted || isEncryptedPayload(note.content)) &&
+        (!sessionPin || !decryptedCache[note.id])
+      ) {
+        requestUnlock(note.id);
+        return;
+      }
 
-    isFirstLoadOfNote.current = true;
-    setAutoSaveStatus("idle");
-    setEditingNote(note);
-    setEditIsEncrypted(Boolean(note.isEncrypted || isEncryptedPayload(note.content)));
-    setEditPriority(note.priority || "none");
+      isFirstLoadOfNote.current = true;
+      setAutoSaveStatus("idle");
+      setEditingNote(note);
+      setEditIsEncrypted(Boolean(note.isEncrypted || isEncryptedPayload(note.content)));
+      setEditPriority(note.priority || "none");
 
-    if ((note.isEncrypted || isEncryptedPayload(note.content)) && decryptedCache[note.id]) {
-      setEditDecryptedContent(decryptedCache[note.id].text);
-      setEditDecryptedChecklist(decryptedCache[note.id].checklist || []);
-      setEditImages(getNoteImages(decryptedCache[note.id]));
-    } else {
-      setEditDecryptedContent(note.content);
-      setEditDecryptedChecklist(note.checklist || []);
-      setEditImages(getNoteImages(note));
-    }
+      if ((note.isEncrypted || isEncryptedPayload(note.content)) && decryptedCache[note.id]) {
+        setEditDecryptedContent(decryptedCache[note.id].text);
+        setEditDecryptedChecklist(decryptedCache[note.id].checklist || []);
+        setEditImages(getNoteImages(decryptedCache[note.id]));
+      } else {
+        setEditDecryptedContent(note.content);
+        setEditDecryptedChecklist(note.checklist || []);
+        setEditImages(getNoteImages(note));
+      }
 
-    // Default to Preview mode so user sees clean rendered view; switch to edit when needed
-    setActiveTab("preview");
-  }, [sessionPin, decryptedCache, requestUnlock]);
+      // Default to Preview mode so user sees clean rendered view; switch to edit when needed
+      setActiveTab("preview");
+    },
+    [sessionPin, decryptedCache, requestUnlock],
+  );
 
   useEffect(() => {
     if (!pendingUnlockNoteId || !sessionPin || !decryptedCache[pendingUnlockNoteId]) return;
-    const note = notes.find(item => item.id === pendingUnlockNoteId);
+    const note = notes.find((item) => item.id === pendingUnlockNoteId);
     setPendingUnlockNoteId(null);
     if (note) handleOpenEdit(note);
   }, [pendingUnlockNoteId, sessionPin, decryptedCache, notes, handleOpenEdit]);
 
   useEffect(() => {
     if (!searchRequest || handledSearchRequest.current === searchRequest) return;
-    const note = notes.find(item => item.id === searchRequest.id);
+    const note = notes.find((item) => item.id === searchRequest.id);
     if (!note || note.isEncrypted) return;
     handledSearchRequest.current = searchRequest;
-    setArchiveView('all');
+    setArchiveView("all");
     setSearchQuery(note.title || "");
     setSelectedTag(null);
     setPriorityFilter("all");
@@ -1101,7 +1205,7 @@ export function NotesView({
 
     if (
       !window.confirm(
-        "Remove lock from this note? It will become a regular note and won't require a PIN to view. Its version history will be cleared."
+        "Remove lock from this note? It will become a regular note and won't require a PIN to view. Its version history will be cleared.",
       )
     ) {
       return;
@@ -1175,15 +1279,13 @@ export function NotesView({
   // Core save function (optionally closes modal)
   const saveCurrentNoteChanges = async (closeModal = false) => {
     const generation = lockGeneration.current;
-    const { note, content, checklist, images, priority, isEncrypted } =
-      latestEditStateRef.current;
+    const { note, content, checklist, images, priority, isEncrypted } = latestEditStateRef.current;
     if (!note) return;
 
     let finalContent = content.trim();
     let finalChecklist: KeepNoteChecklistItem[] | undefined =
       checklist.length > 0 ? checklist : undefined;
-    let finalImages: string[] | undefined =
-      images.length > 0 ? images : undefined;
+    let finalImages: string[] | undefined = images.length > 0 ? images : undefined;
     let finalImageUrl: string | undefined = finalImages?.[0] || undefined;
 
     if (isEncrypted) {
@@ -1316,13 +1418,14 @@ export function NotesView({
 
   // Filter and sort notes
   let processedNotes = notes.filter((n) => {
-    if(archiveView==='active'&&n.archived||archiveView==='archived'&&!n.archived)return false;
+    if ((archiveView === "active" && n.archived) || (archiveView === "archived" && !n.archived))
+      return false;
     const document = noteSearchDocument(n, Boolean(sessionPin), decryptedCache[n.id]);
     const matchesSearch = noteSearchMatches(document, searchQuery);
-    const matchesPriority =
-      priorityFilter === "all" || (n.priority || "none") === priorityFilter;
+    const matchesPriority = priorityFilter === "all" || (n.priority || "none") === priorityFilter;
 
-    const matchesTag = !selectedTag || (document !== null && noteSearchMatches(document, selectedTag));
+    const matchesTag =
+      !selectedTag || (document !== null && noteSearchMatches(document, selectedTag));
 
     return matchesSearch && matchesPriority && matchesTag;
   });
@@ -1336,9 +1439,7 @@ export function NotesView({
       return rB - rA;
     });
   } else if (sortBy === "newest") {
-    processedNotes = [...processedNotes].sort(
-      (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
-    );
+    processedNotes = [...processedNotes].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   }
 
   const pinnedNotes = processedNotes.filter((n) => n.pinned);
@@ -1348,7 +1449,7 @@ export function NotesView({
   const renderFormattingToolbar = (
     textareaRef: React.RefObject<HTMLTextAreaElement | null>,
     currentValue: string,
-    setValue: (val: string) => void
+    setValue: (val: string) => void,
   ) => (
     <div className="flex flex-wrap items-center gap-1 rounded-xl bg-black/[0.04] p-1 border border-black/5">
       <button
@@ -1469,9 +1570,7 @@ export function NotesView({
         accept="image/*"
         className="hidden"
         onChange={(e) =>
-          handleImageFilesChange(e, (newImgs) =>
-            setComposeImages((prev) => [...prev, ...newImgs])
-          )
+          handleImageFilesChange(e, (newImgs) => setComposeImages((prev) => [...prev, ...newImgs]))
         }
       />
       <input
@@ -1481,13 +1580,28 @@ export function NotesView({
         accept="image/*"
         className="hidden"
         onChange={(e) =>
-          handleImageFilesChange(e, (newImgs) =>
-            setEditImages((prev) => [...prev, ...newImgs])
-          )
+          handleImageFilesChange(e, (newImgs) => setEditImages((prev) => [...prev, ...newImgs]))
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3 text-xs"><span className="font-semibold">New from template</span>{(["meeting","journal","project"] as const).map(kind=><button type="button" key={kind} className="btn-theme rounded-lg border border-line px-3 py-2 capitalize" onClick={()=>{const now=new Date();const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;onAddNote(noteTemplate(kind,today,()=>crypto.randomUUID()));}}>{kind}</button>)}<span className="text-muted">Creates a separate note; your open draft is preserved.</span></div>
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3 text-xs">
+        <span className="font-semibold">New from template</span>
+        {(["meeting", "journal", "project"] as const).map((kind) => (
+          <button
+            type="button"
+            key={kind}
+            className="btn-theme rounded-lg border border-line px-3 py-2 capitalize"
+            onClick={() => {
+              const now = new Date();
+              const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+              onAddNote(noteTemplate(kind, today, () => crypto.randomUUID()));
+            }}
+          >
+            {kind}
+          </button>
+        ))}
+        <span className="text-muted">Creates a separate note; your open draft is preserved.</span>
+      </div>
       {/* View Header with Filters and Security Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
@@ -1498,7 +1612,8 @@ export function NotesView({
             </span>
           </div>
           <p className="mt-0.5 text-[12px] text-muted">
-            Drag to reorder, set priorities, attach images, and lock sensitive notes with a private PIN.
+            Drag to reorder, set priorities, attach images, and lock sensitive notes with a private
+            PIN.
           </p>
         </div>
 
@@ -1534,7 +1649,19 @@ export function NotesView({
             </select>
           </div>
 
-          <label className="text-[11px]">Note view<select aria-label="Note archive filter" value={archiveView} onChange={e=>setArchiveView(e.target.value)} className="ml-2 min-h-11 rounded-lg border border-line bg-white p-2"><option value="active">Active notes</option><option value="archived">Archived notes</option><option value="all">All notes</option></select></label>
+          <label className="text-[11px]">
+            Note view
+            <select
+              aria-label="Note archive filter"
+              value={archiveView}
+              onChange={(e) => setArchiveView(e.target.value)}
+              className="ml-2 min-h-11 rounded-lg border border-line bg-white p-2"
+            >
+              <option value="active">Active notes</option>
+              <option value="archived">Archived notes</option>
+              <option value="all">All notes</option>
+            </select>
+          </label>
           {/* Private Notes Security Control */}
           {!hasConfiguredVault ? (
             <button
@@ -1559,16 +1686,18 @@ export function NotesView({
               >
                 Lock
               </button>
-              {vaultVerifier && <button
-                onClick={() => {
-                  setPinError(null);
-                  setShowChangePinModal(true);
-                }}
-                className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#166534] hover:bg-[#dcfce7] transition cursor-pointer"
-                title="Change master PIN"
-              >
-                PIN
-              </button>}
+              {vaultVerifier && (
+                <button
+                  onClick={() => {
+                    setPinError(null);
+                    setShowChangePinModal(true);
+                  }}
+                  className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#166534] hover:bg-[#dcfce7] transition cursor-pointer"
+                  title="Change master PIN"
+                >
+                  PIN
+                </button>
+              )}
             </div>
           ) : (
             <button
@@ -1584,8 +1713,37 @@ export function NotesView({
             </button>
           )}
 
-          {hasConfiguredVault && <label className="text-[11px] text-muted">Auto-lock <select aria-label="Vault auto-lock" value={autoLockMinutes} onChange={event => { const minutes = Number(event.target.value); try { browserStore.setItem("routino_vault_autolock", String(minutes)); setAutoLockMinutes(minutes); } catch { setVaultStatus("Could not save the auto-lock preference. Existing settings are unchanged."); } }} className="rounded-lg border border-line bg-white p-1"><option value={0}>Off</option><option value={1}>1 minute + background</option><option value={5}>5 minutes + background</option><option value={15}>15 minutes + background</option></select></label>}
-          {vaultStatus && <p role="status" className="text-[11px] text-muted">{vaultStatus}</p>}
+          {hasConfiguredVault && (
+            <label className="text-[11px] text-muted">
+              Auto-lock{" "}
+              <select
+                aria-label="Vault auto-lock"
+                value={autoLockMinutes}
+                onChange={(event) => {
+                  const minutes = Number(event.target.value);
+                  try {
+                    browserStore.setItem("routino_vault_autolock", String(minutes));
+                    setAutoLockMinutes(minutes);
+                  } catch {
+                    setVaultStatus(
+                      "Could not save the auto-lock preference. Existing settings are unchanged.",
+                    );
+                  }
+                }}
+                className="rounded-lg border border-line bg-white p-1"
+              >
+                <option value={0}>Off</option>
+                <option value={1}>1 minute + background</option>
+                <option value={5}>5 minutes + background</option>
+                <option value={15}>15 minutes + background</option>
+              </select>
+            </label>
+          )}
+          {vaultStatus && (
+            <p role="status" className="text-[11px] text-muted">
+              {vaultStatus}
+            </p>
+          )}
           {/* Search Input */}
           <div className="relative w-full sm:w-56">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
@@ -1601,7 +1759,20 @@ export function NotesView({
           </div>
         </div>
       </div>
-      {searchQuery.trim() && <p role="status" className="text-xs text-muted">{processedNotes.length} matching note{processedNotes.length === 1 ? "" : "s"} · Titles, text, checklists and inline tags. Current filters apply. Locked notes are excluded until unlocked. <button type="button" className="btn-theme-quiet min-h-10 rounded-lg px-2 underline" onClick={()=>setSearchQuery("")}>Clear note search</button></p>}
+      {searchQuery.trim() && (
+        <p role="status" className="text-xs text-muted">
+          {processedNotes.length} matching note{processedNotes.length === 1 ? "" : "s"} · Titles,
+          text, checklists and inline tags. Current filters apply. Locked notes are excluded until
+          unlocked.{" "}
+          <button
+            type="button"
+            className="btn-theme-quiet min-h-10 rounded-lg px-2 underline"
+            onClick={() => setSearchQuery("")}
+          >
+            Clear note search
+          </button>
+        </p>
+      )}
 
       {/* Tag Filter Pills */}
       {(availableTags.length > 0 || selectedTag) && (
@@ -1658,7 +1829,9 @@ export function NotesView({
               onClick={() => setIsComposing(true)}
               className="flex items-center justify-between px-4 py-3 cursor-text text-muted hover:text-ink transition"
             >
-              <span className="text-[13px] font-medium">Take a note, code snippet, image, or password...</span>
+              <span className="text-[13px] font-medium">
+                Take a note, code snippet, image, or password...
+              </span>
               <div className="flex items-center gap-2 text-muted">
                 <button
                   type="button"
@@ -1711,7 +1884,9 @@ export function NotesView({
                   <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
                     <span className="flex items-center gap-1.5 text-ink">
                       <ImageIcon size={13} className="text-forest" />
-                      <span>{composeImages.length} image{composeImages.length > 1 ? "s" : ""} attached</span>
+                      <span>
+                        {composeImages.length} image{composeImages.length > 1 ? "s" : ""} attached
+                      </span>
                     </span>
                     <button
                       type="button"
@@ -1721,9 +1896,14 @@ export function NotesView({
                       + Add more
                     </button>
                   </div>
-                  <div className={`grid gap-2 ${composeImages.length === 1 ? "grid-cols-1" : composeImages.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"}`}>
+                  <div
+                    className={`grid gap-2 ${composeImages.length === 1 ? "grid-cols-1" : composeImages.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"}`}
+                  >
                     {composeImages.map((img, idx) => (
-                      <div key={idx} className="relative rounded-xl overflow-hidden border border-black/10 group aspect-video bg-black/5">
+                      <div
+                        key={idx}
+                        className="relative rounded-xl overflow-hidden border border-black/10 group aspect-video bg-black/5"
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={img}
@@ -1733,7 +1913,9 @@ export function NotesView({
                         />
                         <button
                           type="button"
-                          onClick={() => setComposeImages((prev) => prev.filter((_, i) => i !== idx))}
+                          onClick={() =>
+                            setComposeImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
                           className="absolute top-1.5 right-1.5 rounded-full bg-black/70 p-1 text-white hover:bg-black/90 transition shadow-sm cursor-pointer"
                           title="Remove this image"
                         >
@@ -1745,7 +1927,9 @@ export function NotesView({
                 </div>
               )}
 
-              {!composeEncrypted && <NoteReferenceEditor value={composeReferences} onChange={setComposeReferences} />}
+              {!composeEncrypted && (
+                <NoteReferenceEditor value={composeReferences} onChange={setComposeReferences} />
+              )}
               {/* Title & Pin & Lock Toggle & Priority */}
               <div className="flex items-center justify-between gap-2">
                 <input
@@ -1792,9 +1976,15 @@ export function NotesView({
                         ? "bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0]"
                         : "text-muted hover:bg-black/5 hover:text-ink"
                     }`}
-                    title={composeEncrypted ? "Protected by Master PIN" : "Lock note with Master PIN"}
+                    title={
+                      composeEncrypted ? "Protected by Master PIN" : "Lock note with Master PIN"
+                    }
                   >
-                    {composeEncrypted ? <Lock size={12} className="text-[#059669]" /> : <Unlock size={12} />}
+                    {composeEncrypted ? (
+                      <Lock size={12} className="text-[#059669]" />
+                    ) : (
+                      <Unlock size={12} />
+                    )}
                     <span>{composeEncrypted ? "Protected" : "Lock"}</span>
                   </button>
 
@@ -1820,11 +2010,22 @@ export function NotesView({
               {/* Note Content Textarea */}
               <textarea
                 ref={composeTextareaRef}
-                placeholder={composeEncrypted ? "Write private note (protected by your master PIN)..." : "Take a note (supports **bold**, <u>underline</u>, `code`, and markdown)..."}
+                placeholder={
+                  composeEncrypted
+                    ? "Write private note (protected by your master PIN)..."
+                    : "Take a note (supports **bold**, <u>underline</u>, `code`, and markdown)..."
+                }
                 rows={4}
                 value={composeContent}
                 onChange={(e) => setComposeContent(e.target.value)}
-                onKeyDown={(e) => handleEditorKeyDown(e, composeTextareaRef.current, composeContent, setComposeContent)}
+                onKeyDown={(e) =>
+                  handleEditorKeyDown(
+                    e,
+                    composeTextareaRef.current,
+                    composeContent,
+                    setComposeContent,
+                  )
+                }
                 className="w-full resize-none bg-transparent text-[12px] text-ink outline-none placeholder:text-muted/60 font-mono leading-relaxed"
               />
 
@@ -1870,19 +2071,23 @@ export function NotesView({
               {/* Bottom bar: color palette, add image, & close */}
               <div className="flex items-center justify-between border-t border-black/5 pt-3">
                 <div className="flex items-center gap-1.5">
-                  {(Object.keys(NOTE_COLORS) as Array<NonNullable<KeepNote["color"]>>).map((col) => (
-                    <button
-                      key={col}
-                      type="button"
-                      onClick={() => setComposeColor(col)}
-                      title={NOTE_COLORS[col].name}
-                      className={`h-5 w-5 rounded-full border transition-all ${
-                        NOTE_COLORS[col].bg
-                      } ${NOTE_COLORS[col].border} ${
-                        composeColor === col ? "scale-125 ring-2 ring-forest/40" : "hover:scale-110"
-                      }`}
-                    />
-                  ))}
+                  {(Object.keys(NOTE_COLORS) as Array<NonNullable<KeepNote["color"]>>).map(
+                    (col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => setComposeColor(col)}
+                        title={NOTE_COLORS[col].name}
+                        className={`h-5 w-5 rounded-full border transition-all ${
+                          NOTE_COLORS[col].bg
+                        } ${NOTE_COLORS[col].border} ${
+                          composeColor === col
+                            ? "scale-125 ring-2 ring-forest/40"
+                            : "hover:scale-110"
+                        }`}
+                      />
+                    ),
+                  )}
 
                   <button
                     type="button"
@@ -1949,7 +2154,9 @@ export function NotesView({
           <div className="py-16 text-center">
             <FileText size={32} className="mx-auto text-muted/40 mb-2" />
             <p className="text-[13px] font-medium text-muted">
-              {searchQuery ? "No notes found matching your search" : "No notes yet. Capture your first thought, image, or secret above!"}
+              {searchQuery
+                ? "No notes found matching your search"
+                : "No notes yet. Capture your first thought, image, or secret above!"}
             </p>
           </div>
         ) : (
@@ -1984,7 +2191,8 @@ export function NotesView({
 
             <form onSubmit={handleSetupPin} className="mt-4 space-y-3">
               <p className="text-[11px] text-muted leading-relaxed">
-                Choose a master PIN to protect your private notes. Your notes stay encrypted on your device and can only be opened with this PIN.
+                Choose a master PIN to protect your private notes. Your notes stay encrypted on your
+                device and can only be opened with this PIN.
               </p>
 
               <div>
@@ -2053,13 +2261,20 @@ export function NotesView({
       {/* Unlock Vault Modal */}
       {showUnlockModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div role="dialog" aria-modal="true" aria-labelledby="unlock-notes-title" className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-sm rounded-2xl border border-line bg-white p-5 shadow-2xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unlock-notes-title"
+            className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-sm rounded-2xl border border-line bg-white p-5 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2">
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#fff7ed] text-[#c2410c]">
                   <Lock size={15} />
                 </span>
-                <h3 id="unlock-notes-title" className="text-[14px] font-bold text-ink">Unlock Private Notes</h3>
+                <h3 id="unlock-notes-title" className="text-[14px] font-bold text-ink">
+                  Unlock Private Notes
+                </h3>
               </div>
               <button
                 type="button"
@@ -2098,7 +2313,10 @@ export function NotesView({
               </div>
 
               {pinError && (
-                <div role="alert" className="flex items-center gap-1.5 rounded-lg bg-[#fef2f2] p-2 text-[11px] font-medium text-[#b91c1c]">
+                <div
+                  role="alert"
+                  className="flex items-center gap-1.5 rounded-lg bg-[#fef2f2] p-2 text-[11px] font-medium text-[#b91c1c]"
+                >
                   <AlertCircle size={13} className="shrink-0" />
                   <span>{pinError}</span>
                 </div>
@@ -2264,8 +2482,12 @@ export function NotesView({
         : []
       : getNoteImages(note);
 
-    const searchExcerpt = noteSearchExcerpt(noteSearchDocument(note, Boolean(sessionPin), decryptedCache[note.id]), searchQuery);
-    const priorityInfo = note.priority && note.priority !== "none" ? PRIORITY_BADGES[note.priority] : null;
+    const searchExcerpt = noteSearchExcerpt(
+      noteSearchDocument(note, Boolean(sessionPin), decryptedCache[note.id]),
+      searchQuery,
+    );
+    const priorityInfo =
+      note.priority && note.priority !== "none" ? PRIORITY_BADGES[note.priority] : null;
     const isDraggingThis = draggedNoteId === note.id;
     const isDragOverThis = dragOverNoteId === note.id;
 
@@ -2443,9 +2665,7 @@ export function NotesView({
             <div className="mt-3.5 rounded-xl border border-dashed border-[#fed7aa] bg-[#fffaf5] p-3.5 text-center">
               <Lock size={18} className="mx-auto text-[#c2410c] mb-1.5" />
               <p className="text-[12px] font-semibold text-[#9a3412]">Locked Note</p>
-              <p className="mt-0.5 text-[10px] text-[#b45309]">
-                Enter your PIN to view
-              </p>
+              <p className="mt-0.5 text-[10px] text-[#b45309]">Enter your PIN to view</p>
               <button
                 type="button"
                 onClick={(e) => {
@@ -2460,7 +2680,14 @@ export function NotesView({
           ) : (
             <>
               {/* Formatted body content with bold, underline, lists, and codeblocks */}
-              {searchExcerpt && <div className="mt-2 rounded-lg border border-black/5 bg-white/60 p-2 text-xs"><p className="mb-1 text-[10px] font-semibold text-muted">{searchExcerpt.kind}</p><p className="whitespace-pre-wrap break-words text-ink"><NoteSearchHighlight text={searchExcerpt.text} query={searchQuery} /></p></div>}
+              {searchExcerpt && (
+                <div className="mt-2 rounded-lg border border-black/5 bg-white/60 p-2 text-xs">
+                  <p className="mb-1 text-[10px] font-semibold text-muted">{searchExcerpt.kind}</p>
+                  <p className="whitespace-pre-wrap break-words text-ink">
+                    <NoteSearchHighlight text={searchExcerpt.text} query={searchQuery} />
+                  </p>
+                </div>
+              )}
               {displayContent && !searchExcerpt && (
                 <div className="mt-2 line-clamp-6 text-[#404c43]">
                   <FormattedContent text={displayContent} isCompact={true} />
@@ -2470,30 +2697,45 @@ export function NotesView({
               {/* Checklist preview */}
               {displayChecklist && displayChecklist.length > 0 && (
                 <div className="mt-3 space-y-1.5 border-t border-black/5 pt-2">
-                  {(note.meetingEventId ? displayChecklist : displayChecklist.slice(0, 5)).map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void toggleChecklistItem(note.id, item.id);
-                      }}
-                      className="flex items-center gap-2 text-[11px] cursor-pointer hover:opacity-80 transition"
-                    >
-                      <span
-                        className={`grid h-3.5 w-3.5 place-items-center rounded border text-[9px] ${
-                          item.done
-                            ? "bg-forest border-forest text-white"
-                            : "border-[#cbd5cc] bg-white text-transparent"
-                        }`}
+                  {(note.meetingEventId ? displayChecklist : displayChecklist.slice(0, 5)).map(
+                    (item) => (
+                      <div
+                        key={item.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void toggleChecklistItem(note.id, item.id);
+                        }}
+                        className="flex items-center gap-2 text-[11px] cursor-pointer hover:opacity-80 transition"
                       >
-                        ✓
-                      </span>
-                      <span className={item.done ? "line-through text-muted" : "text-ink"}>
-                        <NoteSearchHighlight text={item.text} query={searchQuery} />
-                      </span>
-                      {note.meetingEventId && !note.isEncrypted && !item.done && onActionTask && <button disabled={hasMeetingAction(actionTasks, note.id, item.id)} className="btn-theme ml-auto shrink-0 rounded border border-line px-2 py-1 text-[10px] disabled:opacity-60" onClick={event => { event.stopPropagation(); onActionTask(note, item.text, item.id); }}>{hasMeetingAction(actionTasks, note.id, item.id) ? "Task added ✓" : "Create task"}</button>}
-                    </div>
-                  ))}
+                        <span
+                          className={`grid h-3.5 w-3.5 place-items-center rounded border text-[9px] ${
+                            item.done
+                              ? "bg-forest border-forest text-white"
+                              : "border-[#cbd5cc] bg-white text-transparent"
+                          }`}
+                        >
+                          ✓
+                        </span>
+                        <span className={item.done ? "line-through text-muted" : "text-ink"}>
+                          <NoteSearchHighlight text={item.text} query={searchQuery} />
+                        </span>
+                        {note.meetingEventId && !note.isEncrypted && !item.done && onActionTask && (
+                          <button
+                            disabled={hasMeetingAction(actionTasks, note.id, item.id)}
+                            className="btn-theme ml-auto shrink-0 rounded border border-line px-2 py-1 text-[10px] disabled:opacity-60"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onActionTask(note, item.text, item.id);
+                            }}
+                          >
+                            {hasMeetingAction(actionTasks, note.id, item.id)
+                              ? "Task added ✓"
+                              : "Create task"}
+                          </button>
+                        )}
+                      </div>
+                    ),
+                  )}
                   {!note.meetingEventId && displayChecklist.length > 5 && (
                     <p className="text-[10px] text-muted">
                       +{displayChecklist.length - 5} more items
@@ -2547,7 +2789,11 @@ export function NotesView({
               className="p-1 rounded text-muted hover:text-ink hover:bg-black/5 transition"
               title="Copy to clipboard"
             >
-              {copiedId === note.id ? <Check size={13} className="text-forest" /> : <Copy size={13} />}
+              {copiedId === note.id ? (
+                <Check size={13} className="text-forest" />
+              ) : (
+                <Copy size={13} />
+              )}
             </button>
 
             {isNoteEncrypted && isDecrypted && (
@@ -2707,7 +2953,14 @@ export function NotesView({
                       requestUnlock();
                       return;
                     }
-                    if((notes.find(note=>note.id===editingNote.id)?.versions?.length||0)>0&&!window.confirm('Locking this note clears its plaintext version history. The current note will remain saved. Continue?'))return;
+                    if (
+                      (notes.find((note) => note.id === editingNote.id)?.versions?.length || 0) >
+                        0 &&
+                      !window.confirm(
+                        "Locking this note clears its plaintext version history. The current note will remain saved. Continue?",
+                      )
+                    )
+                      return;
                     setEditIsEncrypted(true);
                   }}
                   className="rounded-lg px-2.5 py-1 text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer text-muted hover:bg-black/5 hover:text-ink"
@@ -2721,9 +2974,7 @@ export function NotesView({
               {/* Pin note */}
               <button
                 type="button"
-                onClick={() =>
-                  setEditingNote({ ...editingNote, pinned: !editingNote.pinned })
-                }
+                onClick={() => setEditingNote({ ...editingNote, pinned: !editingNote.pinned })}
                 className={`p-1.5 rounded-lg transition ${
                   editingNote.pinned ? "text-forest bg-[#fdf2f2]" : "text-muted hover:bg-black/5"
                 }`}
@@ -2756,17 +3007,75 @@ export function NotesView({
 
           {/* Modal Body */}
           <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-4 flex flex-col sidebar-scroll">
-            <NoteVersionHistory key={editingNote.id} note={notes.find(note=>note.id===editingNote.id)||editingNote} pin={sessionPin} current={{title:editingNote.title,text:editDecryptedContent,checklist:editDecryptedChecklist}} onRestore={async value=>{if(await saveCurrentNoteChanges(false)!==true)throw new Error('Save current draft first');setEditingNote(current=>current?{...current,title:value.title??current.title}:current);setEditDecryptedContent(value.text||'');setEditDecryptedChecklist(value.checklist||[]);setEditImages(value.images|| (value.imageUrl?[value.imageUrl]:[]));setActiveTab('edit');}} />
-            {!editIsEncrypted && (activeTab === "edit" ? <NoteReferenceEditor value={editingNote.references || []} onChange={references=>setEditingNote({...editingNote,references})} /> : <NoteReferenceChips references={editingNote.references} />)}
-            {!editIsEncrypted && !editingNote.isEncrypted && <button type="button" className="btn-theme my-2 min-h-11 self-start rounded-lg border border-line bg-white px-3 text-xs" onClick={()=>downloadText(`# ${editingNote.title || 'Untitled note'}\n\n${editDecryptedContent}\n\n${editDecryptedChecklist.map(item=>`- [${item.done?'x':' '}] ${item.text}`).join('\n')}`, 'routino-note.md','text/markdown;charset=utf-8')} title="Download current title, text and checklist. Images and attachments are not included.">Export note Markdown (text only)</button>}
-            <button type="button" className="btn-theme my-2 min-h-11 self-start rounded-lg border border-line bg-white px-3 text-xs" onClick={async()=>{if(await saveCurrentNoteChanges(false)!==true)return;const archived=!(notes.find(n=>n.id===editingNote.id)?.archived);onUpdateNote(editingNote.id,{archived});setEditingNote(current=>current?{...current,archived}:current);}}>{(notes.find(n=>n.id===editingNote.id)||editingNote).archived?'Unarchive note':'Archive note'}</button>
+            <NoteVersionHistory
+              key={editingNote.id}
+              note={notes.find((note) => note.id === editingNote.id) || editingNote}
+              pin={sessionPin}
+              current={{
+                title: editingNote.title,
+                text: editDecryptedContent,
+                checklist: editDecryptedChecklist,
+              }}
+              onRestore={async (value) => {
+                if ((await saveCurrentNoteChanges(false)) !== true)
+                  throw new Error("Save current draft first");
+                setEditingNote((current) =>
+                  current ? { ...current, title: value.title ?? current.title } : current,
+                );
+                setEditDecryptedContent(value.text || "");
+                setEditDecryptedChecklist(value.checklist || []);
+                setEditImages(value.images || (value.imageUrl ? [value.imageUrl] : []));
+                setActiveTab("edit");
+              }}
+            />
+            {!editIsEncrypted &&
+              (activeTab === "edit" ? (
+                <NoteReferenceEditor
+                  value={editingNote.references || []}
+                  onChange={(references) => setEditingNote({ ...editingNote, references })}
+                />
+              ) : (
+                <NoteReferenceChips references={editingNote.references} />
+              ))}
+            {!editIsEncrypted && !editingNote.isEncrypted && (
+              <button
+                type="button"
+                className="btn-theme my-2 min-h-11 self-start rounded-lg border border-line bg-white px-3 text-xs"
+                onClick={() =>
+                  downloadText(
+                    `# ${editingNote.title || "Untitled note"}\n\n${editDecryptedContent}\n\n${editDecryptedChecklist.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`).join("\n")}`,
+                    "routino-note.md",
+                    "text/markdown;charset=utf-8",
+                  )
+                }
+                title="Download current title, text and checklist. Images and attachments are not included."
+              >
+                Export note Markdown (text only)
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn-theme my-2 min-h-11 self-start rounded-lg border border-line bg-white px-3 text-xs"
+              onClick={async () => {
+                if ((await saveCurrentNoteChanges(false)) !== true) return;
+                const archived = !notes.find((n) => n.id === editingNote.id)?.archived;
+                onUpdateNote(editingNote.id, { archived });
+                setEditingNote((current) => (current ? { ...current, archived } : current));
+              }}
+            >
+              {(notes.find((n) => n.id === editingNote.id) || editingNote).archived
+                ? "Unarchive note"
+                : "Archive note"}
+            </button>
             {/* Attached Images Gallery in Edit Modal */}
             {editImages.length > 0 && (
               <div className="mb-4 space-y-2 shrink-0">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
                   <span className="flex items-center gap-1.5 text-ink">
                     <ImageIcon size={13} className="text-forest" />
-                    <span>{editImages.length} image{editImages.length > 1 ? "s" : ""} attached</span>
+                    <span>
+                      {editImages.length} image{editImages.length > 1 ? "s" : ""} attached
+                    </span>
                   </span>
                   {activeTab === "edit" && (
                     <button
@@ -2778,13 +3087,15 @@ export function NotesView({
                     </button>
                   )}
                 </div>
-                <div className={`grid gap-2 ${
-                  editImages.length === 1
-                    ? "grid-cols-1"
-                    : editImages.length === 2
-                    ? "grid-cols-2"
-                    : "grid-cols-2 sm:grid-cols-3"
-                }`}>
+                <div
+                  className={`grid gap-2 ${
+                    editImages.length === 1
+                      ? "grid-cols-1"
+                      : editImages.length === 2
+                        ? "grid-cols-2"
+                        : "grid-cols-2 sm:grid-cols-3"
+                  }`}
+                >
                   {editImages.map((img, idx) => (
                     <div
                       key={idx}
@@ -2816,8 +3127,14 @@ export function NotesView({
             {activeTab === "edit" ? (
               <>
                 {/* Rich formatting toolbar - sticky at top with matching note bg so it is always accessible and prevents scroll jumping */}
-                <div className={`sticky -top-4 z-20 mb-3 shrink-0 pt-2 pb-1.5 ${NOTE_COLORS[editingNote.color || "default"].bg}`}>
-                  {renderFormattingToolbar(editTextareaRef, editDecryptedContent, setEditDecryptedContent)}
+                <div
+                  className={`sticky -top-4 z-20 mb-3 shrink-0 pt-2 pb-1.5 ${NOTE_COLORS[editingNote.color || "default"].bg}`}
+                >
+                  {renderFormattingToolbar(
+                    editTextareaRef,
+                    editDecryptedContent,
+                    setEditDecryptedContent,
+                  )}
                 </div>
 
                 {/* Edit Textarea */}
@@ -2825,16 +3142,21 @@ export function NotesView({
                   ref={editTextareaRef}
                   value={editDecryptedContent}
                   onChange={(e) => setEditDecryptedContent(e.target.value)}
-                  onKeyDown={(e) => handleEditorKeyDown(e, editTextareaRef.current, editDecryptedContent, setEditDecryptedContent)}
+                  onKeyDown={(e) =>
+                    handleEditorKeyDown(
+                      e,
+                      editTextareaRef.current,
+                      editDecryptedContent,
+                      setEditDecryptedContent,
+                    )
+                  }
                   placeholder="Note text, commands, or secrets (use **bold**, <u>underline</u>, or toolbar above)..."
                   className="flex-1 w-full bg-transparent text-[13px] sm:text-[14px] text-ink outline-none resize-none leading-relaxed font-mono min-h-[260px] sm:min-h-[320px]"
                 />
               </>
             ) : (
               /* Live Rendered Markdown & Rich Text Preview */
-              <div
-                className="flex-1 rounded-2xl bg-white/75 p-5 sm:p-6 border border-black/5 overflow-y-auto sidebar-scroll min-h-[300px] cursor-text relative"
-              >
+              <div className="flex-1 rounded-2xl bg-white/75 p-5 sm:p-6 border border-black/5 overflow-y-auto sidebar-scroll min-h-[300px] cursor-text relative">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-black/5">
                   <h1 className="text-[19px] sm:text-[21px] font-bold text-ink">
                     {editingNote.title || "Untitled Note"}
@@ -2854,7 +3176,9 @@ export function NotesView({
                 {editDecryptedContent ? (
                   <FormattedContent text={editDecryptedContent} isCompact={false} />
                 ) : (
-                  <p className="text-muted italic text-[12px]">No body text written yet. Choose Edit note to start typing.</p>
+                  <p className="text-muted italic text-[12px]">
+                    No body text written yet. Choose Edit note to start typing.
+                  </p>
                 )}
               </div>
             )}
@@ -2863,7 +3187,8 @@ export function NotesView({
             {editDecryptedChecklist.length > 0 && (
               <div className="mt-4 space-y-2 border-t border-black/10 pt-3 shrink-0">
                 <p className="text-[11px] font-semibold text-muted uppercase tracking-wider">
-                  Checklist Items ({editDecryptedChecklist.filter((c) => c.done).length}/{editDecryptedChecklist.length})
+                  Checklist Items ({editDecryptedChecklist.filter((c) => c.done).length}/
+                  {editDecryptedChecklist.length})
                 </p>
                 {editDecryptedChecklist.map((item) => (
                   <div key={item.id} className="flex items-center gap-2.5 text-[13px]">
@@ -2872,7 +3197,7 @@ export function NotesView({
                       checked={item.done}
                       onChange={() => {
                         const next = editDecryptedChecklist.map((c) =>
-                          c.id === item.id ? { ...c, done: !c.done } : c
+                          c.id === item.id ? { ...c, done: !c.done } : c,
                         );
                         setEditDecryptedChecklist(next);
                       }}
@@ -2900,7 +3225,9 @@ export function NotesView({
                   className={`h-5 w-5 rounded-full border transition-all ${
                     NOTE_COLORS[col].bg
                   } ${NOTE_COLORS[col].border} ${
-                    editingNote.color === col ? "scale-125 ring-2 ring-forest/40" : "hover:scale-110"
+                    editingNote.color === col
+                      ? "scale-125 ring-2 ring-forest/40"
+                      : "hover:scale-110"
                   }`}
                 />
               ))}

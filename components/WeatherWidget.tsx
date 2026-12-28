@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sun, CloudSun, Cloud, CloudRain, CloudLightning, CloudSnow, CloudFog, MapPin } from "lucide-react";
+import {
+  Sun,
+  CloudSun,
+  Cloud,
+  CloudRain,
+  CloudLightning,
+  CloudSnow,
+  CloudFog,
+  MapPin,
+} from "lucide-react";
 
 type WeatherState = {
   temp: number;
@@ -47,12 +56,18 @@ export function WeatherWidget() {
     async function loadWeather(lat: number, lon: number, cityName?: string) {
       try {
         const res = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day`,
         );
-        if (!res.ok) { if (active) setLoading(false); return; }
+        if (!res.ok) {
+          if (active) setLoading(false);
+          return;
+        }
         const json = await res.json();
         const current = json.current;
-        if (!current) { if (active) setLoading(false); return; }
+        if (!current) {
+          if (active) setLoading(false);
+          return;
+        }
 
         const info: WeatherState = {
           temp: Math.round(current.temperature_2m),
@@ -68,7 +83,7 @@ export function WeatherWidget() {
           try {
             localStorage.setItem(
               "routino_weather",
-              JSON.stringify({ data: info, timestamp: Date.now(), source: "browser-location" })
+              JSON.stringify({ data: info, timestamp: Date.now(), source: "browser-location" }),
             );
           } catch {}
         }
@@ -83,8 +98,10 @@ export function WeatherWidget() {
         (pos) => {
           loadWeather(pos.coords.latitude, pos.coords.longitude, "Local");
         },
-        () => { if (active) setLoading(false); },
-        { timeout: 4000 }
+        () => {
+          if (active) setLoading(false);
+        },
+        { timeout: 4000 },
       );
     } else {
       setLoading(false);
@@ -95,7 +112,15 @@ export function WeatherWidget() {
     };
   }, []);
 
-  if (!loading && !weather) return <span className="text-xs text-muted" title="Weather needs location permission. Coordinates are sent to Open-Meteo to retrieve weather; no city or IP-location fallback is used.">Weather unavailable</span>;
+  if (!loading && !weather)
+    return (
+      <span
+        className="text-xs text-muted"
+        title="Weather needs location permission. Coordinates are sent to Open-Meteo to retrieve weather; no city or IP-location fallback is used."
+      >
+        Weather unavailable
+      </span>
+    );
 
   if (loading || !weather) {
     return (

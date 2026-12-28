@@ -16,11 +16,11 @@ The initial test-harness run used an incorrect exact notes-label selector and fa
 
 The seven initial lifecycle cases ran on both iPad profiles with zero retries: **8 passed and 6 failed**. The three failing cases were then repeated twice per profile: **all 12 failed again**. Application/component/hook/library paths had no diff from the baseline throughout these runs.
 
-| Case | Baseline evidence | Confirmed cause |
-|---|---|---|
-| Successive shares | Both profiles retained the first URL when the second URL was expected; failed on all three executions per profile | The receiver changed `initial` props, but `SavedLinkForm` reads them only when mounted. The dialog key distinguished accounts, not share intents. |
-| Earlier dialog close during a newer pending share | Both profiles produced an empty Link field instead of the second URL; failed on all three executions per profile | An earlier dialog's close callback cleared the parent draft without checking which intent it belonged to. The pending flag could then reopen a blank form. |
-| Reload during account-loading handoff | Both profiles had no accessible dialog after reload; failed on all three executions per profile | The fragment was removed before dialog initialization, leaving only component-memory draft state, which reload destroyed. |
+| Case                                              | Baseline evidence                                                                                                 | Confirmed cause                                                                                                                                            |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Successive shares                                 | Both profiles retained the first URL when the second URL was expected; failed on all three executions per profile | The receiver changed `initial` props, but `SavedLinkForm` reads them only when mounted. The dialog key distinguished accounts, not share intents.          |
+| Earlier dialog close during a newer pending share | Both profiles produced an empty Link field instead of the second URL; failed on all three executions per profile  | An earlier dialog's close callback cleared the parent draft without checking which intent it belonged to. The pending flag could then reopen a blank form. |
+| Reload during account-loading handoff             | Both profiles had no accessible dialog after reload; failed on all three executions per profile                   | The fragment was removed before dialog initialization, leaving only component-memory draft state, which reload destroyed.                                  |
 
 The controlled earlier-close case delivers a new popstate share and a real close of the previous native dialog in one event turn, before React commits the replacement. This deliberately tests stale lifecycle delivery; it is not a forced click or a suppressed error.
 
@@ -68,14 +68,14 @@ The account-readiness ref could change while React batched readiness flags back 
 - Both complete timezone unit suites: **104 scripts passed in UTC and 104 in America/Los_Angeles**, with process exit code zero for each final run. The first runs failed the existing long-release-note reading-guide assertion; the required guide was added, that assertion was preserved and both complete suites reran successfully. An earlier test-only NodeList TypeScript target error was corrected using `Array.from`, without changing test behavior.
 - Complete six-profile browser regression: **1,110/1,110 passed on their first attempts**, **185 per profile**, zero retries, failures, flaky classifications, skips or unexecuted cases. Each profile process exited zero. Includes all existing workflows, shared-link confirmation/cancellation, Quick Links, account isolation, hydration, quota, pending-save and backup/retention regressions.
 
-| Profile | Passed | Wall time including local runner/server setup | Recorded page errors |
-|---|---:|---:|---:|
-| iPad portrait | 185 | 156.5s | 4 |
-| iPad landscape | 185 | 171.5s | 3 |
-| iPhone Safari | 185 | 163.9s | 3 |
-| iPhone home-screen size | 185 | 153.5s | 5 |
-| Small phone | 185 | 104.7s | 0 |
-| Desktop | 185 | 117.2s | 0 |
+| Profile                 | Passed | Wall time including local runner/server setup | Recorded page errors |
+| ----------------------- | -----: | --------------------------------------------: | -------------------: |
+| iPad portrait           |    185 |                                        156.5s |                    4 |
+| iPad landscape          |    185 |                                        171.5s |                    3 |
+| iPhone Safari           |    185 |                                        163.9s |                    3 |
+| iPhone home-screen size |    185 |                                        153.5s |                    5 |
+| Small phone             |    185 |                                        104.7s |                    0 |
+| Desktop                 |    185 |                                        117.2s |                    0 |
 
 The final complete run observed **1,140 pages** and **zero React hydration errors**. All **15** recorded page-error events were non-hydration WebKit access-control fetch messages against localhost: four each for `/api/user-data?scope=core`, `/api/dashboard` and `/api/outlook/data`, two for `/api/drive/files`, and one local RSC prefetch. These remain **unresolved diagnostic observations**, not silently filtered or declared harmless. No other page-error categories were recorded. The final 200-case lifecycle stress run recorded zero page errors; the 20 originally flaky-case repetitions recorded four local `/api/drive/files` access-control events. Earlier candidate runs recorded one such event during the 132-case targeted run and three during the initial full iPad failure run; those results are retained separately. Historical 16 and previously documented later WebKit observations are not claimed resolved.
 

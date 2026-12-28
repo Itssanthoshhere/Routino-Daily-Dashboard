@@ -22,17 +22,12 @@ export async function GET(request: NextRequest) {
 
   const state = randomBytes(32).toString("hex");
   const tenant = getOutlookTenantId();
-  const authorizeUrl = new URL(
-    `https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize`
-  );
+  const authorizeUrl = new URL(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/authorize`);
 
   authorizeUrl.searchParams.set("response_type", "code");
   authorizeUrl.searchParams.set("client_id", getOutlookClientId());
   authorizeUrl.searchParams.set("redirect_uri", getOutlookRedirectUri());
-  authorizeUrl.searchParams.set(
-    "scope",
-    "offline_access User.Read Mail.Read Calendars.Read"
-  );
+  authorizeUrl.searchParams.set("scope", "offline_access User.Read Mail.Read Calendars.Read");
   authorizeUrl.searchParams.set("state", state);
   authorizeUrl.searchParams.set("prompt", "select_account");
 

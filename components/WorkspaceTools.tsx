@@ -29,8 +29,22 @@ export function WorkspaceTools({ children }: { children: ReactNode }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  return <div ref={root}>
-    <button ref={trigger} type="button" className="workspace-tools-toggle rounded-xl border border-line bg-white text-ink" aria-label="Workspace tools" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}><MoreHorizontal size={20} /></button>
-    <div id={id} className="workspace-tools-panel" data-open={open}>{children}</div>
-  </div>;
+  return (
+    <div ref={root}>
+      <button
+        ref={trigger}
+        type="button"
+        className="workspace-tools-toggle rounded-xl border border-line bg-white text-ink"
+        aria-label="Workspace tools"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <MoreHorizontal size={20} />
+      </button>
+      <div id={id} className="workspace-tools-panel" data-open={open}>
+        {children}
+      </div>
+    </div>
+  );
 }

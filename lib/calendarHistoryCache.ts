@@ -12,12 +12,19 @@ export function calendarMemory(account: string | null) {
 export function rememberCalendar(account: string, data: CalendarArchive) {
   memory = { account, data };
 }
-export function clearCalendarMemory() { memory = null; }
+export function clearCalendarMemory() {
+  memory = null;
+}
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") { reject(new Error("Storage unavailable")); return; }
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("Storage unavailable"));
+      return;
+    }
     const request = indexedDB.open(name, 1);
-    request.onupgradeneeded = () => { request.result.createObjectStore(store); };
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(store);
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error("Storage blocked"));
@@ -31,12 +38,18 @@ export async function readCalendarCache(account: string): Promise<CalendarArchiv
         const request = db.transaction(store, "readonly").objectStore(store).get(account);
         request.onsuccess = () => {
           const data = request.result as CalendarArchive | undefined;
-          resolve(data && typeof data.checkpoint === "string" && Array.isArray(data.events) ? data : null);
+          resolve(
+            data && typeof data.checkpoint === "string" && Array.isArray(data.events) ? data : null,
+          );
         };
         request.onerror = () => reject(request.error);
       });
-    } finally { db.close(); }
-  } catch { return null; }
+    } finally {
+      db.close();
+    }
+  } catch {
+    return null;
+  }
 }
 export async function writeCalendarCache(account: string, data: CalendarArchive) {
   if (!data.checkpoint) return;
@@ -52,8 +65,12 @@ export async function writeCalendarCache(account: string, data: CalendarArchive)
         tx.onerror = () => reject(tx.error);
         tx.onabort = () => reject(tx.error);
       });
-    } finally { db.close(); }
-  } catch { /* Memory-only sync remains available. */ }
+    } finally {
+      db.close();
+    }
+  } catch {
+    /* Memory-only sync remains available. */
+  }
 }
 export async function clearCalendarCache() {
   generation++;
@@ -68,6 +85,10 @@ export async function clearCalendarCache() {
         tx.onerror = () => reject(tx.error);
         tx.onabort = () => reject(tx.error);
       });
-    } finally { db.close(); }
-  } catch { /* Signing out must still work if storage is unavailable. */ }
+    } finally {
+      db.close();
+    }
+  } catch {
+    /* Signing out must still work if storage is unavailable. */
+  }
 }

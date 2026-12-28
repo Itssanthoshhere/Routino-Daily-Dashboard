@@ -40,8 +40,12 @@ export function UpNextMeetingBanner({ events }: { events: DashboardEvent[] }) {
           isOngoing,
           diffMinutes,
           joinUrl,
-          startTimeStr: new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(new Date(startTime)),
-          endTimeStr: new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(new Date(endTime)),
+          startTimeStr: new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(
+            new Date(startTime),
+          ),
+          endTimeStr: new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(
+            new Date(endTime),
+          ),
         };
       }
     }
@@ -88,7 +92,9 @@ export function UpNextMeetingBanner({ events }: { events: DashboardEvent[] }) {
                 }`}
               >
                 <Clock3 size={11} />
-                <span>{upNext.isOngoing ? "Happening Now" : `Starts in ${upNext.diffMinutes}m`}</span>
+                <span>
+                  {upNext.isOngoing ? "Happening Now" : `Starts in ${upNext.diffMinutes}m`}
+                </span>
               </span>
               <span className="text-[11px] font-medium text-muted flex items-center gap-1">
                 <Calendar size={11} />

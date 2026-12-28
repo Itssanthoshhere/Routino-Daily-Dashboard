@@ -1,9 +1,24 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Clock, Video, Calendar, ChevronDown, ChevronUp, MapPin, Moon, Plane, AlertTriangle } from "lucide-react";
+import {
+  Clock,
+  Video,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Moon,
+  Plane,
+  AlertTriangle,
+} from "lucide-react";
 import type { DashboardEvent } from "@/types/dashboard";
-import { eventOverlapsLocalDay, getMeetingUrl, findScheduleConflicts, ScheduleConflict } from "@/lib/meeting";
+import {
+  eventOverlapsLocalDay,
+  getMeetingUrl,
+  findScheduleConflicts,
+  ScheduleConflict,
+} from "@/lib/meeting";
 
 interface DayTimelineBarProps {
   events: DashboardEvent[];
@@ -36,7 +51,7 @@ export function DayTimelineBar({
 
   // Find all events for today
   const rawTodayEvents = useMemo(() => {
-    return events.filter(ev => eventOverlapsLocalDay(ev, todayDateStr));
+    return events.filter((ev) => eventOverlapsLocalDay(ev, todayDateStr));
   }, [events, todayDateStr]);
 
   // Detect schedule overlaps/conflicts for today
@@ -83,7 +98,7 @@ export function DayTimelineBar({
 
   const progressPercent = Math.min(
     100,
-    Math.max(0, ((currentMinutes - startMinutes) / totalDayMinutes) * 100)
+    Math.max(0, ((currentMinutes - startMinutes) / totalDayMinutes) * 100),
   );
 
   // Remaining time calculation
@@ -97,13 +112,20 @@ export function DayTimelineBar({
       .map((ev) => {
         const startStr = ev.start?.dateTime || ev.start?.date || "";
         const endStr = ev.end?.dateTime || ev.end?.date || "";
-        const startDate = new Date(/^\d{4}-\d{2}-\d{2}$/.test(startStr) ? `${startStr}T00:00:00` : startStr);
-        const endDate = endStr ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(endStr) ? `${endStr}T00:00:00` : endStr) : new Date(startDate.getTime() + 30 * 60 * 1000);
+        const startDate = new Date(
+          /^\d{4}-\d{2}-\d{2}$/.test(startStr) ? `${startStr}T00:00:00` : startStr,
+        );
+        const endDate = endStr
+          ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(endStr) ? `${endStr}T00:00:00` : endStr)
+          : new Date(startDate.getTime() + 30 * 60 * 1000);
 
         const midnight = new Date(`${todayDateStr}T00:00:00`);
-        const nextMidnight = new Date(midnight); nextMidnight.setDate(nextMidnight.getDate()+1);
-        const eventStartMin = startDate < midnight ? 0 : startDate.getHours() * 60 + startDate.getMinutes();
-        const eventEndMin = endDate >= nextMidnight ? 1440 : endDate.getHours() * 60 + endDate.getMinutes();
+        const nextMidnight = new Date(midnight);
+        nextMidnight.setDate(nextMidnight.getDate() + 1);
+        const eventStartMin =
+          startDate < midnight ? 0 : startDate.getHours() * 60 + startDate.getMinutes();
+        const eventEndMin =
+          endDate >= nextMidnight ? 1440 : endDate.getHours() * 60 + endDate.getMinutes();
 
         // Raw percentage calculations
         const rawLeft = ((eventStartMin - startMinutes) / totalDayMinutes) * 100;
@@ -198,7 +220,9 @@ export function DayTimelineBar({
               className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[10px] font-medium text-muted hover:bg-black/5 hover:text-ink transition cursor-pointer"
               title={isExpanded ? "Collapse event details" : "Expand event details"}
             >
-              <span>{dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}</span>
+              <span>
+                {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
+              </span>
               {isExpanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
             </button>
           )}
@@ -212,7 +236,8 @@ export function DayTimelineBar({
             <AlertTriangle size={13} className="shrink-0 text-amber-600" />
             <span className="font-bold shrink-0">Schedule Overlap ({conflicts.length}):</span>
             <span className="truncate">
-              &quot;{conflicts[0].eventA.summary}&quot; &amp; &quot;{conflicts[0].eventB.summary}&quot; ({conflicts[0].startTimeStr} – {conflicts[0].endTimeStr})
+              &quot;{conflicts[0].eventA.summary}&quot; &amp; &quot;{conflicts[0].eventB.summary}
+              &quot; ({conflicts[0].startTimeStr} – {conflicts[0].endTimeStr})
             </span>
           </div>
           <span className="shrink-0 font-extrabold text-[9.5px] uppercase bg-amber-200/80 text-amber-900 px-1.5 py-0.5 rounded">
@@ -251,16 +276,16 @@ export function DayTimelineBar({
                   ev.isCurrent
                     ? "bg-[#2563eb] ring-2 ring-[#2563eb]/40 animate-pulse"
                     : ev.isPast
-                    ? "bg-[#cbd5e1]"
-                    : ev.tag === "BANANA"
-                    ? "bg-[#eab308]"
-                    : ev.tag === "TRAVEL"
-                    ? "bg-[#0284c7]"
-                    : ev.tag === "PROJECT"
-                    ? "bg-[#7c3aed]"
-                    : ev.meetUrl
-                    ? "bg-forest"
-                    : "bg-[#d97706]"
+                      ? "bg-[#cbd5e1]"
+                      : ev.tag === "BANANA"
+                        ? "bg-[#eab308]"
+                        : ev.tag === "TRAVEL"
+                          ? "bg-[#0284c7]"
+                          : ev.tag === "PROJECT"
+                            ? "bg-[#7c3aed]"
+                            : ev.meetUrl
+                              ? "bg-forest"
+                              : "bg-[#d97706]"
                 }`}
               />
 
@@ -271,8 +296,8 @@ export function DayTimelineBar({
                     ev.leftPercent > 70
                       ? "right-0"
                       : ev.leftPercent < 25
-                      ? "left-0"
-                      : "left-1/2 -translate-x-1/2"
+                        ? "left-0"
+                        : "left-1/2 -translate-x-1/2"
                   }`}
                 >
                   <div className="font-semibold">{ev.summary}</div>
@@ -339,8 +364,8 @@ export function DayTimelineBar({
                 ev.isCurrent
                   ? "border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af]"
                   : ev.isPast
-                  ? "border-line/60 bg-[#fafbf8] text-muted opacity-75"
-                  : "border-line bg-white text-ink"
+                    ? "border-line/60 bg-[#fafbf8] text-muted opacity-75"
+                    : "border-line bg-white text-ink"
               }`}
             >
               <div className="min-w-0 flex-1">

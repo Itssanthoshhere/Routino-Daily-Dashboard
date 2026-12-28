@@ -21,42 +21,136 @@ const CONFIG = {
 
 // Category and Keyword Definitions
 const CATEGORY_CONFIG = {
-  "Sleep": {
+  Sleep: {
     color: "#534AB7",
-    keys: ["sleep", "slee", "sle"]
+    keys: ["sleep", "slee", "sle"],
   },
   "Typing / Journaling": {
     color: "#9B59B6",
-    keys: ["typing", "journal", "notes"]
+    keys: ["typing", "journal", "notes"],
   },
   "Social Media": {
     color: "#D85A30",
-    keys: ["instaa", "instagram", "youtube", "chit chat", "bakchodi", "roaming", "timepass", "time pass", "reels"]
+    keys: [
+      "instaa",
+      "instagram",
+      "youtube",
+      "chit chat",
+      "bakchodi",
+      "roaming",
+      "timepass",
+      "time pass",
+      "reels",
+    ],
   },
   "Games / Gaming": {
     color: "#E11D48",
-    keys: ["coc", "clash of clans", "bgmi", "pubg", "games", "game", "gaming", "candy crush", "chess", "valorant", "fifa", "gta", "minecraft", "free fire", "cod", "steam"]
+    keys: [
+      "coc",
+      "clash of clans",
+      "bgmi",
+      "pubg",
+      "games",
+      "game",
+      "gaming",
+      "candy crush",
+      "chess",
+      "valorant",
+      "fifa",
+      "gta",
+      "minecraft",
+      "free fire",
+      "cod",
+      "steam",
+    ],
   },
   "Study / Work": {
     color: "#1D9E75",
-    keys: ["cset", "assignment", "project", "course", "coursera", "codechef", "leetcode", "web dev", "wavechat", "nlp", "soft computing", "career skills", "ieee", "dcc", "placement", "fastapi", "roomify", "mf360", "codigo", "latest", "nptel", "hackathon", "contest", "linkedin", "certificate"]
+    keys: [
+      "cset",
+      "assignment",
+      "project",
+      "course",
+      "coursera",
+      "codechef",
+      "leetcode",
+      "web dev",
+      "wavechat",
+      "nlp",
+      "soft computing",
+      "career skills",
+      "ieee",
+      "dcc",
+      "placement",
+      "fastapi",
+      "roomify",
+      "mf360",
+      "codigo",
+      "latest",
+      "nptel",
+      "hackathon",
+      "contest",
+      "linkedin",
+      "certificate",
+    ],
   },
-  "Entertainment": {
+  Entertainment: {
     color: "#378ADD",
-    keys: ["movie", "series", "cinema", "watch", "netflix", "hotstar"]
+    keys: ["movie", "series", "cinema", "watch", "netflix", "hotstar"],
   },
   "Daily Routine": {
     color: "#BA7517",
-    keys: ["bath", "lunch", "dinner", "freshup", "fresh up", "maggi", "food", "laundry", "sorting", "vc w", "call w", "breakfast", "snack", "chai", "coffee", "cooking", "utensil", "face wash", "acne", "ance cream", "oil", "trim", "haircut", "head bath"]
+    keys: [
+      "bath",
+      "lunch",
+      "dinner",
+      "freshup",
+      "fresh up",
+      "maggi",
+      "food",
+      "laundry",
+      "sorting",
+      "vc w",
+      "call w",
+      "breakfast",
+      "snack",
+      "chai",
+      "coffee",
+      "cooking",
+      "utensil",
+      "face wash",
+      "acne",
+      "ance cream",
+      "oil",
+      "trim",
+      "haircut",
+      "head bath",
+    ],
   },
   "Travel / Outings": {
     color: "#888780",
-    keys: ["manali", "train", "travel", "trip", "ndls", "mas", "bus", "outing", "roaming around", "cab", "metro", "airport", "station", "central", "gate"]
+    keys: [
+      "manali",
+      "train",
+      "travel",
+      "trip",
+      "ndls",
+      "mas",
+      "bus",
+      "outing",
+      "roaming around",
+      "cab",
+      "metro",
+      "airport",
+      "station",
+      "central",
+      "gate",
+    ],
   },
-  "Other": {
+  Other: {
     color: "#D4537E",
-    keys: []
-  }
+    keys: [],
+  },
 };
 
 function runAll() {
@@ -76,7 +170,7 @@ function runAll() {
 
   for (let cal of allCalendars) {
     const events = cal.getEvents(past, now, { max: CONFIG.MAX_EVENTS });
-    events.forEach(e => {
+    events.forEach((e) => {
       if (!e.isAllDayEvent()) {
         const start = e.getStartTime();
         const end = e.getEndTime();
@@ -110,21 +204,21 @@ function runAll() {
           diff,
           Math.floor(diff / 60) + "h " + (diff % 60) + "m",
           cat,
-          cal.getName()
+          cal.getName(),
         ]);
       }
     });
   }
 
   dataSheet.clear();
-  dataSheet.getRange(1, 1, rows.length, rows[0].length).setNumberFormat('@STRING@');
+  dataSheet.getRange(1, 1, rows.length, rows[0].length).setNumberFormat("@STRING@");
   dataSheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   SpreadsheetApp.flush();
 
   // Summary & Categories
   const stats = {};
   const categories = {};
-  Object.keys(CATEGORY_CONFIG).forEach(cat => categories[cat] = 0);
+  Object.keys(CATEGORY_CONFIG).forEach((cat) => (categories[cat] = 0));
   let totalMins = 0;
 
   for (let i = 1; i < rows.length; i++) {
@@ -139,12 +233,14 @@ function runAll() {
 
   // Summary Sheet
   const summaryData = [["Activity", "Total Time", "%"]];
-  Object.keys(stats).sort((a, b) => stats[b] - stats[a]).forEach(key => {
-    const p = totalMins > 0 ? ((stats[key] / totalMins) * 100).toFixed(1) + "%" : "0%";
-    const h = Math.floor(stats[key] / 60);
-    const m = stats[key] % 60;
-    summaryData.push([key, h + "h " + m + "m", p]);
-  });
+  Object.keys(stats)
+    .sort((a, b) => stats[b] - stats[a])
+    .forEach((key) => {
+      const p = totalMins > 0 ? ((stats[key] / totalMins) * 100).toFixed(1) + "%" : "0%";
+      const h = Math.floor(stats[key] / 60);
+      const m = stats[key] % 60;
+      summaryData.push([key, h + "h " + m + "m", p]);
+    });
 
   let summarySheet = ss.getSheetByName("📊 Summary");
   if (!summarySheet) summarySheet = ss.insertSheet("📊 Summary");
@@ -154,14 +250,16 @@ function runAll() {
   // Dashboard Sheet & Charts
   buildDashboard(ss, stats, categories, totalMins);
 
-  SpreadsheetApp.getUi().alert("✅ Synced " + (rows.length - 1) + " events across " + allCalendars.length + " calendars.");
+  SpreadsheetApp.getUi().alert(
+    "✅ Synced " + (rows.length - 1) + " events across " + allCalendars.length + " calendars.",
+  );
 }
 
 function matchCategory(title) {
   const t = (title || "").toLowerCase();
   for (const [cat, cfg] of Object.entries(CATEGORY_CONFIG)) {
     if (cat === "Other") continue;
-    if (cfg.keys.some(k => t.includes(k))) return cat;
+    if (cfg.keys.some((k) => t.includes(k))) return cat;
   }
   return "Other";
 }
@@ -174,7 +272,9 @@ function buildDashboard(ss, stats, categories, totalMins) {
 
   // Top 15 activities data
   chartData.getRange(1, 1, 1, 2).setValues([["Activity", "Hours"]]);
-  const sorted = Object.entries(stats).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const sorted = Object.entries(stats)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15);
   sorted.forEach(([title, mins], i) => {
     chartData.getRange(i + 2, 1, 1, 2).setValues([[title, Math.round((mins / 60) * 10) / 10]]);
   });
@@ -189,10 +289,11 @@ function buildDashboard(ss, stats, categories, totalMins) {
   let dash = ss.getSheetByName("📈 Dashboard");
   if (!dash) dash = ss.insertSheet("📈 Dashboard");
   dash.clear();
-  dash.getCharts().forEach(c => dash.removeChart(c));
+  dash.getCharts().forEach((c) => dash.removeChart(c));
 
   // Top 15 Bar Chart
-  const barChart = dash.newChart()
+  const barChart = dash
+    .newChart()
     .setChartType(Charts.ChartType.BAR)
     .addRange(chartData.getRange(1, 1, sorted.length + 1, 2))
     .setPosition(1, 1, 0, 0)
@@ -206,8 +307,9 @@ function buildDashboard(ss, stats, categories, totalMins) {
   dash.insertChart(barChart);
 
   // Category Pie/Donut Chart
-  const pieColors = Object.values(CATEGORY_CONFIG).map(c => c.color);
-  const pieChart = dash.newChart()
+  const pieColors = Object.values(CATEGORY_CONFIG).map((c) => c.color);
+  const pieChart = dash
+    .newChart()
     .setChartType(Charts.ChartType.PIE)
     .addRange(chartData.getRange(18, 1, Object.keys(categories).length + 1, 2))
     .setPosition(1, 10, 0, 0)

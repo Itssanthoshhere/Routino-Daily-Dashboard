@@ -56,7 +56,7 @@ export function getTodayIntentionIndex(): number {
   if (typeof window === "undefined") return 0;
   const now = new Date();
   const dayOfYear = Math.floor(
-    (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24)
+    (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24),
   );
   return dayOfYear % DAILY_INTENTIONS.length;
 }

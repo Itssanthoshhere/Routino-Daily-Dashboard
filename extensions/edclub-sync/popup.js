@@ -46,15 +46,11 @@ read.addEventListener("click", async () => {
     for (const [label, value] of [
       [
         "Reported speed",
-        packet.summary.wpm === undefined
-          ? "Unavailable"
-          : packet.summary.wpm + " WPM",
+        packet.summary.wpm === undefined ? "Unavailable" : packet.summary.wpm + " WPM",
       ],
       [
         "Reported accuracy",
-        packet.summary.accuracy === undefined
-          ? "Unavailable"
-          : packet.summary.accuracy + "%",
+        packet.summary.accuracy === undefined ? "Unavailable" : packet.summary.accuracy + "%",
       ],
       [
         "Reported time",
@@ -83,22 +79,13 @@ read.addEventListener("click", async () => {
 send.addEventListener("click", async () => {
   if (!packet) return;
   const destination = document.getElementById("destination").value;
-  if (
-    !["http://localhost:3000", "https://getroutino.vercel.app"].includes(
-      destination,
-    )
-  )
-    return;
+  if (!["http://localhost:3000", "https://getroutino.vercel.app"].includes(destination)) return;
   send.disabled = true;
   try {
     await chrome.tabs.create({
-      url:
-        destination +
-        "/typing-sync#edclub=" +
-        encodeURIComponent(JSON.stringify(packet)),
+      url: destination + "/typing-sync#edclub=" + encodeURIComponent(JSON.stringify(packet)),
     });
-    status.textContent =
-      "Preview opened. Confirm the account and changes in Routino.";
+    status.textContent = "Preview opened. Confirm the account and changes in Routino.";
   } catch (e) {
     status.textContent = e.message || "Could not open Routino.";
   } finally {

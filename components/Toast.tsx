@@ -33,7 +33,18 @@ export function ToastContainer({
             <CheckCircle2 size={16} className="text-forest shrink-0" />
           )}
           <span className="text-[12px] font-medium text-ink">{toast.message}</span>
-          {toast.action && <button type="button" className="btn-theme rounded-lg border border-line px-2 py-1 text-xs font-semibold text-forest" onClick={() => { toast.action!.onClick(); onDismiss(toast.id); }}>{toast.action.label}</button>}
+          {toast.action && (
+            <button
+              type="button"
+              className="btn-theme rounded-lg border border-line px-2 py-1 text-xs font-semibold text-forest"
+              onClick={() => {
+                toast.action!.onClick();
+                onDismiss(toast.id);
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
           <button
             onClick={() => onDismiss(toast.id)}
             className="btn-theme-quiet ml-auto text-muted hover:text-ink transition p-0.5"
