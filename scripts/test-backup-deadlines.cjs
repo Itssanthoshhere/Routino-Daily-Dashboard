@@ -147,14 +147,21 @@ function loader(mocks = {}) {
     Date.now = () => time;
     try {
       const order = [];
-      const sql = async () => [
-        { email: "a@example.test", data: {} },
-        { email: "b@example.test", data: {} },
-      ];
+      const sql = async (parts) => {
+        const query = parts.join(" ");
+        if (query.includes("SELECT email FROM")) return [
+          { email: "a@example.test" }, { email: "b@example.test" },
+        ];
+        if (query.includes("SELECT data,")) return [{ data: {}, fingerprint: "a".repeat(64) }];
+        if (query.includes("AS fingerprint")) return [{ fingerprint: "a".repeat(64) }];
+        throw Error("Unexpected backup query");
+      };
       const scheduled = loader({
         "@neondatabase/serverless": { neon: () => sql },
         "@/lib/externalBackups": {
           externalBackupConfigured: () => true,
+          listExternalBackups: async () => [],
+          readExternalBackup: async () => null,
           createExternalBackup: async (email, _, options) => {
             assert.equal(options.includeAttachments, false);
             order.push("snapshot:" + email);
@@ -180,7 +187,7 @@ function loader(mocks = {}) {
       time = 1000;
       const limited = loader({
         "@neondatabase/serverless": {neon: () => sql},
-        "@/lib/externalBackups": {externalBackupConfigured: () => true, createExternalBackup: async () => {time = 2000;}},
+        "@/lib/externalBackups": {externalBackupConfigured: () => true, listExternalBackups: async () => [], readExternalBackup: async () => null, createExternalBackup: async () => {time = 2000;}},
         "@/lib/attachmentBackups": {backupAttachments: async () => {throw Error("must be deferred");}},
       })("lib/scheduledExternalBackups.ts");
       const partial = await limited.backupExternalWorkspaces(1500);

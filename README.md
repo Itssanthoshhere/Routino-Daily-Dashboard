@@ -47,6 +47,8 @@
 
 Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports, backups and the 30-second polling interval remain available as before.
 
+Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.
+
 Calendar labels share a serialized day for the initial server/browser render, then follow the browser’s local date and existing midnight/focus refreshes. Phase 1 transfer measurements use a hash-pinned historical fixture and work with shallow CI checkouts.
 
 **[📖 Read the User Guide](docs/user-guide.md)** for walkthroughs, connection requirements, sync troubleshooting, privacy and self-hosting setup.

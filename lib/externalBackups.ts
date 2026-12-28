@@ -19,7 +19,7 @@ export async function readExternalBackup(email: string, id: string, deadline = D
   const encrypted = await backupText(result.stream, deadline);
   return decryptBackup(email, encrypted, process.env.WORKSPACE_BACKUP_KEY || "");
 }
-export async function createExternalBackup(email: string, data: unknown, options: { deadline?: number; includeAttachments?: boolean } = {}) {
+export async function createExternalBackup(email: string, data: unknown, options: { deadline?: number; includeAttachments?: boolean; workspaceFingerprint?: string } = {}) {
   if (!externalBackupConfigured()) throw new Error("Encrypted external backups are not configured.");
   const deadline = options.deadline ?? Date.now() + 50_000;
   const today = new Date().toISOString().slice(0, 10), id = `${today}.json.enc`;
@@ -27,7 +27,7 @@ export async function createExternalBackup(email: string, data: unknown, options
   const exists = backups.some(item => item.id === id);
   // Save and verify the workspace first. Attachment catch-up must never delay its snapshot.
   if (!exists) {
-    const encrypted = encryptBackup(email, data, process.env.WORKSPACE_BACKUP_KEY!);
+    const encrypted = encryptBackup(email, data, process.env.WORKSPACE_BACKUP_KEY!, options.workspaceFingerprint);
     try { await put(`${prefix(email)}${id}`, encrypted, { access: "private", contentType: "application/octet-stream", addRandomSuffix: false, allowOverwrite: false, ttlDays: 30, abortSignal: backupSignal(deadline) }); }
     catch (error) { if (!await readExternalBackup(email, id, deadline)) throw error; }
   }
