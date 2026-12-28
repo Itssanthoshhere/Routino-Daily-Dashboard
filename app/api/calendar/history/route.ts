@@ -10,6 +10,7 @@ import {
   historyCredential,
 } from "@/lib/calendarHistoryStore";
 import { sealHistoryCredential } from "@/lib/calendarHistoryCredentials";
+import { calendarCheckpoint, calendarHistoryChanges } from "@/lib/calendarHistoryDelta";
 export const maxDuration = 60;
 const json = (body: unknown, status = 200) =>
   Response.json(body, {
@@ -21,11 +22,21 @@ export async function GET(request: Request) {
     email = session?.user?.email?.toLowerCase().trim();
   if (!email)
     return json({ error: "Sign in to read your calendar history." }, 401);
-  const cursor = new URL(request.url).searchParams.get("cursor");
+  const params = new URL(request.url).searchParams;
+  const cursor = params.get("cursor");
   if (cursor && cursor.length > 8192)
     return json({ error: "Invalid cursor." }, 400);
   try {
     if (cursor) return json(await calendarHistoryPage(email, cursor));
+    if (params.get("incremental") === "1") {
+      const checkpoint = params.get("checkpoint");
+      if (checkpoint) return json(await calendarHistoryChanges(email, checkpoint));
+      // If tracking cannot be installed, retain the existing full-snapshot
+      // protocol until the schema is available.
+      let initialCheckpoint: string | null = null;
+      try { initialCheckpoint = await calendarCheckpoint(email); } catch {}
+      if (initialCheckpoint) return json({ ...(await calendarHistoryPage(email)), checkpoint: initialCheckpoint });
+    }
     const version = await calendarHistoryVersion(email);
     if (new URL(request.url).searchParams.get("knownVersion") === version)
       return json({ unchanged: true, version });
@@ -78,6 +89,7 @@ export async function POST(request: Request) {
       worked = worked || step.worked;
       if (!step.worked) break;
     }
+    if (body.incremental === true) return json({ worked, pages });
     const version = await calendarHistoryVersion(email);
     if (body.knownVersion === version) return json({ worked, pages, unchanged: true, version });
     return json({ worked, pages, ...(await calendarHistoryPage(email)), version });

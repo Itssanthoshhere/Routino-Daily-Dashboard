@@ -49,6 +49,8 @@ Routine core sync compares projected content so tracker-only edits avoid downloa
 
 Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.
 
+Calendar history uses account-scoped checkpoints and a local read-only archive cache to download event changes and deletions. New devices, checkpoints older than 100,000 changes, and calendar-source changes use a full snapshot. Calendar tracking is installed transactionally on first use, requiring the configured database role to create tables, functions and triggers. If installation is unavailable, the existing full-history protocol remains available. Signing out clears the calendar cache.
+
 Calendar labels share a serialized day for the initial server/browser render, then follow the browser’s local date and existing midnight/focus refreshes. Phase 1 transfer measurements use a hash-pinned historical fixture and work with shallow CI checkouts.
 
 **[📖 Read the User Guide](docs/user-guide.md)** for walkthroughs, connection requirements, sync troubleshooting, privacy and self-hosting setup.

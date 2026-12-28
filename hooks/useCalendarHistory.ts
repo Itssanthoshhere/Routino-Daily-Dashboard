@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { DashboardEvent } from "@/types/dashboard";
+import { calendarMemory, clearCalendarMemory, rememberCalendar, readCalendarCache, writeCalendarCache } from "@/lib/calendarHistoryCache";
 export type HistoryCoverage = {
   complete: boolean;
   catalogComplete: boolean;
@@ -16,16 +17,16 @@ export type HistoryCoverage = {
     error: boolean;
   }[];
 };
-type Archive = {
+export type CalendarArchive = {
   enrolled: boolean;
   events: DashboardEvent[];
   coverage: HistoryCoverage | null;
   nextCursor: string | null;
   version?: string;
   unchanged?: boolean;
+  checkpoint?: string;
 };
-let memoryArchive: { account: string; data: Archive } | null = null;
-
+type Archive = CalendarArchive;
 export function useCalendarHistory(account: string | null, connected: boolean) {
   const [events, setEvents] = useState<DashboardEvent[]>([]),
     [coverage, setCoverage] = useState<HistoryCoverage | null>(null),
@@ -39,10 +40,10 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
     let active = true,
       running = false,
       hasSnapshot = false,
-      snapshot: Archive | null = memoryArchive?.account === account ? memoryArchive.data : null,
+      snapshot: Archive | null = calendarMemory(account),
       timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
-    if (memoryArchive?.account !== account || !connected) memoryArchive = null;
+    if (!snapshot || !connected) clearCalendarMemory();
     setEvents([]);
     setCoverage(null);
     setEnrolled(false);
@@ -70,8 +71,43 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
         throw Error(data.error || "Could not read calendar history.");
       return data;
     };
+    const remember = (data: Archive, persist = true) => {
+      snapshot = data;
+      rememberCalendar(account!, data);
+      if (persist) void writeCalendarCache(account!, data);
+    };
     const read = async (first?: Archive) => {
-      let data: Archive = first || (await request("/api/calendar/history" + (snapshot?.version ? "?knownVersion=" + encodeURIComponent(snapshot.version) : "")));
+      if (!first && snapshot?.checkpoint) {
+        const originalCheckpoint = snapshot.checkpoint;
+        const merged = new Map(snapshot.events.map(event => [event.id, event]));
+        let checkpoint = snapshot.checkpoint;
+        let coverage = snapshot.coverage;
+        const seen = new Set<string>();
+        const deadline = Date.now() + 60000;
+        while (true) {
+          if (seen.has(checkpoint) || Date.now() >= deadline) throw Error("Calendar changes paused. Retry to continue.");
+          seen.add(checkpoint);
+          const delta = await request("/api/calendar/history?incremental=1&checkpoint=" + encodeURIComponent(checkpoint));
+          if (delta.reset) break;
+          if (!Array.isArray(delta.changes) || typeof delta.checkpoint !== "string") throw Error("Invalid calendar changes.");
+          for (const change of delta.changes) {
+            if (typeof change.id !== "string" || (change.event && change.event.id !== change.id)) throw Error("Invalid calendar change.");
+            if (change.event) merged.set(change.id, change.event);
+            else merged.delete(change.id);
+          }
+          checkpoint = delta.checkpoint;
+          coverage = delta.coverage;
+          if (!delta.more) {
+            if (!active) return snapshot;
+            const next = { ...snapshot, events: Array.from(merged.values()), coverage, checkpoint };
+            setEvents(next.events); setCoverage(next.coverage); setLoaded(true);
+            remember(next, checkpoint !== originalCheckpoint);
+            return next;
+          }
+        }
+        // Expired checkpoints and source changes require a complete snapshot.
+      }
+      let data: Archive = first || (await request("/api/calendar/history?incremental=1"));
       if (data.unchanged && snapshot) return snapshot;
       const all = [...data.events];
       const initial = data;
@@ -104,8 +140,7 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
       setEnrolled(initial.enrolled);
       setLoaded(true);
       hasSnapshot = true;
-      snapshot = { ...initial, events: Array.from(new Map(all.map(event => [event.id,event])).values()), nextCursor:null };
-      memoryArchive = {account:account!,data:snapshot};
+      remember({ ...initial, events: Array.from(new Map(all.map(event => [event.id,event])).values()), nextCursor:null });
       return snapshot;
     };
     const run = async (start = false) => {
@@ -115,15 +150,16 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
       setError("");
       clearTimeout(timer);
       try {
+        const incremental = !!snapshot?.checkpoint;
         const data: Archive & { worked: boolean } = await request(
           "/api/calendar/history",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: start ? "start" : "continue", knownVersion:snapshot?.version }),
+            body: JSON.stringify({ action: start ? "start" : "continue", ...(incremental ? { incremental: true } : { knownVersion:snapshot?.version }) }),
           },
         );
-        const refreshed = await read(data);
+        const refreshed = await read(incremental || (start && data.enrolled) ? undefined : data);
         if (active)
           timer = setTimeout(
             () => void run(),
@@ -148,6 +184,14 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
       setError("");
       let shouldSync = false;
       try {
+        if (!snapshot) {
+          const cached = await readCalendarCache(account!);
+          if (!active) return;
+          if (cached) {
+            snapshot = cached; hasSnapshot = true;
+            setEvents(cached.events); setCoverage(cached.coverage); setEnrolled(cached.enrolled); setLoaded(true);
+          }
+        }
         const data = await read();
         shouldSync = !!data?.enrolled;
       } catch {
