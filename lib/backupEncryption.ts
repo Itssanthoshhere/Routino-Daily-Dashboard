@@ -6,8 +6,8 @@ function key(value: string): Buffer {
   if (result.length !== 32 || result.toString("base64") !== value) throw new Error("Backup encryption key must be 32 random bytes encoded as base64.");
   return result;
 }
-export function encryptBackup(email: string, data: unknown, secret: string): string {
-  const serialized = JSON.stringify({ version: "1.0.0", email: email.toLowerCase().trim(), data, createdAt: new Date().toISOString() });
+export function encryptBackup(email: string, data: unknown, secret: string, workspaceFingerprint?: string): string {
+  const serialized = JSON.stringify({ version: "1.0.0", email: email.toLowerCase().trim(), data, createdAt: new Date().toISOString(), ...(workspaceFingerprint ? { workspaceFingerprint } : {}) });
   if (Buffer.byteLength(serialized) > MAX_BACKUP_BYTES) throw new Error("Workspace exceeds the 2 MB external-backup limit. Database backups remain available.");
   const iv = randomBytes(12); const cipher = createCipheriv("aes-256-gcm", key(secret), iv);
   cipher.setAAD(Buffer.from(email.toLowerCase().trim()));
@@ -16,7 +16,7 @@ export function encryptBackup(email: string, data: unknown, secret: string): str
   if (Buffer.byteLength(envelope) > MAX_BACKUP_BYTES) throw new Error("Encrypted backup exceeds the 2 MB external-backup limit.");
   return envelope;
 }
-export function decryptBackup(email: string, encrypted: string, secret: string): { version: string; email: string; data: Record<string, unknown>; createdAt: string } {
+export function decryptBackup(email: string, encrypted: string, secret: string): { version: string; email: string; data: Record<string, unknown>; createdAt: string; workspaceFingerprint?: string } {
   if (Buffer.byteLength(encrypted) > MAX_BACKUP_BYTES) throw new Error("Backup exceeds the size limit.");
   const value = JSON.parse(encrypted);
   if (value.version !== 1 || value.algorithm !== "AES-256-GCM" || value.compression !== "gzip" || typeof value.iv !== "string" || typeof value.tag !== "string" || typeof value.ciphertext !== "string") throw new Error("Invalid backup format.");
