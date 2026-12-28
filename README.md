@@ -49,6 +49,8 @@ Routine core sync compares projected content so tracker-only edits avoid downloa
 
 Workspace and tracker polling checks every 30 seconds during activity, every two minutes after two minutes idle, and every five minutes after ten minutes idle. Hidden tabs pause polling. Browsers with Web Locks and BroadcastChannel share one polling tab per account and sync channel; other browsers poll independently. Returning to the app or reconnecting checks promptly, and pending saves and manual sync remain available.
 
+Device activity reports while the app is visible and online, after device-status changes and at a three-minute heartbeat. Recognised database quota failures pause automatic device reports alongside workspace sync until an explicit Retry sync.
+
 Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.
 
 Calendar history uses account-scoped checkpoints and a local read-only archive cache to download event changes and deletions. New devices, checkpoints older than 100,000 changes, and calendar-source changes use a full snapshot. Calendar tracking is installed transactionally on first use, requiring the configured database role to create tables, functions and triggers. If installation is unavailable, the existing full-history protocol remains available. Signing out clears the calendar cache.
