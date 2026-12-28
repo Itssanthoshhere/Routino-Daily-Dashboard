@@ -32,7 +32,11 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const result = await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match"), req?.url && new URL(req.url).searchParams.get("scope") === "core" ? "core" : "full"));
+    const scope = req?.url ? new URL(req.url).searchParams.get("scope") : null;
+    // The typing preview needs only habits and the revision used by its guarded save.
+    const result = scope === "habits"
+      ? { data: await timing.measure("database", () => getUserWorkspace(email, ["habits", "coreRevision"])), unchanged: false, etag: undefined, updatedAt: undefined }
+      : await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match"), scope === "full" ? "full" : "core"));
     const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{}),...(result.updatedAt?{"X-Workspace-Updated-At":result.updatedAt}:{})};
     if(result.unchanged)return new NextResponse(null,{status:304,headers});
     const data=result.data;

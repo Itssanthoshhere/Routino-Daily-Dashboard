@@ -14,7 +14,7 @@ import { CalendarColorManager } from "@/components/CalendarColorManager";
 import { BrowserReminderSettings } from "@/components/BrowserReminders";
 import { KEYBOARD_SHORTCUTS } from "@/lib/keyboardShortcuts";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import {
   X,
   Settings,
@@ -32,7 +32,7 @@ import {
   AlertCircle,
   Keyboard,
 } from "lucide-react";
-import { requestWorkspaceExport } from "@/lib/backupFreshness";
+import { estimateWorkspaceExportBytes, formatWorkspaceExportSize, requestWorkspaceExport, serializeBackupData } from "@/lib/backupFreshness";
 import { appConfig } from "@/lib/config";
 import { Task, DashboardEvent, QuickLink, Habit, KeepNote } from "@/types/dashboard";
 import { RecycleBin } from "@/components/RecycleBin";
@@ -142,6 +142,8 @@ export function PreferencesModal({
   const [importError,setImportError] = useState("");
   const importGeneration = useRef(0);
   const currentImportData = {manualTrackerRecords,workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel};
+  const exportSize = useMemo(() => isOpen ? estimateWorkspaceExportBytes(serializeBackupData(currentImportData), appConfig.name) : 0,
+    [isOpen,manualTrackerRecords,workspacePreferences,subscriptionBudgets,focusRecords,taskTemplates,focusMinutes,soundEnabled,tasks,customEvents,quickLinks,habits,notes,subscriptions,airtel]);
   const importBaseline = restoreFingerprint(currentImportData);
   useEffect(()=>{setImportConfirmed(false);},[importBaseline]);
   useEffect(()=>{importGeneration.current++;setImportReview(null);setImportConfirmed(false);setImportError("");},[userEmail,isOpen]);
@@ -462,7 +464,7 @@ export function PreferencesModal({
                   <Download size={14} className="text-forest" /> Download JSON Backup
                 </h4>
                 <p className="mt-1 text-[11px] text-muted leading-relaxed">
-                  Export a portable snapshot of your priorities, scheduled custom events, and quick links.
+                  Export a portable snapshot of loaded workspace data. Estimated JSON size · {formatWorkspaceExportSize(exportSize)}.
                 </p>
                 <button
                   disabled={exportBusy}
