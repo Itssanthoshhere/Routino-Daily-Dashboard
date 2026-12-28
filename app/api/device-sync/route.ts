@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { databaseFailure } from "@/lib/databaseQuota";
 import { auth } from "@/lib/auth";
 import { listDeviceSync, reportDeviceSync } from "@/lib/deviceSyncStore";
 import { validDeviceReport } from "@/lib/deviceSync";
@@ -7,8 +8,8 @@ export async function GET() { const email = (await auth())?.user?.email; if (!em
     return json({ error: 'Sign in to view device activity.' }, 401); try {
     return json({ email: email.toLowerCase(), devices: await listDeviceSync(email) });
 }
-catch {
-    return json({ error: 'Device activity is unavailable. Workspace sync is unaffected.' }, 503);
+catch (error) {
+    return json(databaseFailure(error, 'Device activity is unavailable. Workspace sync is unaffected.'), 503);
 } }
 export async function POST(request: NextRequest) { const email = (await auth())?.user?.email; if (!email)
     return json({ error: 'Sign in to report device activity.' }, 401); let body; try {
@@ -22,6 +23,6 @@ catch {
     await reportDeviceSync(email, body.device);
     return json({ success: true });
 }
-catch {
-    return json({ error: 'Device activity could not be reported. Workspace sync is unaffected.' }, 503);
+catch (error) {
+    return json(databaseFailure(error, 'Device activity could not be reported. Workspace sync is unaffected.'), 503);
 } }
