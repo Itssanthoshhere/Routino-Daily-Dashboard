@@ -51,6 +51,14 @@ export const SEED_ANTIGRAVITY_TOKEN_SUMMARY: TrackerAntigravityTokenSummary = {
   profiles: [{ profile: "Example", count: 2 }],
 };
 
+export const SEED_CODEX_TOKEN_SUMMARY: TrackerAntigravityTokenSummary = {
+  total: 0,
+  available: 0,
+  inCooldown: 0,
+  nextAvailableDate: "No Codex accounts",
+  profiles: [],
+};
+
 /* ── Fictional preview data. Never populated from a connected account. ── */
 export const SEED_TRACKERS_DATA: TrackersData = {
   spreadsheetId: "",
@@ -121,5 +129,8 @@ export const SEED_TRACKERS_DATA: TrackersData = {
   },
   antigravityTokens: SEED_ANTIGRAVITY_TOKENS,
   antigravityTokenSummary: SEED_ANTIGRAVITY_TOKEN_SUMMARY,
+  codexTokens: [],
+  codexTokenSummary: SEED_CODEX_TOKEN_SUMMARY,
+  codexTokenSync: "unavailable",
 };
 

@@ -67,7 +67,7 @@ Inside the workspace, **Help & User Guide** in the sidebar opens the detailed gu
 | **Notes, habits & focus**   | Keep ordinary or protected notes, record practice days and run task-linked focus sessions.  |
 | **Inbox & Drive**           | Connect Google or Outlook for message/calendar previews; browse Google Drive file metadata. |
 | **Time Audit**              | Explore calendar history and monthly comparisons, explain classifications (including Food & meals, Josh Talks, ISAC, MF360, exact uppercase INSTAA and named Projects rules), undo corrections, group repeated titles, save event-log views, inspect rule conflicts, preview phrase batches and optional whole-word matching, review weekly recaps with target pacing, and record time away.     |
-| **Trackers & Finance**      | Review expenses, subscriptions, recharges, assets and a read-only investment workbook.      |
+| **Trackers & Finance**      | Review expenses, subscriptions, recharges, assets and a read-only investment workbook; track Antigravity and Codex token cooldowns from their spreadsheet tabs.      |
 | **Sync & recovery**         | Inspect pending saves, offline status, Undo and configured backup/recovery tools; recognised database quota failures pause automatic workspace retries, with local pending-change export and explicit recovery.           |
 
 Find detailed steps and data requirements in the **[User Guide](docs/user-guide.md)**.

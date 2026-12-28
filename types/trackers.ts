@@ -186,6 +186,8 @@ export type TrackerAntigravityTokenSummary = {
   profiles: { profile: string; count: number }[];
 };
 
+export type TrackerTokenSourceSync = "fresh" | "stale" | "unavailable";
+
 export type TrackersData = {
   syncAccount?: string;
   budgetSync?: "fresh" | "stale" | "unavailable";
@@ -208,4 +210,7 @@ export type TrackersData = {
   investments: TrackerInvestmentJournal;
   antigravityTokens: TrackerAntigravityToken[];
   antigravityTokenSummary: TrackerAntigravityTokenSummary;
+  codexTokens: TrackerAntigravityToken[];
+  codexTokenSummary: TrackerAntigravityTokenSummary;
+  codexTokenSync: TrackerTokenSourceSync;
 };

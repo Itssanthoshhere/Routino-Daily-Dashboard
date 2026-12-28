@@ -1,8 +1,9 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.25.1",
-  date: "25 December 2026",
+  version: "2026.12.28.1",
+  date: "28 December 2026",
   updates: [
+    {date:"2026-12-28",title:"Track Codex token expiry",description:"A Codex Tokens tracker reads the matching Codex Token Expiry sheet, with its own availability, cooldown, profile filters and copy-ready actions."},
     {date:"2026-12-25",title:"Keep placement filters clear",description:"The Placements search field stays full width above status and source filters until the layout has room for both columns."},
     {date:"2026-12-10",title:"Keep incoming shared drafts",description:"Shared links retain their handoff until the matching account’s dialog opens. Successive shares initialize the correct draft, and earlier dialog events cannot clear or save a newer one."},
     {date:"2026-12-10",title:"Consistent calendar rendering",description:"Overview day, week, habit and month labels share the initial server calendar day, then use your local date without hydration recovery or changing saved records."},
@@ -100,6 +101,7 @@ export const releaseTimeline = [
   {id:"2026-12-10-shared-link-handoff",date:"2026-12-10",title:"Keep incoming shared drafts",details:"Incoming shared URLs remain recoverable through a reload while account loading and dialog initialization are pending. Each received share initializes its own form; an earlier dialog or account cannot clear or save a newer draft. The matching dialog acknowledges initialization before the URL fragment is consumed. Cancel still saves nothing, explicit confirmation saves once, and ordinary background account checks preserve edits in an open draft. Quick Links regression checks wait for the mounted account-ready widget before checking exclusions or scrolling. Existing synchronization, polling, quota safeguards and backup behavior are unchanged."},
   {id:"2026-12-10-calendar-hydration",date:"2026-12-10",title:"Consistent calendar rendering",details:"Overview dates and habit dates start from the same serialized calendar day in server HTML and the first browser render, then resume local midnight and focus refreshes. Day/week labels and the initial monthly review stay consistent across server and browser timezones; a selected review month stays selected. Time Audit, quota recovery, sync, retention and backup behavior are preserved. The Phase 1 empty-transfer comparison uses a hash-pinned verbatim historical route fixture so it also works in a shallow CI checkout, retaining identical synthetic before/after byte, request and backup-preparation assertions."},
   {id:"2026-12-25-responsive-placement-filters",date:"2026-12-25",title:"Keep placement filters clear",details:"The Placements search field stays full width above status and source filters until the layout has room for both columns, preventing the input from collapsing or overlapping nearby controls."},
+  {id:"2026-12-28-codex-token-expiry",date:"2026-12-28",title:"Track Codex token expiry",details:"Trackers reads the Codex Token Expiry sheet as a separate token source. It uses the same availability, cooldown, profile, sorting and copy-ready views as Antigravity while keeping its summary and rows independent. If that sheet read fails, previously loaded Codex rows remain visible as stale until a refresh succeeds; the sheet is read only."},
 ] as const;
 
 /** Derive display metadata from the visible highlights, never from the wall clock. */

@@ -101,6 +101,51 @@ function parseGVizDate(cell: GVizCell | null | undefined): string {
   return raw;
 }
 
+export function parseTokenExpiryRows(rows: GVizRow[] | undefined, prefix: string): TrackerAntigravityToken[] {
+  const tokens: TrackerAntigravityToken[] = [];
+  rows?.forEach((row, idx) => {
+    const email = parseString(row.c[0]).replace(/^[-\s]+/, "").trim();
+    if (!email || !email.includes("@")) return;
+    const lastUsed = parseString(row.c[1]) || parseGVizDate(row.c[1]);
+    const cooldownDays = parseNumber(row.c[2]?.v ?? row.c[2]?.f) || 7;
+    const availableAgain = parseString(row.c[3]) || parseGVizDate(row.c[3]);
+    const daysLeft = parseNumber(row.c[4]?.v ?? row.c[4]?.f);
+    const hasDays = row.c[4]?.v != null && String(row.c[4].v).trim() !== "";
+    const status = parseString(row.c[5]) || (prefix !== "token" && !hasDays ? "Unknown" : daysLeft <= 0 ? "✅ Available" : `⏳ ${daysLeft} days left`);
+    const chromeProfile = parseString(row.c[6]) || "Unknown";
+    tokens.push({
+      id: `${prefix}-${idx}`,
+      email,
+      lastUsed,
+      cooldownDays,
+      availableAgain,
+      daysLeft,
+      status,
+      chromeProfile,
+      isAvailable: prefix === "token"
+        ? daysLeft <= 0 || status.toLowerCase().includes("available")
+        : !/cooldown|unavailable|not available/i.test(status) &&
+          (hasDays ? daysLeft <= 0 : /\bavailable\b/i.test(status)),
+    });
+  });
+  return tokens;
+}
+
+function summarizeTokenExpiry(tokens: TrackerAntigravityToken[]): TrackerAntigravityTokenSummary {
+  const available = tokens.filter(token => token.isAvailable).length;
+  const profiles = new Map<string, number>();
+  tokens.forEach(token => profiles.set(token.chromeProfile || "Unknown", (profiles.get(token.chromeProfile || "Unknown") || 0) + 1));
+  const cooldownTokens = tokens.filter(token => !token.isAvailable).sort((a, b) => a.daysLeft - b.daysLeft);
+  return {
+    total: tokens.length,
+    available,
+    inCooldown: tokens.length - available,
+    nextAvailableDate: cooldownTokens.find(token => token.daysLeft > 0 && token.availableAgain)?.availableAgain ||
+      (cooldownTokens[0]?.availableAgain ?? (tokens.length ? "All Available" : "No accounts")),
+    profiles: Array.from(profiles.entries()).map(([profile, count]) => ({ profile, count })),
+  };
+}
+
 export function parseExpenseJournalRows(
   rows: GVizRow[] | undefined,
   journalKey: string,
@@ -177,10 +222,10 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       ...(year > 2023 ? [{ key: `${year}-fampay`, year, isFamPay: true, journal: `${year} Fam Pay Expense Journal`, summary: `${year} Fam Pay Summary ` }] : []),
     ]);
     const sources = Array.from(new Map([...legacy, ...discovered].map(source => [source.key, source])).values());
-    const [budgetData, expPgData, summaryData, readingsData, placementData, purchaseData, timeData, investmentData, tokenExpiryData, journalResults] = await Promise.all([
+    const [budgetData, expPgData, summaryData, readingsData, placementData, purchaseData, timeData, investmentData, tokenExpiryData, codexTokenExpiryData, journalResults] = await Promise.all([
       fetchGVizSheet("Category Budget"), fetchGVizSheet("PG Expense Journal"), fetchGVizSheet("Summary"),
       fetchGVizSheet("Readings"), fetchGVizSheet("Placement Tracker"), fetchGVizSheet("Purchase Summary"),
-      fetchGVizSheet("Time Spent on Earth"), fetchGVizSheet("Investment Journal", "A1:I1000"), fetchGVizSheet("Antigravity Token Expiry"),
+      fetchGVizSheet("Time Spent on Earth"), fetchGVizSheet("Investment Journal", "A1:I1000"), fetchGVizSheet("Antigravity Token Expiry"), fetchGVizSheet("Codex Token Expiry"),
       Promise.all(sources.map(async source => ({ source, data: await fetchGVizSheet(source.journal) }))),
     ]);
 
@@ -531,60 +576,12 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
     const investments = parseInvestmentJournal(investmentData?.table?.rows);
 
     // Parse Antigravity Token Expiry
-    const antigravityTokens: TrackerAntigravityToken[] = [];
-    if (tokenExpiryData?.table?.rows) {
-      tokenExpiryData.table.rows.forEach((row, idx) => {
-        let email = parseString(row.c[0]);
-        if (!email) return;
-        email = email.replace(/^[-\s]+/, "").trim();
-        if (!email.includes("@")) return;
-
-        const lastUsed = parseString(row.c[1]) || parseGVizDate(row.c[1]);
-        const cooldownDays = parseNumber(row.c[2]?.v ?? row.c[2]?.f) || 7;
-        const availableAgain = parseString(row.c[3]) || parseGVizDate(row.c[3]);
-        const daysLeft = parseNumber(row.c[4]?.v ?? row.c[4]?.f);
-        const status = parseString(row.c[5]) || (daysLeft <= 0 ? "✅ Available" : `⏳ ${daysLeft} days left`);
-        const chromeProfile = parseString(row.c[6]) || "Unknown";
-        const isAvailable = daysLeft <= 0 || status.toLowerCase().includes("available");
-
-        antigravityTokens.push({
-          id: `token-${idx}`,
-          email,
-          lastUsed,
-          cooldownDays,
-          availableAgain,
-          daysLeft,
-          status,
-          chromeProfile,
-          isAvailable,
-        });
-      });
-    }
+    const antigravityTokens = parseTokenExpiryRows(tokenExpiryData?.table?.rows, "token");
+    const codexTokens = parseTokenExpiryRows(codexTokenExpiryData?.table?.rows, "codex-token");
 
     const tokensList = antigravityTokens.length > 0 ? antigravityTokens : SEED_ANTIGRAVITY_TOKENS;
-    const availableCount = tokensList.filter((t) => t.isAvailable).length;
-    const inCooldownCount = tokensList.length - availableCount;
-
-    const profileMap = new Map<string, number>();
-    tokensList.forEach((t) => {
-      const p = t.chromeProfile || "Unknown";
-      profileMap.set(p, (profileMap.get(p) || 0) + 1);
-    });
-    const profileDist = Array.from(profileMap.entries()).map(([profile, count]) => ({ profile, count }));
-
-    const cooldownTokens = tokensList.filter((t) => !t.isAvailable);
-    const sortedCooldown = [...cooldownTokens]
-      .filter((t) => t.daysLeft > 0 && t.availableAgain)
-      .sort((a, b) => a.daysLeft - b.daysLeft);
-    const nextAvailableDate = sortedCooldown[0]?.availableAgain || (cooldownTokens[0]?.availableAgain ?? "All Available");
-
-    const antigravityTokenSummary: TrackerAntigravityTokenSummary = {
-      total: tokensList.length,
-      available: availableCount,
-      inCooldown: inCooldownCount,
-      nextAvailableDate,
-      profiles: profileDist,
-    };
+    const antigravityTokenSummary = summarizeTokenExpiry(tokensList);
+    const codexTokenSummary = summarizeTokenExpiry(codexTokens);
 
     return {
       spreadsheetId: GOOGLE_SHEET_ID,
@@ -606,6 +603,9 @@ export async function syncSpreadsheetTrackers(): Promise<TrackersData> {
       investments,
       antigravityTokens: tokensList,
       antigravityTokenSummary,
+      codexTokens,
+      codexTokenSummary,
+      codexTokenSync: codexTokenExpiryData ? "fresh" : "unavailable",
     };
   } catch (err) {
     console.error("Error syncing spreadsheet trackers:", err);
