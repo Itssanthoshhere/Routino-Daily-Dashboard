@@ -51,6 +51,8 @@ Workspace and tracker polling checks every 30 seconds during activity, every two
 
 Workspace reads default to core fields. Conflict review uses the core scope, and typing previews request only habits and the core revision. An explicit `scope=full` request retains the complete server snapshot for recovery tools. Manual JSON export controls estimate the size of the loaded portable data locally before download. Scheduled backups remain independent.
 
+On PostgreSQL, workspace and tracker polling use account-scoped record fingerprints. Initial and manual refreshes load a snapshot. Subsequent checks return changed records and ordered IDs, including deletions. Fields without unique record IDs use whole-field updates. Other storage providers retain the existing snapshot protocol. Checkpoints live in memory while the page is open and never replace pending local changes or backup copies.
+
 Device activity reports while the app is visible and online, after device-status changes and at a three-minute heartbeat. Recognised database quota failures pause automatic device reports alongside workspace sync until an explicit Retry sync.
 
 Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.

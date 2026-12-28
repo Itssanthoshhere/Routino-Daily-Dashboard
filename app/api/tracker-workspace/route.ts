@@ -1,4 +1,5 @@
 import { databaseFailure } from "@/lib/databaseQuota";
+import { readWorkspaceDelta } from "@/lib/workspaceDelta";
 import { createServerTiming } from "@/lib/serverTiming";
 import { isManualTrackerRecords } from "@/lib/manualTrackers";
 import { NextRequest, NextResponse } from "next/server";
@@ -18,8 +19,21 @@ export async function GET(request: NextRequest) {
     const session = await timing.measure("auth", () => auth());
     const email = session?.user?.email;
     if (!email) return respond({ error: "Sign in to sync trackers." }, 401);
+    if (request?.url && new URL(request.url).searchParams.get("delta") === "1" && process.env.DATABASE_URL) {
+      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "trackers", null));
+      if (initial?.snapshot) {
+        const { trackerRevision, ...data } = initial.snapshot;
+        return NextResponse.json({ email: email.toLowerCase(), data: { ...data,
+          subscriptionJournalImported: data.subscriptionJournalImported || false, assetRecords: data.assetRecords || {},
+          assetDocuments: data.assetDocuments || {} }, revision: trackerRevision || 0,
+          dbStatus: getDatabaseStatus(), workspaceCheckpoint: initial.checkpoint }, { headers: {
+          "Cache-Control": "private, no-store", "Server-Timing": timing.header(), "X-Workspace-Delta": "1",
+          ETag: `W/"wd-trackers-${initial.checkpoint.version}"`,
+        } });
+      }
+    }
     const result = await timing.measure("database", () => getTrackerWorkspaceForSync(email, request?.headers.get("If-None-Match")));
-    const headers = {"Cache-Control":"private, no-store","Server-Timing":timing.header(),...(result.etag ? {ETag:result.etag} : {})};
+    const headers = {...(process.env.DATABASE_URL ? {"X-Workspace-Delta":"1"} : {}), "Cache-Control":"private, no-store","Server-Timing":timing.header(),...(result.etag ? {ETag:result.etag} : {})};
     if (result.unchanged) return new NextResponse(null,{status:304,headers});
     const data = result.data;
     return NextResponse.json({ email: email.toLowerCase(), data: { subscriptions: data?.subscriptions, airtel: data?.airtel, subscriptionJournalImported: data?.subscriptionJournalImported || false, manualTrackerRecords: data?.manualTrackerRecords, assetRecords: data?.assetRecords || {}, assetDocuments: data?.assetDocuments || {} }, revision: data?.trackerRevision || 0, dbStatus: getDatabaseStatus() }, {headers});
