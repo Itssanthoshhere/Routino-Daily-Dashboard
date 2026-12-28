@@ -1,5 +1,6 @@
 import { hasWorkspaceMutation } from "@/lib/workspacePatch";
 import { databaseFailure } from "@/lib/databaseQuota";
+import { readWorkspaceDelta } from "@/lib/workspaceDelta";
 import { workspaceSaveReadFields } from "@/lib/workspaceProjection";
 import { createServerTiming } from "@/lib/serverTiming";
 import { validAwaySession } from "@/lib/timeAway";
@@ -33,11 +34,19 @@ export async function GET(req: NextRequest) {
     }
 
     const scope = req?.url ? new URL(req.url).searchParams.get("scope") : null;
+    if (scope === "core" && new URL(req.url).searchParams.get("delta") === "1" && process.env.DATABASE_URL) {
+      const initial = await timing.measure("database", () => readWorkspaceDelta(email, "core", null));
+      if (initial?.snapshot) return NextResponse.json({
+        authenticated: true, email, exists: true, data: initial.snapshot, dbStatus, workspaceCheckpoint: initial.checkpoint,
+      }, { headers: { "Cache-Control": "private, no-store", "Server-Timing": timing.header(),
+        "X-Workspace-Delta": "1", ETag: `W/"wd-core-${initial.checkpoint.version}"`,
+        ...(initial.updatedAt ? { "X-Workspace-Updated-At": initial.updatedAt } : {}) } });
+    }
     // The typing preview needs only habits and the revision used by its guarded save.
     const result = scope === "habits"
       ? { data: await timing.measure("database", () => getUserWorkspace(email, ["habits", "coreRevision"])), unchanged: false, etag: undefined, updatedAt: undefined }
       : await timing.measure("database", () => getWorkspaceForSync(email, req?.headers.get("If-None-Match"), scope === "full" ? "full" : "core"));
-    const headers={"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{}),...(result.updatedAt?{"X-Workspace-Updated-At":result.updatedAt}:{})};
+    const headers={...(process.env.DATABASE_URL && scope !== "full" && scope !== "habits" ? {"X-Workspace-Delta":"1"} : {}),"Server-Timing":timing.header(),"Cache-Control":"private, no-store",...(result.etag?{ETag:result.etag}:{}),...(result.updatedAt?{"X-Workspace-Updated-At":result.updatedAt}:{})};
     if(result.unchanged)return new NextResponse(null,{status:304,headers});
     const data=result.data;
     return NextResponse.json({

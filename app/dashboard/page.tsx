@@ -37,6 +37,7 @@ import { guestQuickCaptureRecords } from "@/lib/quickCapturePreferences";
 import { WorkspacePreferencesProvider, OverviewLayout } from "@/components/WorkspacePreferences";
 import { workspaceScrollBehavior, launchShortcut, validWorkspacePreference, type WorkspacePreference } from "@/lib/workspacePreferences";
 import { DeviceSyncReporter } from "@/components/DeviceSyncActivity";
+import { createWorkspaceDeltaReader } from "@/lib/workspaceDeltaClient";
 import { recordDeviceSave } from "@/lib/deviceSync";
 import { NoteConnectionsProvider } from "@/components/NoteConnections";
 import { isReadingLink, meetingReferenceId, type NoteReference } from "@/lib/noteOrganization";
@@ -1485,6 +1486,7 @@ export default function Home() {
     let reading=false,readTag:string|null=null,lastStarted=0;
     let readController:AbortController|null=null;
     let adaptive: AdaptiveSync | undefined;
+    const deltaReader = syncAccount ? createWorkspaceDeltaReader("core", syncAccount) : undefined;
     const loadWorkspace = (force=false, shared?: Response) => {
       const quotaAccount=syncAccount;
       if(browserQuotaPaused(quotaAccount)){setCoreRefreshError(true);return Promise.resolve();}
@@ -1496,7 +1498,8 @@ export default function Home() {
       const readVersion = coreSyncVersion.current;
       const sequence = ++readSequence;
       setCoreRefreshing(true);
-      const response = shared ? Promise.resolve(shared) : fetch("/api/user-data?scope=core", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
+      const legacy = (delta: boolean) => fetch("/api/user-data?scope=core" + (delta ? "&delta=1" : ""), { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined });
+      const response = shared ? Promise.resolve(shared) : (deltaReader ? deltaReader.read(legacy, controller.signal, force) : legacy(false))
         .then(result => { adaptive?.publish(result); return result; });
       return response
       .then(async (r) => {

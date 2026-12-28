@@ -1,6 +1,7 @@
 "use client";
 import {databaseQuotaDetected,browserQuotaPaused,pauseBrowserQuota,quotaMessage} from "@/lib/databaseQuota";
 import { startAdaptiveSync, type AdaptiveSync } from "@/lib/adaptiveSync";
+import { createWorkspaceDeltaReader } from "@/lib/workspaceDeltaClient";
 import { isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
@@ -35,6 +36,7 @@ export function useTrackerWorkspace(email?: string | null) {
   const readTag=useRef<string|null>(null);
   const readDurable=useRef(false);
   const adaptive = useRef<AdaptiveSync | undefined>(undefined);
+  const deltaReader = useRef<{ account: string; reader: ReturnType<typeof createWorkspaceDeltaReader> } | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const state = useRef({ data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: 0 });
   const key = `routino_trackers_v2:${email?.trim().toLowerCase() || "guest"}`;
@@ -98,7 +100,9 @@ export function useTrackerWorkspace(email?: string | null) {
     const revision = current.revision;
     setRefreshing(true);
     try {
-      const response = shared || await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal,headers:!replaceLocal && !full && readTag.current ? {"If-None-Match":readTag.current} : undefined });
+      if (deltaReader.current?.account !== email) deltaReader.current = { account: email, reader: createWorkspaceDeltaReader("trackers", email) };
+      const legacy = (delta: boolean) => fetch("/api/tracker-workspace" + (delta ? "?delta=1" : ""), { cache: "no-store",signal:controller.signal,headers:!replaceLocal && !full && readTag.current ? {"If-None-Match":readTag.current} : undefined });
+      const response = shared || await deltaReader.current.reader.read(legacy, controller.signal, replaceLocal || full);
       if (!shared) adaptive.current?.publish(response);
       if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return false;
       if (response.status === 304) {
