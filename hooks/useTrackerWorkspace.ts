@@ -1,5 +1,6 @@
 "use client";
 import {databaseQuotaDetected,browserQuotaPaused,pauseBrowserQuota,quotaMessage} from "@/lib/databaseQuota";
+import { startAdaptiveSync, type AdaptiveSync } from "@/lib/adaptiveSync";
 import { isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { writeBrowserStorage } from "@/lib/accountStorage";
 
@@ -33,6 +34,7 @@ export function useTrackerWorkspace(email?: string | null) {
   const refreshStarted=useRef(0);
   const readTag=useRef<string|null>(null);
   const readDurable=useRef(false);
+  const adaptive = useRef<AdaptiveSync | undefined>(undefined);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const state = useRef({ data: empty(), revision: 0, pending: false, busy: false, blocked: false, ready: false, generation: 0 });
   const key = `routino_trackers_v2:${email?.trim().toLowerCase() || "guest"}`;
@@ -83,7 +85,7 @@ export function useTrackerWorkspace(email?: string | null) {
     } finally { current.busy = false; }
   }, [email, cache]);
 
-  const refresh = useCallback(async (replaceLocal = false, force=false) => {
+  const refresh = useCallback(async (replaceLocal = false, force=false, full=false, shared?: Response) => {
     const current = state.current;
     if (!email || current.busy || (current.pending && !replaceLocal)) return false;
     if(browserQuotaPaused(email)){setStatus("error");setMessage(quotaMessage);return false;}
@@ -96,7 +98,8 @@ export function useTrackerWorkspace(email?: string | null) {
     const revision = current.revision;
     setRefreshing(true);
     try {
-      const response = await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal,headers:!replaceLocal && readTag.current ? {"If-None-Match":readTag.current} : undefined });
+      const response = shared || await fetch("/api/tracker-workspace", { cache: "no-store",signal:controller.signal,headers:!replaceLocal && !full && readTag.current ? {"If-None-Match":readTag.current} : undefined });
+      if (!shared) adaptive.current?.publish(response);
       if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return false;
       if (response.status === 304) {
         if (!readTag.current || !current.ready) throw new Error("Tracker cache needs a fresh read.");
@@ -110,6 +113,7 @@ export function useTrackerWorkspace(email?: string | null) {
       if (generation !== state.current.generation || sequence !== refreshSequence.current || revision !== current.revision) return false;
       if (!response.ok) {if(databaseQuotaDetected(result))pauseBrowserQuota(email);throw new Error(result.error || "Could not load saved records.");}
       if (result.email !== email.trim().toLowerCase()) throw new Error("The signed-in account changed. Refresh to load the correct workspace.");
+      if (shared && result.revision < current.revision) return false;
       const server: Data = { manualTrackerRecords: result.data?.manualTrackerRecords, subscriptions: result.data?.subscriptions ?? [], airtel: result.data?.airtel ?? emptyAirtelData(), subscriptionJournalImported: result.data?.subscriptionJournalImported ?? false, assetRecords: result.data?.assetRecords ?? {}, assetDocuments: result.data?.assetDocuments ?? {} };
       if (!valid(server)) throw new Error("Saved tracker records need repair. Existing data has not been overwritten.");
       if (current.pending && !replaceLocal) return false;
@@ -170,17 +174,27 @@ export function useTrackerWorkspace(email?: string | null) {
     }
     if (!email) {
       current.ready = true; setReady(true); setStatus("local"); setMessage("Saved in this browser. Sign in for cross-device sync.");
-    } else if (current.pending) {
-      void flush();
-    } else { void refresh(); }
-    const onFocus = () => { if (current.pending) void flush(); else void refresh(); };
+    } else if (current.pending) { void flush(); }
+    if (email) adaptive.current = startAdaptiveSync({
+      account: email, scope: "trackers",
+      check: full => current.pending ? flush() : refresh(false,true,full),
+      receive: response => {
+        const tag = response.headers.get("ETag");
+        const result = response.status === 200 && tag && tag === readTag.current
+          ? new Response(null, { status: 304, headers: response.headers }) : response;
+        void refresh(false,true,false,result);
+      },
+    });
+    const onFocus = () => { if (current.pending) void flush(); };
     const onVisible = () => { if (document.visibilityState === "visible") onFocus(); };
     const onRestored=()=>{if(current.pending)void flush();else void refresh(false,true);};
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible(); };
-    const interval = window.setInterval(onVisible, 30000);
+    const pendingRetry = email ? window.setInterval(() => {
+      if (document.visibilityState === "visible" && current.pending) void flush();
+    }, 30000) : undefined;
     window.addEventListener("pageshow", onPageShow);
     window.addEventListener("focus", onFocus); window.addEventListener("routino:workspace-restored", onRestored); window.addEventListener("online", onFocus); document.addEventListener("visibilitychange", onVisible);
-    return () => { current.generation += 1; if(refreshRead.current?.generation===current.generation-1)refreshRead.current.controller.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("focus", onFocus); window.removeEventListener("routino:workspace-restored", onRestored); window.removeEventListener("online", onFocus); document.removeEventListener("visibilitychange", onVisible); };
+    return () => { window.clearInterval(pendingRetry); adaptive.current?.stop(); adaptive.current=undefined; current.generation += 1; if(refreshRead.current?.generation===current.generation-1)refreshRead.current.controller.abort(); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("focus", onFocus); window.removeEventListener("routino:workspace-restored", onRestored); window.removeEventListener("online", onFocus); document.removeEventListener("visibilitychange", onVisible); };
   }, [key, email, refresh, flush]);
 
   const update = useCallback((patch: Partial<Data>) => {

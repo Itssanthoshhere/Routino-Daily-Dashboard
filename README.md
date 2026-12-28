@@ -45,7 +45,9 @@
 
 **Routino** is an open-source personal workspace for your calendar, inbox, tasks, notes, routines, focus and personal trackers. Plan your day, capture what matters and review your progress on phone, tablet or desktop.
 
-Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports, backups and the 30-second polling interval remain available as before.
+Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports and backups remain available as before.
+
+Workspace and tracker polling checks every 30 seconds during activity, every two minutes after two minutes idle, and every five minutes after ten minutes idle. Hidden tabs pause polling. Browsers with Web Locks and BroadcastChannel share one polling tab per account and sync channel; other browsers poll independently. Returning to the app or reconnecting checks promptly, and pending saves and manual sync remain available.
 
 Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.
 

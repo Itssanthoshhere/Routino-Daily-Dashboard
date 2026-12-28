@@ -1,6 +1,7 @@
 "use client";
 import { useLocalDay } from "@/hooks/useLocalDay";
 import { databaseQuotaDetected, browserQuotaPaused, pauseBrowserQuota, resumeBrowserQuota } from "@/lib/databaseQuota";
+import { startAdaptiveSync, type AdaptiveSync } from "@/lib/adaptiveSync";
 import { postFocusCalendarEvent } from "@/lib/focusRequest";
 import { createSourceRefreshGate } from "@/lib/sourceRefresh";
 import { FinanceView } from "@/components/views/FinanceView";
@@ -433,6 +434,18 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [notice, setNotice] = useState(true);
   const [liveData, setLiveData] = useState<DashboardData | null>(null);
+  const [dashboardReady, setDashboardReady] = useState(false);
+  const [sessionAccount, setSessionAccount] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/auth/session", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(session => {
+        const email = session?.user?.email;
+        if (!controller.signal.aborted && typeof email === "string") setSessionAccount(email.trim().toLowerCase());
+      }).catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [sourceReads,setSourceReads]=useState<import('@/components/SourceFreshness').SourceRead[]>([]);
   const reportSourceRead=useCallback((name:string,account:string,status:import('@/components/SourceFreshness').SourceRead['status'],at?:string)=>{setSourceReads(rows=>{const previous=rows.find(row=>row.name===name&&row.account===account);return [...rows.filter(row=>row.name!==name),{name,account,status,lastSuccess:status==='loaded'?(at||new Date().toISOString()):previous?.lastSuccess||null}];});},[]);
   const reportFinanceRead=useCallback((account:string,success:boolean,at?:string)=>reportSourceRead('Finance',account,success?'loaded':'failed',at),[reportSourceRead]);
@@ -440,7 +453,7 @@ export default function Home() {
   const [verifiedWorkspaceAccount, setVerifiedWorkspaceAccount] = useState<string | null>(null);
   useEffect(()=>{const account=liveData?.connected?liveData.user?.email?.trim().toLowerCase():null;setSourceReads(rows=>rows.filter(row=>row.account===account));},[liveData?.connected,liveData?.user?.email]);
 
-  const trackerWorkspace = useTrackerWorkspace(liveData?.connected ? liveData.user?.email : null);
+  const trackerWorkspace = useTrackerWorkspace(liveData?.connected ? liveData.user?.email : sessionAccount);
   const subscriptions = trackerWorkspace.subscriptions;
   const coreSnapshot = useRef<Record<string, unknown>>({});
   const coreRevision = useRef(0);
@@ -943,7 +956,7 @@ export default function Home() {
       if(currentAccount.current){reportSourceRead('Gmail',currentAccount.current,'failed');reportSourceRead('Google Calendar',currentAccount.current,'failed');}
       if (request.flags.notify) toast("Could not refresh Google data", "info");
     } finally {
-      if (request.isCurrent()) setIsSyncingGoogle(false);
+      if (request.isCurrent()) { setIsSyncingGoogle(false); setDashboardReady(true); }
     }
   }, { notify, resetPages, force: force || resetPages }), [toast]);
 
@@ -1461,25 +1474,31 @@ export default function Home() {
     return () => { window.removeEventListener("online", retryPending); window.removeEventListener("focus", retryPending); };
   }, [workspaceSyncReady, verifiedWorkspaceAccount, syncToDatabase]);
 
+  const syncAccount = liveData?.connected ? liveData.user?.email : sessionAccount || verifiedWorkspaceAccount;
+  const workspaceBootstrapReady = dashboardReady || !!syncAccount;
   /* ── Load user workspace from Database on session connect ── */
   useEffect(() => {
+    if (!workspaceBootstrapReady) return;
     setWorkspaceSyncReady(false);
     let active = true;
     let readSequence = 0;
     let reading=false,readTag:string|null=null,lastStarted=0;
     let readController:AbortController|null=null;
-    const loadWorkspace = (force=false) => {
-      const quotaAccount=liveData?.connected?liveData.user?.email:null;
+    let adaptive: AdaptiveSync | undefined;
+    const loadWorkspace = (force=false, shared?: Response) => {
+      const quotaAccount=syncAccount;
       if(browserQuotaPaused(quotaAccount)){setCoreRefreshError(true);return Promise.resolve();}
       if(force){readController?.abort();reading=false;lastStarted=0;readTag=null;}
-      if(!active||reading||Date.now()-lastStarted<1000)return Promise.resolve();
+      if(!active||reading||(!shared&&Date.now()-lastStarted<1000))return Promise.resolve();
       reading=true;lastStarted=Date.now();
       const controller=new AbortController();readController=controller;
       const timeout=window.setTimeout(()=>controller.abort(),20000);
       const readVersion = coreSyncVersion.current;
       const sequence = ++readSequence;
       setCoreRefreshing(true);
-      return fetch("/api/user-data?scope=core", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
+      const response = shared ? Promise.resolve(shared) : fetch("/api/user-data?scope=core", { cache: "no-store",signal:controller.signal,headers:readTag?{"If-None-Match":readTag}:undefined })
+        .then(result => { adaptive?.publish(result); return result; });
+      return response
       .then(async (r) => {
         if(r.status===304){if(active&&sequence===readSequence&&readVersion===coreSyncVersion.current){setCoreCheckedAt(Date.now());setCoreRefreshError(false);const updatedAt=r.headers.get("X-Workspace-Updated-At");if(updatedAt){setLastSyncedAt(updatedAt);coreSnapshot.current.updatedAt=updatedAt;}}return null;}
         if (r.status === 401 && active) {
@@ -1489,11 +1508,16 @@ export default function Home() {
           try { setWorkspacePreferences(guestQuickCaptureRecords(browserStore.getItem("routino_workspace_preferences"))); } catch { setWorkspacePreferences([]); }
           try { localStorage.removeItem("routino_verified_workspace_account"); } catch {}
         }
-        if (!r.ok) { if (r.status !== 401) {const failure=await r.json().catch(()=>null);const account=liveData?.connected?liveData.user?.email:null;if(active&&sequence===readSequence&&account&&databaseQuotaDetected(failure))pauseBrowserQuota(account);throw new Error("Workspace refresh failed");} return null; }
-        return {...await r.json(),readETag:r.headers.get("ETag")};
+        if (!r.ok) { if (r.status !== 401) {const failure=await r.json().catch(()=>null);const account=syncAccount;if(active&&sequence===readSequence&&account&&databaseQuotaDetected(failure))pauseBrowserQuota(account);throw new Error("Workspace refresh failed");} return null; }
+        const body = await r.json();
+        const updatedAt = r.headers.get("X-Workspace-Updated-At");
+        if (updatedAt && body.data) body.data.updatedAt = updatedAt;
+        return {...body,readETag:r.headers.get("ETag")};
       })
       .then((res) => {
         if (!active || !res || !res.authenticated || readVersion !== coreSyncVersion.current || sequence !== readSequence) return;
+        if (syncAccount && res.email?.trim().toLowerCase() !== syncAccount.trim().toLowerCase()) return;
+        if (shared && (res.data?.coreRevision || 0) < coreRevision.current) return;
         readTag=res.readETag;
         sharedWorkspaceAccount.current=res.email.toLowerCase();setSharedWorkspaceRead(value=>value+1);
         setCoreCheckedAt(Date.now());
@@ -1564,16 +1588,35 @@ export default function Home() {
       .catch(() => { if (active && sequence === readSequence) setCoreRefreshError(true); })
       .finally(() => { window.clearTimeout(timeout);if(readController===controller){reading=false;readController=null;}if (active && sequence === readSequence) setCoreRefreshing(false); });
     };
-    void loadWorkspace();
-    const onVisible = () => { if (document.visibilityState === "visible") void loadWorkspace(); };
-    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible(); };
+    const account = syncAccount;
+    if (account) adaptive = startAdaptiveSync({
+      account, scope: "core",
+      check: full => loadWorkspace(full),
+      receive: response => {
+        const tag = response.headers.get("ETag");
+        const result = response.status === 200 && tag && tag === readTag
+          ? new Response(null, { status: 304, headers: response.headers }) : response;
+        void loadWorkspace(false, result);
+      },
+    });
+    else void loadWorkspace();
+    // If the initial dashboard request failed before identifying an account,
+    // recover on reconnect/return and then hand polling to the coordinator.
+    const onUnidentifiedVisible = () => {
+      if (!account && document.visibilityState === "visible") void loadWorkspace();
+    };
+    if (!account) {
+      window.addEventListener("online", onUnidentifiedVisible);
+      window.addEventListener("focus", onUnidentifiedVisible);
+      document.addEventListener("visibilitychange", onUnidentifiedVisible);
+    }
     const onRestored=()=>void loadWorkspace(true);
-    const interval = window.setInterval(onVisible, 30000);
     window.addEventListener("routino:quota-retry",onRestored);
-    window.addEventListener("pageshow", onPageShow); window.addEventListener("online", onVisible);
-    window.addEventListener("focus", onVisible); window.addEventListener("routino:workspace-restored", onRestored); document.addEventListener("visibilitychange", onVisible);
-    return () => { window.removeEventListener("routino:quota-retry",onRestored);active = false;readController?.abort(); clearInterval(interval); window.removeEventListener("pageshow", onPageShow); window.removeEventListener("online", onVisible); window.removeEventListener("focus", onVisible); window.removeEventListener("routino:workspace-restored", onRestored); document.removeEventListener("visibilitychange", onVisible); };
-  }, [liveData?.connected, liveData?.user?.email]);
+    window.addEventListener("routino:workspace-restored", onRestored);
+    return () => { adaptive?.stop(); window.removeEventListener("routino:quota-retry",onRestored);active = false;readController?.abort();window.removeEventListener("routino:workspace-restored", onRestored);
+      if (!account) { window.removeEventListener("online", onUnidentifiedVisible); window.removeEventListener("focus", onUnidentifiedVisible); document.removeEventListener("visibilitychange", onUnidentifiedVisible); }
+    };
+  }, [workspaceBootstrapReady, syncAccount]);
 
   const handleManualSync = async () => {
     const account=verifiedWorkspaceAccount||(liveData?.connected?liveData.user?.email:null);
