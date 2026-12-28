@@ -46,5 +46,9 @@ export function mergeTrackerSync(previous: TrackersData | undefined, next: Track
       budgetUpdatedAt: oldBudgetTime,
     } : {};
   const investments=next.investments.sourceStatus==="unavailable"&&previous.investments.sourceStatus&&previous.investments.sourceStatus!=="unavailable"?{...previous.investments,sourceStatus:"stale" as const,issues:Array.from(new Set([...(previous.investments.issues||[]),"Investment Journal refresh failed; showing previously loaded details."]))}:next.investments;
-  return { ...next, ...budget, investments, journals, expenses: journals[primaryJournalKey(journals)]?.expenses || next.expenses };
+  const codexTokens = next.codexTokenSync === "unavailable" && previous.codexTokens &&
+    (previous.codexTokenSync === "fresh" || previous.codexTokenSync === "stale")
+    ? { codexTokens: previous.codexTokens, codexTokenSummary: previous.codexTokenSummary, codexTokenSync: "stale" as const }
+    : {};
+  return { ...next, ...budget, ...codexTokens, investments, journals, expenses: journals[primaryJournalKey(journals)]?.expenses || next.expenses };
 }

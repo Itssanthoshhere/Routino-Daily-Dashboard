@@ -195,6 +195,7 @@ const TRACKER_SHORTCUTS: Record<string, TrackersTabKey> = {
   recharges: "airtel",
   subscriptions: "subscriptions",
   tokens: "tokens",
+  codex: "codex",
   eb: "eb",
   electricity: "eb",
   expenses: "expenses",

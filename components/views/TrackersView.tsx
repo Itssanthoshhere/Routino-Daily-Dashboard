@@ -73,7 +73,7 @@ import type { AssetDocuments } from "@/types/documents";
 import { emptyAirtelData, type AirtelData } from "@/types/airtel";
 import type { Subscription } from "@/types/subscriptions";
 
-export type TrackersTabKey = "eb" | "expenses" | "tokens" | "investments" | "placements" | "life" | "purchases" | "subscriptions" | "airtel";
+export type TrackersTabKey = "eb" | "expenses" | "tokens" | "codex" | "investments" | "placements" | "life" | "purchases" | "subscriptions" | "airtel";
 type TabKey = TrackersTabKey;
 
 export type TrackersViewProps = {
@@ -441,7 +441,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
   const [purchaseBrandFilter, setPurchaseBrandFilter] = useState("all");
   const [purchaseSort, setPurchaseSort] = useState<"price-desc" | "price-asc" | "date-desc" | "date-asc">("price-desc");
 
-  // Antigravity Tokens filters
+  // Shared token expiry filters
   const [tokenSearch, setTokenSearch] = useState("");
   const [tokenStatusFilter, setTokenStatusFilter] = useState("all");
   const [tokenProfileFilter, setTokenProfileFilter] = useState("all");
@@ -449,14 +449,22 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [tokenBatchCopied, setTokenBatchCopied] = useState<string | null>(null);
 
+  useEffect(() => {
+    setTokenSearch("");
+    setTokenStatusFilter("all");
+    setTokenProfileFilter("all");
+    setCopiedEmail(null);
+    setTokenBatchCopied(null);
+  }, [activeTab]);
+
   const handleCopyEmail = (email: string) => {
     navigator.clipboard.writeText(email);
     setCopiedEmail(email);
     setTimeout(() => setCopiedEmail(null), 1800);
   };
 
-  const handleCopyNextReady = () => {
-    const readyList = (data.antigravityTokens || []).filter((t) => t.isAvailable);
+  const handleCopyNextReady = (tokens: TrackerAntigravityToken[]) => {
+    const readyList = tokens.filter((t) => t.isAvailable);
     if (readyList.length === 0) return;
     const next = readyList[0];
     navigator.clipboard.writeText(next.email);
@@ -468,8 +476,8 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
     }, 2500);
   };
 
-  const handleCopyAllReady = () => {
-    const readyEmails = (data.antigravityTokens || [])
+  const handleCopyAllReady = (tokens: TrackerAntigravityToken[]) => {
+    const readyEmails = tokens
       .filter((t) => t.isAvailable)
       .map((t) => t.email);
     if (readyEmails.length === 0) return;
@@ -847,9 +855,12 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
     });
   }, [data.jobApplications, placementSearch, placementStatusFilter, placementSourceFilter]);
 
-  // Antigravity Tokens filtered & sorted
+  const activeTokenSource = (activeTab === "codex" ? data.codexTokens : data.antigravityTokens) || [];
+  const activeTokenSummary = activeTab === "codex" ? data.codexTokenSummary : data.antigravityTokenSummary;
+
+  // Token source filtered & sorted
   const filteredTokens = useMemo(() => {
-    const list = data.antigravityTokens || [];
+    const list = activeTokenSource || [];
     return list
       .filter((t) => {
         const matchesSearch =
@@ -880,16 +891,16 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
         }
         return a.email.localeCompare(b.email);
       });
-  }, [data.antigravityTokens, tokenSearch, tokenStatusFilter, tokenProfileFilter, tokenSort]);
+  }, [activeTokenSource, tokenSearch, tokenStatusFilter, tokenProfileFilter, tokenSort]);
 
   // Unique Chrome Profiles for tokens filter
   const tokenProfiles = useMemo(() => {
     const set = new Set<string>();
-    (data.antigravityTokens || []).forEach((t) => {
+    (activeTokenSource || []).forEach((t) => {
       if (t.chromeProfile) set.add(t.chromeProfile);
     });
     return Array.from(set).sort();
-  }, [data.antigravityTokens]);
+  }, [activeTokenSource]);
 
   // Total purchases value
   const totalPurchaseValue = useMemo(() => {
@@ -1067,7 +1078,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
       {/* ─── Navigation Tabs ─── */}
       <label className="block xl:hidden text-xs font-semibold">Choose tracker
         <select aria-label="Choose tracker" value={activeTab} onChange={event=>handleTabSelect(event.target.value as TabKey)} className="mt-2 w-full rounded-xl border border-line bg-white px-3 py-3 text-base">
-          <option value="airtel">Airtel Recharge</option><option value="subscriptions">Subscriptions</option><option value="eb">PG Electricity (EB)</option><option value="expenses">Expense &amp; Budget</option><option value="tokens">Antigravity Tokens</option><option value="investments">Investment Journal</option><option value="placements">Placements &amp; Career</option><option value="life">Time on Earth</option><option value="purchases">Gadgets &amp; Assets</option>
+          <option value="airtel">Airtel Recharge</option><option value="subscriptions">Subscriptions</option><option value="eb">PG Electricity (EB)</option><option value="expenses">Expense &amp; Budget</option><option value="tokens">Antigravity Tokens</option><option value="codex">Codex Tokens</option><option value="investments">Investment Journal</option><option value="placements">Placements &amp; Career</option><option value="life">Time on Earth</option><option value="purchases">Gadgets &amp; Assets</option>
         </select>
       </label>
       <div className="hidden xl:flex flex-wrap items-center gap-1.5 border-b border-line pb-3">
@@ -1081,6 +1092,12 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
             label: "Antigravity Tokens",
             icon: Key,
             count: `${data.antigravityTokenSummary?.available ?? (data.antigravityTokens || []).filter((t) => t.isAvailable).length} ready`,
+          },
+          {
+            key: "codex",
+            label: "Codex Tokens",
+            icon: Key,
+            count: `${data.codexTokenSummary?.available ?? 0} ready`,
           },
           {
             key: "investments",
@@ -1874,14 +1891,19 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
       {/* ═══════════════════════════════════════════════════════════
           TAB: ANTIGRAVITY TOKEN EXPIRY & COOLDOWN TRACKER
       ═══════════════════════════════════════════════════════════ */}
-      {activeTab === "tokens" && (
+      {(activeTab === "tokens" || activeTab === "codex") && (
         <div className="space-y-6">
+          {activeTab === "codex" && data.isLive && data.codexTokenSync !== "fresh" && (
+            <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              {data.codexTokenSync === "stale" ? "Codex Token Expiry could not refresh; showing the last loaded rows." : "Codex Token Expiry could not be loaded. Sync Now retries the spreadsheet read."}
+            </p>
+          )}
           {/* Top KPI Summary Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-card">
               <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">Total Accounts</span>
               <p className="mt-1 text-[22px] font-bold text-ink tracking-tight">
-                {data.antigravityTokenSummary?.total ?? (data.antigravityTokens?.length || 0)}
+                {activeTokenSummary?.total ?? activeTokenSource.length}
               </p>
               <p className="mt-1 text-[10.5px] text-muted">Across {tokenProfiles.length} Chrome profiles</p>
             </div>
@@ -1890,7 +1912,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
               <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">Ready to Use</span>
               <p className="mt-1 text-[22px] font-bold text-[#059669] tracking-tight flex items-center gap-1.5">
                 <CheckCircle2 size={18} className="text-[#059669]" />
-                {data.antigravityTokenSummary?.available ?? 0}
+                {activeTokenSummary?.available ?? 0}
               </p>
               <p className="mt-1 text-[10.5px] text-muted">Cooldown complete · Active</p>
             </div>
@@ -1899,19 +1921,19 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
               <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">In Cooldown</span>
               <p className="mt-1 text-[22px] font-bold text-[#b45309] tracking-tight flex items-center gap-1.5">
                 <Clock size={18} className="text-[#b45309]" />
-                {data.antigravityTokenSummary?.inCooldown ?? 0}
+                {activeTokenSummary?.inCooldown ?? 0}
               </p>
-              <p className="mt-1 text-[10.5px] text-muted">7-day cooldown cycle</p>
+              <p className="mt-1 text-[10.5px] text-muted">{activeTab === "codex" ? "From sheet cooldown days" : "7-day cooldown cycle"}</p>
             </div>
 
             <div className="rounded-2xl border border-line bg-white p-4 sm:p-5 shadow-card">
               <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">Next Unlock Batch</span>
               <p className="mt-1 text-[18px] sm:text-[20px] font-bold text-forest tracking-tight">
-                {data.antigravityTokenSummary?.nextAvailableDate || "All Available"}
+                {activeTokenSummary?.nextAvailableDate || "All Available"}
               </p>
               <p className="mt-1 text-[10.5px] text-muted">
-                {(data.antigravityTokenSummary?.inCooldown ?? 0) > 0
-                  ? `${data.antigravityTokenSummary?.inCooldown} accounts unlocking`
+                {(activeTokenSummary?.inCooldown ?? 0) > 0
+                  ? `${activeTokenSummary?.inCooldown} accounts unlocking`
                   : "All accounts ready to use"}
               </p>
             </div>
@@ -1929,10 +1951,10 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                     : "bg-white border border-line text-muted hover:bg-[#f1f3ed] hover:text-ink"
                 }`}
               >
-                All Profiles ({data.antigravityTokens?.length || 0})
+                All Profiles ({activeTokenSource.length})
               </button>
               {tokenProfiles.map((prof) => {
-                const totalInProf = (data.antigravityTokens || []).filter((t) => t.chromeProfile === prof);
+                const totalInProf = activeTokenSource.filter((t) => t.chromeProfile === prof);
                 const readyInProf = totalInProf.filter((t) => t.isAvailable).length;
                 return (
                   <button
@@ -1964,7 +1986,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
             {/* Quick Batch Actions */}
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <button
-                onClick={handleCopyNextReady}
+                onClick={() => handleCopyNextReady(activeTokenSource)}
                 title="Instantly copy the next available token email"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#a7f3d0] bg-[#ecfdf5] px-3 py-1.5 text-[11.5px] font-bold text-[#047857] hover:bg-[#d1fae5] transition shadow-xs cursor-pointer"
               >
@@ -1973,12 +1995,12 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
               </button>
 
               <button
-                onClick={handleCopyAllReady}
+                onClick={() => handleCopyAllReady(activeTokenSource)}
                 title="Copy all available ready emails (newline-separated)"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-[#f8f9f5] transition shadow-xs cursor-pointer"
               >
                 <Copy size={12} className="text-muted" />
-                <span>Copy All Ready ({data.antigravityTokenSummary?.available ?? 0})</span>
+                <span>Copy All Ready ({activeTokenSummary?.available ?? 0})</span>
               </button>
             </div>
           </div>
@@ -2020,7 +2042,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                     tokenStatusFilter === "all" ? "bg-forest text-white" : "text-muted hover:text-ink"
                   }`}
                 >
-                  All ({data.antigravityTokens?.length || 0})
+                  All ({activeTokenSource.length})
                 </button>
                 <button
                   onClick={() => setTokenStatusFilter("available")}
@@ -2028,7 +2050,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                     tokenStatusFilter === "available" ? "bg-[#ecfdf5] text-[#047857]" : "text-muted hover:text-ink"
                   }`}
                 >
-                  Ready ({data.antigravityTokenSummary?.available ?? 0})
+                  Ready ({activeTokenSummary?.available ?? 0})
                 </button>
                 <button
                   onClick={() => setTokenStatusFilter("cooldown")}
@@ -2036,7 +2058,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                     tokenStatusFilter === "cooldown" ? "bg-[#fffbeb] text-[#b45309]" : "text-muted hover:text-ink"
                   }`}
                 >
-                  Cooldown ({data.antigravityTokenSummary?.inCooldown ?? 0})
+                  Cooldown ({activeTokenSummary?.inCooldown ?? 0})
                 </button>
               </div>
 
@@ -2059,13 +2081,13 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
             <div className="p-4 border-b border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#fbfcf8]">
               <div>
                 <div className="flex items-center gap-2">
-                  <h4 className="text-[13px] font-bold text-ink">Antigravity Token Expiry Ledger</h4>
+                  <h4 className="text-[13px] font-bold text-ink">{activeTab === "codex" ? "Codex" : "Antigravity"} Token Expiry Ledger</h4>
                   <span className="rounded-full bg-[#ecfdf5] border border-[#a7f3d0] px-2 py-0.5 text-[9.5px] font-bold text-[#047857]">
-                    Google Cooldown Tracker
+                    {activeTab === "codex" ? "Codex Cooldown Tracker" : "Google Cooldown Tracker"}
                   </span>
                 </div>
                 <p className="text-[11px] text-muted">
-                  Showing {filteredTokens.length} of {data.antigravityTokens?.length || 0} accounts
+                  Showing {filteredTokens.length} of {activeTokenSource.length} accounts
                 </p>
               </div>
 
@@ -2158,7 +2180,7 @@ export function TrackersView({ expenseRequest, onExpenseRequestHandled, manualTr
                               <div className="w-12 h-1.5 bg-[#f0f2eb] rounded-full overflow-hidden mt-1">
                                 <div
                                   className="h-full bg-[#f59e0b] rounded-full"
-                                  style={{ width: `${Math.max(10, ((7 - t.daysLeft) / 7) * 100)}%` }}
+                                  style={{ width: `${Math.min(100, Math.max(10, ((t.cooldownDays - t.daysLeft) / t.cooldownDays) * 100))}%` }}
                                 />
                               </div>
                             </div>
