@@ -10,6 +10,8 @@ previous push. Set `FORMAT_BASE_SHA` to check against another available commit.
 
 Use `npx prettier --write path/to/file` for an individual file. The commands
 `npm run format` and `npm run format:check` operate on the whole repository.
+VS Code and Cursor workspace settings enable Prettier on save. Install the
+recommended Prettier and ESLint extensions when prompted.
 The repository has been formatted with Prettier. Generated outputs, lockfiles,
 and immutable historical fixtures are excluded.
 
