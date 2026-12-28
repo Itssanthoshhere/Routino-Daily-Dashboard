@@ -1,8 +1,9 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.28.3",
+  version: "2026.12.28.4",
   date: "28 December 2026",
   updates: [
+    {date:"2026-12-28",title:"Adaptive workspace sync",description:"Active devices check every 30 seconds, idle devices every two or five minutes. Background tabs pause polling, and supported browsers share one polling tab per account."},
     {date:"2026-12-28",title:"Sync calendar history incrementally",description:"Devices download changed and deleted calendar events using saved checkpoints. New devices and expired checkpoints safely reload the full archive."},
     {date:"2026-12-28",title:"Weekly encrypted external backups",description:"Scheduled external snapshots run once per UTC week, with daily retries if needed. Internal backups and attachment checks remain daily, and manual backups remain available."},
     {date:"2026-12-28",title:"Track Codex token expiry",description:"A Codex Tokens tracker reads the matching Codex Token Expiry sheet, with its own availability, cooldown, profile filters and copy-ready actions."},
@@ -106,6 +107,7 @@ export const releaseTimeline = [
   {id:"2026-12-28-codex-token-expiry",date:"2026-12-28",title:"Track Codex token expiry",details:"Trackers reads the Codex Token Expiry sheet as a separate token source. It uses the same availability, cooldown, profile, sorting and copy-ready views as Antigravity while keeping its summary and rows independent. If that sheet read fails, previously loaded Codex rows remain visible as stale until a refresh succeeds; the sheet is read only."},
   { id: "2026-12-28-external-backup-transfers", date: "2026-12-28", title: "Weekly encrypted external backups", details: "Scheduled encrypted external snapshots run once per UTC week and retry on subsequent daily checks if needed. Matching authenticated snapshots can be reused to reduce transfers. Internal backups and attachment checks remain daily, and manual external backups remain available." },
   { id: "2026-12-28-incremental-calendar-history", date: "2026-12-28", title: "Sync calendar history incrementally", details: "Account-scoped checkpoints let each device apply calendar additions, edits and deletions without downloading the whole archive. New devices, expired checkpoints and calendar-source changes reload a full snapshot. Time Audit rules and corrections remain unchanged." },
+  { id: "2026-12-28-adaptive-workspace-sync", date: "2026-12-28", title: "Adaptive workspace sync", details: "Workspace and tracker checks follow activity, with 30-second active, two-minute idle and five-minute extended-idle intervals. Hidden tabs pause checks, supported browsers coordinate polling across tabs, and returning or reconnecting checks promptly. Pending saves retain their existing behavior." },
 ] as const;
 
 /** Derive display metadata from the visible highlights, never from the wall clock. */
