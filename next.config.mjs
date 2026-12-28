@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    "/api/calendar/history": ["./migrations/20261208_calendar_history.sql", "./migrations/20261228_calendar_deltas.sql"],
+  },
   devIndicators: {
     position: "bottom-right",
   },

@@ -84,3 +84,51 @@ test('fresh dashboard release rendering and read-only calendar retry',async({pag
  await search.fill('Edclub');await expect(dialog.locator('ol mark').first()).toBeVisible();
  expect(errors.filter(e=>/hydrat|same key|unique.*key|didn.t match/i.test(e))).toEqual([]);
 });
+
+test('calendar changes replay without reloading the archive and recover expired checkpoints', async ({page}) => {
+ const email='delta-demo@example.test';
+ const event=(id:string,summary:string)=>({id,summary,source:'google',calendarId:'demo',calendarSummary:'Demo activity',start:{dateTime:'2020-01-03T10:00:00Z'},end:{dateTime:'2020-01-03T11:00:00Z'}});
+ const old=event('one','Original archived event'), edited=event('one','Edited archived event'), added=event('two','New archived event');
+ const coverage={complete:true,catalogComplete:true,count:2,earliest:'2020-01-03T10:00:00Z',latest:'2020-01-03T11:00:00Z',sources:[]};
+ let revision=0, expired=false, fullReads=0, deltas=0;
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin!=='http://127.0.0.1:3198')return route.abort();
+  if(url.pathname==='/api/calendar/history'){
+   if(req.method()==='POST')return route.fulfill({json:{worked:false,pages:0}});
+   const checkpoint=url.searchParams.get('checkpoint');
+   if(checkpoint){
+    deltas++;
+    if(expired)return route.fulfill({json:{reset:true}});
+    const changes=checkpoint==='zero'&&revision===1?[{id:'one',event:edited},{id:'two',event:added}]:checkpoint==='one'&&revision===2?[{id:'two',event:null}]:[];
+    return route.fulfill({json:{reset:false,changes,more:false,checkpoint:['zero','one','two'][revision],coverage}});
+   }
+   fullReads++;
+   return route.fulfill({json:{enrolled:true,events:revision===0?[old]:revision===1?[edited,added]:[edited],nextCursor:null,checkpoint:['zero','one','two'][revision],coverage}});
+  }
+  if(url.pathname==='/api/dashboard')return route.fulfill({json:{connected:true,user:{email,name:'Demo'},events:[],unread:[]}});
+  if(url.pathname==='/api/user-data')return route.fulfill({json:{authenticated:true,email,exists:true,data:{tasks:[],notes:[],habits:[],customEvents:[],quickLinks:[],workspacePreferences:[],coreRevision:1}}});
+  if(url.pathname==='/api/tracker-workspace')return route.fulfill({json:{email,revision:1,dbStatus:{configured:true},data:{subscriptions:[],airtel:{records:[],plan:null,deletedIds:[]},subscriptionJournalImported:true}}});
+  if(url.pathname.startsWith('/api/'))return route.fulfill({status:503,json:{error:'Unused synthetic service'}});
+  return route.continue();
+ });
+ await page.goto('/dashboard?tab=time-audit');
+ const log=page.getByRole('region',{name:'Activity event log',exact:true});
+ await page.getByRole('button',{name:'All Loaded',exact:true}).click();
+ await expect(log.getByText('Original archived event',{exact:true})).toBeVisible();
+ const initialReads=fullReads;
+ revision=1;
+ await page.getByRole('button',{name:'Resume / check changes',exact:true}).click();
+ await expect(log.getByText('Edited archived event',{exact:true})).toBeVisible();
+ await expect(log.getByText('New archived event',{exact:true})).toBeVisible();
+ revision=2;
+ await page.getByRole('button',{name:'Resume / check changes',exact:true}).click();
+ await expect(log.getByText('New archived event',{exact:true})).toHaveCount(0);
+ expect(fullReads).toBe(initialReads);
+ await page.reload();
+ await expect(page.getByRole('region',{name:'Activity event log',exact:true})).toBeVisible();
+ await expect.poll(()=>deltas).toBeGreaterThan(0);
+ expired=true;
+ await page.getByRole('button',{name:'Resume / check changes',exact:true}).click();
+ await expect.poll(()=>fullReads).toBeGreaterThan(initialReads);
+});
