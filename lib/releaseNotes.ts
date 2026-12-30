@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.29.3",
+  version: "2026.12.29.4",
   date: "29 December 2026",
   updates: [
+    {
+      date: "2026-12-29",
+      title: "Copy a private-safe sync summary",
+      description:
+        "Sync Center can copy a local diagnostic summary of connection and pending-save status without including account details or workspace contents.",
+    },
     {
       date: "2026-12-29",
       title: "Sync changed workspace records",
@@ -427,6 +433,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2026-12-29-sync-diagnostic-summary",
+    date: "2026-12-29",
+    title: "Copy a private-safe sync summary",
+    details:
+      "Copy a diagnostic summary from Data health. It includes release and status flags, with no account identifier, credentials or workspace content. Copying does not trigger a server request.",
+  },
   {
     id: "2026-12-29-workspace-record-deltas",
     date: "2026-12-29",

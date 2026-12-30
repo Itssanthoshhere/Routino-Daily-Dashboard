@@ -23,3 +23,8 @@ issues.
 
 ESLint 9 is pinned for compatibility with the current Next.js plugin peer
 requirements. Upgrade when those plugins support ESLint 10.
+
+Run `npm run verify:core` for the same lint, type, changed-format and
+unit checks used by the CI core job, including the Los Angeles timezone.
+The production build, PWA and browser matrix run separately in CI. Set
+`FORMAT_BASE_SHA` when checking against a specific available Git base.

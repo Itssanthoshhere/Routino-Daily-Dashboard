@@ -32,3 +32,5 @@ Include the affected route or component, impact, and steps to reproduce using sy
 - Signing out does not revoke access granted at Google or Microsoft. Disconnect linked providers and revoke permissions in the provider's account settings when needed. Account-scoped browser caches remain on the device for offline use; use a trusted device.
 - Review screenshots and recordings before publishing. Removing an asset from the current tree does not remove Git history, cached copies, or older deployments.
 - See [the security and mobile review](docs/security-mobile-review.md) for the scope and remaining deployment checks.
+
+- See [security guarantees and limits](docs/security-guarantees.md) for the safeguard-to-test map.

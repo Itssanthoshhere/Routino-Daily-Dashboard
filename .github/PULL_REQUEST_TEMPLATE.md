@@ -1,27 +1,21 @@
-## Description
+## Summary
 
-Please include a summary of the change and which issue it fixes (if applicable).
+Describe the problem and the user or maintainer impact. Link the issue if one exists.
 
-Fixes #(issue)
+## Evidence
 
-## Type of Change
+For a bug fix, include reproduction steps and the regression test or before/after results. For a feature, describe the behavior and how it was verified. Mark items that do not apply. See [regression evidence](https://github.com/Itssanthoshhere/Routino-Daily-Dashboard/blob/main/docs/regression-evidence.md).
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Performance or styling improvement
+## Verification
 
-## How Has This Been Tested?
+List commands run and results, including failures or checks not run. Include screenshots for visible UI changes when useful. Remove credentials and personal data from evidence.
 
-- [ ] Verified via `npx tsc --noEmit`
-- [ ] Verified via `npm run build`
-- [ ] Tested locally on desktop and mobile viewports
+## Safety and recovery
 
-## Checklist:
+Describe any effects on account isolation, pending saves, synchronization, backups or deletion. For changes that need rollback, describe the recovery approach. Note any remaining limitations.
 
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] My changes generate no new warnings or errors
-- [ ] No secrets or sensitive configuration are included in this PR
+## Checklist
+
+- [ ] Reviewed the diff for unrelated changes and secrets.
+- [ ] Added or updated appropriate tests and documentation.
+- [ ] Reported verification results and known limitations above.
