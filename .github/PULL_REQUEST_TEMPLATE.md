@@ -4,7 +4,7 @@ Describe the problem and the user or maintainer impact. Link the issue if one ex
 
 ## Evidence
 
-For a bug fix, include reproduction steps and the regression test or before/after results. For a feature, describe the behavior and how it was verified. Mark items that do not apply.
+For a bug fix, include reproduction steps and the regression test or before/after results. For a feature, describe the behavior and how it was verified. Mark items that do not apply. See [regression evidence](https://github.com/Itssanthoshhere/Routino-Daily-Dashboard/blob/main/docs/regression-evidence.md).
 
 ## Verification
 
