@@ -1,14 +1,28 @@
 # Regression evidence
 
-For a bug fix, capture a minimal synthetic reproduction and record the expected
+For bug fixes, capture a minimal synthetic reproduction and record the expected
 behavior. When practical, run the same test against the affected revision and
-the fix. Record the revision, command, observed failure and passing result in
-the PR. Keep the regression test with the fix.
+the fix. Record the revision, exact command, observed failure and passing result
+in the pull request. Keep the regression test with the fix.
 
 If a historical revision cannot be run safely or the failure is intermittent,
 state what was observed and what remains uncertain. Do not claim a reproduced
-failure from a passing test alone. Avoid production accounts, credentials and
+failure from a passing test alone. Record first-attempt failures, retries,
+skips and tests that did not run. Avoid production accounts, credentials and
 real workspace data in evidence.
+
+## Data and synchronization changes
+
+For sync, database or backup changes, use the same synthetic fixture and
+measurement method before and after. State the request count and transfer
+measurement, and clarify whether byte counts represent mocked result data,
+HTTP payloads or provider-billed transfer. Do not present synthetic values as
+production Neon measurements.
+
+Cover the relevant data-integrity cases, including account switches, pending
+edits, deletions, stale responses, offline recovery, backups and restore. State
+which cases were tested and whether pending local changes are preserved. Avoid
+running broad reads or mutation tests against production to collect evidence.
 
 ## Choose checks by impact
 

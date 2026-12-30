@@ -1,21 +1,38 @@
-## Summary
+## Problem and impact
 
-Describe the problem and the user or maintainer impact. Link the issue if one exists.
+Describe the user or maintainer problem and its impact. Link a related issue when available.
 
-## Evidence
+## Reproduction and root cause
 
-For a bug fix, include reproduction steps and the regression test or before/after results. For a feature, describe the behavior and how it was verified. Mark items that do not apply. See [regression evidence](https://github.com/Itssanthoshhere/Routino-Daily-Dashboard/blob/main/docs/regression-evidence.md).
+For a bug fix, include steps or a test that reproduces the problem on the affected revision, then explain the confirmed cause. If the failure is intermittent or cannot be reproduced, say what evidence supports the diagnosis and what remains uncertain. For other changes, mark this section not applicable.
 
-## Verification
+## Changes made
 
-List commands run and results, including failures or checks not run. Include screenshots for visible UI changes when useful. Remove credentials and personal data from evidence.
+Summarize the implementation and any behavior that changes.
 
-## Safety and recovery
+## Tests and before/after evidence
 
-Describe any effects on account isolation, pending saves, synchronization, backups or deletion. For changes that need rollback, describe the recovery approach. Note any remaining limitations.
+List the regression tests added or updated and commands run. For bug fixes, provide the failing-before and passing-after evidence when practical. Include first-attempt failures, retries, skipped checks, and checks not run.
 
-## Checklist
+## Data integrity and sync
 
-- [ ] Reviewed the diff for unrelated changes and secrets.
-- [ ] Added or updated appropriate tests and documentation.
-- [ ] Reported verification results and known limitations above.
+Describe account isolation, pending edits, deletions, conflict handling, offline behavior, backup and recovery effects when relevant. For database or sync changes, include comparable transfer measurements and explain the measurement method and limits. Confirm how pending changes are preserved.
+
+## Security implications
+
+Describe authentication, authorization, privacy, secret handling and external-service effects when relevant. State if the change introduces a new trust boundary or dependency.
+
+## Screenshots or recordings
+
+Include screenshots or a short recording for visible UI changes when they help reviewers assess behavior. Remove personal data and credentials. Mark not applicable for changes without a meaningful visual effect.
+
+## Known limitations and recovery
+
+List unresolved issues and operational limitations. If the change affects production behavior or stored data, explain how to recover or roll back.
+
+## Verification checklist
+
+- [ ] Tests and checks match the change and their results are recorded above.
+- [ ] Reviewed the diff for unrelated files, generated artifacts and secrets.
+- [ ] Updated relevant documentation.
+- [ ] Marked non-applicable sections and explained any skipped verification.
