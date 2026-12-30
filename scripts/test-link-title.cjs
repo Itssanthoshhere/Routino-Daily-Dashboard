@@ -181,6 +181,39 @@ function loader(stubs = {}) {
   for (let i = 0; i < 20; i++)
     assert.equal((await route.POST(request({ url: "https://site.example" }))).status, 200);
   assert.equal((await route.POST(request({ url: "https://site.example" }))).status, 429);
+  const savedRedis = [
+    process.env.UPSTASH_REDIS_REST_URL,
+    process.env.UPSTASH_REDIS_REST_TOKEN,
+    process.env.KV_REST_API_URL,
+    process.env.KV_REST_API_TOKEN,
+  ];
+  const savedFetch = global.fetch;
+  try {
+    process.env.UPSTASH_REDIS_REST_URL = "https://redis.example.test";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "synthetic-token";
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    global.fetch = async () => {
+      throw new Error("synthetic Redis outage");
+    };
+    email = "unavailable-rate@example.test";
+    const callsBeforeUnavailable = lookups;
+    const unavailable = await route.POST(request({ url: "https://site.example" }));
+    assert.equal(unavailable.status, 503);
+    assert.equal((await unavailable.json()).title, null);
+    assert.equal(lookups, callsBeforeUnavailable);
+  } finally {
+    global.fetch = savedFetch;
+    for (const [key, value] of [
+      ["UPSTASH_REDIS_REST_URL", savedRedis[0]],
+      ["UPSTASH_REDIS_REST_TOKEN", savedRedis[1]],
+      ["KV_REST_API_URL", savedRedis[2]],
+      ["KV_REST_API_TOKEN", savedRedis[3]],
+    ]) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
   const originalTimer = global.setTimeout;
   try {
     addresses = () => new Promise(() => {});
