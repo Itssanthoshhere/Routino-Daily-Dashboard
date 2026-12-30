@@ -29,6 +29,8 @@
 
 See [security guarantees](security-guarantees.md) for limits, [sync benchmarks](sync-benchmarks.md)
 for synthetic measurements and [SECURITY.md](../SECURITY.md) for reporting.
+Versioned JSON boundaries and their synthetic tests are documented in
+[contracts](../contracts/README.md).
 
 ## Review boundaries
 
