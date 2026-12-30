@@ -213,11 +213,12 @@ test("share waits for account initialization, cancel never saves and confirmatio
 test("account-driven presentation remount retains the pending share", async ({ page }) => {
   const state = await setup(page, { holdDashboard: true });
   await page.goto(shareUrl());
+  // The dashboard identifies the signed-in account. Until it responds there
+  // is no safe account to initialize the workspace against.
+  state.dashboard.release();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("routino_verified_workspace_account")))
     .toBe(accountA);
-  await expect(dialog(page)).toHaveCount(0);
-  state.dashboard.release();
   await draftIs(page);
   await expect
     .poll(() => page.evaluate(() => (window as any).shareMainRemovals))
@@ -294,9 +295,14 @@ test("same-document navigation during account loading retains the share", async 
 test("mismatched account cannot receive or save a pending share", async ({ page }) => {
   const state = await setup(page, { dashboardAccount: accountB });
   await page.goto(shareUrl());
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("routino_verified_workspace_account")))
-    .toBe(accountA);
+  await expect(
+    page.getByRole("heading", { name: "Saved for Later", exact: true }).first(),
+  ).toBeVisible();
+  // The core response for account A must not be accepted under dashboard
+  // account B, and the incoming share must stay pending until identities agree.
+  expect(
+    await page.evaluate(() => localStorage.getItem("routino_verified_workspace_account")),
+  ).toBeNull();
   await expect(dialog(page)).toHaveCount(0);
   expect(state.saves).toHaveLength(0);
   state.setCoreAccount(accountB);
@@ -363,16 +369,20 @@ test("background account checks preserve edits in an initialized shared draft", 
   expect(state.saves).toHaveLength(0);
 });
 
-test("an initialized share cannot follow a verified-account change", async ({ page }) => {
+test("a stale core response cannot change the verified account of an initialized share", async ({
+  page,
+}) => {
   const state = await setup(page);
   await page.goto(shareUrl());
   await draftIs(page);
   await expect.poll(() => new URL(page.url()).hash).toBe("");
+  const reads = state.getReads();
   state.setCoreAccount(accountB);
   await page.evaluate(() => window.dispatchEvent(new Event("routino:workspace-restored")));
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("routino_verified_workspace_account")))
-    .toBe(accountB);
-  await expect(dialog(page)).toHaveCount(0);
+  await expect.poll(state.getReads).toBeGreaterThan(reads);
+  expect(
+    await page.evaluate(() => localStorage.getItem("routino_verified_workspace_account")),
+  ).toBe(accountA);
+  await draftIs(page);
   expect(state.saves).toHaveLength(0);
 });

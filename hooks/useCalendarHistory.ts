@@ -123,7 +123,13 @@ export function useCalendarHistory(account: string | null, connected: boolean) {
         }
         // Expired checkpoints and source changes require a complete snapshot.
       }
-      let data: Archive = first || (await request("/api/calendar/history?incremental=1"));
+      let data: Archive =
+        first ||
+        (await request(
+          snapshot?.version
+            ? "/api/calendar/history?knownVersion=" + encodeURIComponent(snapshot.version)
+            : "/api/calendar/history?incremental=1",
+        ));
       if (data.unchanged && snapshot) return snapshot;
       const all = [...data.events];
       const initial = data;

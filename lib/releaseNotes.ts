@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.30.1",
+  version: "2026.12.30.2",
   date: "30 December 2026",
   updates: [
+    {
+      date: "2026-12-30",
+      title: "Reuse unchanged calendar history",
+      description:
+        "Reopening Time Audit checks the cached archive version first, avoiding another full event download when history has not changed.",
+    },
     {
       date: "2026-12-30",
       title: "Share a fuller sync diagnostic",
@@ -439,6 +445,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2026-12-30-calendar-history-version-check",
+    date: "2026-12-30",
+    title: "Reuse unchanged calendar history",
+    details:
+      "When an already-loaded Time Audit archive is reopened, the device sends its cached archive version first. Unchanged history returns a compact confirmation instead of another full event snapshot. Changed history, new devices and the existing incremental checkpoint path retain their current behavior.",
+  },
   {
     id: "2026-12-30-safe-sync-diagnostics",
     date: "2026-12-30",
