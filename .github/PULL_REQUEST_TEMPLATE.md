@@ -32,6 +32,8 @@ List unresolved issues and operational limitations. If the change affects produc
 
 ## Verification checklist
 
+- [ ] Ran `npm run verify`, or recorded which checks could not run and why.
+- [ ] Ran `npm run test:mobile` for UI or responsive changes, or marked it not applicable.
 - [ ] Tests and checks match the change and their results are recorded above.
 - [ ] Reviewed the diff for unrelated files, generated artifacts and secrets.
 - [ ] Updated relevant documentation.

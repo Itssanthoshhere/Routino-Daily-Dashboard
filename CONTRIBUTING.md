@@ -12,7 +12,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interact
 
 ### Prerequisites
 
-- **Node.js** >= 20.9.0
+- **Node.js** >= 22.13.0
 - **npm** >= 9.0.0 (or pnpm / yarn)
 - A modern web browser with Web Audio API support
 
@@ -73,11 +73,17 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
    git checkout -b fix/issue-description
    ```
 2. **Make your changes**: Keep commits focused and descriptive.
-3. **Verify the build**:
+3. **Run the local CI checks**:
    ```bash
-   npx tsc --noEmit
-   npm run build
+   npm run verify
    ```
+   This runs lint, TypeScript, changed-file formatting, unit tests in the
+   default and Los Angeles timezones, the dependency audit, a production build,
+   and the PWA checks. It uses port 3100 for the temporary production preview.
+   Run `npm run test:mobile` separately for the longer six-profile browser
+   suite. GitHub Actions also runs the pinned Gitleaks history scan; that check
+   remains hosted because it uses the workflow's Docker image and fetched Git
+   history.
 4. **Push and open a Pull Request**:
    Push to your fork and submit a PR to `main` with a clear explanation of your changes.
 

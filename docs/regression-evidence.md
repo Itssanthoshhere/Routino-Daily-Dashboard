@@ -33,8 +33,10 @@ running broad reads or mutation tests against production to collect evidence.
   Run the corresponding backup and document-retention tests.
 - UI changes should include an affected browser profile and a screenshot
   when appearance matters. Record retries and first-attempt failures.
-- Run `npm run verify:core` for the shared core checks. Production builds,
-  PWA checks and browser profiles remain separate CI jobs.
+- Run `npm run verify` for the shared local lint, type, formatting, two-timezone
+  unit, dependency audit, production-build and PWA checks. Run
+  `npm run test:mobile` separately for the six browser profiles. The hosted
+  Gitleaks history scan still runs in GitHub Actions.
 
 Report checks not run and why. Synthetic transfer measurements and their
 limitations are described in [sync benchmarks](sync-benchmarks.md).

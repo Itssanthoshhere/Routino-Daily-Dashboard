@@ -915,13 +915,13 @@ This guide describes application behavior and configuration; it does not certify
 ### 🧪 Verification and development
 
 ```bash
-npm run dev                         # local development
-npm run lint                        # TypeScript check
-node scripts/test-trackers.cjs       # tracker regression checks
+npm run dev                  # local development
+npm run verify               # lint, type, format, unit, audit, build, and PWA checks
+npm run test:mobile          # six-profile browser regression suite
+node scripts/test-trackers.cjs # focused tracker regression checks
 node scripts/test-workspace-features.cjs # search, history, and reminder checks
-node scripts/test-review-fixes.cjs     # timing, action identity, and habit counter regressions
-npm test # all isolated regression suites; no live provider or database writes
-TZ=America/Los_Angeles npm test # alternate-timezone checks
+node scripts/test-review-fixes.cjs # timing, action identity, and habit counter regressions
+TZ=America/Los_Angeles npm test # alternate-timezone unit suite only
 node scripts/test-task-duplicates.cjs # similar unfinished tasks and duplicate confirmation keys
 node scripts/test-task-quick-parse.cjs # natural-language dates, times, priorities, categories, and title cleanup
 node scripts/test-calendar-navigation.cjs # date jumps, leap days, year boundaries, and DST
@@ -931,12 +931,16 @@ node scripts/test-calendar-search.cjs # loaded-history search, categories, dates
 node scripts/test-workspace-resume.cjs # saved-position validation, launch precedence, and account isolation
 node scripts/test-workspace-resume-lifecycle.cjs # restore cancellation, timers, and hide-time saves
 node scripts/test-management-features.cjs # habit history and private document validation
-npm run build                       # production build
 ```
 
 If the environment blocks Turbopack's local process, use `npx next build --webpack` for production-build verification.
 
-To check PWA assets and simulated cache fallback, start the production build on port 3100 (`npm run start -- --port 3100`) and run `node scripts/test-pwa.cjs`. This checks manifest/icon output, precached assets, root/dashboard offline fallback, and API cache exclusion; it does not simulate installation on every operating system. Service workers are registered only in production mode.
+`npm run verify` builds the production app and starts it temporarily on port
+3100 for PWA checks. It fails if that port is already in use. PWA checks cover
+manifest/icon output, precached assets, root/dashboard offline fallback, and
+API cache exclusion; they do not simulate installation on every operating
+system. Service workers are registered only in production mode. The command
+does not run browser profiles or the hosted Gitleaks history scan.
 
 These integration checks require configured private storage and perform writes:
 
