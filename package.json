@@ -59,6 +59,7 @@
     "format:check:changed": "node scripts/check-format-changed.cjs",
     "benchmark:sync": "node scripts/benchmark-sync.cjs",
     "verify:core": "node scripts/verify-core.cjs",
+    "verify": "node scripts/verify.cjs",
     "release:info": "node scripts/release-info.cjs"
   },
   "dependencies": {
