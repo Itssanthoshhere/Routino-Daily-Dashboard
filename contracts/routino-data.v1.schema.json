@@ -1,0 +1,316 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://getroutino.vercel.app/contracts/routino-data.v1.schema.json",
+  "title": "Routino data exchange contracts, version 1",
+  "definitions": {
+    "accountEmail": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 320
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["core", "trackers"]
+    },
+    "deltaCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "fields", "records"],
+      "properties": {
+        "version": { "$ref": "#/definitions/sha256" },
+        "fields": {
+          "type": "object",
+          "maxProperties": 40,
+          "propertyNames": { "pattern": "^[A-Za-z]{1,64}(\\.[A-Za-z]{1,64})?$" },
+          "additionalProperties": { "$ref": "#/definitions/sha256" }
+        },
+        "records": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "tasks",
+              "customEvents",
+              "quickLinks",
+              "habits",
+              "notes",
+              "workspacePreferences",
+              "subscriptionBudgets",
+              "focusRecords",
+              "taskTemplates",
+              "subscriptions",
+              "manualTrackerRecords.expenses",
+              "manualTrackerRecords.readings",
+              "airtel.records",
+              "airtel.planHistory",
+              "airtel.familyMembers"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "minLength": 1, "maxLength": 256 },
+            "additionalProperties": { "$ref": "#/definitions/sha256" }
+          }
+        }
+      }
+    },
+    "workspaceDelta": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checkpoint", "snapshot"],
+          "properties": {
+            "checkpoint": { "$ref": "#/definitions/deltaCheckpoint" },
+            "snapshot": { "type": "object" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checkpoint", "unchanged"],
+          "properties": {
+            "checkpoint": { "$ref": "#/definitions/deltaCheckpoint" },
+            "unchanged": { "const": true },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checkpoint", "set", "collections"],
+          "properties": {
+            "checkpoint": { "$ref": "#/definitions/deltaCheckpoint" },
+            "set": { "type": "object" },
+            "collections": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["items", "order"],
+                "properties": {
+                  "items": { "type": "array", "items": { "type": "object" } },
+                  "order": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+                }
+              }
+            },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      ]
+    },
+    "workspaceDeltaRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "expectedAccount"],
+      "properties": {
+        "scope": { "$ref": "#/definitions/scope" },
+        "expectedAccount": { "$ref": "#/definitions/accountEmail" },
+        "version": { "$ref": "#/definitions/sha256" },
+        "checkpoint": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/deltaCheckpoint" }]
+        }
+      },
+      "oneOf": [
+        { "required": ["version"], "not": { "required": ["checkpoint"] } },
+        { "required": ["checkpoint"], "not": { "required": ["version"] } }
+      ]
+    },
+    "workspaceDeltaResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email", "scope", "delta"],
+      "properties": {
+        "email": { "$ref": "#/definitions/accountEmail" },
+        "scope": { "$ref": "#/definitions/scope" },
+        "delta": { "$ref": "#/definitions/workspaceDelta" }
+      }
+    },
+    "workspaceVersionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email", "scope", "version"],
+      "properties": {
+        "email": { "$ref": "#/definitions/accountEmail" },
+        "scope": { "$ref": "#/definitions/scope" },
+        "version": { "oneOf": [{ "$ref": "#/definitions/sha256" }, { "type": "null" }] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "workspaceSnapshotResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authenticated", "email", "exists", "data", "dbStatus", "workspaceCheckpoint"],
+      "properties": {
+        "authenticated": { "const": true },
+        "email": { "$ref": "#/definitions/accountEmail" },
+        "exists": { "type": "boolean" },
+        "data": { "type": "object" },
+        "dbStatus": { "type": "object" },
+        "workspaceCheckpoint": { "$ref": "#/definitions/deltaCheckpoint" }
+      }
+    },
+    "plainBackupExport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "exportedAt", "appName", "data"],
+      "properties": {
+        "version": { "const": "1.0.0" },
+        "exportedAt": { "type": "string", "format": "date-time" },
+        "appName": { "type": "string", "minLength": 1 },
+        "data": { "type": "object" }
+      }
+    },
+    "encryptedBackupEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "algorithm", "compression", "iv", "tag", "ciphertext"],
+      "properties": {
+        "version": { "const": 1 },
+        "algorithm": { "const": "AES-256-GCM" },
+        "compression": { "const": "gzip" },
+        "iv": { "type": "string", "contentEncoding": "base64" },
+        "tag": { "type": "string", "contentEncoding": "base64" },
+        "ciphertext": { "type": "string", "contentEncoding": "base64" }
+      }
+    },
+    "encryptedBackupPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "email", "data", "createdAt"],
+      "properties": {
+        "version": { "const": "1.0.0" },
+        "email": { "$ref": "#/definitions/accountEmail" },
+        "data": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "workspaceFingerprint": { "$ref": "#/definitions/sha256" }
+      }
+    },
+    "backupRestoreRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "id", "expectedUpdatedAt", "expectedAccount"],
+      "properties": {
+        "action": { "const": "restore" },
+        "id": { "type": "string", "minLength": 1 },
+        "expectedUpdatedAt": { "type": "string", "format": "date-time" },
+        "expectedAccount": { "$ref": "#/definitions/accountEmail" }
+      }
+    },
+    "backupSnapshotResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email", "version", "data", "createdAt", "updatedAt", "preview"],
+      "properties": {
+        "email": { "$ref": "#/definitions/accountEmail" },
+        "version": { "const": "1.0.0" },
+        "data": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "preview": { "type": "object" }
+      }
+    },
+    "selectiveRecoveryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectedAccount", "selection", "version"],
+      "properties": {
+        "expectedAccount": { "$ref": "#/definitions/accountEmail" },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "id"],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "tasks",
+                "notes",
+                "habits",
+                "customEvents",
+                "quickLinks",
+                "taskTemplates",
+                "focusRecords",
+                "workspacePreferences",
+                "subscriptionBudgets",
+                "subscriptions",
+                "assetRecords",
+                "assetDocuments",
+                "airtel"
+              ]
+            },
+            "id": { "type": "string", "minLength": 1, "maxLength": 2000 }
+          }
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "backupId": { "type": "string", "minLength": 1 },
+        "record": { "type": "object" }
+      }
+    },
+    "sharedLinkInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "maxLength": 6000 },
+        "text": { "type": "string", "maxLength": 6000 },
+        "title": { "type": "string", "maxLength": 6000 }
+      }
+    },
+    "sharedLinkDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "title", "notes"],
+      "properties": {
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "title": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "sharedLinkRedirect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["share", "url", "title", "notes"],
+      "properties": {
+        "share": { "const": "1" },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "title": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "sharedLinkInvalidRedirect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["share"],
+      "properties": {
+        "share": { "const": "invalid" }
+      }
+    },
+    "pendingSaveExport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "version", "account", "exportedAt", "warning", "core", "trackers"],
+      "properties": {
+        "format": { "const": "routino-pending-changes" },
+        "version": { "const": 1 },
+        "account": { "$ref": "#/definitions/accountEmail" },
+        "exportedAt": { "type": "string", "format": "date-time" },
+        "warning": { "type": "string", "minLength": 1 },
+        "core": { "oneOf": [{ "type": "object" }, { "type": "null" }] },
+        "trackers": { "oneOf": [{ "type": "object" }, { "type": "null" }] }
+      }
+    },
+    "pendingSyncState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pending", "unreadable"],
+      "properties": {
+        "pending": { "type": "boolean" },
+        "unreadable": { "type": "boolean" }
+      }
+    }
+  }
+}
