@@ -13,7 +13,7 @@ The report covers:
 - Unchanged and one-event-changed calendar history against a full synthetic
   history snapshot.
 - Plain JSON and encrypted, compressed external backup size.
-- Aggregate unchanged core polling for one, two, four and eight visible
+- Aggregate unchanged core polling for one, two, four and eight active
   devices, using two checks per minute for each device.
 - P50 and P95 execution time for the actual workspace-delta route with mocked
   authentication and an immediate mocked database.
@@ -28,16 +28,17 @@ are not PostgreSQL protocol traffic, HTTP compression, TLS bytes, Neon billed
 transfer or production usage. Snapshot comparisons use equivalent synthetic
 records and do not account for every header or transport detail.
 
-The multiple-device estimate assumes every device independently makes an
-unchanged core check every 30 seconds. It excludes tracker checks, device
-activity reports, browser tab coordination, retries and real-world idle or
+The multiple-device estimate assumes every active device independently makes
+an unchanged core check every 30 seconds. It excludes tracker checks, device
+activity reports, same-device browser tab coordination, retries and idle or
 background behavior. Use it to see how request counts scale under that stated
 assumption, not as a forecast of an account's bill.
 
 Latency values include local request parsing, auth stubs, serialization and
 JavaScript route work. Database and network time are absent, so they do not
 represent real sync responsiveness. The external backup size is based on one
-highly compressible synthetic workspace and can differ greatly from user data.
+highly compressible synthetic workspace, excludes attachments and can differ
+greatly from user data.
 
 The benchmark reuses the historical empty-transfer fixture comparison in
 `scripts/test-phase1-empty-transfer.cjs` and tracker-only core measurement in

@@ -72,7 +72,11 @@ async function workspaceScenarios() {
     email,
     exists: true,
     data: initial.snapshot,
-    dbStatus: { configured: true, provider: "neon-postgres" },
+    dbStatus: {
+      configured: true,
+      provider: "neon-postgres",
+      sourceLabel: "Neon Postgres",
+    },
     workspaceCheckpoint: initial.checkpoint,
   };
   const initialResultBytes = size([initialRow]);
@@ -121,7 +125,11 @@ async function workspaceScenarios() {
     email,
     exists: true,
     data: workspace,
-    dbStatus: { configured: true, provider: "neon-postgres" },
+    dbStatus: {
+      configured: true,
+      provider: "neon-postgres",
+      sourceLabel: "Neon Postgres",
+    },
   });
   const initialWireBytes = size(initialResponse);
   const unchangedRoundTripBytes = size(unchangedRequest) + size(unchangedResponse);
@@ -320,19 +328,19 @@ async function main() {
       ...workspaceResults,
       calendarHistory: await calendarScenarios(),
       backupSize: backupScenario(),
-      multipleVisibleDevices: [1, 2, 4, 8].map((visibleDevices) => ({
-        visibleDevices,
-        simulatedChecksPerMinute: visibleDevices * 2,
-        aggregateRequestAndResponseBytesPerMinute: oneDeviceBytes * visibleDevices * 2,
-        aggregateMockedDatabaseResultBytesPerMinute: oneDeviceDatabaseBytes * visibleDevices * 2,
+      multipleActiveDevices: [1, 2, 4, 8].map((activeDevices) => ({
+        activeDevices,
+        simulatedChecksPerMinute: activeDevices * 2,
+        aggregateRequestAndResponseBytesPerMinute: oneDeviceBytes * activeDevices * 2,
+        aggregateMockedDatabaseResultBytesPerMinute: oneDeviceDatabaseBytes * activeDevices * 2,
         assumption:
-          "one unchanged core check every 30 seconds per visible device; browser poll coordination and tracker checks excluded",
+          "one unchanged core check every 30 seconds per active device; cross-tab coordination and tracker checks excluded",
       })),
       responseLatency: await latencyScenario(),
       existingRegressionProxies: existingTransferProxies(),
     };
     assert.equal(
-      result.multipleVisibleDevices[0].aggregateRequestAndResponseBytesPerMinute,
+      result.multipleActiveDevices[0].aggregateRequestAndResponseBytesPerMinute,
       oneDeviceBytes * 2,
     );
     console.log(JSON.stringify(result, null, 2));
