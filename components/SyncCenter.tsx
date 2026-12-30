@@ -169,11 +169,14 @@ export function SyncCenter({
             </button>
             <p className="mt-2 text-xs">Device storage: {usage || "Checking…"}</p>
             <div className="mt-4">
-              {open && !quota && (
+              {open && (
                 <SyncHealth
+                  key={`health:${email?.trim().toLowerCase() || "guest"}`}
                   email={email}
                   coreError={coreError}
                   syncing={syncing}
+                  quotaPaused={quota}
+                  lastSyncedAt={lastSyncedAt}
                   trackerStatus={trackerStatus}
                   trackerSavedAt={trackerSavedAt}
                 />

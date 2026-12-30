@@ -20,7 +20,9 @@ test("Quota pause preserves both queues, exports locally, and resumes only after
   let quota = true,
     reads = 0,
     writes = 0,
-    trackerReads = 0;
+    trackerReads = 0,
+    healthReads = 0;
+  const healthPauseStates: { paused: string | null; dialogOpen: boolean }[] = [];
   const tracker = {
     data: { subscriptions: [], airtel: emptyAirtelData(), subscriptionJournalImported: false },
     revision: 1,
@@ -28,6 +30,10 @@ test("Quota pause preserves both queues, exports locally, and resumes only after
   };
   await page.addInitScript(
     ({ email, tracker }) => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async (text: string) => sessionStorage.setItem("diagnostic", text) },
+      });
       if (!sessionStorage.getItem("seeded")) {
         localStorage.setItem(
           `routino_workspace_pending:${email}`,
@@ -39,7 +45,7 @@ test("Quota pause preserves both queues, exports locally, and resumes only after
     },
     { email, tracker },
   );
-  await page.route("**/*", (route) => {
+  await page.route("**/*", async (route) => {
     const req = route.request(),
       url = new URL(req.url());
     if (url.origin !== "http://127.0.0.1:3198") return route.abort();
@@ -88,6 +94,29 @@ test("Quota pause preserves both queues, exports locally, and resumes only after
       return route.fulfill({
         json: { connected: true, user: { email, name: "Fictional" }, events: [], unread: [] },
       });
+    if (url.pathname === "/api/sync-health") {
+      healthReads++;
+      healthPauseStates.push(
+        await page.evaluate(
+          (account) => ({
+            paused: localStorage.getItem(`routino_database_quota:${account}`),
+            dialogOpen:
+              document.querySelector<HTMLDialogElement>(
+                'dialog[aria-labelledby="sync-center-title"]',
+              )?.open ?? false,
+          }),
+          email,
+        ),
+      );
+      return route.fulfill({
+        json: {
+          checkedAt: "2026-12-30T10:00:00.000Z",
+          database: { configured: true, provider: "mock", reachable: true, updatedAt: null },
+          snapshots: { supported: true, reachable: true, latestAt: null },
+          external: { configured: true, reachable: true, latestAt: null },
+        },
+      });
+    }
     if (url.pathname.startsWith("/api/"))
       return route.fulfill({ status: 503, json: { error: "Mocked unused service" } });
     return route.continue();
@@ -99,10 +128,29 @@ test("Quota pause preserves both queues, exports locally, and resumes only after
     )
     .toBe("paused");
   // Header opens the sync disclosure; the second button opens the dialog.
+  const healthReadsBeforeOpen = healthReads;
   await page.locator(".workspace-resume-status").locator("summary").click();
   await page.getByRole("button", { name: "Open Sync Center", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sync Center", exact: true });
   await expect(dialog.getByText(/Automatic retries are paused/)).toBeVisible();
+  await expect(
+    dialog.getByText("Active · remote health checks paused", { exact: true }),
+  ).toBeVisible();
+  expect(healthReads).toBe(healthReadsBeforeOpen);
+  expect(healthPauseStates.every((state) => state.paused !== "paused" || !state.dialogOpen)).toBe(
+    true,
+  );
+  await dialog.getByRole("button", { name: "Copy diagnostic summary", exact: true }).click();
+  const diagnostic = await page.evaluate(() => JSON.parse(sessionStorage.getItem("diagnostic")!));
+  expect(diagnostic.release).toMatch(/^\d{4}\.\d+\.\d+\.\d+$/);
+  expect(diagnostic.syncStatus).toBe("quota-paused");
+  expect(diagnostic.pendingWorkspaceFields).toBe(1);
+  expect(diagnostic.trackerPending).toBe(true);
+  expect(diagnostic.quotaPaused).toBe(true);
+  expect(diagnostic.lastBackupAt).toBeNull();
+  expect(JSON.stringify(diagnostic)).not.toContain(email);
+  expect(JSON.stringify(diagnostic)).not.toContain("focusMinutes");
+  expect(healthReads).toBe(healthReadsBeforeOpen);
   const counts = [reads, writes];
   await page.clock.runFor(61000);
   await page.evaluate(() => {

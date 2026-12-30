@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.29.4",
-  date: "29 December 2026",
+  version: "2026.12.30.1",
+  date: "30 December 2026",
   updates: [
+    {
+      date: "2026-12-30",
+      title: "Share a fuller sync diagnostic",
+      description:
+        "Copy release, sync, pending-change, quota-pause, last-known backup and recovery-option status without account identifiers or workspace contents. Remote health checks stay paused while a database quota pause is active.",
+    },
     {
       date: "2026-12-29",
       title: "Copy a private-safe sync summary",
@@ -433,6 +439,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2026-12-30-safe-sync-diagnostics",
+    date: "2026-12-30",
+    title: "Share a fuller sync diagnostic",
+    details:
+      "The read-only diagnostic summary includes release, last successful saves, pending workspace fields, tracker-pending status, quota-pause status, the latest known database or external backup time, and available recovery options. It does not include account identifiers, credentials or workspace content. While quota pause is active, local status remains available without requesting remote health or backup data.",
+  },
   {
     id: "2026-12-29-sync-diagnostic-summary",
     date: "2026-12-29",
