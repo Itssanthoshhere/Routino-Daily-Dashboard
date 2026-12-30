@@ -326,7 +326,9 @@ test("unavailable title lookup does not prevent saving with the website fallback
   page,
 }) => {
   const { remote } = await setup(page, "saved");
-  await page.route("**/api/link-title", (route) => route.fulfill({ json: { title: null } }));
+  await page.route("**/api/link-title", (route) =>
+    route.fulfill({ status: 503, json: { title: null, error: "Title suggestion unavailable" } }),
+  );
   await page.getByRole("button", { name: "Save link", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Save for later", exact: true });
   await dialog.getByLabel("Link", { exact: true }).fill("https://example.test/unavailable");

@@ -20,7 +20,7 @@ Include the affected route or component, impact, and steps to reproduce using sy
 - The optional Sheets tracker route requires the signed-in email to match `TRACKERS_OWNER_EMAIL`, and its in-memory cache is account-scoped. The current adapter still uses Google Visualization and requires a link-readable sheet. Anyone with that spreadsheet URL may read it; do not use it for confidential information. A private OAuth Sheets adapter is not yet enabled.
 - Outlook access and refresh tokens are encrypted at rest with AES-256-GCM before storage. Configure a strong, stable Auth.js secret and restrict database access; changing the secret makes previously encrypted tokens unreadable.
 - API responses containing workspace or tracker data use `Cache-Control: private, no-store`.
-- Save for Later title suggestions validate public HTTP(S) destinations and recheck redirects. Their 20-per-minute account bucket is held in process memory, so it is not a shared or durable limit across serverless instances.
+- Save for Later title suggestions validate public HTTP(S) destinations and recheck redirects. With Upstash/Vercel Redis configured, an atomic shared 20-per-minute account limit applies across instances; Redis errors skip only the optional title suggestion. Without Redis configuration, a bounded process-local best-effort limit preserves existing behavior and is not global.
 - Quota safeguards preserve pending changes in account-scoped browser storage and pause automatic retries after recognized database quota failures. Browser storage can still be cleared, denied or lost with a device; export important pending work before clearing or replacing that device.
 
 ## Public previews and release checks
