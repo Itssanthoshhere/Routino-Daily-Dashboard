@@ -1,5 +1,7 @@
 "use client";
 import { backupWarnings } from "@/lib/backupWarnings";
+import { currentRelease } from "@/lib/releaseNotes";
+import { syncDiagnosticReport } from "@/lib/syncDiagnostic";
 import { useCallback, useEffect, useRef, useState } from "react";
 type Health = {
   checkedAt: string;
@@ -90,6 +92,26 @@ export function SyncHealth({
   }, [email]);
   if (!email) return null;
   const warnings = backupWarnings(health, Date.now());
+  const copyDiagnostics = async () => {
+    const report = syncDiagnosticReport({
+      release: currentRelease.version,
+      online: local.online,
+      localReadable: local.readable,
+      pendingFields: local.fields,
+      trackerPending: local.trackers,
+      saving: !!syncing,
+      saveError: !!coreError,
+      databaseReachable: health?.database.reachable,
+      snapshotReachable: health?.snapshots.reachable,
+      externalReachable: health?.external.reachable,
+    });
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+      setMessage("Diagnostic summary copied. It contains no account or workspace contents.");
+    } catch {
+      setMessage("Could not copy the diagnostic summary on this device.");
+    }
+  };
   return (
     <section className="space-y-3 rounded-xl border border-line bg-white p-4 text-xs">
       <div className="flex items-center justify-between gap-2">
@@ -172,6 +194,13 @@ export function SyncHealth({
           {message}
         </p>
       )}
+      <button
+        type="button"
+        className="btn-theme rounded-lg border border-line px-3 py-2 text-forest"
+        onClick={() => void copyDiagnostics()}
+      >
+        Copy diagnostic summary
+      </button>
       {onRetry && (
         <button
           type="button"

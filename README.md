@@ -43,6 +43,8 @@
 
 ## 📌 Overview
 
+Sync Center’s Data health panel can copy a local diagnostic summary without account identifiers or workspace contents. See the [architecture guide](docs/architecture.md) and [sync benchmarks](docs/sync-benchmarks.md) for the data flow and synthetic measurements.
+
 **Routino** is an open-source personal workspace for your calendar, inbox, tasks, notes, routines, focus and personal trackers. Plan your day, capture what matters and review your progress on phone, tablet or desktop.
 
 Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports and backups remain available as before.
