@@ -9,7 +9,7 @@ async function setup(page: Page) {
     posts = 0,
     revision = 1,
     fullReads = 0,
-    knownGets = 0;
+    knownChecks = 0;
   const event = (id: string, title: string, date: string) => ({
     id,
     summary: title,
@@ -99,7 +99,10 @@ async function setup(page: Page) {
         posts++;
         expect(req.postDataJSON().action).toBe("continue");
       } else pages++;
-      if (req.method() === "GET" && known === version) knownGets++;
+      // Resume checks are POST-based because they may advance the archive.
+      // Count both supported request forms; a known-version check is valid
+      // regardless of whether the calendar history runner needed to work.
+      if (known === version) knownChecks++;
       if (known !== version) fullReads++;
       if (known === version)
         return route.fulfill({ json: { unchanged: true, version, worked: false } });
@@ -167,7 +170,7 @@ async function setup(page: Page) {
     pages: () => pages,
     posts: () => posts,
     fullReads: () => fullReads,
-    knownGets: () => knownGets,
+    knownChecks: () => knownChecks,
     change: () => {
       version = "v2";
       events = [event("replacement", "Typing updated record", "2026-12-04")];
@@ -208,7 +211,7 @@ test("archive cache skips unchanged transfers and monthly insights open matching
   await nav(page, "Overview");
   await nav(page, "Time Audit");
   await expect(panel).toContainText("History backfill complete");
-  await expect.poll(mock.knownGets).toBeGreaterThan(0);
+  await expect.poll(mock.knownChecks).toBeGreaterThan(0);
   await expect.poll(mock.posts).toBeGreaterThanOrEqual(2);
   expect(mock.fullReads()).toBe(firstFullReads);
   mock.change();

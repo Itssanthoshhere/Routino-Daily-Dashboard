@@ -59,8 +59,13 @@ async function mockedWorkspace(page: Page, extra: (route: any, url: URL) => any)
   await page.goto("/dashboard");
 }
 async function openSync(page: Page) {
-  await page.locator(".workspace-resume-status summary").click();
-  await page.getByRole("button", { name: "Open Sync Center", exact: true }).click();
+  const status = page.locator(".workspace-resume-status");
+  await expect(status).toBeVisible();
+  await status.locator("summary").click();
+  await expect(status).toHaveAttribute("open", "");
+  const openSyncCenter = status.getByRole("button", { name: "Open Sync Center", exact: true });
+  await expect(openSyncCenter).toBeVisible();
+  await openSyncCenter.click();
   return page.getByRole("dialog", { name: "Sync Center", exact: true });
 }
 test("retention keeps manual confirmation and rejects references added after review", async ({

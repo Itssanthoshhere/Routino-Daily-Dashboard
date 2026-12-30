@@ -32,7 +32,7 @@ test("Edclub receiver confirms the account, saves through existing sync, and pre
     streak: 3,
     completedDates: ["2026-12-05"],
   };
-  await page.route("**/api/user-data", async (route) => {
+  await page.route("**/api/user-data**", async (route) => {
     const req = route.request();
     if (req.method() === "GET")
       return route.fulfill({
