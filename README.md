@@ -43,7 +43,7 @@
 
 ## 📌 Overview
 
-Sync Center’s Data health panel can copy a local diagnostic summary without account identifiers or workspace contents. See the [architecture guide](docs/architecture.md) and [sync benchmarks](docs/sync-benchmarks.md) for the data flow and synthetic measurements.
+Sync Center’s Data health panel can copy a read-only diagnostic summary with release, sync, pending-change, quota-pause, last-known backup and recovery-option status. It omits account identifiers, credentials and workspace contents, and skips remote health requests while quota pause is active. See the [architecture guide](docs/architecture.md) and [sync benchmarks](docs/sync-benchmarks.md) for the data flow and synthetic measurements.
 
 **Routino** is an open-source personal workspace for your calendar, inbox, tasks, notes, routines, focus and personal trackers. Plan your day, capture what matters and review your progress on phone, tablet or desktop.
 

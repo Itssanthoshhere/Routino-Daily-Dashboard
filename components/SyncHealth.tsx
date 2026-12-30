@@ -1,5 +1,6 @@
 "use client";
 import { backupWarnings } from "@/lib/backupWarnings";
+import { browserQuotaPaused } from "@/lib/databaseQuota";
 import { currentRelease } from "@/lib/releaseNotes";
 import { syncDiagnosticReport } from "@/lib/syncDiagnostic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,11 +18,15 @@ export function SyncHealth({
   syncing,
   trackerStatus,
   trackerSavedAt,
+  lastSyncedAt,
+  quotaPaused = false,
   onRetry,
 }: {
   email?: string | null;
   coreError?: boolean;
   syncing?: boolean;
+  quotaPaused?: boolean;
+  lastSyncedAt?: string | null;
   trackerStatus?: string;
   trackerSavedAt?: string | null;
   onRetry?: () => Promise<boolean>;
@@ -31,8 +36,18 @@ export function SyncHealth({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [local, setLocal] = useState({ online: true, fields: 0, trackers: false, readable: true });
+  const invalidateHealthRequest = useCallback(() => {
+    requestVersion.current++;
+  }, []);
   const load = useCallback(async () => {
     if (!email) return;
+    if (quotaPaused || browserQuotaPaused(email)) {
+      setBusy(false);
+      setMessage(
+        "Quota pause is active. Remote health checks are paused; local diagnostics remain available.",
+      );
+      return;
+    }
     const version = ++requestVersion.current;
     setBusy(true);
     try {
@@ -49,15 +64,12 @@ export function SyncHealth({
     } finally {
       if (version === requestVersion.current) setBusy(false);
     }
-  }, [email]);
+  }, [email, quotaPaused]);
   useEffect(() => {
-    setHealth(null);
-    setMessage("");
+    if (!email) return;
     void load();
-    return () => {
-      requestVersion.current++;
-    };
-  }, [load]);
+    return invalidateHealthRequest;
+  }, [email, load, quotaPaused, invalidateHealthRequest]);
   useEffect(() => {
     if (!email) return;
     const inspect = () => {
@@ -67,11 +79,13 @@ export function SyncHealth({
           localStorage.getItem(`routino_workspace_pending:${account}`) || "{}",
         );
         const trackers = JSON.parse(localStorage.getItem(`routino_trackers_v2:${account}`) || "{}");
-        const fields = Object.keys(core).filter((key) => !/^(replace|deleted)/.test(key)).length;
+        const fields = Object.keys(core).filter(
+          (key) => !["expectedAccount", "expectedCoreRevision", "collectionChanges"].includes(key),
+        ).length;
         setLocal({
           online: navigator.onLine,
           fields,
-          trackers: !!trackers.pending,
+          trackers: trackers.pending === true,
           readable: true,
         });
       } catch {
@@ -91,6 +105,7 @@ export function SyncHealth({
     };
   }, [email]);
   if (!email) return null;
+  const quotaActive = quotaPaused || browserQuotaPaused(email);
   const warnings = backupWarnings(health, Date.now());
   const copyDiagnostics = async () => {
     const report = syncDiagnosticReport({
@@ -100,14 +115,25 @@ export function SyncHealth({
       pendingFields: local.fields,
       trackerPending: local.trackers,
       saving: !!syncing,
-      saveError: !!coreError,
+      saveError: !!coreError || trackerStatus === "error" || trackerStatus === "conflict",
+      localOnly: trackerStatus === "local",
+      quotaPaused: quotaActive,
+      lastSuccessfulSyncAt: lastSyncedAt,
+      lastTrackerSaveAt: trackerSavedAt,
       databaseReachable: health?.database.reachable,
+      snapshotSupported: health?.snapshots.supported,
       snapshotReachable: health?.snapshots.reachable,
+      snapshotLatestAt: health?.snapshots.latestAt,
+      externalConfigured: health?.external.configured,
       externalReachable: health?.external.reachable,
+      externalLatestAt: health?.external.latestAt,
+      healthCheckedAt: health?.checkedAt,
     });
     try {
       await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
-      setMessage("Diagnostic summary copied. It contains no account or workspace contents.");
+      setMessage(
+        "Diagnostic summary copied. It contains no account identifier or workspace contents.",
+      );
     } catch {
       setMessage("Could not copy the diagnostic summary on this device.");
     }
@@ -119,7 +145,7 @@ export function SyncHealth({
         <button
           type="button"
           className="btn-theme rounded-lg border border-line px-2 py-1 disabled:opacity-50"
-          disabled={busy}
+          disabled={busy || quotaActive}
           onClick={() => void load()}
         >
           {busy ? "Checking…" : "Check now"}
@@ -135,6 +161,10 @@ export function SyncHealth({
       <dl className="grid grid-cols-2 gap-2">
         <dt>Connection</dt>
         <dd>{local.online ? "Online" : "Offline · changes stay local"}</dd>
+        <dt>Quota pause</dt>
+        <dd>
+          {quotaActive ? "Active · remote health checks paused" : "Not active on this device"}
+        </dd>
         <dt>Core saves</dt>
         <dd>
           {coreError

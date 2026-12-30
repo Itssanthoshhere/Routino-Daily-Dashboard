@@ -2,6 +2,22 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2026-12-30-safe-sync-diagnostics": [
+    {
+      title: "Read-only status",
+      items: [
+        "Copy the app release, last successful saves, pending change counts and known quota-pause state.",
+        "See the latest backup time from the last completed health check and which recovery paths were available then.",
+      ],
+    },
+    {
+      title: "Private and quota-aware",
+      items: [
+        "Reports omit account identifiers, credentials and workspace contents.",
+        "During a quota pause, the report uses local state and previously observed backup status without making remote health requests.",
+      ],
+    },
+  ],
   "2026-12-10-shared-link-handoff": [
     {
       title: "Incoming drafts",
