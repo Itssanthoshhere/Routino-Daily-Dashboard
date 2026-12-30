@@ -20,16 +20,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - name: Check formatting of changed files
-        run: npm run format:check:changed
+      - name: Verify core checks in both timezones
+        run: npm run verify:core
         env:
           FORMAT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - run: npm test
-      - run: npm test
-        env:
-          TZ: America/Los_Angeles
       - run: npm run build -- --webpack
       - name: Verify production PWA assets
         shell: bash

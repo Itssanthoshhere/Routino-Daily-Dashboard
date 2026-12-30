@@ -57,7 +57,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:check:changed": "node scripts/check-format-changed.cjs",
-    "benchmark:sync": "node scripts/benchmark-sync.cjs"
+    "benchmark:sync": "node scripts/benchmark-sync.cjs",
+    "verify:core": "node scripts/verify-core.cjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
