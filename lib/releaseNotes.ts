@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.3",
+  version: "2027.01.01.4",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Improve Time Audit categorisation",
+      description:
+        "Editable rules recognise more career, health, household, technology, study, family and errand activities, with additional meal, social and screening keywords.",
+    },
     {
       date: "2027-01-01",
       title: "Review cinema spending",
@@ -463,6 +469,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-audit-review-suggestions",
+    date: "2027-01-01",
+    title: "Improve Time Audit categorisation",
+    details:
+      "Add editable rules for recurring career, health, household, technology, study, family and errand titles, including hospital updates and device cleaning. Existing rule priority and event corrections are preserved. Suggested rules migrate once through account sync and can be edited or undone.",
+  },
   {
     id: "2027-01-01-cinema-tracker",
     date: "2027-01-01",

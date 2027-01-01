@@ -61,6 +61,7 @@ import {
   withInstaaCategory,
   withIsacCategory,
   withMf360Category,
+  withExtendedReviewSuggestions,
   loadSavedCategories,
   saveCategories,
   previewCategoryMatch,
@@ -85,6 +86,7 @@ type TimeAuditViewProps = {
     baseline: TimeAuditToolsPreference,
   ) => Promise<void>;
   savedCategories?: TimeAuditCategory[];
+  reviewSuggestionsApplied?: boolean;
   previousCategories?: TimeAuditCategory[];
   categoriesReady?: boolean;
   categorySyncReady?: boolean;
@@ -93,6 +95,7 @@ type TimeAuditViewProps = {
     categories: TimeAuditCategory[],
     undo?: boolean,
     baseline?: TimeAuditCategory[],
+    reviewSuggestionsApplied?: boolean,
   ) => Promise<void>;
   events: DashboardEvent[];
   isConnected: boolean;
@@ -119,6 +122,7 @@ export function TimeAuditView({
   googleConnected = false,
   outlookConnected = false,
   savedCategories,
+  reviewSuggestionsApplied = false,
   previousCategories,
   categoriesReady = true,
   categorySyncReady = false,
@@ -221,6 +225,7 @@ export function TimeAuditView({
   const [savingCategories, setSavingCategories] = useState(false);
   const [ruleSaveNotice, setRuleSaveNotice] = useState<"saved" | "restored" | null>(null);
   const migratedAccount = useRef<string | null>(null);
+  const suggestionsMigratedAccount = useRef<string | null>(null);
   const editorBase = useRef("");
   const discardDialog = useRef<HTMLDialogElement>(null);
   const requestCloseRules = () => {
@@ -236,15 +241,33 @@ export function TimeAuditView({
   // Account data wins once loaded. Keep an open editor's unsaved draft intact.
   useEffect(() => {
     if (!categoriesReady) return;
-    const saved = prepareAuditCategories(
+    const base = prepareAuditCategories(
       savedCategories && validTimeAuditCategories(savedCategories)
         ? savedCategories
         : loadSavedCategories(account),
     );
+    const saved = reviewSuggestionsApplied ? base : withExtendedReviewSuggestions(base);
     setCategories(saved);
     if (!showConfigModal) setEditingCategories(saved);
     setIsCategoriesLoaded(true);
     if (savedCategories) saveCategories(saved, account);
+    if (
+      savedCategories &&
+      validTimeAuditCategories(savedCategories) &&
+      !reviewSuggestionsApplied &&
+      !showConfigModal &&
+      categorySyncReady &&
+      account &&
+      suggestionsMigratedAccount.current !== account &&
+      saveCallback.current
+    ) {
+      suggestionsMigratedAccount.current = account;
+      void saveCallback.current(saved, false, savedCategories, true).catch(() => {
+        setCategoryError(
+          "Suggested rules are available locally. Open Customize Rules to save them to your account.",
+        );
+      });
+    }
     if (
       !savedCategories &&
       categorySyncReady &&
@@ -253,13 +276,20 @@ export function TimeAuditView({
       saveCallback.current
     ) {
       migratedAccount.current = account;
-      void saveCallback.current(saved).catch(() => {
+      void saveCallback.current(saved, false, undefined, true).catch(() => {
         setCategoryError(
           "Your local rules are preserved. Could not queue account sync; use Save Rules to retry.",
         );
       });
     }
-  }, [account, categoriesReady, categorySyncReady, savedCategories, showConfigModal]);
+  }, [
+    account,
+    categoriesReady,
+    categorySyncReady,
+    savedCategories,
+    showConfigModal,
+    reviewSuggestionsApplied,
+  ]);
 
   const handleSaveCategories = async (
     newCats: TimeAuditCategory[],
@@ -269,7 +299,12 @@ export function TimeAuditView({
     if (!categoriesReady || savingCategories) return;
     if (
       showConfigModal &&
-      editorBase.current !== JSON.stringify(prepareAuditCategories(savedCategories ?? categories))
+      editorBase.current !==
+        JSON.stringify(
+          reviewSuggestionsApplied
+            ? prepareAuditCategories(savedCategories ?? categories)
+            : withExtendedReviewSuggestions(prepareAuditCategories(savedCategories ?? categories)),
+        )
     ) {
       setCategoryError(
         "Rules changed while this editor was open. Your draft is still here. Copy any changes you need, then close and reopen Customize Rules to load the latest saved rules.",
@@ -292,7 +327,7 @@ export function TimeAuditView({
     try {
       // Keep the existing browser copy as well as the normal account sync queue.
       saveCategories(newCats, account);
-      if (onSaveCategories) await onSaveCategories(newCats, undo, savedCategories);
+      if (onSaveCategories) await onSaveCategories(newCats, undo, savedCategories, true);
       setNewKeywordInput({});
       setRuleSaveNotice(undo ? "restored" : "saved");
       setCategories(newCats);
