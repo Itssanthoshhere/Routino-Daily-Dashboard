@@ -353,6 +353,200 @@ export function withMf360Category(saved: TimeAuditCategory[]): TimeAuditCategory
   return [{ ...category, keys: [...category.keys] }, ...saved];
 }
 
+/** Add editable review suggestions after existing rules, preserving their priority. */
+export function withReviewSuggestedCategories(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  const suggestions: TimeAuditCategory[] = [
+    {
+      id: "career_search",
+      name: "Career / Job Search",
+      color: "#2563EB",
+      keys: [
+        "interview",
+        "resume tailoring",
+        "communication assessment",
+        "job application",
+        "career fair",
+      ],
+    },
+    {
+      id: "health_medical",
+      name: "Health / Medical",
+      color: "#DC5263",
+      keys: ["hospital visit", "hospital", "medical appointment", "doctor appointment", "accident"],
+    },
+    {
+      id: "household",
+      name: "Household",
+      color: "#B7791F",
+      keys: [
+        "balcony cleaning",
+        "dish washing",
+        "washing dishes",
+        "house cleaning",
+        "grinding rice",
+        "cupboard fitting",
+        "housework",
+      ],
+    },
+    {
+      id: "technology",
+      name: "Technology",
+      color: "#475569",
+      keys: [
+        "codex access",
+        "implementing codex",
+        "mac storage",
+        "storage reviewing",
+        "software installation",
+      ],
+    },
+    {
+      id: "commutes_errands",
+      name: "Commutes / Errands",
+      color: "#64748B",
+      keys: ["on the way", "center entry", "center going", "commute", "mall", "stores"],
+      wholeWordKeys: ["mall", "stores"],
+    },
+    {
+      id: "family_social",
+      name: "Social / Family",
+      color: "#C0267E",
+      keys: [
+        "house",
+        "visiting home",
+        "akka",
+        "cousins",
+        "family visit",
+        "christmas party",
+        "playing w",
+      ],
+      wholeWordKeys: ["house", "akka", "cousins"],
+    },
+    {
+      id: "renewal_admin",
+      name: "Renewals / Admin",
+      color: "#8B5CF6",
+      keys: ["review renewal", "renewal reminder", "renewal review"],
+    },
+  ];
+  const missing = suggestions.filter(
+    (suggestion) =>
+      !saved.some(
+        (category) =>
+          category.id === suggestion.id ||
+          category.name.trim().toLowerCase() === suggestion.name.toLowerCase(),
+      ),
+  );
+  if (!missing.length || saved.length + missing.length > 100) return saved;
+  const result = saved.map((category) => ({ ...category, keys: [...category.keys] }));
+  // Extend familiar categories once during this migration. Subsequent edits remain intact.
+  for (const [id, keys] of [
+    ["food", ["shawarma"]],
+    ["entertainment", ["ua13+", "ua16+", "ua 13+", "ua 16+"]],
+  ] as const) {
+    const category = result.find((item) => item.id === id && item.matchMode !== "exact-case");
+    if (!category) continue;
+    for (const key of keys)
+      if (
+        category.keys.length < 500 &&
+        !category.keys.some((existing) => existing.toLowerCase() === key)
+      )
+        category.keys.push(key);
+  }
+  const other = result.findIndex(
+    (category) => category.id === "other" || category.name.toLowerCase() === "other",
+  );
+  result.splice(
+    other < 0 ? result.length : other,
+    0,
+    ...missing.map((category) => ({
+      ...category,
+      keys: [...category.keys],
+      ...(category.wholeWordKeys ? { wholeWordKeys: [...category.wholeWordKeys] } : {}),
+    })),
+  );
+  return result;
+}
+
+/** One-time expansion for recurring titles. Existing rules retain their priority. */
+export function withExtendedReviewSuggestions(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  const base = withReviewSuggestedCategories(saved);
+  const additions: Record<string, string[]> = {
+    health_medical: [
+      "discharged",
+      "ward shifted",
+      "ward transfer",
+      "dandruff",
+      "yoga practice",
+      "yogo pract",
+    ],
+    household: [
+      "car washing",
+      "clothes draining",
+      "washing clothes",
+      "room self cleaning",
+      "drawer cleaning",
+    ],
+    technology: [
+      "claude code",
+      "airpods",
+      "macbook",
+      "iphone",
+      "pendrive",
+      "apple care",
+      "pc cleaning",
+      "build update",
+      "sd card cleanup",
+      "camera cleanup",
+      "video edit",
+    ],
+    study_work: [
+      "generative ai",
+      "large language models",
+      "green computing",
+      "qa test help",
+      "ppt help",
+      "qa exam",
+    ],
+    commutes_errands: [
+      "school pickup",
+      "school pick up",
+      "drop off",
+      "thatha drop",
+      "resort opening",
+      "car driving",
+      "car service",
+      "shop w thatha",
+      "office for courier",
+    ],
+    career_search: ["shortlisted"],
+    family_social: ["wedding", "anna engagement"],
+    food: [
+      "provision items",
+      "grocery shopping",
+      "cocunut rice",
+      "coconut rice",
+      "rose milk",
+      "momos",
+      "chocos",
+    ],
+    social: ["chat chit", "chit chit", "reel edit"],
+    entertainment: ["episode", "india’s got latent", "india's got latent"],
+    renewal_admin: ["reverting back replies", "reviewing & reverting"],
+  };
+  return base.map((category) => {
+    if (category.matchMode === "exact-case" || !additions[category.id]) return category;
+    const known = new Set(category.keys.map((key) => key.trim().toLowerCase()));
+    const keys = [...category.keys];
+    for (const key of additions[category.id])
+      if (keys.length < 500 && !known.has(key)) {
+        keys.push(key);
+        known.add(key);
+      }
+    return keys.length === category.keys.length ? category : { ...category, keys };
+  });
+}
+
 export function loadSavedCategories(account: string | null = null): TimeAuditCategory[] {
   if (typeof window === "undefined") return DEFAULT_TIME_AUDIT_CATEGORIES;
   try {

@@ -4270,6 +4270,11 @@ export default function Home() {
                               (record): record is TimeAuditPreference => record.id === "time-audit",
                             )?.categories
                           }
+                          reviewSuggestionsApplied={
+                            !!workspacePreferences.find(
+                              (record): record is TimeAuditPreference => record.id === "time-audit",
+                            )?.reviewSuggestionsV2Applied
+                          }
                           categoriesReady={
                             hydrated &&
                             (workspaceSyncReady ||
@@ -4293,7 +4298,12 @@ export default function Home() {
                               (record): record is TimeAuditPreference => record.id === "time-audit",
                             )?.previousCategories
                           }
-                          onSaveCategories={async (categories, undo, baseline) => {
+                          onSaveCategories={async (
+                            categories,
+                            undo,
+                            baseline,
+                            reviewSuggestionsApplied,
+                          ) => {
                             if (!validTimeAuditCategories(categories))
                               throw new Error(
                                 "Invalid category settings. Existing rules are unchanged.",
@@ -4312,7 +4322,12 @@ export default function Home() {
                               );
                             const records: WorkspacePreference[] = [
                               ...latest.filter((record) => record.id !== "time-audit"),
-                              nextTimeAuditPreference(current, categories, undo),
+                              nextTimeAuditPreference(
+                                current,
+                                categories,
+                                undo,
+                                reviewSuggestionsApplied,
+                              ),
                             ];
                             browserStore.setItem(
                               "routino_workspace_preferences",

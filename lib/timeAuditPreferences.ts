@@ -3,6 +3,8 @@ export type TimeAuditPreference = {
   id: "time-audit";
   categories: TimeAuditCategory[];
   previousCategories?: TimeAuditCategory[];
+  reviewSuggestionsApplied?: true;
+  reviewSuggestionsV2Applied?: true;
 };
 export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: TimeAuditCategory[]) {
   const counts = {
@@ -88,6 +90,7 @@ export function nextTimeAuditPreference(
   current: TimeAuditPreference | undefined,
   categories: TimeAuditCategory[],
   undo = false,
+  reviewSuggestionsApplied = false,
 ): TimeAuditPreference {
   if (!validTimeAuditCategories(categories)) throw new Error("Invalid category settings.");
   if (undo) {
@@ -96,18 +99,38 @@ export function nextTimeAuditPreference(
       JSON.stringify(current.previousCategories) !== JSON.stringify(categories)
     )
       throw new Error("Saved rules changed. Refresh before undoing.");
-    return { id: "time-audit", categories: structuredClone(categories) };
+    return {
+      id: "time-audit",
+      categories: structuredClone(categories),
+      ...(current.reviewSuggestionsApplied || reviewSuggestionsApplied
+        ? { reviewSuggestionsApplied: true as const }
+        : {}),
+      ...(current.reviewSuggestionsV2Applied || reviewSuggestionsApplied
+        ? { reviewSuggestionsV2Applied: true as const }
+        : {}),
+    };
   }
-  if (current && JSON.stringify(current.categories) === JSON.stringify(categories)) return current;
+  if (current && JSON.stringify(current.categories) === JSON.stringify(categories))
+    return reviewSuggestionsApplied && !current.reviewSuggestionsV2Applied
+      ? { ...current, reviewSuggestionsApplied: true, reviewSuggestionsV2Applied: true }
+      : current;
   return {
     id: "time-audit",
     categories: structuredClone(categories),
     ...(current ? { previousCategories: structuredClone(current.categories) } : {}),
+    ...(current?.reviewSuggestionsApplied || reviewSuggestionsApplied
+      ? { reviewSuggestionsApplied: true as const }
+      : {}),
+    ...(current?.reviewSuggestionsV2Applied || reviewSuggestionsApplied
+      ? { reviewSuggestionsV2Applied: true as const }
+      : {}),
   };
 }
 export function validTimeAuditPreference(value: Record<string, unknown>): boolean {
   return (
     validTimeAuditCategories(value.categories) &&
+    (value.reviewSuggestionsApplied === undefined || value.reviewSuggestionsApplied === true) &&
+    (value.reviewSuggestionsV2Applied === undefined || value.reviewSuggestionsV2Applied === true) &&
     (value.previousCategories === undefined || validTimeAuditCategories(value.previousCategories))
   );
 }

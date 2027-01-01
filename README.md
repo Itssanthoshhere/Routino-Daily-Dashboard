@@ -53,6 +53,8 @@ Habit cards show total check-in days, the current streak and the last check-in. 
 
 The Cinema tracker under Trackers reviews recorded cinema expenses against same-day calendar events whose titles contain cinema, theatre or theater. Movie-only and OTT event titles are excluded. Each recorded visit remains separate, including repeated movies and multiple visits on one date. Confirm or edit the suggested movie title, or browse all expenses to identify untagged visits. Reviews sync with tracker records without rewriting the expense journal or calendar. Separate FamPay and PG journals can be selected individually to avoid overlapping totals.
 
+Time Audit adds editable suggestions for career, health, household, technology, study, family and errands, plus meal, social and screening keywords. Existing rule priority and event corrections remain intact. Ambiguous titles remain available for review.
+
 Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports and backups remain available as before.
 
 Workspace and tracker polling checks every 30 seconds during activity, every two minutes after two minutes idle, and every five minutes after ten minutes idle. Hidden tabs pause polling. Browsers with Web Locks and BroadcastChannel share one polling tab per account and sync channel; other browsers poll independently. Returning to the app or reconnecting checks promptly, and pending saves and manual sync remain available.
