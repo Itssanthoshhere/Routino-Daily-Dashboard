@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.6",
+  version: "2027.01.01.7",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Require shared link-title rate limits in production",
+      description:
+        "Link-title suggestions now fail closed if shared Redis rate-limit storage is not configured. Saving links remains available.",
+    },
     {
       date: "2027-01-01",
       title: "Match backup warnings to their schedules",
@@ -481,6 +487,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-shared-link-title-rate-limit",
+    date: "2027-01-01",
+    title: "Require shared link-title rate limits in production",
+    details:
+      "Link-title suggestions use the configured atomic Redis account limit and return a safe temporary error when shared storage is missing or unavailable. Development retains its local test fallback. The rest of Save for Later remains available.",
+  },
   {
     id: "2027-01-01-weekly-external-backup-freshness",
     date: "2027-01-01",

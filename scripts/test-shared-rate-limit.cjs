@@ -20,12 +20,21 @@ async function main() {
   const oldToken = process.env.UPSTASH_REDIS_REST_TOKEN;
   const oldKvUrl = process.env.KV_REST_API_URL;
   const oldKvToken = process.env.KV_REST_API_TOKEN;
+  const oldNodeEnv = process.env.NODE_ENV;
   const originalFetch = global.fetch;
   try {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     delete process.env.KV_REST_API_URL;
     delete process.env.KV_REST_API_TOKEN;
+
+    process.env.NODE_ENV = "production";
+    await assert.rejects(
+      loadRateLimit().consumeAccountRateLimit("link-title", "production@example.test"),
+      /required in production/,
+    );
+    if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = oldNodeEnv;
 
     const local = loadRateLimit();
     assert.equal(await local.consumeAccountRateLimit("local-test", "Owner@Example.test", 2), true);
@@ -105,6 +114,7 @@ async function main() {
       ["UPSTASH_REDIS_REST_TOKEN", oldToken],
       ["KV_REST_API_URL", oldKvUrl],
       ["KV_REST_API_TOKEN", oldKvToken],
+      ["NODE_ENV", oldNodeEnv],
     ]) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
