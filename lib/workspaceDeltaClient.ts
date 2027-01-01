@@ -1,5 +1,23 @@
 import type { DeltaCheckpoint, DeltaScope, WorkspaceDelta } from "@/lib/workspaceDelta";
 import { nestedDeltaFields } from "@/lib/workspaceDeltaFields";
+import {
+  estimateResponseBytes,
+  recordSyncActivity,
+  type SyncActivityKind,
+} from "@/lib/syncActivity";
+
+async function recordCoreResponse(account: string, response: Response, kind: SyncActivityKind) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    recordSyncActivity(localStorage, account, {
+      at: new Date().toISOString(),
+      kind,
+      responseBytes: await estimateResponseBytes(response),
+    });
+  } catch {
+    // Activity history is optional and must never affect workspace synchronization.
+  }
+}
 
 function flattenWorkspace(data: Record<string, unknown>) {
   const flat = { ...data };
@@ -72,12 +90,18 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
       signal: AbortSignal,
       full = false,
     ): Promise<Response> {
+      const readFullSnapshot = async (delta: boolean) => {
+        const response = await legacy(delta);
+        if (scope === "core" && response.ok && response.status !== 304)
+          await recordCoreResponse(account, response, "full-snapshot");
+        return response;
+      };
       if (full) {
         checkpoint = null;
         supported = false;
       }
       if (!supported) {
-        const response = await legacy(!disabled);
+        const response = await readFullSnapshot(!disabled);
         if (!disabled && response.ok && response.headers.get("X-Workspace-Delta") === "1") {
           const initial = await response.clone().json();
           if (signal.aborted) throw new Error("Workspace read cancelled.");
@@ -108,7 +132,7 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
         });
       if (!checkpoint) {
         supported = false;
-        return legacy(!disabled);
+        return readFullSnapshot(!disabled);
       }
       // Most polls are unchanged. Send the small version first and upload the
       // record manifest only when a patch is actually needed.
@@ -117,9 +141,10 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
         supported = false;
         disabled = true;
         checkpoint = null;
-        return legacy(false);
+        return readFullSnapshot(false);
       }
       if (!check.ok) return check;
+      const checkForActivity = scope === "core" ? check.clone() : null;
       const version = (await check.json()) as {
         email: string;
         scope: DeltaScope;
@@ -129,6 +154,12 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
       if (signal.aborted) throw new Error("Workspace read cancelled.");
       if (version.email?.toLowerCase() !== account.trim().toLowerCase() || version.scope !== scope)
         throw new Error("Workspace account changed.");
+      if (scope === "core")
+        await recordCoreResponse(
+          account,
+          checkForActivity!,
+          version.version === checkpoint.version ? "unchanged-check" : "version-check",
+        );
       if (version.version === checkpoint.version) {
         const headers = new Headers({
           ETag: `W/"wd-${scope}-${checkpoint.version}"`,
@@ -142,9 +173,10 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
         supported = false;
         disabled = true;
         checkpoint = null;
-        return legacy(false);
+        return readFullSnapshot(false);
       }
       if (!response.ok) return response;
+      const responseForActivity = scope === "core" ? response.clone() : null;
       const body = (await response.json()) as {
         email: string;
         scope: DeltaScope;
@@ -153,11 +185,17 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
       if (signal.aborted) throw new Error("Workspace read cancelled.");
       if (body.email?.toLowerCase() !== account.trim().toLowerCase() || body.scope !== scope)
         throw new Error("Workspace account changed.");
+      if (scope === "core")
+        await recordCoreResponse(
+          account,
+          responseForActivity!,
+          body.delta?.snapshot ? "full-snapshot" : "delta-update",
+        );
       if (!body.delta || (!checkpoint && !body.delta.snapshot)) {
         supported = false;
         disabled = true;
         checkpoint = null;
-        return legacy(false);
+        return readFullSnapshot(false);
       }
       const delta = body.delta;
       let next: Record<string, unknown>;
@@ -173,7 +211,7 @@ export function createWorkspaceDeltaReader(scope: DeltaScope, account: string) {
         supported = false;
         disabled = true;
         checkpoint = null;
-        return legacy(false);
+        return readFullSnapshot(false);
       }
       raw = next;
       checkpoint = delta.checkpoint;

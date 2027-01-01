@@ -1,9 +1,9 @@
 "use client";
-import { isManualTrackerRecords, type ManualTrackerRecords } from "@/lib/manualTrackers";
+import type { ManualTrackerRecords } from "@/lib/manualTrackers";
 
 import { RestoreChanges } from "@/components/RestoreChanges";
 import { buildRestorePreview, restoreFingerprint } from "@/lib/restorePreview";
-import { workspaceValidationError } from "@/lib/workspaceValidation";
+import { parsePortableBackup } from "@/lib/portableBackup";
 import { AccessibleDisplaySettings, OverviewSettings } from "@/components/WorkspacePreferences";
 import type { WorkspacePreference } from "@/lib/workspacePreferences";
 import type { SubscriptionBudget } from "@/lib/subscriptionPlanning";
@@ -46,8 +46,6 @@ import { ExternalBackups } from "@/components/ExternalBackups";
 import { WorkspaceBackups } from "@/components/WorkspaceBackups";
 import { OutlookConnectionCard } from "@/components/OutlookConnectionCard";
 
-import { isSubscriptionList } from "@/lib/subscriptionValidation";
-import { isAirtelData } from "@/lib/airtelValidation";
 import type { AirtelData } from "@/types/airtel";
 import type { Subscription } from "@/types/subscriptions";
 
@@ -255,51 +253,13 @@ export function PreferencesModal({
     reader.onload = (event) => {
       if (generation !== importGeneration.current) return;
       try {
-        const parsed = JSON.parse(event.target?.result as string);
-        if (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
-          if (
-            parsed.data.manualTrackerRecords !== undefined &&
-            !isManualTrackerRecords(parsed.data.manualTrackerRecords)
-          )
-            throw new Error("Invalid manual tracker records");
-          if (parsed.data.airtel !== undefined && !isAirtelData(parsed.data.airtel))
-            throw new Error("Invalid Airtel records");
-          if (
-            parsed.data.subscriptions !== undefined &&
-            !isSubscriptionList(parsed.data.subscriptions)
-          ) {
-            throw new Error("Invalid subscription data");
-          }
-          const imported = {
-            workspacePreferences: parsed.data.workspacePreferences,
-            subscriptionBudgets: parsed.data.subscriptionBudgets,
-            focusRecords: parsed.data.focusRecords,
-            taskTemplates: parsed.data.taskTemplates,
-            tasks: parsed.data.tasks,
-            customEvents: parsed.data.customEvents,
-            quickLinks: parsed.data.quickLinks,
-            habits: parsed.data.habits,
-            notes: parsed.data.notes,
-            subscriptions: parsed.data.subscriptions,
-            airtel: parsed.data.airtel,
-            manualTrackerRecords: parsed.data.manualTrackerRecords,
-            focusMinutes: parsed.data.focusMinutes,
-            soundEnabled: parsed.data.soundEnabled,
-          };
-          const supported = Object.fromEntries(
-            Object.entries(imported).filter(([, value]) => value !== undefined),
-          );
-          if (!Object.keys(supported).length)
-            throw new Error("No supported workspace records in this backup.");
-          const invalid = workspaceValidationError(supported);
-          if (invalid) throw new Error(invalid);
-          setImportReview({
-            name: file.name,
-            data: supported,
-            baseline: importBaseline,
-            account: userEmail,
-          });
-        } else throw new Error("Choose a Routino workspace JSON backup.");
+        const parsed = parsePortableBackup(event.target?.result as string);
+        setImportReview({
+          name: file.name,
+          data: parsed.data,
+          baseline: importBaseline,
+          account: userEmail,
+        });
       } catch (error) {
         setImportError(error instanceof Error ? error.message : "Invalid workspace backup file.");
       }

@@ -2,6 +2,54 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-device-handoff-checklist": [
+    {
+      title: "Before leaving the current device",
+      items: [
+        "Check that the core queue is clear and a core save is confirmed.",
+        "Check that tracker sync reports a database-confirmed save.",
+      ],
+    },
+    {
+      title: "Continue on another device",
+      items: [
+        "Sign in to the same account and wait for core and tracker sync to report success.",
+        "Pending, unreadable, saving, failed and local-only states are not marked ready; the checklist does not start sync.",
+      ],
+    },
+  ],
+  "2027-01-01-local-backup-restore-drill": [
+    {
+      title: "Local validation",
+      items: [
+        "Check the file’s supported workspace fields with the same validation as Restore Workspace.",
+        "Preview add, remove, change, reorder and unchanged counts against the loaded workspace.",
+      ],
+    },
+    {
+      title: "No restore is applied",
+      items: [
+        "The selected file is read in the browser and is not uploaded or saved by the drill.",
+        "A successful local check does not test database access or guarantee a database restore.",
+      ],
+    },
+  ],
+  "2027-01-01-local-sync-activity-view": [
+    {
+      title: "Local estimate",
+      items: [
+        "See estimated core workspace response sizes, full snapshots and recent version checks from this browser.",
+        "The seven-day estimate is not Neon usage and excludes uploads, other devices and database-internal transfer.",
+      ],
+    },
+    {
+      title: "Private browser metadata",
+      items: [
+        "Store timestamps, response types and byte estimates per account in this browser; workspace contents are not stored.",
+        "Clear the local activity history without changing synced or pending workspace data.",
+      ],
+    },
+  ],
   "2027-01-01-cinema-tracker": [
     {
       title: "Screenings",
