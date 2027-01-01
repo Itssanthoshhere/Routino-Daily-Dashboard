@@ -20,6 +20,16 @@ function load(file, mocks = {}) {
 }
 async function main() {
   const { applyWorkspaceDelta, createWorkspaceDeltaReader } = load("lib/workspaceDeltaClient.ts");
+  const activity = new Map();
+  const previousStorage = Object.getOwnPropertyDescriptor(global, "localStorage");
+  Object.defineProperty(global, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => activity.get(key) ?? null,
+      setItem: (key, value) => activity.set(key, value),
+      removeItem: (key) => activity.delete(key),
+    },
+  });
   const { validDeltaCheckpoint, readWorkspaceDelta } = load("lib/workspaceDelta.ts", {
     "@neondatabase/serverless": {
       neon: () => async () => [{ version: "a".repeat(64), unchanged: true }],
@@ -142,8 +152,26 @@ async function main() {
       return new Response("{}");
     }, signal);
     assert.equal(legacyDelta, false);
+    const [activityKey] = activity.keys();
+    assert(activityKey.startsWith("routino_sync_activity:"));
+    assert(!activityKey.includes("owner@test"));
+    const entries = JSON.parse(activity.get(activityKey));
+    assert.deepEqual(
+      entries.map(({ kind }) => kind),
+      ["full-snapshot", "delta-update", "version-check", "full-snapshot"],
+    );
+    assert(
+      entries.every(
+        (entry) => Number.isSafeInteger(entry.responseBytes) && entry.responseBytes > 0,
+      ),
+    );
+    assert(
+      entries.every((entry) => Object.keys(entry).sort().join(",") === "at,kind,responseBytes"),
+    );
   } finally {
     global.fetch = oldFetch;
+    if (previousStorage) Object.defineProperty(global, "localStorage", previousStorage);
+    else delete global.localStorage;
   }
   const old = process.env.DATABASE_URL;
   try {

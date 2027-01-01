@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.9",
+  version: "2027.01.01.10",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Review local sync activity",
+      description:
+        "Sync Center shows this browser’s estimated core workspace response sizes and full snapshots from the last seven days. The local history stores response metadata only and is not provider usage.",
+    },
     {
       date: "2027-01-01",
       title: "Reduce device activity reports",
@@ -493,6 +499,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-local-sync-activity-view",
+    date: "2027-01-01",
+    title: "Review local sync activity",
+    details:
+      "Sync Center records response-size estimates for successful core workspace snapshots, changes and version checks observed by this browser. It stores only timestamps, response types and byte estimates in account-scoped local browser storage. The estimate excludes uploads, other devices and database-internal transfer, and it is not Neon usage. Users can clear the local history without changing workspace data.",
+  },
   {
     id: "2027-01-01-throttle-device-activity-reports",
     date: "2027-01-01",

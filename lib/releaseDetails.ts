@@ -2,6 +2,22 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-local-sync-activity-view": [
+    {
+      title: "Local estimate",
+      items: [
+        "See estimated core workspace response sizes, full snapshots and recent version checks from this browser.",
+        "The seven-day estimate is not Neon usage and excludes uploads, other devices and database-internal transfer.",
+      ],
+    },
+    {
+      title: "Private browser metadata",
+      items: [
+        "Store timestamps, response types and byte estimates per account in this browser; workspace contents are not stored.",
+        "Clear the local activity history without changing synced or pending workspace data.",
+      ],
+    },
+  ],
   "2027-01-01-cinema-tracker": [
     {
       title: "Screenings",

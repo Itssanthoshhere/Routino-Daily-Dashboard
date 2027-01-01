@@ -10,6 +10,7 @@ import { BackupCoverage } from "@/components/BackupCoverage";
 import { DataHealth } from "@/components/DataHealth";
 import { BackupFreshness } from "@/components/BackupFreshness";
 import { SyncHealth } from "@/components/SyncHealth";
+import { SyncActivity } from "@/components/SyncActivity";
 
 export function SyncCenter({
   sourceReads = [],
@@ -160,6 +161,7 @@ export function SyncCenter({
             )}
             <SourceFreshness rows={sourceReads} />
             <PendingChanges patch={pendingPatch} baseline={pendingBaseline} />
+            {email && <SyncActivity key={`activity:${email}`} email={email} />}
             <button
               type="button"
               className="btn-theme mt-2 min-h-11 rounded-lg border border-line px-3 text-xs"
