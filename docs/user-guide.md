@@ -766,6 +766,8 @@ The header’s **Sync Center → Data health** shows database reachability, late
 
 **Device sync activity** shows an account-scoped browser ID/nickname, last seen, successful saves, and pending-edit reports while visible/online. Reports older than five minutes are stale. This is not a security-session list; local recovery copies are not uploaded to other devices.
 
+The **Sync Center** button announces its dialog state to assistive technology. Use Escape to close the dialog. In the restore drill, **Choose backup file** opens the file picker from the keyboard. Data health is a named region for screen reader navigation.
+
 **Data health:** Sync Center performs a read-only check of saved records and up to 50 private file references. Suggestions never change records; failed storage checks mean unconfirmed availability, not deletion.
 
 **Backup coverage & document bundles:** Verify attachment copies in **Sync Center**, then export up to 25 items / 20 MB as a private `.tar.gz` with files, contexts, SHA-256 hashes, and availability. External links are listed without fetching. Counts cover checked pages; stale inventories are rejected and source records remain unchanged.

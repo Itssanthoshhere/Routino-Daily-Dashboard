@@ -2,6 +2,15 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-sync-center-accessibility": [
+    {
+      title: "Keyboard and screen readers",
+      items: [
+        "The Sync Center button announces that it opens a dialog and whether it is expanded.",
+        "Data health has a named region. The restore drill uses its Choose backup file button to open the file picker.",
+      ],
+    },
+  ],
   "2027-01-01-device-handoff-checklist": [
     {
       title: "Before leaving the current device",

@@ -57,7 +57,7 @@ export function BackupRestoreDrill({ currentData }: { currentData: Record<string
       </p>
       <input
         ref={input}
-        className="sr-only"
+        hidden
         type="file"
         accept=".json,application/json"
         aria-label="Choose backup file for restore drill"

@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.12",
+  version: "2027.01.01.14",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Improve Sync Center keyboard controls",
+      description:
+        "Sync Center announces its dialog state and restores keyboard focus on close. Data health has a named region, and the backup file picker uses one keyboard control.",
+    },
     {
       date: "2027-01-01",
       title: "Check device handoff readiness",
@@ -511,6 +517,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-sync-center-accessibility",
+    date: "2027-01-01",
+    title: "Improve Sync Center keyboard controls",
+    details:
+      "The Sync Center button exposes its dialog and expanded state to assistive technology. Closing the dialog returns focus to its trigger or the compact workspace tools button. Data health has an accessible region name, recovery guidance has stronger contrast, and the backup restore drill presents one file selection button to keyboard users. The existing file validation and sync actions remain unchanged.",
+  },
   {
     id: "2027-01-01-device-handoff-checklist",
     date: "2027-01-01",

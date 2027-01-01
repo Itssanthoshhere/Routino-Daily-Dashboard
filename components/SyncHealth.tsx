@@ -139,7 +139,10 @@ export function SyncHealth({
     }
   };
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-white p-4 text-xs">
+    <section
+      aria-label="Data health"
+      className="space-y-3 rounded-xl border border-line bg-white p-4 text-xs"
+    >
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">Data health</h4>
         <button
