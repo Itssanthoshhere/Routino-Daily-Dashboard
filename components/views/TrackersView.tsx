@@ -1,5 +1,6 @@
 "use client";
 import { ExpenseDuplicates } from "@/components/ExpenseDuplicates";
+import { CinemaTracker } from "@/components/CinemaTracker";
 import { journalExpensesCsv } from "@/lib/journalCsv";
 import { withManualTrackers, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { primaryJournalKey } from "@/lib/journalCatalog";
@@ -45,6 +46,7 @@ import {
   CheckSquare,
 } from "lucide-react";
 import type {
+  DashboardEvent,
   TrackersData,
   TrackerEBReading,
   TrackerExpense,
@@ -76,6 +78,7 @@ import type { Subscription } from "@/types/subscriptions";
 export type TrackersTabKey =
   | "eb"
   | "expenses"
+  | "cinema"
   | "tokens"
   | "codex"
   | "investments"
@@ -87,6 +90,8 @@ export type TrackersTabKey =
 type TabKey = TrackersTabKey;
 
 export type TrackersViewProps = {
+  calendarEvents?: DashboardEvent[];
+  googleConnected?: boolean;
   expenseRequest?: { journalKey: string; expenseId: string; token: number };
   onExpenseRequestHandled?: (token: number) => void;
   manualTrackerRecords?: ManualTrackerRecords;
@@ -393,6 +398,8 @@ function getDeviceLifecycleBadge(
 }
 
 export function TrackersView({
+  calendarEvents = [],
+  googleConnected = false,
   expenseRequest,
   onExpenseRequestHandled,
   manualTrackerRecords,
@@ -1526,6 +1533,7 @@ export function TrackersView({
           <option value="subscriptions">Subscriptions</option>
           <option value="eb">PG Electricity (EB)</option>
           <option value="expenses">Expense &amp; Budget</option>
+          <option value="cinema">Cinema</option>
           <option value="tokens">Antigravity Tokens</option>
           <option value="codex">Codex Tokens</option>
           <option value="investments">Investment Journal</option>
@@ -1559,6 +1567,12 @@ export function TrackersView({
             label: "Expense & Budget",
             icon: Wallet,
             count: `₹${data.totalMonthlyBudget.toLocaleString()}`,
+          },
+          {
+            key: "cinema",
+            label: "Cinema",
+            icon: FileText,
+            count: "Reviews",
           },
           {
             key: "tokens",
@@ -1621,6 +1635,15 @@ export function TrackersView({
         ))}
       </div>
 
+      {activeTab === "cinema" && (
+        <CinemaTracker
+          data={data}
+          records={manualTrackerRecords}
+          events={calendarEvents}
+          googleConnected={googleConnected}
+          onChange={onManualTrackerRecordsChange}
+        />
+      )}
       {activeTab === "expenses" && (
         <ExpenseDuplicates
           journals={data.journals || {}}

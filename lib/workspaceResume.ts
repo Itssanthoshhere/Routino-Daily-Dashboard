@@ -15,6 +15,7 @@ export const resumeTrackers = [
   "subscriptions",
   "eb",
   "expenses",
+  "cinema",
   "tokens",
   "codex",
   "investments",

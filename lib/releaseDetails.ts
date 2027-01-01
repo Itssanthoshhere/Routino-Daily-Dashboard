@@ -2,6 +2,23 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-cinema-tracker": [
+    {
+      title: "Screenings",
+      items: [
+        "Keep each cinema visit separate, including repeat movies and multiple visits on one date.",
+        "Review past cinema, theatre and theater calendar candidates before recording a visit.",
+      ],
+    },
+    {
+      title: "Expense reconciliation",
+      items: [
+        "Keep booking prices, fees and paid totals separate from journal amounts.",
+        "Match unique expenses using the show or booking date and the recorded amount.",
+        "Review changed source records again. Separate payment journals remain individually selectable.",
+      ],
+    },
+  ],
   "2026-12-30-safe-sync-diagnostics": [
     {
       title: "Read-only status",

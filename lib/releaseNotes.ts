@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.2",
+  version: "2027.01.01.3",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Review cinema spending",
+      description:
+        "The Cinema tracker keeps dated visits separate and compares booking receipts with journal amounts without changing the source records.",
+    },
     {
       date: "2027-01-01",
       title: "Show total habit check-ins",
@@ -457,6 +463,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-cinema-tracker",
+    date: "2027-01-01",
+    title: "Review cinema spending",
+    details:
+      "Track cinema expenses by journal and keep individual cinema visits, including repeated titles and multiple visits on one date. Recorded booking evidence preserves ticket prices, fees and paid totals separately from journal amounts. Matching considers the show or booking date and requires a unique amount match. Reviews sync through tracker storage and require another review if the source expense changes. Separate payment journals remain individually selectable.",
+  },
   {
     id: "2027-01-01-habit-check-in-summary",
     date: "2027-01-01",
