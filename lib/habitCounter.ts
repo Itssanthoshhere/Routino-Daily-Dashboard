@@ -1,6 +1,30 @@
 import { habitWeek, weeklyHabitStreak, pauseAwareStreak } from "@/lib/habitTargets";
 import { isSubscriptionDate } from "@/lib/subscriptionValidation";
 import type { Habit } from "@/types/dashboard";
+
+/** Summarize recorded check-ins without treating future dates as completed. */
+export function habitCheckInSummary(habit: Habit, today: string) {
+  const dates = Array.from(
+    new Set(habit.completedDates.filter((day) => isSubscriptionDate(day) && day <= today)),
+  ).sort();
+  const weekly = habit.target?.frequency === "weekly" && !isTypingHabit(habit);
+  const last = dates.at(-1);
+  return {
+    total: dates.length,
+    streak: weekly
+      ? weeklyHabitStreak({ ...habit, completedDates: dates }, today)
+      : pauseAwareStreak({ ...habit, completedDates: dates }, today),
+    streakUnit: weekly ? "week" : "day",
+    lastLabel: last
+      ? new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(`${last}T12:00:00Z`))
+      : null,
+  };
+}
 /** Typing uses accumulated practice, without changing the stored habit schema. */
 export const isTypingHabit = (habit: Pick<Habit, "name" | "trackingMode" | "counterStartDate">) =>
   habit.name.trim().toLowerCase() === "typing" &&

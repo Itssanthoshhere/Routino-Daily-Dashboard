@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.1",
+  version: "2027.01.01.2",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Show total habit check-ins",
+      description:
+        "Habit cards show accumulated check-ins, the current streak and the last check-in, with a shortcut to the existing history editor.",
+    },
     {
       date: "2027-01-01",
       title: "Keep workspace verification during startup",
@@ -451,6 +457,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-habit-check-in-summary",
+    date: "2027-01-01",
+    title: "Show total habit check-ins",
+    details:
+      "Habit cards show distinct recorded check-in days through today, the current streak and the last check-in. View history opens the existing monthly editor. Days-since habits retain their elapsed-time display.",
+  },
   {
     id: "2027-01-01-workspace-verification",
     date: "2027-01-01",

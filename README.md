@@ -47,6 +47,8 @@ Sync Center’s Data health panel can copy a read-only diagnostic summary with r
 
 On startup, the workspace retains its verification when the dashboard identifies the same account. A conditional response without a verified workspace triggers an authenticated workspace read before sync resumes.
 
+Habit cards show total check-in days, the current streak and the last check-in. View history opens the monthly editor. Days-since habits retain their elapsed-time display.
+
 **Routino** is an open-source personal workspace for your calendar, inbox, tasks, notes, routines, focus and personal trackers. Plan your day, capture what matters and review your progress on phone, tablet or desktop.
 
 Routine core sync compares projected content so tracker-only edits avoid downloading unchanged core collections; save timestamps remain fresh. Document coverage, bundles and health checks read their required fields, and retention reviews check live/backup references inside PostgreSQL. Empty core sync skips redundant saves while preserving pending deletions and explicit resets. Full exports and backups remain available as before.

@@ -1,7 +1,12 @@
 "use client";
 import { HabitQuickContext, type HabitPlanning } from "@/components/HabitPlanning";
 import { habitActive, habitWeek } from "@/lib/habitTargets";
-import { habitCounter, isTypingHabit, typingPracticeSummary } from "@/lib/habitCounter";
+import {
+  habitCheckInSummary,
+  habitCounter,
+  isTypingHabit,
+  typingPracticeSummary,
+} from "@/lib/habitCounter";
 import { DaysSinceHabitControls } from "@/components/DaysSinceHabitControls";
 import { TypingPracticeDialog } from "@/components/TypingPracticeDialog";
 import { useLocalDay } from "@/hooks/useLocalDay";
@@ -203,6 +208,11 @@ export function HabitTracker({
           const typing = isTypingHabit(habit);
           const practice = typing ? typingPracticeSummary(habit, counterDate) : null;
           const daysSince = habit.trackingMode === "days-since";
+          const checkIns = daysSince ? null : habitCheckInSummary(habit, todayStr);
+          const week =
+            !daysSince && !typing && habit.target?.frequency === "weekly"
+              ? habitWeek(habit, todayStr)
+              : null;
           const isDoneToday = daysSince
             ? habit.counterStartDate === todayStr
             : habit.completedDates.includes(todayStr);
@@ -285,7 +295,9 @@ export function HabitTracker({
                         className={`mt-0.5 shrink-0 ${!typing && habit.streak > 0 ? "fill-orange-500 text-orange-500" : ""}`}
                       />
                       <span className="min-w-0 leading-relaxed">
-                        {habitCounter(habit, counterDate)}
+                        {daysSince || typing
+                          ? habitCounter(habit, counterDate)
+                          : `${checkIns!.total} total ${checkIns!.total === 1 ? "check-in" : "check-ins"}`}
                       </span>
                     </span>
                   </div>
@@ -328,9 +340,33 @@ export function HabitTracker({
                           {habitWeek(habit, todayStr).required} eligible days
                         </p>
                       )}
-                      <p className="text-[9px] text-muted">
-                        Current streak: {practice.streak} {practice.streak === 1 ? "day" : "days"}
+                    </div>
+                  )}
+                  {checkIns && (
+                    <div className="mt-2 space-y-1 text-[10px] text-muted">
+                      {week && (
+                        <p>
+                          {week.excused
+                            ? "Week paused"
+                            : `${week.count}/${week.required} this week`}
+                        </p>
+                      )}
+                      {habit.target?.frequency === "weekdays" && <p>Scheduled days</p>}
+                      <p>
+                        Current streak · {checkIns.streak} {checkIns.streakUnit}
+                        {checkIns.streak === 1 ? "" : "s"}
                       </p>
+                      <p>Last check-in · {checkIns.lastLabel || "None yet"}</p>
+                      {onUpdateHabit && (
+                        <button
+                          type="button"
+                          aria-label={`View history for ${habit.name}`}
+                          onClick={() => handleOpenEdit(habit)}
+                          className="btn-theme min-h-11 rounded-lg border border-line px-3 text-xs font-semibold text-forest"
+                        >
+                          View history
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
