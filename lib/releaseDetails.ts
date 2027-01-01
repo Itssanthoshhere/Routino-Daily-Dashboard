@@ -2,6 +2,22 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-backup-verification-history": [
+    {
+      title: "Local history",
+      items: [
+        "See the ten latest successful file checks for this account in this browser.",
+        "Entries include file and preview metadata only; backup contents are not saved.",
+      ],
+    },
+    {
+      title: "Honest results",
+      items: [
+        "A failed local history write is reported even when file validation passed.",
+        "History is not synced to other devices and does not verify a database restore.",
+      ],
+    },
+  ],
   "2027-01-01-device-handoff-checklist": [
     {
       title: "Before leaving the current device",
