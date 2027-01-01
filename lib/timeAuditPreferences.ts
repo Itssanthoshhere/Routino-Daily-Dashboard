@@ -5,6 +5,7 @@ export type TimeAuditPreference = {
   previousCategories?: TimeAuditCategory[];
   reviewSuggestionsApplied?: true;
   reviewSuggestionsV2Applied?: true;
+  reviewSuggestionsV3Applied?: true;
 };
 export function summarizeTimeAuditChanges(before: TimeAuditCategory[], after: TimeAuditCategory[]) {
   const counts = {
@@ -108,11 +109,19 @@ export function nextTimeAuditPreference(
       ...(current.reviewSuggestionsV2Applied || reviewSuggestionsApplied
         ? { reviewSuggestionsV2Applied: true as const }
         : {}),
+      ...(current.reviewSuggestionsV3Applied || reviewSuggestionsApplied
+        ? { reviewSuggestionsV3Applied: true as const }
+        : {}),
     };
   }
   if (current && JSON.stringify(current.categories) === JSON.stringify(categories))
-    return reviewSuggestionsApplied && !current.reviewSuggestionsV2Applied
-      ? { ...current, reviewSuggestionsApplied: true, reviewSuggestionsV2Applied: true }
+    return reviewSuggestionsApplied && !current.reviewSuggestionsV3Applied
+      ? {
+          ...current,
+          reviewSuggestionsApplied: true,
+          reviewSuggestionsV2Applied: true,
+          reviewSuggestionsV3Applied: true,
+        }
       : current;
   return {
     id: "time-audit",
@@ -124,6 +133,9 @@ export function nextTimeAuditPreference(
     ...(current?.reviewSuggestionsV2Applied || reviewSuggestionsApplied
       ? { reviewSuggestionsV2Applied: true as const }
       : {}),
+    ...(current?.reviewSuggestionsV3Applied || reviewSuggestionsApplied
+      ? { reviewSuggestionsV3Applied: true as const }
+      : {}),
   };
 }
 export function validTimeAuditPreference(value: Record<string, unknown>): boolean {
@@ -131,6 +143,7 @@ export function validTimeAuditPreference(value: Record<string, unknown>): boolea
     validTimeAuditCategories(value.categories) &&
     (value.reviewSuggestionsApplied === undefined || value.reviewSuggestionsApplied === true) &&
     (value.reviewSuggestionsV2Applied === undefined || value.reviewSuggestionsV2Applied === true) &&
+    (value.reviewSuggestionsV3Applied === undefined || value.reviewSuggestionsV3Applied === true) &&
     (value.previousCategories === undefined || validTimeAuditCategories(value.previousCategories))
   );
 }

@@ -4273,7 +4273,7 @@ export default function Home() {
                           reviewSuggestionsApplied={
                             !!workspacePreferences.find(
                               (record): record is TimeAuditPreference => record.id === "time-audit",
-                            )?.reviewSuggestionsV2Applied
+                            )?.reviewSuggestionsV3Applied
                           }
                           categoriesReady={
                             hydrated &&

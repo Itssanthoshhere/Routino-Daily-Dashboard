@@ -123,6 +123,30 @@ assert.equal(
   true,
 );
 assert(!prefs.validTimeAuditPreference({ ...upgraded, reviewSuggestionsV2Applied: "yes" }));
+const customExisting = [
+  { id: "meal-bucket", name: "Food & meals", color: "#E89B45", keys: ["meal"] },
+  { id: "wellbeing", name: "Health & fitness", color: "#DC5263", keys: ["gym"] },
+  { id: "family-errands", name: "Family & errands", color: "#B7791F", keys: ["family"] },
+  { id: "social-custom", name: "Social Media", color: "#D85A30", keys: ["instagram"] },
+  ...original,
+];
+const aliasUpgraded = audit.withExtendedReviewSuggestions(customExisting);
+for (const [title, id] of [
+  ["Cocunut rice w egg", "meal-bucket"],
+  ["Discharged", "wellbeing"],
+  ["Car driving", "family-errands"],
+  ["Chit chit", "social-custom"],
+])
+  assert.equal(audit.previewCategoryMatch(title, aliasUpgraded).category.id, id, title);
+assert.equal(aliasUpgraded.filter((c) => c.name === "Health / Medical").length, 0);
+assert.equal(aliasUpgraded.filter((c) => c.name === "Career / Job Search").length, 1);
+const aliasSaved = prefs.nextTimeAuditPreference(upgraded, aliasUpgraded, false, true);
+assert.equal(aliasSaved.reviewSuggestionsV3Applied, true);
+assert.equal(
+  prefs.nextTimeAuditPreference(aliasSaved, aliasSaved.previousCategories, true)
+    .reviewSuggestionsV3Applied,
+  true,
+);
 console.log(
   "Passed: editable review suggestions, contextual priorities, idempotence and existing-rule preservation.",
 );

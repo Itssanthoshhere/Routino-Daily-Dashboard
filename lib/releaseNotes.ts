@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.4",
+  version: "2027.01.01.5",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Match Time Audit suggestions to custom category names",
+      description:
+        "Time Audit suggestions now update compatible saved categories such as Food & meals and Health & fitness.",
+    },
     {
       date: "2027-01-01",
       title: "Improve Time Audit categorisation",
@@ -469,6 +475,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-audit-category-aliases",
+    date: "2027-01-01",
+    title: "Match Time Audit suggestions to custom category names",
+    details:
+      "Apply review keywords to existing compatible category names and avoid adding duplicate suggestion categories. One-event corrections remain unchanged.",
+  },
   {
     id: "2027-01-01-audit-review-suggestions",
     date: "2027-01-01",
