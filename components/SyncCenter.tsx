@@ -47,6 +47,7 @@ export function SyncCenter({
   useEffect(() => setPortalReady(true), []);
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [inspection, setInspection] = useState(0);
   const [pending, setPending] = useState<string[]>([]);
   const [pendingPatch, setPendingPatch] = useState<Record<string, unknown>>({});
@@ -113,6 +114,10 @@ export function SyncCenter({
   return (
     <>
       <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         className="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold shadow"
         onClick={() => {
           void inspect();
@@ -126,7 +131,18 @@ export function SyncCenter({
         createPortal(
           <dialog
             ref={dialog}
-            onClose={() => setOpen(false)}
+            onClose={() => {
+              setOpen(false);
+              requestAnimationFrame(() => {
+                if (document.querySelector("dialog[open]")) return;
+                const button = trigger.current;
+                if (button?.getClientRects().length) button.focus();
+                else {
+                  const tools = button?.closest(".workspace-tools-panel")?.previousElementSibling;
+                  if (tools instanceof HTMLButtonElement) tools.focus();
+                }
+              });
+            }}
             className="m-auto max-h-[85vh] overflow-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-line bg-white p-5 text-ink shadow-xl backdrop:bg-black/40"
             aria-labelledby="sync-center-title"
           >

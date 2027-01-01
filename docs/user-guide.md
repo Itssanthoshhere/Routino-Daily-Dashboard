@@ -766,6 +766,7 @@ The header’s **Sync Center → Data health** shows database reachability, late
 
 **Device sync activity** shows an account-scoped browser ID/nickname, last seen, successful saves, and pending-edit reports while visible/online. Reports older than five minutes are stale. This is not a security-session list; local recovery copies are not uploaded to other devices.
 
+The **Sync Center** button announces its dialog state to assistive technology. Use Escape to close the dialog. In the restore drill, **Choose backup file** opens the file picker from the keyboard. Data health is a named region for screen reader navigation.
 **Sync troubleshooting guide** summarizes the current sign-in, quota, save-error and tracker status, then explains the existing steps for pending local changes, conflicts, quota pauses and stale device reports. The guide itself does not trigger sync or change records. Keep browser storage intact while a local queue is pending; a local backup restore drill is only a file check and preview, not proof of database restoration.
 
 **Data health:** Sync Center performs a read-only check of saved records and up to 50 private file references. Suggestions never change records; failed storage checks mean unconfirmed availability, not deletion.

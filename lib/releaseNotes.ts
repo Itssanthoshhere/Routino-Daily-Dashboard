@@ -5,6 +5,12 @@ export const currentRelease = {
   updates: [
     {
       date: "2027-01-01",
+      title: "Improve Sync Center keyboard controls",
+      description:
+        "Sync Center announces its dialog state and restores keyboard focus on close. Data health has a named region, and the backup file picker uses one keyboard control.",
+    },
+    {
+      date: "2027-01-01",
       title: "Explain common sync recovery states",
       description:
         "Sync Center includes a read-only guide for offline queues, quota pauses, revision conflicts, tracker saves and stale device reports. The guide explains existing recovery steps without starting sync or changing records.",
@@ -523,6 +529,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-sync-center-accessibility",
+    date: "2027-01-01",
+    title: "Improve Sync Center keyboard controls",
+    details:
+      "The Sync Center button exposes its dialog and expanded state to assistive technology. Closing the dialog returns focus to its trigger or the compact workspace tools button. Data health has an accessible region name, recovery guidance has stronger contrast, and the backup restore drill presents one file selection button to keyboard users. The existing file validation and sync actions remain unchanged.",
+  },
   {
     id: "2027-01-01-sync-troubleshooting-guide",
     date: "2027-01-01",

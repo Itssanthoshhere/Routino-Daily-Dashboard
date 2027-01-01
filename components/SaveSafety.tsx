@@ -73,7 +73,7 @@ export function SaveSafety({
                       ? `No pending local changes found. Last recorded database confirmation: ${new Date(confirmedAt).toLocaleString()}.`
                       : "No pending local changes found. Database sync has not been confirmed this session."}
       </p>
-      <p className="mt-2 text-muted">
+      <p className="mt-2 text-gray-700">
         Keep local storage until pending changes are confirmed. This export is a recovery file, not
         a cloud save.
       </p>
