@@ -11,6 +11,12 @@ export const currentRelease = {
     },
     {
       date: "2027-01-01",
+      title: "Keep local backup verification history",
+      description:
+        "Sync Center keeps the ten latest successful backup restore checks per account in this browser. It records file and preview metadata only, not backup contents.",
+    },
+    {
+      date: "2027-01-01",
       title: "Check device handoff readiness",
       description:
         "Sync Center summarizes whether core and tracker saves are confirmed and whether this browser has pending core queue entries before you switch devices. The checklist does not start sync.",
@@ -523,6 +529,13 @@ export const releaseTimeline = [
     title: "Improve Sync Center keyboard controls",
     details:
       "The Sync Center button exposes its dialog and expanded state to assistive technology. Closing the dialog returns focus to its trigger or the compact workspace tools button. Data health has an accessible region name, recovery guidance has stronger contrast, and the backup restore drill presents one file selection button to keyboard users. The existing file validation and sync actions remain unchanged.",
+  },
+  {
+    id: "2027-01-01-backup-verification-history",
+    date: "2027-01-01",
+    title: "Keep local backup verification history",
+    details:
+      "Sync Center keeps up to ten successful local backup restore checks per account in this browser. Each entry stores the file name and size, export and verification times, supported section names and preview change counts. The history contains no backup contents and is not synced to another device. A storage failure is reported separately from a successful local validation.",
   },
   {
     id: "2027-01-01-device-handoff-checklist",

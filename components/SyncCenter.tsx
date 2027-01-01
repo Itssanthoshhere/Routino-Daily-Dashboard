@@ -229,6 +229,7 @@ export function SyncCenter({
             {open && email && exportData && (
               <BackupRestoreDrill
                 key={`restore-drill:${email.trim().toLowerCase()}`}
+                email={email}
                 currentData={exportData}
               />
             )}
