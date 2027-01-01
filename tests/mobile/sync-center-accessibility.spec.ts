@@ -7,6 +7,10 @@ test("Sync Center supports keyboard navigation and accessible controls", async (
     const url = new URL(request.url());
     if (url.origin !== "http://127.0.0.1:3198" || !["GET", "HEAD"].includes(request.method()))
       return route.abort();
+    if (url.pathname === "/api/auth/session")
+      return route.fulfill({
+        json: { user: { email: "accessibility@example.test", name: "Demo" } },
+      });
     if (url.pathname === "/api/dashboard")
       return route.fulfill({
         json: {
