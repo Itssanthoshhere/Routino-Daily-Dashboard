@@ -24,11 +24,9 @@ export async function consumeAccountRateLimit(
 
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (!url && !token) {
-    if (process.env.NODE_ENV === "production")
-      throw new Error("Shared rate-limit storage is required in production.");
-    return consumeLocal(`${namespace}:${normalizedAccount}`, limit);
-  }
+  // Without shared Redis this remains a bounded per-process safeguard, not a
+  // global serverless limit. The authenticated link-title endpoint still works.
+  if (!url && !token) return consumeLocal(`${namespace}:${normalizedAccount}`, limit);
   if (!url || !token) throw new Error("Shared rate-limit storage is misconfigured.");
 
   const accountHash = createHash("sha256").update(normalizedAccount).digest("hex");

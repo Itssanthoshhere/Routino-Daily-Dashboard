@@ -1,6 +1,6 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.8",
+  version: "2027.01.01.9",
   date: "1 January 2027",
   updates: [
     {
@@ -11,9 +11,9 @@ export const currentRelease = {
     },
     {
       date: "2027-01-01",
-      title: "Require shared link-title rate limits in production",
+      title: "Keep link-title suggestions available without Redis",
       description:
-        "Link-title suggestions now fail closed if shared Redis rate-limit storage is not configured. Saving links remains available.",
+        "Link-title suggestions use a bounded per-process rate limit when shared Redis is not configured. This fallback is not a global limit across serverless instances.",
     },
     {
       date: "2027-01-01",
@@ -501,11 +501,11 @@ export const releaseTimeline = [
       "Visible browser profiles report device activity at most every four minutes, sharing a local throttle across their tabs. Other devices keep independent activity records. Workspace and tracker synchronization intervals are unchanged.",
   },
   {
-    id: "2027-01-01-shared-link-title-rate-limit",
+    id: "2027-01-01-link-title-local-rate-limit-fallback",
     date: "2027-01-01",
-    title: "Require shared link-title rate limits in production",
+    title: "Keep link-title suggestions available without Redis",
     details:
-      "Link-title suggestions use the configured atomic Redis account limit and return a safe temporary error when shared storage is missing or unavailable. Development retains its local test fallback. The rest of Save for Later remains available.",
+      "When Redis is not configured, authenticated link-title suggestions use a bounded process-local account limit. Serverless instances do not share this fallback counter; configured Redis remains the shared atomic option. The rest of Save for Later remains available.",
   },
   {
     id: "2027-01-01-weekly-external-backup-freshness",

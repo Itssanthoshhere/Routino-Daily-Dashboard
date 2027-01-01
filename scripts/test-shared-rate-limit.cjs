@@ -29,14 +29,16 @@ async function main() {
     delete process.env.KV_REST_API_TOKEN;
 
     process.env.NODE_ENV = "production";
-    await assert.rejects(
-      loadRateLimit().consumeAccountRateLimit("link-title", "production@example.test"),
-      /required in production/,
-    );
-    if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = oldNodeEnv;
 
     const local = loadRateLimit();
+    assert.equal(
+      await local.consumeAccountRateLimit("production-fallback", "owner@example.test", 1),
+      true,
+    );
+    assert.equal(
+      await local.consumeAccountRateLimit("production-fallback", "owner@example.test", 1),
+      false,
+    );
     assert.equal(await local.consumeAccountRateLimit("local-test", "Owner@Example.test", 2), true);
     assert.equal(await local.consumeAccountRateLimit("local-test", "owner@example.test", 2), true);
     assert.equal(await local.consumeAccountRateLimit("local-test", "owner@example.test", 2), false);
@@ -105,7 +107,7 @@ async function main() {
       /misconfigured/,
     );
     console.log(
-      "Passed: normalized account buckets, shared atomic Redis limits, expiry, redacted keys and fail-closed backend errors.",
+      "Passed: normalized account buckets, production local fallback without Redis, shared atomic limits, expiry, redacted keys and fail-closed configured-backend errors.",
     );
   } finally {
     global.fetch = originalFetch;
