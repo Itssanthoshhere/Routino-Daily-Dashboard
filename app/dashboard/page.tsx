@@ -294,6 +294,7 @@ const TRACKER_SHORTCUTS: Record<string, TrackersTabKey> = {
   eb: "eb",
   electricity: "eb",
   expenses: "expenses",
+  cinema: "cinema",
   budget: "expenses",
   placements: "placements",
   career: "placements",
@@ -4325,6 +4326,8 @@ export default function Home() {
                         />
                       ) : activeNav === "Trackers" ? (
                         <TrackersView
+                          calendarEvents={allEvents}
+                          googleConnected={!!liveData?.connected}
                           expenseRequest={expenseRequest}
                           onExpenseRequestHandled={consumeExpenseRequest}
                           reminderTarget={reminderTarget}
