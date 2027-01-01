@@ -809,6 +809,32 @@ assert.equal(
   ).length,
   0,
 );
+assert.equal(
+  backupWarnings(
+    {
+      ...healthFixture,
+      snapshots: { ...healthFixture.snapshots, latestAt: new Date(clockNow).toISOString() },
+      external: {
+        ...healthFixture.external,
+        latestAt: new Date(clockNow - 8 * 86400000).toISOString(),
+      },
+    },
+    clockNow,
+  ).length,
+  0,
+);
+const staleExternalWarning = backupWarnings(
+  {
+    ...healthFixture,
+    snapshots: { ...healthFixture.snapshots, latestAt: new Date(clockNow).toISOString() },
+    external: {
+      ...healthFixture.external,
+      latestAt: new Date(clockNow - 8 * 86400000 - 1).toISOString(),
+    },
+  },
+  clockNow,
+)[0];
+assert.match(staleExternalWarning.title, /8 days/);
 assert.match(
   backupWarnings(
     { ...healthFixture, external: { ...healthFixture.external, reachable: false } },

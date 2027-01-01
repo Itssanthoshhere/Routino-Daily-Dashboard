@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.5",
+  version: "2027.01.01.6",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Match backup warnings to their schedules",
+      description:
+        "External backup warnings now allow the weekly backup interval and a retry day. Daily database snapshot warnings keep their 48-hour threshold.",
+    },
     {
       date: "2027-01-01",
       title: "Match Time Audit suggestions to custom category names",
@@ -475,6 +481,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-weekly-external-backup-freshness",
+    date: "2027-01-01",
+    title: "Match backup warnings to their schedules",
+    details:
+      "External workspace backups run weekly and retry on daily checks when needed, so their stale warning begins after eight days. Daily database snapshots retain the existing 48-hour warning threshold.",
+  },
   {
     id: "2027-01-01-audit-category-aliases",
     date: "2027-01-01",
