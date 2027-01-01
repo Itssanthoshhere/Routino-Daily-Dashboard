@@ -27,8 +27,8 @@ All byte counts below are UTF-8 JSON serialization of PostgreSQL result arrays o
 | Coverage or bundle workspace read                                |             845,493 |              1,392 | 2 → 2                            |
 | Health workspace read                                            |             845,493 |             58,830 | 2 → 2                            |
 | Core poll following a tracker-only write                         |              57,977 |                144 | 1 → 1                            |
-| Direct empty POST                                                |                 152 |                 66 | 5 → 2                            |
-| Empty sync bypassed by the browser                               |                 152 |                  0 | 5 → 0                            |
+| Direct empty POST                                                |                 150 |                 66 | 4 → 2                            |
+| Empty sync bypassed by the browser                               |                 150 |                  0 | 4 → 0                            |
 
 Document read counts include the existing `CREATE TABLE` empty result plus the projected `SELECT`. Empty POST measurements execute the immutable baseline route from Git and the new route against mocked PostgreSQL. Both versions mock backup and Recycle Bin preparation, so their internal query counts/results are excluded consistently. The baseline invokes backup preparation once; the new empty path invokes it zero times. Retention uses one query per batch, with a database availability check even for an empty candidate list. Coverage/health attachment checks can perform additional existing storage operations; the table measures the optimized workspace reads only.
 

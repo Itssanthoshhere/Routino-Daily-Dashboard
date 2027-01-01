@@ -32,7 +32,7 @@ test("Bulk drafts preview before one save; whole-word rule persists and can be u
     habits: [],
     customEvents: [],
     quickLinks: [],
-    workspacePreferences: [{ id: "time-audit", categories }],
+    workspacePreferences: [{ id: "time-audit", categories, reviewSuggestionsV3Applied: true }],
     coreRevision: revision,
   };
   await page.route("**/*", (route) => {

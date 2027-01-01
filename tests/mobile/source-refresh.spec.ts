@@ -7,6 +7,7 @@ test("source reads coalesce, time out without clearing loaded events, and recove
   const email = "source-refresh@example.test";
   let googleReads = 0,
     outlookReads = 0,
+    driveReads = 0,
     writes = 0,
     mode = "initial";
   const event = (id: string, summary: string) => ({
@@ -91,7 +92,10 @@ test("source reads coalesce, time out without clearing loaded events, and recove
           },
         },
       });
-    if (url.pathname === "/api/drive/files") return; // Verify Drive also stops waiting.
+    if (url.pathname === "/api/drive/files") {
+      driveReads++;
+      return; // Verify Drive also stops waiting.
+    }
     if (url.pathname.startsWith("/api/"))
       return route.fulfill({ status: 503, json: { error: "Synthetic unavailable source" } });
     return route.continue();
@@ -99,6 +103,7 @@ test("source reads coalesce, time out without clearing loaded events, and recove
   await page.goto("/dashboard");
   await expect(page.getByText("Google retained event", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Outlook retained event", { exact: true }).first()).toBeVisible();
+  await expect.poll(() => driveReads).toBe(1);
   await page.clock.runFor(1100);
   expect(googleReads).toBe(1);
   expect(outlookReads).toBe(1); // A pagination-state update must not restart polling.

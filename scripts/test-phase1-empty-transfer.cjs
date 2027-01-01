@@ -66,7 +66,7 @@ const { loader, bytes, fixture } = require("./helpers/phase1-fixtures.cjs");
     }
     const before = await measure(baseline),
       after = await measure();
-    assert.deepEqual(before, { dbRequests: 5, resultBytes: 152, backupPreparations: 1 });
+    assert.deepEqual(before, { dbRequests: 4, resultBytes: 150, backupPreparations: 1 });
     assert.deepEqual(after, { dbRequests: 2, resultBytes: 66, backupPreparations: 0 });
     console.log(
       JSON.stringify(

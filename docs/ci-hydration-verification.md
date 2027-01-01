@@ -20,8 +20,8 @@ The existing comparison assertions remain and now also pin the exact serialized 
 
 | Empty POST measurement                    | Historical route | Current route |
 | ----------------------------------------- | ---------------: | ------------: |
-| Serialized mocked PostgreSQL result bytes |              152 |            66 |
-| Explicit database requests                |                5 |             2 |
+| Serialized mocked PostgreSQL result bytes |              150 |            66 |
+| Explicit database requests                |                4 |             2 |
 | Backup preparation calls                  |                1 |             0 |
 
 Browser empty-sync bypass remains zero requests/bytes. These are synthetic JSON query-result proxies, not billed protocol/TLS bytes. Both versions consistently exclude mocked backup/Recycle Bin setup queries. The current database save implementation is unchanged.

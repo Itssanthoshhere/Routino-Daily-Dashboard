@@ -62,7 +62,7 @@ async function openSync(page: Page) {
   const status = page.locator(".workspace-resume-status");
   await expect(status).toBeVisible();
   await status.locator("summary").click();
-  await expect(status).toHaveAttribute("open", "");
+  await expect(status).toHaveAttribute("open");
   const openSyncCenter = status.getByRole("button", { name: "Open Sync Center", exact: true });
   await expect(openSyncCenter).toBeVisible();
   await openSyncCenter.click();

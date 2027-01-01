@@ -318,7 +318,7 @@ test("calendar coverage distinguishes checked, partial and missing-provider date
   await expect(coverage.getByText("Range fetched", { exact: true })).toBeVisible();
   await expect(coverage.getByText("Loaded window", { exact: true })).toBeVisible();
   if (info.project.name === "desktop")
-    await coverage.screenshot({ path: "/private/tmp/routino-coverage-redesign.png" });
+    await page.screenshot({ path: "/private/tmp/routino-coverage-redesign.png" });
   await coverage.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(coverage.getByText("Loaded window", { exact: true })).toBeHidden();
@@ -331,7 +331,7 @@ test("calendar coverage distinguishes checked, partial and missing-provider date
   await expect(hint).toContainText("Outlook Calendar: not loaded");
   await expect(hint).toContainText("Partial calendar coverage");
   if (info.project.name === "desktop")
-    await hint.screenshot({ path: "/private/tmp/routino-calendar-coverage.png" });
+    await page.screenshot({ path: "/private/tmp/routino-calendar-coverage.png" });
   await page.getByRole("button", { name: "Month", exact: true }).click();
   const month = page.getByRole("region", { name: "Monthly calendar", exact: true });
   await month.getByLabel("Calendar month", { exact: true }).fill("2027-02");
