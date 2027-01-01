@@ -7,6 +7,7 @@ import {
   quotaMessage,
 } from "@/lib/databaseQuota";
 import { nameSyncDevice, pendingDeviceEdits, syncDevice } from "@/lib/deviceSync";
+import { claimDeviceSyncReport, deviceSyncHeartbeatMs } from "@/lib/deviceSyncReporter";
 export function DeviceSyncReporter({ email, signal }: { email?: string | null; signal: string }) {
   useEffect(() => {
     if (!email) return;
@@ -26,20 +27,40 @@ export function DeviceSyncReporter({ email, signal }: { email?: string | null; s
       const current = new AbortController();
       controller = current;
       try {
-        const device = syncDevice(localStorage, account);
-        const response = await fetch("/api/device-sync", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            expectedAccount: account,
-            device: { ...device, ...pendingDeviceEdits(localStorage, account) },
-          }),
-          signal: current.signal,
-        });
-        if (!response.ok) {
-          const result = await response.json().catch(() => null);
-          if (active && databaseQuotaDetected(result)) pauseBrowserQuota(account);
-        }
+        const send = async () => {
+          if (
+            !active ||
+            current.signal.aborted ||
+            !navigator.onLine ||
+            document.visibilityState !== "visible" ||
+            browserQuotaPaused(account) ||
+            !claimDeviceSyncReport(localStorage, account, Date.now())
+          )
+            return;
+          const device = syncDevice(localStorage, account);
+          const response = await fetch("/api/device-sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              expectedAccount: account,
+              device: { ...device, ...pendingDeviceEdits(localStorage, account) },
+            }),
+            signal: current.signal,
+          });
+          if (!response.ok) {
+            const result = await response.json().catch(() => null);
+            if (active && databaseQuotaDetected(result)) pauseBrowserQuota(account);
+          }
+        };
+        if (navigator.locks) {
+          await navigator.locks.request(
+            `routino-device-sync:${account}`,
+            { ifAvailable: true },
+            async (lock) => {
+              if (lock) await send();
+            },
+          );
+        } else await send();
       } catch {
         // Device activity is best effort. Workspace queues remain untouched.
       } finally {
@@ -56,7 +77,7 @@ export function DeviceSyncReporter({ email, signal }: { email?: string | null; s
     };
     schedule();
     // Keep the five-minute activity freshness indicator current while visible.
-    const interval = setInterval(() => void report(), 180000);
+    const interval = setInterval(() => void report(), deviceSyncHeartbeatMs);
     window.addEventListener("routino:device-sync", schedule);
     window.addEventListener("routino:database-quota", schedule);
     window.addEventListener("storage", schedule);

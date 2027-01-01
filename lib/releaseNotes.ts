@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.7",
+  version: "2027.01.01.8",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Reduce device activity reports",
+      description:
+        "Device activity now reports on a four-minute heartbeat and shares a per-profile throttle across tabs. Each device still reports independently.",
+    },
     {
       date: "2027-01-01",
       title: "Require shared link-title rate limits in production",
@@ -487,6 +493,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-throttle-device-activity-reports",
+    date: "2027-01-01",
+    title: "Reduce device activity reports",
+    details:
+      "Visible browser profiles report device activity at most every four minutes, sharing a local throttle across their tabs. Other devices keep independent activity records. Workspace and tracker synchronization intervals are unchanged.",
+  },
   {
     id: "2027-01-01-shared-link-title-rate-limit",
     date: "2027-01-01",

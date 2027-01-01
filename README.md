@@ -63,7 +63,7 @@ Workspace reads default to core fields. Conflict review uses the core scope, and
 
 On PostgreSQL, workspace and tracker polling use account-scoped record fingerprints. Initial and manual refreshes load a snapshot. Subsequent checks return changed records and ordered IDs, including deletions. Fields without unique record IDs use whole-field updates. Other storage providers retain the existing snapshot protocol. Checkpoints live in memory while the page is open and never replace pending local changes or backup copies.
 
-Device activity reports while the app is visible and online, after device-status changes and at a three-minute heartbeat. Recognised database quota failures pause automatic device reports alongside workspace sync until an explicit Retry sync.
+Device activity reports while the app is visible and online, after device-status changes and at a four-minute heartbeat. Tabs in the same browser profile share a report throttle, while each device reports independently. Recognised database quota failures pause automatic device reports alongside workspace sync until an explicit Retry sync.
 
 Scheduled encrypted external backups run once per UTC week, starting Monday, and retry on subsequent daily checks if needed. Their freshness warning allows eight days for the weekly run and one retry day; daily internal database snapshot warnings retain a 48-hour threshold. Internal database snapshots and attachment backup checks remain daily. Manual external backups remain available. Matching authenticated snapshots can be reused to reduce database transfers. External snapshot retention remains 30 days.
 
