@@ -12,6 +12,7 @@ import { BackupFreshness } from "@/components/BackupFreshness";
 import { SyncHealth } from "@/components/SyncHealth";
 import { SyncActivity } from "@/components/SyncActivity";
 import { BackupRestoreDrill } from "@/components/BackupRestoreDrill";
+import { DeviceHandoffChecklist } from "@/components/DeviceHandoffChecklist";
 
 export function SyncCenter({
   sourceReads = [],
@@ -48,11 +49,13 @@ export function SyncCenter({
   const [inspection, setInspection] = useState(0);
   const [pending, setPending] = useState<string[]>([]);
   const [pendingPatch, setPendingPatch] = useState<Record<string, unknown>>({});
+  const [pendingLoaded, setPendingLoaded] = useState(false);
   const [usage, setUsage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [offlineReady, setOfflineReady] = useState(false);
   const inspect = async () => {
+    setPendingLoaded(false);
     let account = email?.toLowerCase();
     try {
       if (!account && !navigator.onLine)
@@ -77,9 +80,11 @@ export function SyncCenter({
             key !== "collectionChanges",
         ),
       );
+      setPendingLoaded(true);
     } catch {
       setPendingPatch({});
       setPending(["Local queue could not be read"]);
+      setPendingLoaded(true);
     }
     try {
       const estimate = await navigator.storage?.estimate();
@@ -163,6 +168,19 @@ export function SyncCenter({
             <SourceFreshness rows={sourceReads} />
             <PendingChanges patch={pendingPatch} baseline={pendingBaseline} />
             {email && <SyncActivity key={`activity:${email}`} email={email} />}
+            {open && (
+              <DeviceHandoffChecklist
+                signedIn={!!email}
+                pendingLoaded={pendingLoaded}
+                queueReadable={!pending.includes("Local queue could not be read")}
+                pendingCount={Object.keys(pendingPatch).length}
+                syncing={!!syncing}
+                coreError={!!coreError}
+                lastSyncedAt={lastSyncedAt}
+                trackerStatus={trackerStatus}
+                trackerSavedAt={trackerSavedAt}
+              />
+            )}
             <button
               type="button"
               className="btn-theme mt-2 min-h-11 rounded-lg border border-line px-3 text-xs"

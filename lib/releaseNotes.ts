@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.11",
+  version: "2027.01.01.12",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Check device handoff readiness",
+      description:
+        "Sync Center summarizes whether core and tracker saves are confirmed and whether this browser has pending core queue entries before you switch devices. The checklist does not start sync.",
+    },
     {
       date: "2027-01-01",
       title: "Test a backup restore locally",
@@ -505,6 +511,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-device-handoff-checklist",
+    date: "2027-01-01",
+    title: "Check device handoff readiness",
+    details:
+      "Sync Center reports current core and tracker save status and whether the current browser has pending core queue entries before moving to another device. Pending, unreadable, in-progress, errored and local-only states remain visible as attention or checking states. The checklist reads existing status and does not trigger a sync or change records. On the next device, sign in to the same account and wait for both areas to report success before editing the same records.",
+  },
   {
     id: "2027-01-01-local-backup-restore-drill",
     date: "2027-01-01",

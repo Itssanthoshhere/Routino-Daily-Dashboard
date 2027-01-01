@@ -2,6 +2,22 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-device-handoff-checklist": [
+    {
+      title: "Before leaving the current device",
+      items: [
+        "Check that the core queue is clear and a core save is confirmed.",
+        "Check that tracker sync reports a database-confirmed save.",
+      ],
+    },
+    {
+      title: "Continue on another device",
+      items: [
+        "Sign in to the same account and wait for core and tracker sync to report success.",
+        "Pending, unreadable, saving, failed and local-only states are not marked ready; the checklist does not start sync.",
+      ],
+    },
+  ],
   "2027-01-01-local-backup-restore-drill": [
     {
       title: "Local validation",
