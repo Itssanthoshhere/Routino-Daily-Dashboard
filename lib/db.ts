@@ -555,11 +555,6 @@ export async function saveUserWorkspace(
 
   if (sql) {
     try {
-      await sql`CREATE TABLE IF NOT EXISTS routino_workspaces (
-        email TEXT PRIMARY KEY,
-        data JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )`;
       await ensureRecycleBin();
       await backupWorkspace(normalizedEmail);
       const patch = changedFields
@@ -738,7 +733,6 @@ export async function saveTrackerWorkspace(
   const updatedAt = new Date().toISOString();
   const payload = { ...patch, trackerRevision: revision + 1, updatedAt };
   if (sql) {
-    await sql`CREATE TABLE IF NOT EXISTS routino_workspaces (email TEXT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
     await ensureRecycleBin();
     await backupWorkspace(normalized);
     // An empty document allows the first tracker save without inventing core workspace defaults.

@@ -12,13 +12,29 @@ function database(deadline?: number) {
       : { fetchOptions: { signal: backupSignal(deadline, 50_000) } },
   );
 }
+let preparation: { url: string; promise: Promise<void> } | undefined;
 async function prepare(deadline?: number) {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("Automatic backups require Neon Postgres.");
   const sql = database(deadline);
-  await sql`CREATE TABLE IF NOT EXISTS routino_workspace_backups (
-    id TEXT PRIMARY KEY, email TEXT NOT NULL, bucket TEXT UNIQUE NOT NULL,
-    data JSONB NOT NULL, reason TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )`;
-  await sql`CREATE INDEX IF NOT EXISTS routino_backups_account_date ON routino_workspace_backups (email, created_at DESC)`;
+  if (preparation?.url !== url) {
+    const promise = (async () => {
+      await sql`CREATE TABLE IF NOT EXISTS routino_workspace_backups (
+        id TEXT PRIMARY KEY, email TEXT NOT NULL, bucket TEXT UNIQUE NOT NULL,
+        data JSONB NOT NULL, reason TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS routino_backups_account_date ON routino_workspace_backups (email, created_at DESC)`;
+    })();
+    preparation = { url, promise };
+    try {
+      await promise;
+    } catch (error) {
+      if (preparation?.promise === promise) preparation = undefined;
+      throw error;
+    }
+  } else {
+    await preparation.promise;
+  }
   return sql;
 }
 
