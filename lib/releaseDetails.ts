@@ -11,6 +11,23 @@ const guides: Record<string, ReleaseDetailGroup[]> = {
       ],
     },
   ],
+  "2027-01-01-sync-troubleshooting-guide": [
+    {
+      title: "Read the current status",
+      items: [
+        "See whether the browser is signed in, paused by quota, still syncing or reporting a save error.",
+        "The guide reads existing status and does not start a request or change records.",
+      ],
+    },
+    {
+      title: "Use the existing recovery controls",
+      items: [
+        "Keep browser storage while changes are pending; resolve quota pauses and conflicts through the existing Sync Center controls.",
+        "Device reports older than five minutes can be stale when a browser is closed, hidden or offline.",
+        "A local restore drill checks a file but does not prove database restoration.",
+      ],
+    },
+  ],
   "2027-01-01-backup-verification-history": [
     {
       title: "Local history",

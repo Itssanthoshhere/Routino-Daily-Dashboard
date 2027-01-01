@@ -12,6 +12,7 @@ import { BackupFreshness } from "@/components/BackupFreshness";
 import { SyncHealth } from "@/components/SyncHealth";
 import { SyncActivity } from "@/components/SyncActivity";
 import { BackupRestoreDrill } from "@/components/BackupRestoreDrill";
+import { SyncTroubleshootingGuide } from "@/components/SyncTroubleshootingGuide";
 import { DeviceHandoffChecklist } from "@/components/DeviceHandoffChecklist";
 
 export function SyncCenter({
@@ -219,6 +220,15 @@ export function SyncCenter({
                 />
               )}
             </div>
+            {open && (
+              <SyncTroubleshootingGuide
+                signedIn={!!email}
+                quotaPaused={quota}
+                coreError={!!coreError}
+                syncing={!!syncing}
+                trackerStatus={trackerStatus}
+              />
+            )}
             {open && exportData && (
               <BackupFreshness
                 key={`export:${email?.trim().toLowerCase() || "guest"}`}

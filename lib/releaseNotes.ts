@@ -11,6 +11,12 @@ export const currentRelease = {
     },
     {
       date: "2027-01-01",
+      title: "Explain common sync recovery states",
+      description:
+        "Sync Center includes a read-only guide for offline queues, quota pauses, revision conflicts, tracker saves and stale device reports. The guide explains existing recovery steps without starting sync or changing records.",
+    },
+    {
+      date: "2027-01-01",
       title: "Keep local backup verification history",
       description:
         "Sync Center keeps the ten latest successful backup restore checks per account in this browser. It records file and preview metadata only, not backup contents.",
@@ -529,6 +535,13 @@ export const releaseTimeline = [
     title: "Improve Sync Center keyboard controls",
     details:
       "The Sync Center button exposes its dialog and expanded state to assistive technology. Closing the dialog returns focus to its trigger or the compact workspace tools button. Data health has an accessible region name, recovery guidance has stronger contrast, and the backup restore drill presents one file selection button to keyboard users. The existing file validation and sync actions remain unchanged.",
+  },
+  {
+    id: "2027-01-01-sync-troubleshooting-guide",
+    date: "2027-01-01",
+    title: "Explain common sync recovery states",
+    details:
+      "Sync Center includes a read-only troubleshooting guide that maps current sign-in, quota, core-save, tracker-save and in-progress states to existing recovery steps. It explains how to retain local queues, review conflicts, retry after service returns and interpret stale device reports. The guide itself does not trigger sync or change records. A local backup restore drill validates a file and previews changes; it does not prove that a database restore succeeded.",
   },
   {
     id: "2027-01-01-backup-verification-history",
