@@ -1,22 +1,52 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { buildRestorePreview } from "@/lib/restorePreview";
 import { parsePortableBackup } from "@/lib/portableBackup";
+import {
+  backupVerificationHistoryEvent,
+  readBackupVerificationHistory,
+  recordBackupVerification,
+  type BackupVerificationRecord,
+} from "@/lib/backupVerificationHistory";
 
 type DrillReport = {
   fileName: string;
   appName: string | null;
   exportedAt: string | null;
   sections: string[];
-  counts: Record<"add" | "remove" | "change" | "reorder", number>;
-  unchanged: number;
+  counts: Record<"add" | "remove" | "change" | "reorder" | "unchanged", number>;
+  historySaved: boolean;
 };
 
-export function BackupRestoreDrill({ currentData }: { currentData: Record<string, unknown> }) {
+const emptyHistory: BackupVerificationRecord[] = [];
+
+export function BackupRestoreDrill({
+  email,
+  currentData,
+}: {
+  email: string;
+  currentData: Record<string, unknown>;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const [report, setReport] = useState<DrillReport | null>(null);
   const [error, setError] = useState("");
+  const subscribe = useCallback((onStoreChange: () => void) => {
+    window.addEventListener(backupVerificationHistoryEvent, onStoreChange);
+    window.addEventListener("storage", onStoreChange);
+    return () => {
+      window.removeEventListener(backupVerificationHistoryEvent, onStoreChange);
+      window.removeEventListener("storage", onStoreChange);
+    };
+  }, []);
+  const getHistory = useCallback(() => {
+    try {
+      return readBackupVerificationHistory(localStorage, email);
+    } catch {
+      return emptyHistory;
+    }
+  }, [email]);
+  const history = useSyncExternalStore(subscribe, getHistory, () => emptyHistory);
   useEffect(() => () => void (generation.current += 1), []);
 
   const inspect = async (file?: File) => {
@@ -32,13 +62,27 @@ export function BackupRestoreDrill({ currentData }: { currentData: Record<string
       const parsed = parsePortableBackup(await file.text());
       if (generation.current !== request) return;
       const preview = buildRestorePreview(currentData, { ...currentData, ...parsed.data });
+      const verifiedAt = new Date().toISOString();
+      let historySaved = false;
+      try {
+        historySaved = recordBackupVerification(localStorage, email, {
+          fileName: file.name.slice(0, 160),
+          fileBytes: file.size,
+          exportedAt: parsed.exportedAt,
+          verifiedAt,
+          sections: Object.keys(parsed.data),
+          counts: { ...preview.counts, unchanged: preview.unchanged },
+        });
+      } catch {
+        // File validation still succeeds if browser storage is unavailable.
+      }
       setReport({
         fileName: file.name,
         appName: parsed.appName,
         exportedAt: parsed.exportedAt,
         sections: Object.keys(parsed.data),
-        counts: preview.counts,
-        unchanged: preview.unchanged,
+        counts: { ...preview.counts, unchanged: preview.unchanged },
+        historySaved,
       });
     } catch (failure) {
       if (generation.current === request)
@@ -81,7 +125,11 @@ export function BackupRestoreDrill({ currentData }: { currentData: Record<string
       )}
       {report && (
         <div className="mt-3 rounded-lg bg-[#f7f8f5] p-3" role="status" aria-live="polite">
-          <p className="font-semibold">File passed local restore validation</p>
+          <p className="font-semibold">
+            {report.historySaved
+              ? "File passed local restore validation and was recorded on this device"
+              : "File passed local restore validation; local history could not be saved"}
+          </p>
           <p className="mt-1 break-all">{report.fileName}</p>
           <p className="mt-1 text-muted">
             {report.appName || "App name not recorded"} ·{" "}
@@ -93,11 +141,35 @@ export function BackupRestoreDrill({ currentData }: { currentData: Record<string
           <p className="mt-1">
             Preview against loaded data: {report.counts.add} added · {report.counts.remove} removed
             · {report.counts.change} changed · {report.counts.reorder} reordered ·{" "}
-            {report.unchanged} unchanged.
+            {report.counts.unchanged} unchanged.
           </p>
           <p className="mt-2 text-muted">No records were changed.</p>
         </div>
       )}
+      <h5 className="mt-4 font-semibold">Verification history · this browser</h5>
+      {history.length ? (
+        <ul className="mt-2 max-h-48 divide-y divide-line overflow-auto">
+          {history.map((entry, index) => (
+            <li className="py-2" key={`${entry.verifiedAt}:${index}`}>
+              <p className="break-all font-medium">{entry.fileName}</p>
+              <p className="mt-1 text-muted">
+                Verified {new Date(entry.verifiedAt).toLocaleString()} ·{" "}
+                {(entry.fileBytes / 1048576).toFixed(2)} MiB
+              </p>
+              <p className="mt-1 text-muted">
+                {entry.counts.add} added · {entry.counts.remove} removed · {entry.counts.change}{" "}
+                changed · {entry.sections.length} supported sections
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-muted">No successful local backup checks recorded yet.</p>
+      )}
+      <p className="mt-2 text-muted">
+        The last 10 successful checks are stored in this browser as file and preview metadata only;
+        backup contents are never retained here.
+      </p>
     </details>
   );
 }
