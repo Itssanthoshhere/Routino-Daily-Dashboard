@@ -355,6 +355,15 @@ export function withMf360Category(saved: TimeAuditCategory[]): TimeAuditCategory
 
 /** Add editable review suggestions after existing rules, preserving their priority. */
 export function withReviewSuggestedCategories(saved: TimeAuditCategory[]): TimeAuditCategory[] {
+  const aliases: Record<string, string[]> = {
+    career_search: ["career / job search", "career search", "job search"],
+    health_medical: ["health & fitness", "health and fitness", "health / medical"],
+    household: ["household chores", "home chores"],
+    technology: ["tech", "devices & technology", "computer technology"],
+    commutes_errands: ["family & errands", "family and errands", "errands"],
+    family_social: ["family & social", "family / social", "family and social"],
+    renewal_admin: ["renewals / admin", "renewals and admin", "renewals"],
+  };
   const suggestions: TimeAuditCategory[] = [
     {
       id: "career_search",
@@ -434,7 +443,8 @@ export function withReviewSuggestedCategories(saved: TimeAuditCategory[]): TimeA
       !saved.some(
         (category) =>
           category.id === suggestion.id ||
-          category.name.trim().toLowerCase() === suggestion.name.toLowerCase(),
+          category.name.trim().toLowerCase() === suggestion.name.toLowerCase() ||
+          aliases[suggestion.id]?.includes(category.name.trim().toLowerCase()),
       ),
   );
   if (!missing.length || saved.length + missing.length > 100) return saved;
@@ -534,11 +544,25 @@ export function withExtendedReviewSuggestions(saved: TimeAuditCategory[]): TimeA
     entertainment: ["episode", "india’s got latent", "india's got latent"],
     renewal_admin: ["reverting back replies", "reviewing & reverting"],
   };
+  const aliases: Record<string, string[]> = {
+    health_medical: ["health & fitness", "health and fitness", "health / medical"],
+    household: ["household chores", "home chores"],
+    technology: ["tech", "devices & technology", "computer technology"],
+    commutes_errands: ["family & errands", "family and errands", "errands"],
+    family_social: ["family & social", "family / social", "family and social"],
+    food: ["food & meals", "food and meals"],
+    social: ["social media"],
+    study_work: ["study / work", "study and work", "education"],
+  };
   return base.map((category) => {
-    if (category.matchMode === "exact-case" || !additions[category.id]) return category;
+    const name = category.name.trim().toLowerCase();
+    const group = additions[category.id]
+      ? category.id
+      : Object.keys(aliases).find((id) => aliases[id].includes(name));
+    if (category.matchMode === "exact-case" || !group) return category;
     const known = new Set(category.keys.map((key) => key.trim().toLowerCase()));
     const keys = [...category.keys];
-    for (const key of additions[category.id])
+    for (const key of additions[group])
       if (keys.length < 500 && !known.has(key)) {
         keys.push(key);
         known.add(key);
