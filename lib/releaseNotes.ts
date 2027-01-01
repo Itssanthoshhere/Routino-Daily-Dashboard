@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.13",
+  version: "2027.01.01.14",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Explain common sync recovery states",
+      description:
+        "Sync Center includes a read-only guide for offline queues, quota pauses, revision conflicts, tracker saves and stale device reports. The guide explains existing recovery steps without starting sync or changing records.",
+    },
     {
       date: "2027-01-01",
       title: "Keep local backup verification history",
@@ -517,6 +523,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-sync-troubleshooting-guide",
+    date: "2027-01-01",
+    title: "Explain common sync recovery states",
+    details:
+      "Sync Center includes a read-only troubleshooting guide that maps current sign-in, quota, core-save, tracker-save and in-progress states to existing recovery steps. It explains how to retain local queues, review conflicts, retry after service returns and interpret stale device reports. The guide itself does not trigger sync or change records. A local backup restore drill validates a file and previews changes; it does not prove that a database restore succeeded.",
+  },
   {
     id: "2027-01-01-backup-verification-history",
     date: "2027-01-01",
