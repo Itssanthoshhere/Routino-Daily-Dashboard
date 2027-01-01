@@ -1093,6 +1093,10 @@ export default function Home() {
   }).format(calendarDate);
 
   useEffect(() => {
+    // Session discovery can verify the workspace before the dashboard response
+    // arrives. Keep that state when both identify the same account.
+    const dashboardAccount = liveData?.user?.email?.trim().toLowerCase();
+    if (dashboardAccount && currentAccount.current === dashboardAccount) return;
     sharedWorkspaceAccount.current = null;
     setTrackersData(SEED_TRACKERS_DATA);
     setTrackersRefreshError(null);
@@ -2232,6 +2236,18 @@ export default function Home() {
           );
       return response
         .then(async (r) => {
+          // A conditional response cannot initialize an account after its
+          // verified state was cleared. Obtain the authenticated envelope first.
+          if (
+            r.status === 304 &&
+            syncAccount &&
+            currentAccount.current !== syncAccount.trim().toLowerCase()
+          ) {
+            r = await fetch("/api/user-data?scope=core", {
+              cache: "no-store",
+              signal: controller.signal,
+            });
+          }
           if (r.status === 304) {
             if (active && sequence === readSequence && readVersion === coreSyncVersion.current) {
               setCoreCheckedAt(Date.now());

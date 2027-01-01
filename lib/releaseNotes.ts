@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2026.12.30.2",
-  date: "30 December 2026",
+  version: "2027.01.01.1",
+  date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Keep workspace verification during startup",
+      description:
+        "Preserve a verified workspace when the dashboard loads the same account, so the sync badge reflects the account connection after refresh.",
+    },
     {
       date: "2026-12-30",
       title: "Reuse unchanged calendar history",
@@ -445,6 +451,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-workspace-verification",
+    date: "2027-01-01",
+    title: "Keep workspace verification during startup",
+    details:
+      "Dashboard startup retains workspace verification when the dashboard and verified workspace identify the same account. If a conditional response arrives without a verified account, the workspace requests an authenticated response before resuming sync.",
+  },
   {
     id: "2026-12-30-calendar-history-version-check",
     date: "2026-12-30",
