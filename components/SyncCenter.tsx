@@ -11,6 +11,7 @@ import { DataHealth } from "@/components/DataHealth";
 import { BackupFreshness } from "@/components/BackupFreshness";
 import { SyncHealth } from "@/components/SyncHealth";
 import { SyncActivity } from "@/components/SyncActivity";
+import { BackupRestoreDrill } from "@/components/BackupRestoreDrill";
 
 export function SyncCenter({
   sourceReads = [],
@@ -189,6 +190,12 @@ export function SyncCenter({
                 key={`export:${email?.trim().toLowerCase() || "guest"}`}
                 email={email}
                 data={exportData}
+              />
+            )}
+            {open && email && exportData && (
+              <BackupRestoreDrill
+                key={`restore-drill:${email.trim().toLowerCase()}`}
+                currentData={exportData}
               />
             )}
             {open && email && !quota && (

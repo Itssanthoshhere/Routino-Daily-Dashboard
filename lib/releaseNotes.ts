@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.10",
+  version: "2027.01.01.11",
   date: "1 January 2027",
   updates: [
+    {
+      date: "2027-01-01",
+      title: "Test a backup restore locally",
+      description:
+        "Select a downloaded Routino JSON file to run the same supported-field validation as restore and preview change counts against the loaded workspace. The file is not uploaded and no records are changed.",
+    },
     {
       date: "2027-01-01",
       title: "Review local sync activity",
@@ -499,6 +505,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-01-local-backup-restore-drill",
+    date: "2027-01-01",
+    title: "Test a backup restore locally",
+    details:
+      "Select a downloaded Routino JSON backup to check its supported fields with the same validation used by the restore workflow and compare add, remove, change, reorder and unchanged counts against the currently loaded workspace. The local browser reads the file without uploading or saving its contents. No records are changed. This verifies the file and preview path but does not test database availability or prove a database restore will succeed.",
+  },
   {
     id: "2027-01-01-local-sync-activity-view",
     date: "2027-01-01",

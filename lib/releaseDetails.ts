@@ -2,6 +2,22 @@ export type ReleaseDetailGroup = { title: string; items: string[] };
 // Plain-language reading guides. The original milestone text remains available
 // as full notes and in search, so historical detail is never discarded.
 const guides: Record<string, ReleaseDetailGroup[]> = {
+  "2027-01-01-local-backup-restore-drill": [
+    {
+      title: "Local validation",
+      items: [
+        "Check the file’s supported workspace fields with the same validation as Restore Workspace.",
+        "Preview add, remove, change, reorder and unchanged counts against the loaded workspace.",
+      ],
+    },
+    {
+      title: "No restore is applied",
+      items: [
+        "The selected file is read in the browser and is not uploaded or saved by the drill.",
+        "A successful local check does not test database access or guarantee a database restore.",
+      ],
+    },
+  ],
   "2027-01-01-local-sync-activity-view": [
     {
       title: "Local estimate",
