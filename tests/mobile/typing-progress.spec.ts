@@ -133,10 +133,11 @@ test("Typing stats keep source averages, daily charts and website snapshots sepa
   ).toBeVisible();
   await dialog.getByLabel("Progress period").selectOption("all");
   await dialog.getByRole("button", { name: "Edclub snapshot", exact: true }).click();
-  await expect(dialog.getByRole("region", { name: "Edclub website snapshots" })).toBeVisible();
+  const websiteSnapshots = dialog.getByRole("region", { name: "Edclub website snapshots" });
+  await expect(websiteSnapshots).toBeVisible();
   await expect(dialog.getByText("49 WPM", { exact: true })).toBeVisible();
   await expect(dialog.getByText("29 WPM", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("2h 0m", { exact: true })).toBeVisible();
+  await expect(websiteSnapshots.getByText("2h 0m", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("img", { name: /daily WPM chart/ })).toHaveCount(0);
   expect(writes).toBe(0);
   if (["desktop", "iphone-15-safari"].includes(info.project.name)) {
