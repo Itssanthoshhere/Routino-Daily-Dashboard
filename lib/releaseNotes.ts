@@ -1,8 +1,20 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.02.04",
+  version: "2027.01.02.06",
   date: "2 January 2027",
   updates: [
+    {
+      date: "2027-01-02",
+      title: "Show saved typing snapshots up front",
+      description:
+        "Typing Progress now surfaces the latest saved Edclub website snapshot beside weekly session metrics and clarifies that habit check-ins and individual imported sessions are different records.",
+    },
+    {
+      date: "2027-01-02",
+      title: "Explore full typing progress in Trackers",
+      description:
+        "Trackers now includes the full Typing practice tools: a navigable check-in calendar, weekly goals, imported source-specific session progress and milestones, plus preview-before-save imports. Changes use the existing synced Typing habit.",
+    },
     {
       date: "2027-01-02",
       title: "Match navigation to page flow",
@@ -553,6 +565,20 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-02-typing-snapshot-visibility",
+    date: "2027-01-02",
+    title: "Show saved typing snapshots up front",
+    details:
+      "Typing Progress places the latest Edclub layout snapshot near the weekly summary so reported WPM, accuracy and total time are visible immediately. It labels Edclub website figures separately from individual imported sessions and keeps the all-source habit check-in count distinct.",
+  },
+  {
+    id: "2027-01-02-typing-progress-tracker",
+    date: "2027-01-02",
+    title: "Explore full typing progress in Trackers",
+    details:
+      "The Trackers section exposes the existing Typing practice tools with a navigable check-in calendar, weekly goal controls, source-separated imported session metrics and milestones, and preview-before-save imports. Check-in and import changes use the existing account-synced habit update path; source website data stays separate.",
+  },
   {
     id: "2027-01-02-landing-nav-section-order",
     date: "2027-01-02",

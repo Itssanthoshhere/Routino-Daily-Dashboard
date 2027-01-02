@@ -53,6 +53,7 @@ export function TypingProgress({
     speeds = days.filter((d) => d.wpm !== null);
   const selected = days.find((d) => d.date === selectedDay) || days[days.length - 1];
   const observed = summaries.filter((s) => s.source === source);
+  const latestObserved = [...observed].sort((a, b) => b.observedAt.localeCompare(a.observedAt))[0];
   const maxSpeed = Math.max(10, ...speeds.map((d) => d.wpm!));
   const firstDay = days[0]?.date,
     lastDay = days[days.length - 1]?.date;
@@ -72,17 +73,18 @@ export function TypingProgress({
       className="overflow-hidden rounded-2xl border border-[#3e4248] bg-[#24272c] text-[#ece8df] shadow-lg"
     >
       <section aria-label="Typing weekly progress" className="border-b border-[#40444c] p-4 sm:p-6">
-        <h4 className="text-sm font-semibold">This week · {names[source]}</h4>
+        <h4 className="text-sm font-semibold">This week · {names[source]} sessions</h4>
         <p className="mt-1 text-xs text-[#f1c85a]">
           {weekCheckins} habit check-in {weekCheckins === 1 ? "day" : "days"} across all sources
         </p>
         <p className="mt-1 text-[11px] text-[#b7b9bf]">
           Monday through today ({week.current.start}–{today}), compared with the same weekdays last
-          week. Based on imported dated records only.
+          week. Session metrics use individual imported records; habit check-ins are tracked
+          separately.
         </p>
         <dl className="mt-3 grid grid-cols-3 gap-3">
           <div>
-            <dt className="text-[10px] text-[#b7b9bf]">Recorded source days</dt>
+            <dt className="text-[10px] text-[#b7b9bf]">Imported session days</dt>
             <dd className="mt-1 font-mono text-xl text-[#f1c85a]">{week.current.days}</dd>
           </div>
           <div>
@@ -101,13 +103,59 @@ export function TypingProgress({
           </div>
         </dl>
         <p className="mt-3 text-[10px] text-[#b7b9bf]">
-          {week.current.records} {week.current.records === 1 ? "record" : "records"} this week ·
+          {week.current.records} {week.current.records === 1 ? "session" : "sessions"} this week ·
           Time available for {week.current.timed}; WPM for {week.current.wpmCount}.{" "}
           {week.change === null
             ? "Both weeks need WPM records for a comparison."
             : `Average ${week.current.wpm!.toFixed(1)} vs ${week.previous.wpm!.toFixed(1)} WPM.`}{" "}
-          Website lifetime snapshots are excluded.
+          Website snapshots are shown separately below because they are not dated individual
+          sessions.
         </p>
+        {latestObserved && (
+          <article
+            aria-label={`Latest saved ${names[source]} website snapshot`}
+            className="mt-4 rounded-xl border border-[#6d6340] bg-[#302e28] p-3 sm:p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h5 className="text-xs font-semibold text-[#f1c85a]">
+                Latest saved website snapshot · {latestObserved.scope}
+              </h5>
+              <span className="text-[10px] text-[#c4c6cc]">
+                {new Intl.DateTimeFormat("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }).format(new Date(latestObserved.observedAt))}
+              </span>
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-2">
+              <div>
+                <dt className="text-[10px] text-[#b7b9bf]">Reported WPM</dt>
+                <dd className="mt-1 font-mono text-lg text-[#f1c85a]">
+                  {latestObserved.wpm === undefined ? "—" : latestObserved.wpm}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] text-[#b7b9bf]">Reported accuracy</dt>
+                <dd className="mt-1 font-mono text-lg">
+                  {latestObserved.accuracy === undefined ? "—" : `${latestObserved.accuracy}%`}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] text-[#b7b9bf]">Reported total time</dt>
+                <dd className="mt-1 font-mono text-lg">
+                  {latestObserved.durationSeconds === undefined
+                    ? "—"
+                    : formatTypingTime(latestObserved.durationSeconds)}
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-[10px] leading-relaxed text-[#b7b9bf]">
+              This is the figure Edclub reported for this layout, not a weekly average. The{" "}
+              {weekCheckins} habit check-in {weekCheckins === 1 ? "day is" : "days are"} counted
+              separately above.
+            </p>
+          </article>
+        )}
       </section>
       <div className="border-b border-[#40444c] p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
