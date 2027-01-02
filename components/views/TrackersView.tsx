@@ -3815,8 +3815,8 @@ export function TrackersView({
           />
 
           {/* Search, Brand Filter Chips & Sort Controls */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="relative min-w-0 flex-1 w-full sm:w-auto">
+          <div className="flex flex-col items-stretch gap-3">
+            <div className="relative w-full min-w-0">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 type="text"
@@ -3835,7 +3835,7 @@ export function TrackersView({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex w-full flex-wrap items-center gap-2">
               {/* Brand Filter Chips */}
               <div className="flex flex-wrap items-center gap-1 bg-white border border-line rounded-xl p-1 text-[11px] min-w-0 max-w-full">
                 <button
