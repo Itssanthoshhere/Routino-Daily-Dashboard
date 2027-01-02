@@ -31,6 +31,7 @@ import {
   Menu,
   X,
   Award,
+  Film,
 } from "lucide-react";
 import { ambientSound, AmbientSoundType } from "@/lib/ambientSound";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -72,7 +73,7 @@ const wholeDayFeatures = [
   },
   {
     title: "Sync, backup & recovery",
-    text: "See pending edits, conflicts and device sync activity. Preview restore changes, inspect preserved recovery copies and check export freshness. Neon snapshots and optional encrypted external copies require configured storage.",
+    text: "See pending edits, conflicts and device activity. Check handoff readiness, review local sync estimates, validate a backup file and preview restore changes. Database snapshots and optional encrypted external copies require configured storage.",
   },
   {
     title: "Install & return to your place",
@@ -1027,9 +1028,9 @@ export default function LandingPage() {
                 </div>
                 <h3 className="text-[19px] font-bold text-ink">Multi-Stream Trackers Hub</h3>
                 <p className="mt-2 text-[13.5px] text-muted leading-relaxed">
-                  Track subscriptions, Airtel recharges, utilities, budgets, and career
-                  applications. Separate actual payments from monthly projections, keep currencies
-                  separate, and avoid counting bundled benefits twice.
+                  Track subscriptions, Airtel recharges, utilities, cinema visits, budgets, token
+                  cooldowns and career applications. Separate actual payments from projections, keep
+                  currencies and token sources separate, and avoid counting bundled benefits twice.
                 </p>
                 <ul className="mt-4 space-y-2 text-[12.5px] text-[#3f4a41]">
                   <li className="flex items-center gap-2">
@@ -1571,8 +1572,8 @@ export default function LandingPage() {
                 Track Lifetime Operations
               </h3>
               <p className="mt-2 text-[13px] text-muted leading-relaxed">
-                Review configured token cooldowns, electricity consumption, recorded expenses,
-                subscription renewals, and career pipelines.
+                Review separate Antigravity and Codex token sources, electricity consumption, cinema
+                and journal spending, subscription renewals, and career pipelines.
               </p>
             </div>
           </div>
@@ -1614,6 +1615,21 @@ export default function LandingPage() {
               {/* Tracker 2 */}
               <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
                 <div className="flex items-center gap-2.5 mb-2.5">
+                  <Key size={16} className="text-[#2563eb]" />
+                  <h4 className="text-[15px] font-bold text-ink">Codex Token Expiry</h4>
+                </div>
+                <p className="text-[12.5px] text-muted leading-relaxed">
+                  Read the separate Codex Token Expiry sheet with its own availability, cooldown,
+                  profile filters and copy-ready actions. Routino does not edit the sheet.
+                </p>
+                <div className="mt-3 text-[11px] font-bold text-forest">
+                  Shortcut: 6 → Codex Tokens Tab
+                </div>
+              </div>
+
+              {/* Tracker 3 */}
+              <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
+                <div className="flex items-center gap-2.5 mb-2.5">
                   <Zap size={16} className="text-[#b45309]" />
                   <h4 className="text-[15px] font-bold text-ink">PG Electricity (EB) Meter</h4>
                 </div>
@@ -1624,7 +1640,7 @@ export default function LandingPage() {
                 <div className="mt-3 text-[11px] font-bold text-forest">Shortcut: 6 → EB Tab</div>
               </div>
 
-              {/* Tracker 3 */}
+              {/* Tracker 4 */}
               <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
                 <div className="flex items-center gap-2.5 mb-2.5">
                   <Wallet size={16} className="text-[#059669]" />
@@ -1640,7 +1656,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Tracker 4 */}
+              {/* Tracker 5 */}
               <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
                 <div className="flex items-center gap-2.5 mb-2.5">
                   <Briefcase size={16} className="text-[#1d4ed8]" />
@@ -1656,7 +1672,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Tracker 5 */}
+              {/* Tracker 6 */}
               <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
                 <div className="flex items-center gap-2.5 mb-2.5">
                   <Award size={16} className="text-[#7c3aed]" />
@@ -1671,7 +1687,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Tracker 6 */}
+              {/* Tracker 7 */}
               <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
                 <div className="flex items-center gap-2.5 mb-2.5">
                   <Laptop size={16} className="text-ink" />
@@ -1684,6 +1700,23 @@ export default function LandingPage() {
                 </p>
                 <div className="mt-3 text-[11px] font-bold text-forest">
                   Shortcut: 6 → Purchases Tab
+                </div>
+              </div>
+
+              {/* Tracker 8 */}
+              <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs hover:border-forest/40 transition">
+                <div className="flex items-center gap-2.5 mb-2.5">
+                  <Film size={16} className="text-[#b91c1c]" />
+                  <h4 className="text-[15px] font-bold text-ink">Cinema Visits & Spending</h4>
+                </div>
+                <p className="text-[12.5px] text-muted leading-relaxed">
+                  Review cinema expenses against same-day calendar events titled cinema, theatre or
+                  theater. Movie-only and OTT events are excluded; repeated titles and multiple
+                  visits on one date stay separate. Routino does not edit the source journal or
+                  calendar.
+                </p>
+                <div className="mt-3 text-[11px] font-bold text-forest">
+                  Shortcut: 6 → Cinema Tab
                 </div>
               </div>
             </div>

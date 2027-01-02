@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.01.14",
-  date: "1 January 2027",
+  version: "2027.01.02.01",
+  date: "2 January 2027",
   updates: [
+    {
+      date: "2027-01-02",
+      title: "Show the full tracker mix",
+      description:
+        "The public landing page now introduces both token-sheet trackers and the Cinema tracker, including the source boundaries that keep sheet, journal and calendar records unchanged.",
+    },
     {
       date: "2027-01-01",
       title: "Improve Sync Center keyboard controls",
@@ -529,6 +535,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-02-landing-tracker-overview",
+    date: "2027-01-02",
+    title: "Show the full tracker mix",
+    details:
+      "The public landing page now describes Antigravity and Codex as separate token-sheet sources and explains how Cinema compares journal expenses with same-day cinema, theatre or theater calendar events. It calls out that movie-only and OTT events are excluded, repeat visits stay separate, and Routino does not edit the source sheet, journal or calendar.",
+  },
   {
     id: "2027-01-01-sync-center-accessibility",
     date: "2027-01-01",
