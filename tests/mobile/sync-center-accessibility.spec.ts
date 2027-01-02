@@ -48,10 +48,15 @@ test("Sync Center supports keyboard navigation and accessible controls", async (
   const trigger = page.getByRole("button", {
     name: "Sync Center",
     exact: true,
+  });
+  const triggerIncludingHidden = page.getByRole("button", {
+    name: "Sync Center",
+    exact: true,
     includeHidden: true,
   });
   if (!(await trigger.isVisible()))
     await page.getByRole("button", { name: "Workspace tools", exact: true }).click();
+  await expect(trigger).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
   await trigger.focus();
   await expect(trigger).toBeFocused();
@@ -77,7 +82,7 @@ test("Sync Center supports keyboard navigation and accessible controls", async (
   ).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(triggerIncludingHidden).toHaveAttribute("aria-expanded", "false");
   if (await trigger.isVisible()) await expect(trigger).toBeFocused();
   else
     await expect(page.getByRole("button", { name: "Workspace tools", exact: true })).toBeFocused();
