@@ -1,8 +1,14 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.02.06",
+  version: "2027.01.02.07",
   date: "2 January 2027",
   updates: [
+    {
+      date: "2027-01-02",
+      title: "Separate product search from brand filters",
+      description:
+        "The purchase tracker keeps its search field in a separate row from the brand filters at every screen width, so it no longer covers filter tabs.",
+    },
     {
       date: "2027-01-02",
       title: "Show saved typing snapshots up front",
@@ -565,6 +571,13 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-02-product-search-filter-layout",
+    date: "2027-01-02",
+    title: "Separate product search from brand filters",
+    details:
+      "The purchase tracker stacks product search above brand filters at every screen width. This prevents the search control from covering filter tabs without changing filtering or sorting behavior.",
+  },
   {
     id: "2027-01-02-typing-snapshot-visibility",
     date: "2027-01-02",
