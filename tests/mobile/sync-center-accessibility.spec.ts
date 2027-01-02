@@ -58,6 +58,8 @@ test("Sync Center supports keyboard navigation and accessible controls", async (
     await page.getByRole("button", { name: "Workspace tools", exact: true }).click();
   await expect(trigger).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+  const dialogElement = page.locator('dialog[aria-labelledby="sync-center-title"]');
+  await expect(dialogElement).toBeAttached();
   await trigger.focus();
   await expect(trigger).toBeFocused();
   await trigger.press("Enter");
