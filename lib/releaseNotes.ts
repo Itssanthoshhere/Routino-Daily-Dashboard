@@ -1,8 +1,26 @@
 /** Update this marker and list together when shipping user-visible changes. */
 export const currentRelease = {
-  version: "2027.01.02.01",
+  version: "2027.01.02.04",
   date: "2 January 2027",
   updates: [
+    {
+      date: "2027-01-02",
+      title: "Match navigation to page flow",
+      description:
+        "Landing-page navigation now lists Live Demos before How It Works, matching the order visitors encounter those sections while scrolling.",
+    },
+    {
+      date: "2027-01-02",
+      title: "Highlight the section in view",
+      description:
+        "Landing-page navigation now highlights the section currently on screen on desktop and in the mobile menu, with the current location announced to assistive technology.",
+    },
+    {
+      date: "2027-01-02",
+      title: "Return to the top while browsing",
+      description:
+        "The landing page shows an accessible back-to-top button after scrolling down. It scrolls smoothly when motion is allowed and returns instantly when reduced motion is preferred.",
+    },
     {
       date: "2027-01-02",
       title: "Show the full tracker mix",
@@ -535,6 +553,27 @@ export const currentRelease = {
 
 /** Product milestones grouped by repository commit date, oldest first. */
 export const releaseTimeline = [
+  {
+    id: "2027-01-02-landing-nav-section-order",
+    date: "2027-01-02",
+    title: "Match navigation to page flow",
+    details:
+      "The desktop and mobile section links follow the landing page order: Features, Live Demos, How It Works, Trackers Hub, Security and FAQ. The scroll highlight follows the same section sequence.",
+  },
+  {
+    id: "2027-01-02-landing-scroll-navigation",
+    date: "2027-01-02",
+    title: "Highlight the section in view",
+    details:
+      "Landing-page navigation tracks the section beneath the sticky header and highlights its link on desktop and mobile. The active link exposes its current location to assistive technology.",
+  },
+  {
+    id: "2027-01-02-landing-back-to-top",
+    date: "2027-01-02",
+    title: "Return to the top while browsing",
+    details:
+      "A keyboard-accessible back-to-top control appears after scrolling down the public landing page. It follows the visitor's reduced-motion preference and leaves the sticky navigation in place.",
+  },
   {
     id: "2027-01-02-landing-tracker-overview",
     date: "2027-01-02",

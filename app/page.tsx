@@ -32,6 +32,7 @@ import {
   X,
   Award,
   Film,
+  ArrowUp,
 } from "lucide-react";
 import { ambientSound, AmbientSoundType } from "@/lib/ambientSound";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -111,7 +112,18 @@ const dayStages = [
   },
 ];
 
+const landingNavItems = [
+  { id: "features", label: "Features", mobileLabel: "Features" },
+  { id: "demo-audio", label: "Live Demos", mobileLabel: "Live Demos" },
+  { id: "how-it-works", label: "How It Works", mobileLabel: "How It Works" },
+  { id: "trackers", label: "Trackers Hub", mobileLabel: "Trackers Hub" },
+  { id: "security", label: "Security", mobileLabel: "Security & Privacy" },
+  { id: "faq", label: "FAQ", mobileLabel: "FAQ" },
+];
+
 export default function LandingPage() {
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [dayStage, setDayStage] = useState(0);
   const [previewHabits, setPreviewHabits] = useState<string[]>([]);
   const [previewTab, setPreviewTab] = useState("Overview");
@@ -174,6 +186,43 @@ export default function LandingPage() {
   const [ebUnitRate, setEbUnitRate] = useState("1");
   const [ebRoommateSplit, setEbRoommateSplit] = useState<number>(2);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const updateScrollState = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setShowBackToTop(window.scrollY > 480);
+        const marker =
+          (document.querySelector("header")?.getBoundingClientRect().height ?? 72) + 32;
+        let visibleSection: string | null = null;
+
+        for (const { id } of landingNavItems) {
+          const section = document.getElementById(id);
+          if (!section) continue;
+          const bounds = section.getBoundingClientRect();
+          if (bounds.top <= marker && bounds.bottom > marker) visibleSection = id;
+        }
+
+        setActiveSection(visibleSection);
+      });
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+  };
 
   // Stop ambient sound when leaving the page
   useEffect(() => {
@@ -248,25 +297,24 @@ export default function LandingPage() {
           </div>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-muted">
-            <a href="#features" className="hover:text-forest transition">
-              Features
-            </a>
-            <a href="#how-it-works" className="hover:text-forest transition">
-              How It Works
-            </a>
-            <a href="#demo-audio" className="hover:text-forest transition">
-              Live Demos
-            </a>
-            <a href="#trackers" className="hover:text-forest transition">
-              Trackers Hub
-            </a>
-            <a href="#security" className="hover:text-forest transition">
-              Security
-            </a>
-            <a href="#faq" className="hover:text-forest transition">
-              FAQ
-            </a>
+          <nav
+            aria-label="Landing page sections"
+            className="hidden xl:flex items-center gap-2 text-[13px] font-semibold"
+          >
+            {landingNavItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={activeSection === item.id ? "location" : undefined}
+                className={`rounded-full px-2.5 py-1.5 transition ${
+                  activeSection === item.id
+                    ? "bg-forest/10 text-forest"
+                    : "text-muted hover:text-forest"
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           {/* Desktop Action Buttons */}
@@ -307,25 +355,25 @@ export default function LandingPage() {
             id="landing-mobile-navigation"
             className="border-b border-line bg-[#fbfcf8] p-5 xl:hidden animate-in fade-in duration-150"
           >
-            <div className="flex flex-col gap-3 text-[14px] font-semibold text-ink">
-              <a onClick={() => setMobileMenuOpen(false)} href="#features" className="py-1">
-                Features
-              </a>
-              <a onClick={() => setMobileMenuOpen(false)} href="#how-it-works" className="py-1">
-                How It Works
-              </a>
-              <a onClick={() => setMobileMenuOpen(false)} href="#demo-audio" className="py-1">
-                Live Demos
-              </a>
-              <a onClick={() => setMobileMenuOpen(false)} href="#trackers" className="py-1">
-                Trackers Hub
-              </a>
-              <a onClick={() => setMobileMenuOpen(false)} href="#security" className="py-1">
-                Security & Privacy
-              </a>
-              <a onClick={() => setMobileMenuOpen(false)} href="#faq" className="py-1">
-                FAQ
-              </a>
+            <nav
+              aria-label="Landing page sections"
+              className="flex flex-col gap-3 text-[14px] font-semibold"
+            >
+              {landingNavItems.map((item) => (
+                <a
+                  key={item.id}
+                  onClick={() => setMobileMenuOpen(false)}
+                  href={`#${item.id}`}
+                  aria-current={activeSection === item.id ? "location" : undefined}
+                  className={`rounded-lg px-2 py-1 transition ${
+                    activeSection === item.id
+                      ? "bg-forest/5 text-forest"
+                      : "text-ink hover:text-forest"
+                  }`}
+                >
+                  {item.mobileLabel}
+                </a>
+              ))}
               <div className="mt-3 flex flex-col gap-2 pt-3 border-t border-line">
                 <Link
                   href="/dashboard"
@@ -345,7 +393,7 @@ export default function LandingPage() {
                   <span>GitHub Repository</span>
                 </a>
               </div>
-            </div>
+            </nav>
           </div>
         )}
       </header>
@@ -1997,6 +2045,17 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Back to top"
+          title="Back to top"
+          className="fixed bottom-20 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-forest/15 bg-white text-forest shadow-lg transition hover:-translate-y-0.5 hover:bg-[#f1f7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:bottom-20 sm:right-7"
+        >
+          <ArrowUp size={20} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
