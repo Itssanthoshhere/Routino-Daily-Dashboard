@@ -1,6 +1,8 @@
 "use client";
 import { ExpenseDuplicates } from "@/components/ExpenseDuplicates";
 import { CinemaTracker } from "@/components/CinemaTracker";
+import { TypingPracticePanel } from "@/components/TypingPracticePanel";
+import { isTypingHabit } from "@/lib/habitCounter";
 import { journalExpensesCsv } from "@/lib/journalCsv";
 import { withManualTrackers, type ManualTrackerRecords } from "@/lib/manualTrackers";
 import { primaryJournalKey } from "@/lib/journalCatalog";
@@ -44,6 +46,7 @@ import {
   Download,
   FileText,
   CheckSquare,
+  Keyboard,
 } from "lucide-react";
 import type {
   DashboardEvent,
@@ -52,6 +55,7 @@ import type {
   TrackerExpense,
   TrackerJobApplication,
   TrackerAntigravityToken,
+  Habit,
 } from "@/types/dashboard";
 import { SEED_TRACKERS_DATA } from "@/lib/trackersSeed";
 
@@ -79,6 +83,7 @@ export type TrackersTabKey =
   | "eb"
   | "expenses"
   | "cinema"
+  | "typing"
   | "tokens"
   | "codex"
   | "investments"
@@ -90,6 +95,7 @@ export type TrackersTabKey =
 type TabKey = TrackersTabKey;
 
 export type TrackersViewProps = {
+  habits?: Habit[];
   calendarEvents?: DashboardEvent[];
   googleConnected?: boolean;
   expenseRequest?: { journalKey: string; expenseId: string; token: number };
@@ -122,6 +128,7 @@ export type TrackersViewProps = {
   initialTab?: TrackersTabKey;
   tabChangeKey?: number;
   onTabChange?: (tab: TrackersTabKey) => void;
+  onTypingHabitChange?: (habitId: string, updates: Partial<Habit>) => void;
 };
 
 function formatPlacementDate(dateStr?: string): string {
@@ -398,6 +405,7 @@ function getDeviceLifecycleBadge(
 }
 
 export function TrackersView({
+  habits = [],
   calendarEvents = [],
   googleConnected = false,
   expenseRequest,
@@ -415,6 +423,7 @@ export function TrackersView({
   initialTab,
   tabChangeKey,
   onTabChange,
+  onTypingHabitChange,
   onJournalSubscriptions,
   subscriptions = [],
   onSubscriptionsChange,
@@ -429,6 +438,11 @@ export function TrackersView({
   onExportTrackerDraft,
 }: TrackersViewProps = {}) {
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab || "eb");
+  const typingHabit = habits.find((habit) => isTypingHabit(habit) && !habit.archived) ?? null;
+  const today = (() => {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  })();
 
   useEffect(() => {
     if (initialTab) {
@@ -1534,6 +1548,7 @@ export function TrackersView({
           <option value="eb">PG Electricity (EB)</option>
           <option value="expenses">Expense &amp; Budget</option>
           <option value="cinema">Cinema</option>
+          <option value="typing">Typing Progress</option>
           <option value="tokens">Antigravity Tokens</option>
           <option value="codex">Codex Tokens</option>
           <option value="investments">Investment Journal</option>
@@ -1573,6 +1588,12 @@ export function TrackersView({
             label: "Cinema",
             icon: FileText,
             count: "Reviews",
+          },
+          {
+            key: "typing",
+            label: "Typing Progress",
+            icon: Keyboard,
+            count: typingHabit?.completedDates.length ?? 0,
           },
           {
             key: "tokens",
@@ -1644,6 +1665,19 @@ export function TrackersView({
           onChange={onManualTrackerRecordsChange}
         />
       )}
+      {activeTab === "typing" &&
+        (typingHabit ? (
+          <TypingPracticePanel
+            habit={typingHabit}
+            today={today}
+            onChange={(updates) => onTypingHabitChange?.(typingHabit.id, updates)}
+          />
+        ) : (
+          <p className="rounded-xl border border-dashed border-line bg-white p-5 text-sm text-muted">
+            Create or restore an active habit named “Typing” in the Habits area to use its practice
+            calendar and progress tools here.
+          </p>
+        ))}
       {activeTab === "expenses" && (
         <ExpenseDuplicates
           journals={data.journals || {}}
